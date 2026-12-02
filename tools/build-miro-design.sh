@@ -1,25 +1,23 @@
 #!/bin/sh
-# Miro.Design: builds the Manifesto's v3 scroll story from its source and encrypts it into
-# work/miro-design/payload.bin. Run it yourself in a terminal: it asks for
-# the password (hidden, twice).
+# Miro.Design: builds the Manifesto's v3 scroll story from its source into
+# work/miro-design/ (manifesto.js, manifesto.css, assets/), then restamps.
 #
 #   sh tools/build-miro-design.sh
 #
 # Source: a local clone of Miro's internal prototype repo (path below, or
-# MIRO26_SRC), with marta.fyi's changes on top -- local only, never pushed.
-# Built by ~/dev/_src/marta-build/build.ts. The plaintext build stays in
-# ~/dev/_src/marta-build/out/ and never enters this repo.
+# MIRO26_SRC), with marta.fyi's changes on top as untracked files -- local
+# only, never pushed there. Built by ~/dev/_src/marta-build/build.ts.
+# (Password-locked until 2026-12-02; the lock is in git history.)
 set -e
 SRC="${MIRO26_SRC:-$HOME/dev/_src/miro26-fall}"
 OUT="$HOME/dev/_src/marta-build/out"
 SITE="$(cd "$(dirname "$0")/.." && pwd)"
+DEST="$SITE/work/miro-design"
 
 (cd "$SRC" && bun ../marta-build/build.ts)
 
-CSS=""
-[ -f "$OUT/manifesto.css" ] && CSS="--css $OUT/manifesto.css"
-# shellcheck disable=SC2086
-node "$SITE/tools/encrypt-page.mjs" "$SITE/work/miro-design/payload.bin" \
-  --js "$OUT/manifesto.js" $CSS \
-  --dir "/__mfy/assets/=$OUT/assets" \
-  --file "/src/assets/portfolio/flexfund.html=$SRC/src/assets/portfolio/flexfund.html"
+# Asset names carry a content hash, so stale ones go and new ones get new URLs.
+rm -rf "$DEST/assets"
+cp -R "$OUT/assets" "$DEST/assets"
+cp "$OUT/manifesto.js" "$OUT/manifesto.css" "$DEST/"
+sh "$SITE/tools/stamp-assets.sh" >/dev/null

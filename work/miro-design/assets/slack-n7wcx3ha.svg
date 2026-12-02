@@ -1,0 +1,39 @@
+<svg width="36" height="37" viewBox="0 0 36 37" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_dd_1_27)">
+<rect y="4.14129" width="32" height="32" rx="7.97415" transform="rotate(-7.4358 0 4.14129)" fill="white" shape-rendering="crispEdges"/>
+<rect x="1.48985" y="5.28714" width="29.3419" height="29.3419" rx="6.64513" transform="rotate(-7.4358 1.48985 5.28714)" stroke="white" stroke-width="2.65805" shape-rendering="crispEdges"/>
+<g clip-path="url(#clip0_1_27)">
+<g clip-path="url(#clip1_1_27)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M13.7455 7.73916C12.58 7.89215 11.7602 8.96117 11.9131 10.1266C12.0644 11.2923 13.132 12.115 14.2977 11.9637L16.4066 11.6885L16.1311 9.57702C15.9798 8.41132 14.9122 7.58865 13.7455 7.73916C13.7464 7.73905 13.7464 7.73905 13.7455 7.73916ZM14.4808 13.3732L8.8588 14.107C7.69333 14.26 6.8726 15.3291 7.02558 16.4946C7.17598 17.6604 8.24362 18.4831 9.40942 18.3327L15.0323 17.5988C16.1978 17.4458 17.0185 16.3767 16.8655 15.2112C16.7141 14.0447 15.6465 13.222 14.4808 13.3732Z" fill="#36C5F0"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M28.1112 13.7426C27.9599 12.5769 26.8923 11.7543 25.7266 11.9055C24.5611 12.0585 23.7404 13.1276 23.8934 14.2931L24.1692 16.4063L26.2781 16.1311C27.4435 15.9781 28.2643 14.909 28.1112 13.7426ZM22.4883 14.4765L21.753 8.84242C21.6018 7.67758 20.535 6.85479 19.3692 7.00519C18.2038 7.15818 17.383 8.22731 17.536 9.39278L18.2713 15.0269C18.4217 16.1927 19.4894 17.0153 20.6552 16.8649C21.8207 16.712 22.6414 15.6428 22.4883 14.4765Z" fill="#2EB67D"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M22.1258 28.1331C23.2913 27.9801 24.112 26.911 23.959 25.7455C23.8078 24.5798 22.7401 23.7571 21.5744 23.9084L19.4655 24.1836L19.7412 26.296C19.8924 27.4608 20.96 28.2835 22.1258 28.1331ZM21.3904 22.4981L27.0133 21.7643C28.1787 21.6113 28.9995 20.5422 28.8465 19.3767C28.6961 18.2109 27.6284 17.3882 26.4626 17.5386L20.8398 18.2725C19.6743 18.4255 18.8536 19.4946 19.0065 20.6601C19.1579 21.8266 20.2247 22.6494 21.3904 22.4981Z" fill="#ECB22E"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M7.7609 22.1287C7.91217 23.2943 8.9798 24.117 10.1455 23.9658C11.311 23.8128 12.1317 22.7436 11.9787 21.5782L11.703 19.4658L9.59412 19.7411C8.42865 19.894 7.60792 20.9632 7.7609 22.1287ZM13.3838 21.3948L14.1191 27.0289C14.2695 28.1947 15.3371 29.0174 16.5029 28.867C17.6684 28.714 18.4891 27.6448 18.3362 26.4794L17.601 20.8462C17.4506 19.6803 16.3829 18.8577 15.2171 19.0081C14.0507 19.1603 13.2308 20.2293 13.3838 21.3948Z" fill="#E01E5A"/>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_dd_1_27" x="-0.75" y="-0.449993" width="37.3722" height="38.1972" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="1.875" operator="erode" in="SourceAlpha" result="effect1_dropShadow_1_27"/>
+<feOffset dy="1.875"/>
+<feGaussianBlur stdDeviation="0.9375"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0980392 0 0 0 0 0.0941176 0 0 0 0 0.0705882 0 0 0 0.2 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1_27"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="0.3"/>
+<feGaussianBlur stdDeviation="0.375"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0980392 0 0 0 0 0.0941176 0 0 0 0 0.0705882 0 0 0 0.3 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_1_27" result="effect2_dropShadow_1_27"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_1_27" result="shape"/>
+</filter>
+<clipPath id="clip0_1_27">
+<rect width="26.6839" height="26.6231" fill="white" transform="translate(2.98363 6.46314) rotate(-7.4358)"/>
+</clipPath>
+<clipPath id="clip1_1_27">
+<rect width="21.2644" height="21.307" fill="white" transform="translate(6.01457 8.74815) rotate(-7.4358)"/>
+</clipPath>
+</defs>
+</svg>
