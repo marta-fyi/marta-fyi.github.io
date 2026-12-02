@@ -60,16 +60,5 @@
 .chf-icons svg { display: block; fill: currentColor; }
 .chf-home { position: absolute; z-index: 2; bottom: 8px; left: 50%; width: 139px; height: 5px; margin-left: -70px; border-radius: 3px; background: var(--fr-status); pointer-events: none; }
 
-/* the overview's list: what Chicho does, the thing in ink, what it means muted (as on Chicho's own desktop page) */
-.chf-list { margin: 1.5rem 0; padding: 0; list-style: none; }
-/* a dash list, as on the CV: the dash hangs, so a wrapped line lines up with the text */
-.chf-list li { position: relative; padding-left: 1.1em; color: var(--ink-60); text-wrap: pretty; }
-.chf-list li + li { margin-top: 0.75rem; }
-.chf-list li::before { content: "\2013"; position: absolute; left: 0; color: var(--ink-45); }
-.chf-list b { font-weight: 500; color: var(--ink); }
-.study .body p.chf-by { font-size: 0.8125rem; color: var(--ink-60); }
-@media (min-width: 900px) { .chf-list { max-width: var(--col); } }
-@media (min-width: 1080px) { .chf-list { max-width: none; } }
-
-/* stacked, the phone follows the byline: the room the details block gives on the HP pages */
-@media (max-width: 1079px) { .chf-by { padding-bottom: 3rem; } }
+/* stacked, the phone follows the copy: the room the details block gives on the HP pages */
+@media (max-width: 1079px) { .chf-end { padding-bottom: 3rem; } }
