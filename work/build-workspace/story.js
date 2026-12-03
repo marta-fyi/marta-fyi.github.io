@@ -59,7 +59,7 @@
     { id: 'pinned', w: 1.6, say: ['Problems get pinned where they are.', 'A photo, a task, an owner. And pen markup, scanned back.'], hold: [.1, .92] },
     { id: 'fix', w: 1.6, say: ['The fix lands on the same drawing.', 'Friday’s report comes from the drawing, not from memory.'], hold: [.08, .92] },
     { id: 'siteUp', w: 1.4, say: ['Paper is still everywhere.', 'Now every sheet on site is current.'],
-      small: 'Old prints come in too: AI Vectorization turns them into editable CAD.', hold: [.35, .92] },
+      small: 'Every print logged. Every version stored. Every sheet shared.', hold: [.35, .92] },
     { id: 'market', w: 1.5, say: ['A new business for HP.', 'Every print, a way in.'],
       small: 'HP has served construction teams with printing and scanning for more than 30 years. Now every print leads back to the drawing.', hold: [.45, .97] }
   ];
