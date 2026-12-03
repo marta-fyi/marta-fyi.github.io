@@ -172,7 +172,7 @@
     var um = u(b, 'market');
     if (um >= 0) { var m = seg(um, .15, .95); st.wave = m * m * F.waveMax * .55; }
     /* the callout chain: the site, then the sheet, mark where the camera goes;
-       on the way up they come back */
+       at the end the site's box comes back */
     var cs = calls(b);
     st.callouts = [{ x: BOX.site[0], y: BOX.site[1], w: BOX.site[2], h: BOX.site[3], p: cs.site },
                    { x: BOX.sheet[0], y: BOX.sheet[1], w: BOX.sheet[2], h: BOX.sheet[3], p: cs.sheet }];
@@ -186,7 +186,7 @@
   function calls(b) {
     var uu = u(b, 'siteUp'), um = u(b, 'market');
     var site = b < BI.sheet ? GLIDE(seg(b, .25, .6)) : um >= 0 ? GLIDE(seg(um, .55, .9)) : 0;
-    var sheet = b >= BI.site && b < BI.wall + .3 ? GLIDE(seg(u(b, 'site'), .62, .9)) : uu >= 0 && uu < 1 ? GLIDE(seg(uu, .02, .22)) * (1 - seg(uu, .5, .7)) : 0;
+    var sheet = b >= BI.site && b < BI.wall + .3 ? GLIDE(seg(u(b, 'site'), .62, .9)) : 0;   /* on the way up the sweep carries the site; only the site's box returns */
     return { site: site, sheet: sheet };
   }
   /* the drawing's revision, as its title block would carry it */
