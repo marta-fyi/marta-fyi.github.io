@@ -34,7 +34,7 @@ window.BWScene = (function () {
   var OURS = [3, 3], L2 = [4, 3];
 
   /* the promo's plan geometry (page.js), in plan px */
-  var WALL = { x0: 977.5, x1: 1047.5, x2: 1022.5, y0: 292, y1: 1269 };
+  var WALL = { x0: 977.5, x1: 1047.5, x2: 1022.5, y0: 292, y1: 1269, door: [700, 790] };
   var DUCT = { x0: 1000, x1: 1300, y: 745 };
   var DIM_Y = 560;
 
@@ -321,13 +321,14 @@ window.BWScene = (function () {
     var sw = SHEET.w * k, sh = SHEET.h * k;
     var pPrint = new Path2D(), pLive = new Path2D(), pStripP = new Path2D(), pStripL = new Path2D(), pRev = new Path2D();
     var blocksP = new Path2D(), blocksL = new Path2D();
-    var big = [], loops = [];
+    var big = [], loops = [], sweeps = [];
     var stripW = Math.max(.6, (SHEET.w - STRIP_X) * k * .08);
     for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) {
       var s = setAt(i, j);
       if (!s || s.x > x1 || s.y > y1 || s.x + s.w < x0 || s.y + s.h < y0) continue;
       var dist = Math.hypot(s.x + s.w / 2 - SET.w / 2, s.y + s.h / 2 - SET.h / 2);
-      var setLive = !s.ours && dist <= st.wave;
+      var sweep = sweepOf(s, st), setLive = !s.ours && (dist <= st.wave || sweep === Infinity);
+      if (sweep > s.x - 600 && sweep < s.x + s.w + 600) sweeps.push([sx(sweep), sy(s.y - 300), sy(s.y + s.h + 300)]);
       if (sw < 1.4) {   /* a whole set below a pixel a sheet: one block */
         (setLive ? blocksL : blocksP).rect(sx(s.x), sy(s.y), s.w * k, s.h * k);
         continue;
@@ -344,8 +345,8 @@ window.BWScene = (function () {
       for (var idx = 0; idx < s.n; idx++) {
         var c = idx % s.cols, r = Math.floor(idx / s.cols), xy = sheetXY(s, c, r);
         if (xy[0] > x1 || xy[1] > y1 || xy[0] + SHEET.w < x0 || xy[1] + SHEET.h < y0) continue;
-        var kind = kindOf(s, idx), live = setLive, rx = sx(xy[0]), ry = sy(xy[1]);
-        if (s.ours) live = kind === 'ours' ? st.ours === 'live' : pilotLive(idx, st.pilot) || (kind === 'l2' && st.l2Live);
+        var kind = kindOf(s, idx), live = setLive || xy[0] + SHEET.w / 2 < sweep, rx = sx(xy[0]), ry = sy(xy[1]);
+        if (s.ours) live = kind === 'ours' ? st.ours === 'live' : (kind === 'l2' && st.l2Live) || xy[0] + SHEET.w / 2 < sweep;
         var changed = !live && hash(s.i * 131 + idx, s.j * 7 + 3, 9) < st.rev * .3 + (kind === 'ours' && st.rev > 0 ? 1 : 0);
         if (sw < 14) {
           (live ? pLive : pPrint).rect(rx, ry, sw, sh);
@@ -375,6 +376,8 @@ window.BWScene = (function () {
       if (b[4]) revMark(g, b[2], b[3], k);
     });
     g.fillStyle = C.rev; g.fill(pRev);
+    /* the vectorize divider, crossing a set */
+    sweeps.forEach(function (w) { g.fillStyle = C.hp; g.fillRect(w[0] - 1, w[1], 2, w[2] - w[1]); });
     if (loops.length) {
       g.strokeStyle = C.marker; g.lineCap = 'round';
       loops.forEach(function (l) {
@@ -392,18 +395,20 @@ window.BWScene = (function () {
   }
   var LOOP = typeof Path2D !== 'undefined' ? new Path2D('M140 128C124 114 86 116 74 138C62 162 86 186 116 185C146 184 162 162 152 140C146 127 130 121 114 123') : null;
 
-  /* pilots go live nearest first, from our sheet out */
-  var PILOT_ORDER = (function () {
-    var a = [];
-    for (var idx = 0; idx < OUR_KINDS.length; idx++) {
-      var c = idx % COLS, r = Math.floor(idx / COLS);
-      a.push([idx, Math.hypot(c - OURS[0], (r - OURS[1]) * 1.2) + hash(idx, 0, 21) * .6]);
-    }
-    a.sort(function (p, q) { return p[1] - q[1]; });
-    var rank = []; a.forEach(function (p, n) { rank[p[0]] = (n + .5) / a.length; });
-    return rank;
-  })();
-  function pilotLive(idx, p) { return p > 0 && PILOT_ORDER[idx] <= p; }
+  /* the pilot sites: four of our neighbours (non-empty), in this order */
+  var PILOTS = [], PILOT_IDX = {};
+  [[1, 0], [-1, 1], [0, -1], [1, 1], [-1, 0], [0, 1], [-1, -1], [1, -1]].forEach(function (o) {
+    if (PILOTS.length < 4 && setAt(o[0], o[1])) { PILOT_IDX[o[0] + ',' + o[1]] = PILOTS.length; PILOTS.push(o); }
+  });
+  /* where a sweep has reached across a set (world x): everything left of it is
+     vectorized, live; -Infinity before it starts */
+  function sweepOf(s, st) {
+    if (s.ours) return st.sweep == null ? -Infinity : st.sweep;
+    var pi = PILOT_IDX[s.i + ',' + s.j];
+    if (pi == null || !st.pilots) return -Infinity;
+    var p = st.pilots[pi] || 0;
+    return p <= 0 ? -Infinity : p >= 1 ? Infinity : s.x - 600 + p * (s.w + 1200);
+  }
 
   /* our sheet (or Level 2), drawn in full: paper, the plan, its marks */
   Renderer.prototype.full = function (kind, x, y, k, st, live) {
@@ -463,7 +468,13 @@ window.BWScene = (function () {
       g.setLineDash([]); g.globalAlpha = 1;
     }
     g.lineCap = 'butt'; g.strokeStyle = C.deep; g.lineWidth = 11;
-    g.beginPath(); g.moveTo(WALL.x1, WALL.y0); g.lineTo(WALL.x1, WALL.y1); g.stroke();
+    g.beginPath();
+    if (m.v17) {   /* page.js wall17(): back to x2, an opening the duct runs through */
+      var x = WALL.x2, c = 18;
+      g.moveTo(x, WALL.y0); g.lineTo(x, WALL.door[0]); g.moveTo(x, WALL.door[1]); g.lineTo(x, WALL.y1);
+      g.moveTo(x - c, WALL.door[0]); g.lineTo(x + c, WALL.door[0]); g.moveTo(x - c, WALL.door[1]); g.lineTo(x + c, WALL.door[1]);
+    } else { g.moveTo(WALL.x1, WALL.y0); g.lineTo(WALL.x1, WALL.y1); }
+    g.stroke();
     g.strokeStyle = C.rev; g.lineWidth = 9; g.setLineDash([22, 12]); g.lineCap = 'round';
     g.beginPath(); g.moveTo(DUCT.x0, DUCT.y); g.lineTo(DUCT.x1, DUCT.y); g.stroke();
     g.setLineDash([]);
@@ -513,17 +524,23 @@ window.BWScene = (function () {
     g.strokeStyle = C.hp; g.lineWidth = 1.5 / s;
     g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); g.stroke();
   }
-  /* the 600 mm between the print's wall and the source's: an architect's
-     dimension, ticks at 45 degrees, drawn on from the print's side */
+  /* the 600 mm between the print's wall and the source's: the promo's own
+     dimension (page.css .bw-dimline: 4 plan px, end ticks 36 tall), drawn
+     on in its order (tick, line, tick); capped at 2 and 36 CSS px so it
+     stays fine at 1:10, which leaves it exact at the week's hand-off */
   function dimension(g, p, s) {
-    var y = PLAN_AT.y + DIM_Y, a = PLAN_AT.x + WALL.x0, b = PLAN_AT.x + WALL.x1, lw = 1.25 / s, t = 7 / s;
-    g.save(); g.strokeStyle = C.hp; g.lineWidth = lw; g.lineCap = 'butt';
+    var y = PLAN_AT.y + DIM_Y, a = PLAN_AT.x + WALL.x0, b = PLAN_AT.x + WALL.x1;
+    var h = Math.min(18, 18 / s), segs = [[a, y - h, a, y + h], [a, y, b, y], [b, y - h, b, y + h]];
+    var L = 0; segs.forEach(function (q) { L += Math.hypot(q[2] - q[0], q[3] - q[1]); });
+    var left = p * L;
+    g.save(); g.strokeStyle = C.hp; g.lineWidth = Math.min(4, 2 / s); g.lineCap = 'round';
     g.beginPath();
-    g.moveTo(a, y - 3 * t); g.lineTo(a, y + 3 * t);
-    var e = a + (b - a) * Math.min(1, p / .85);
-    g.moveTo(a - 2 * t, y); g.lineTo(e + (p >= .85 ? 2 * t : 0), y);
-    g.moveTo(a - t, y + t); g.lineTo(a + t, y - t);
-    if (p >= .85) { g.moveTo(b, y - 3 * t); g.lineTo(b, y + 3 * t); g.moveTo(b - t, y + t); g.lineTo(b + t, y - t); }
+    segs.forEach(function (q) {
+      if (left <= 0) return;
+      var len = Math.hypot(q[2] - q[0], q[3] - q[1]), f = Math.min(1, left / len);
+      g.moveTo(q[0], q[1]); g.lineTo(q[0] + (q[2] - q[0]) * f, q[1] + (q[3] - q[1]) * f);
+      left -= len;
+    });
     g.stroke(); g.restore();
   }
 
@@ -531,7 +548,7 @@ window.BWScene = (function () {
     MM: MM, SHEET: SHEET, PLAN: PLAN, PLAN_AT: PLAN_AT, SET: SET, PITCH: PITCH, WALL: WALL, DUCT: DUCT, DIM_Y: DIM_Y,
     OURS_XY: OURS_XY, L2_XY: L2_XY, onOurs: onOurs, onL2: onL2,
     ratio: ratio, kAt: kAt, isoScale: isoScale, group: group, bar: bar,
-    framings: framings, between: between, load: load, whenReady: function (f) { if (ready) f(); else onReady.push(f); },
+    framings: framings, between: between, PILOTS: PILOTS, load: load, whenReady: function (f) { if (ready) f(); else onReady.push(f); },
     Renderer: Renderer, C: C
   };
 })();

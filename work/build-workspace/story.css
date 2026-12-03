@@ -59,6 +59,7 @@ html.st-plain-on .st-run { display: none; }
 .st-v .pm__pp { display: none; }
 .st-pmchip.pm--bw { position: absolute; width: 0; height: 0; clip-path: none; }
 .st-pmchip .bw-ver { left: 0; top: 0; }
+.st-pmdim .bw-dim { opacity: 1; }
 
 /* chips riding the world: glass, as in the promo */
 .st-o { position: absolute; left: 0; top: 0; white-space: nowrap; transform-origin: 0 0; }
@@ -68,8 +69,6 @@ html.st-plain-on .st-run { display: none; }
 .st-chip span { color: var(--st-grey); font-variant-numeric: tabular-nums; }
 .st-chip--live i { background: var(--st-hp); }
 .st-chip--live span { color: var(--st-hp); }
-.st-dim { height: 26px; line-height: 26px; padding: 0 10px; border-radius: 13px; background: var(--st-hp); color: #fff;
-          font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; box-shadow: 0 8px 20px -8px rgba(2, 74, 216, .45); }
 
 /* the words: one column of statements rolling through a window one slot
    tall (moved, never faded: the soft edge is the window's) */

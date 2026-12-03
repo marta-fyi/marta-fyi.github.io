@@ -47,9 +47,9 @@
   var DAYS = [['M', '14', 'Monday', '21'], ['T', '15', 'Tuesday', '22'], ['W', '16', 'Wednesday', '23'], ['T', '17', 'Thursday', '24'], ['F', '18', 'Friday', '25']];   /* this week, and next */
   var FEATURES = ['Store', 'Collaborate', 'Paper markup', 'Review', 'Report'];   /* the days' accessible names */
   var DESCRIPTION = 'One wall, followed through a week on drawing T1 C3.1, Level 1, and the duct it runs into. ' +
-    'Monday, in the office, Store: Elena Marsh moves the west wall 600 mm and uploads version 016, which becomes the latest, and shares the drawing with John Williams on site. The new wall now crosses a duct. ' +
+    'Monday, in the office, Store: Elena Marsh moves the west wall 600 mm and uploads version 016, which becomes the latest, and shares the drawing with John Williams on site, who can mark it up. The new wall now crosses a duct. ' +
     'Tuesday, on site, Collaborate: John pins a photo where the wall meets the duct, the crossing is marked as a clash, and he creates a task, check the duct clearance, assigned to Elena, who is notified and picks it up. ' +
-    'Wednesday, on site, Paper markup: John circles the clash in marker on a printout; it is scanned and vectorized, and becomes keynote 1 on the drawing, Duct clash, with a note from his paper markup. ' +
+    'Wednesday, on site, Paper markup: John circles the clash in marker on a printout; it is scanned on an HP DesignJet T2600 and vectorized, and becomes keynote 1 on the drawing, Duct clash, with a note from his paper markup. ' +
     'Thursday, Review: Elena issues version 017, which brings the wall back 250 mm with an opening for the duct; the comparison shows the change, the clash clears, the task closes and keynote 1 is marked resolved in v.017. On site, an old printout is scanned by its QR code, flagged as outdated, and opened at version 017. ' +
     'Friday, in the office, Report: the week, with the clash resolved, folds into a report sent to three contractors; the Level 1 walls and services phase is marked complete, the next phase, Level 2 ceilings, is lined up, and the calendar rolls on to next week.';
 
@@ -215,7 +215,7 @@
   function share(g) {
     var p = g.share, pos = (p.right != null ? 'right:' + U(p.right) : 'left:' + U(p.left)) + ';top:' + U(p.top);
     return '<div class="bw-glass bw-share" data-a="share" style="' + pos + '"><span class="bw-av bw-av--hp">JW</span>' +
-      '<div><div class="bw-share__t">Shared with John Williams</div><div class="bw-share__s">Site · Palo Alto</div></div>' + ic('send') + '</div>';
+      '<div><div class="bw-share__t">Shared with John Williams</div><div class="bw-share__s">Site · Can mark up</div></div>' + ic('send') + '</div>';
   }
 
   function dimTag() { return '<span class="bw-dim" data-a="dim"><span>+600 mm</span></span><span class="bw-dim" data-a="dim2"><span>−250 mm</span></span>'; }
@@ -283,7 +283,7 @@
       '<div class="bw-print"><div class="bw-print__img"></div>' + printWalls('pw0') + sketch +
       '<div class="bw-print__vec" data-a="pvec"><div class="bw-print__img"></div><i class="bw-tint bw-tint--line"></i><i class="bw-tint bw-tint--sheet"></i>' + printWalls('pw1') + vector + '</div>' +
       '<i class="bw-pdiv" data-a="pdiv"></i><i class="bw-pscan" data-a="pscan"></i></div>' +
-      '<span class="bw-glass bw-pchip"><span class="stack"><span data-a="pc1">' + ic('scan') + 'Scanned · HP DesignJet</span>' +
+      '<span class="bw-glass bw-pchip"><span class="stack"><span data-a="pc1">' + ic('scan') + 'Scanned · HP DesignJet T2600</span>' +
       '<span data-a="pc2">' + ic('spark') + 'AI Vectorize</span></span></span></div>';
   }
 

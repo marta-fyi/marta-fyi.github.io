@@ -5,9 +5,10 @@
  *
  *   scale       down: understand                up: build
  *   every site  drawings, and they all change   a new business: every sheet live
- *   one site    paper everywhere, trusted       pilots with general contractors
+ *   a few sites                                 pilots with general contractors
+ *   one site    paper everywhere, trusted       AI Vectorization: old prints -> CAD
  *   one sheet   the print can't tell v.015      the drawing becomes the workspace
- *               from v.016                      (the promo's week, scrubbed)
+ *               from v.016                      (the promo's week from Monday, scrubbed)
  *   one wall    600 mm off                      the experiment: the print knows
  *
  * The scaffold is miro.design's (portfolio-manifesto-v3.tsx in the
@@ -47,8 +48,9 @@
     { id: 'wall', w: 1.5, say: ['One version behind is 600 mm off.'], hold: [.55, .95] },
     { id: 'turn', w: .9, say: ['Understand it to the millimetre.', 'Then build it back up.'], hold: [.1, .85] },
     { id: 'exp', w: 2.0, say: ['The experiment: a print that knows when it’s old.'], hold: [.08, .9] },
-    { id: 'week', w: 6.0, say: ['Then the drawing becomes the workspace.'], steps: ['Collaborate on site', 'Mark up on paper', 'Review the change', 'Report the week'], hold: [.05, .95] },
-    { id: 'pilots', w: 1.6, say: ['Piloted with general contractors,', 'on live job sites, before launch.'], hold: [.35, .9] },
+    { id: 'week', w: 6.6, say: ['Then the drawing becomes the workspace.'], steps: ['Store and share', 'Collaborate on site', 'Mark up on paper', 'Review the change', 'Report the week'], hold: [.05, .95] },
+    { id: 'cad', w: 1.6, say: ['AI Vectorization turns old prints into editable CAD.'], hold: [.35, .92] },
+    { id: 'pilots', w: 1.4, say: ['Piloted with general contractors,', 'on live job sites, before launch.'], hold: [.3, .9] },
     { id: 'market', w: 1.8, say: ['A new business for HP.', 'Every print, a way in.'], hold: [.45, .97] }
   ];
   var BI = {}; BEATS.forEach(function (bt, i) { BI[bt.id] = i; });
@@ -94,15 +96,16 @@
   }
 
   /* --- the week: the promo, scrubbed ------------------------------------ */
-  /* From Tuesday on: Monday's move is what the story has just shown (the
-     wall 600 mm east, v.016 the latest), so the week picks up there, on
-     the clean frame after Monday's chips have gone. Each day's final frame
-     holds for a moment. */
+  /* From mid-Monday: the instant v.016 is saved. The wall is already where
+     the descent left it (moved 600 mm, the old one a ghost, the dimension
+     and its +600 mm up), so nothing rewinds; then the version rolls to
+     Latest, its history opens (what, when, who) and it's shared to site.
+     Each day's final frame holds for a moment. */
   var PS = PR.S, PFT = PR.FRAME_T, PEND = PR.END;
-  var T0 = PS[1] + .3;
+  var T0 = 3.16;                                    /* the +600 mm tag has bloomed (2.7 + D_IN); the roll to v.016 is under way */
   var WEEK_IN = .1, WEEK_OUT = .965;                 /* the promo frame shows between these (of the week's beat) */
   var WARP = (function () {
-    var spans = [[T0, PFT[1]], [PS[2], PFT[2]], [PS[3], PFT[3]], [PS[4], PEND]];
+    var spans = [[T0, PFT[0]], [PS[1], PFT[1]], [PS[2], PFT[2]], [PS[3], PFT[3]], [PS[4], PEND]];
     var a = WEEK_IN + .02, z = WEEK_OUT - .01, hold = .028;
     var motion = spans.reduce(function (m, sp) { return m + sp[1] - sp[0]; }, 0), per = (z - a - hold * spans.length) / motion;
     var k = [[a, T0]], u = a;
@@ -142,35 +145,39 @@
       case 'week':
         if (u >= WEEK_OUT) return F.promo2;
         return SC.between({ cx: w.cx, cy: w.cy, k: w.k * 1.08 }, F.promo, GLIDE(seg(u, 0, WEEK_IN)));
-      case 'pilots': return SC.between(F.promo2, F.set, GLIDE(seg(u, .02, .55)));
-      case 'market': return SC.between(F.set, F.fieldUp, GLIDE(seg(u, 0, .8)));
+      case 'cad': return SC.between(F.promo2, F.set, GLIDE(seg(u, .02, .5)));
+      case 'pilots': return SC.between(F.set, F.pilots, GLIDE(seg(u, 0, .45)));
+      case 'market': return SC.between(F.pilots, F.fieldUp, GLIDE(seg(u, 0, .8)));
     }
     return F.field;
   }
   function expT(b) { var i = BI.exp; return b < i || b >= i + 1 ? null : 6 * seg(b - i, .04, .96); }
   function stateAt(b, F) {
-    var st = { rev: seg(b, .12, .9), pilot: 0, wave: -1, ours: 'print', div: 1, callout: 0, dim: 0, marker: true, l2Live: false };
-    var sh = BI.sheet, ex = BI.exp, wk = BI.week;
+    var st = { rev: seg(b, .12, .9), sweep: null, pilots: null, wave: -1, ours: 'print', div: 1, callout: 0, dim: 0, marker: true, l2Live: false, marks: null };
+    var sh = BI.sheet, ex = BI.exp, wk = BI.week, cd = BI.cad, pl = BI.pilots;
     if (b >= sh + .5) { st.ours = 'split'; st.div = 1 - (1 - DIV / SC.PLAN.w) * GLIDE(seg(b, sh + .5, sh + .85)); }
     /* the experiment's answer: the print is current, so the divider sweeps
        the print side away */
     if (b >= ex + .7) st.div = DIV / SC.PLAN.w * (1 - GLIDE(seg(b, ex + .7, ex + .84)));
-    if (b >= ex + .84) st.ours = 'live';
+    if (b >= ex + .84) { st.ours = 'live'; st.marks = { ghost: 1 }; }
     st.callout = TRAVEL(seg(b, BI.wall, BI.wall + .16)) * (1 - TRAVEL(seg(b, wk, wk + .075)));
-    st.dim = seg(b, BI.wall + .64, BI.wall + .84) * (1 - seg(b, wk, wk + .04));
-    if (b >= wk + WEEK_OUT) st.l2Live = true;
-    st.pilot = seg(b, BI.pilots + .3, BI.pilots + .95);
-    if (b >= BI.market) st.pilot = 1;
+    st.dim = seg(b, BI.wall + .64, BI.wall + .84);   /* it stays: the week opens on it */
+    /* after the week, Level 1 is as v.017 left it; Level 2 is live */
+    if (b >= wk + WEEK_OUT) { st.l2Live = true; st.dim = 0; st.marks = { v17: true }; }
+    /* AI Vectorization: one sweep across our set */
+    if (b >= cd + .45) st.sweep = b >= cd + 1 ? Infinity : -600 + (SC.SET.w + 1200) * GLIDE(seg(b, cd + .45, cd + .9));
+    /* pilots: four neighbouring sites, each its own sweep, staggered */
+    if (b >= pl) st.pilots = SC.PILOTS.map(function (o, i) { return b >= pl + 1 ? 1 : seg(b, pl + .3 + i * .12, pl + .52 + i * .12); });
     var m = seg(b, BI.market + .12, BI.market + .95);
     if (m > 0) st.wave = m * m * F.waveMax;
     return st;
   }
   /* the card the week plays on: the canvas closes to it, then opens out of it */
   function maskAt(b) {
-    var wk = BI.week, pl = BI.pilots;
+    var wk = BI.week, cd = BI.cad;
     if (b >= wk && b < wk + WEEK_IN) return GLIDE(seg(b, wk + .01, wk + WEEK_IN));
-    if (b >= wk + WEEK_IN && b < pl) return 1;
-    if (b >= pl && b < pl + .25) return 1 - GLIDE(seg(b, pl, pl + .25));
+    if (b >= wk + WEEK_IN && b < cd) return 1;
+    if (b >= cd && b < cd + .25) return 1 - GLIDE(seg(b, cd, cd + .25));
     return 0;
   }
 
@@ -182,8 +189,9 @@
       ax: 'left', vis: function (b) { return seg(b, BI.sheet + .78, BI.sheet + .9) * (1 - seg(b, BI.wall + .08, BI.wall + .14)); } },
     { cls: 'st-chip st-chip--live', html: '<i></i>Latest<span>v.016</span>', at: function () { return SC.onOurs(DIV, 40); },
       ax: 'right', vis: function (b) { return seg(b, BI.sheet + .82, BI.sheet + .94) * (1 - seg(b, BI.wall + .08, BI.wall + .14)); } },
-    { cls: 'st-dim', html: '600 mm', at: function () { return SC.onOurs(DIV, SC.DIM_Y); }, ax: 'above',
-      vis: function (b) { return seg(b, BI.wall + .8, BI.wall + .9) * (1 - seg(b, BI.week, BI.week + .03)); } }
+    /* the promo's own +600 mm (page.js dimTag), so the week opens on the same tag */
+    { cls: 'pm--bw st-pmchip st-pmdim', html: '<span class="bw-dim"><span>+600 mm</span></span>', at: function () { return SC.onOurs(DIV, SC.DIM_Y); }, ax: 'tag',
+      vis: function (b) { return seg(b, BI.wall + .8, BI.wall + .9) * (b >= BI.week + WEEK_OUT ? 0 : 1); } }
   ];
 
   /* --- the experiment: a print with its QR, and the phone that checks it -- */
@@ -236,6 +244,7 @@
     F.field = { cx: SC.SET.w / 2, cy: SC.SET.h / 2, k: SC.kAt(FIELD_R) };
     F.field0 = { cx: F.field.cx, cy: F.field.cy, k: F.field.k / 1.3 };
     F.fieldUp = { cx: F.field.cx, cy: F.field.cy, k: F.field.k / 2.2 };   /* the end pulls back further than the start */
+    F.pilots = { cx: F.field.cx, cy: F.field.cy, k: Math.min(Vw / (2.6 * SC.PITCH.x), Vh / (2.6 * SC.PITCH.y)) };   /* ours and its neighbours */
     F.waveMax = Math.hypot(Vw, Vh) / 2 / F.fieldUp.k * 1.05;
     /* the week's frame: the promo's 600 x 760, as large as fits */
     var pu = Math.min(Vw * .98 / 600, Vh * .985 / 760), pl = (Vw - 600 * pu) / 2, pt = (Vh - 760 * pu) / 2;
@@ -323,9 +332,10 @@
     /* the days still go to their day: they scroll the story there */
     pf.nodes.forEach(function (n, i) {
       n.tabIndex = -1;
-      n.addEventListener('click', function () { go(BI.week + (i < 1 ? WEEK_IN + .02 : weekU(PFT[i]) - .001)); });
+      n.addEventListener('click', function () { go(BI.week + weekU(PFT[i]) - .001); });
     });
     els.l2.style.setProperty('--u', P.u + 'px');
+    els.ovs.forEach(function (e) { if (e.classList.contains('pm--bw')) e.style.setProperty('--u', P.u + 'px'); });
     xf.shown = pf.shown = null;
   }
 
@@ -426,7 +436,7 @@
       var cb = bl * (1 - seg(wk, WEEK_OUT - .02, WEEK_OUT - .004));
       pf.cal.style.opacity = cb >= 1 ? '' : cb.toFixed(3);
       pf.cal.style.transform = cb >= 1 ? '' : 'scale(' + (.94 + .06 * cb).toFixed(3) + ')';
-      var day = tp < PS[2] ? 0 : tp < PS[3] ? 1 : tp < PS[4] ? 2 : 3;
+      var day = tp < PS[1] ? 0 : tp < PS[2] ? 1 : tp < PS[3] ? 2 : tp < PS[4] ? 3 : 4;
       els.steps.forEach(function (li, i) { if (li.hasAttribute('aria-current') !== (i === day)) { if (i === day) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); } });
     } else {
       els.steps.forEach(function (li, i) { if (li.hasAttribute('aria-current') !== (i === 0)) { if (i === 0) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); } });
@@ -444,19 +454,20 @@
       var e = els.ovs[n], v = o.vis(b);
       if (v <= 0) { show(e, false); return; }
       var w = o.at(), x = (w[0] - cam.cx) * cam.k + Vw / 2, y = (w[1] - cam.cy) * cam.k + Vh / 2;
-      var tx = o.ax === 'left' ? 'translate(-100%,-50%) translateX(-12px)' : o.ax === 'right' ? 'translate(0,-50%) translateX(12px)' : 'translate(-50%,-100%) translateY(-12px)';
+      var tx = o.ax === 'left' ? 'translate(-100%,-50%) translateX(-12px)' : o.ax === 'right' ? 'translate(0,-50%) translateX(12px)' : '';
+      if (o.ax === 'tag') y -= Math.min(55 * cam.k, 30);   /* = the promo's DIM.tag at the week's framing, close to the line at 1:10 */
       show(e, true);
       e.style.opacity = v >= .999 ? '' : v.toFixed(3);
       e.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) ' + tx + ' scale(' + (.94 + .06 * v).toFixed(3) + ')';
     });
     /* Level 2's chip: where the promo left it, riding the sheet as the camera pulls back */
-    var l2 = b >= BI.week + WEEK_OUT && b < BI.pilots + .4;
+    var l2 = b >= BI.week + WEEK_OUT && b < BI.cad + .4;
     show(els.l2, l2);
     if (l2) {
       var P = G.pf, g = PR.GEO.d, F2 = F.promo2;
       var ax = P.l + g.ver[0] * P.u, ay = P.t + g.ver[1] * P.u;
       var wx = F2.cx + (ax - Vw / 2) / F2.k, wy = F2.cy + (ay - Vh / 2) / F2.k;
-      var sx = (wx - cam.cx) * cam.k + Vw / 2, sy = (wy - cam.cy) * cam.k + Vh / 2, lv = 1 - seg(b, BI.pilots + .2, BI.pilots + .4);
+      var sx = (wx - cam.cx) * cam.k + Vw / 2, sy = (wy - cam.cy) * cam.k + Vh / 2, lv = 1 - seg(b, BI.cad + .2, BI.cad + .4);
       els.l2.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
       els.l2.style.opacity = lv >= .999 ? '' : lv.toFixed(3);
     }
