@@ -183,9 +183,12 @@ window.BWScene = (function () {
   }
   /* the revision triangle, the drawing set's own sign that a sheet has moved on */
   function tri(path, cx, cy, z) { path.moveTo(cx, cy - z * .58); path.lineTo(cx + z * .55, cy + z * .42); path.lineTo(cx - z * .55, cy + z * .42); path.closePath(); }
-  /* its size on a sheet sw px wide: 4 px down to sheets of 7.3 px (all of frame 1),
-     then shrinking with the sheet, so a far field isn't half triangles (frame 11) */
-  function triQ(sw, pulse) { return Math.max(Math.min(4, sw * .55), sw * .28) * (1 + .6 * (pulse || 0)); }
+  /* its size on a sheet sw px wide: 4 px down to sheets of 7.3 px, then
+     shrinking with the sheet, so a far field isn't half triangles */
+  function triQ(sw) { return Math.max(Math.min(4, sw * .55), sw * .28); }
+  /* a sheet's mark as the field's revisions accumulate (st.rev 0..1): each
+     sheet that changes grows its triangle in over a short stretch of scroll */
+  function grow(rev, hv) { return Math.max(0, Math.min(1, (rev * .18 - hv) / .012)); }
   /* a revision cloud: scallops along a rectangle, drawn on in order (p 0..1) */
   function cloud(g, x, y, w, h, r, p) {
     var pts = [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], arcs = [];
@@ -348,12 +351,15 @@ window.BWScene = (function () {
     var sw = SHEET.w * k, sh = SHEET.h * k;
     var pPrint = new Path2D(), pLive = new Path2D(), pStripP = new Path2D(), pStripL = new Path2D(), pRev = new Path2D();
     var blocksP = new Path2D(), blocksL = new Path2D();
-    var big = [], loops = [], sweeps = [];
+    var big = [], loops = [], sweeps = [], drafts = [];
+    var t = st.introT == null ? Infinity : st.introT, drafting = t < INTRO.draftEnd;
+    var revd = INTRO.rev.filter(function (T0) { return t >= T0 + INTRO.revDur; }).length;   /* the opening's revisions done */
     var stripW = Math.max(.6, (SHEET.w - STRIP_X) * k * .08);
     for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) {
       var s = setAt(i, j);
       if (!s || s.x > x1 || s.y > y1 || s.x + s.w < x0 || s.y + s.h < y0) continue;
       var dist = Math.hypot(s.x + s.w / 2 - SET.w / 2, s.y + s.h / 2 - SET.h / 2);
+      if (drafting) drafts.push(s);
       var sweep = sweepOf(s, st), setLive = !s.ours && (dist <= st.wave || sweep === Infinity);
       if (sweep > s.x - 600 && sweep < s.x + s.w + 600) sweeps.push([sx(sweep), sy(s.y - 300), sy(s.y + s.h + 300)]);
       if (sw < 1.4) {   /* a whole set below a pixel a sheet: one block */
@@ -364,8 +370,9 @@ window.BWScene = (function () {
       if (sw < 10 && (!s.ours || oursLive)) {   /* small: the set's sprite, then what changed on it */
         g.drawImage(setSprite(s, setLive || oursLive), sx(s.x), sy(s.y), s.w * k, s.h * k);
         if (!setLive && !oursLive && st.rev > 0) for (var ri = 0; ri < s.n; ri++) {
-          if (hash(s.i * 131 + ri, s.j * 7 + 3, 9) >= st.rev * .18) continue;
-          var rxy = sheetXY(s, ri % s.cols, Math.floor(ri / s.cols)), rq = triQ(sw, st.pulse);
+          var gr = grow(st.rev, hash(s.i * 131 + ri, s.j * 7 + 3, 9));
+          if (!(gr > 0)) continue;
+          var rxy = sheetXY(s, ri % s.cols, Math.floor(ri / s.cols)), rq = triQ(sw) * gr;
           tri(pRev, sx(rxy[0]) + sw - rq * .55, sy(rxy[1]) + rq * .5, rq);
         }
         continue;
@@ -375,11 +382,13 @@ window.BWScene = (function () {
         if (xy[0] > x1 || xy[1] > y1 || xy[0] + SHEET.w < x0 || xy[1] + SHEET.h < y0) continue;
         var kind = kindOf(s, idx), live = setLive || xy[0] + SHEET.w / 2 < sweep, rx = sx(xy[0]), ry = sy(xy[1]);
         if (s.ours) live = kind === 'ours' ? st.ours === 'live' : xy[0] + SHEET.w / 2 < sweep;
-        var changed = !live && hash(s.i * 131 + idx, s.j * 7 + 3, 9) < st.rev * .18 + (kind === 'ours' && st.rev > 0 ? 1 : 0);
+        /* its revision mark, 0..1: the opening's three sheets once revised, the rest as the field's revisions grow */
+        var fi = s.ours ? INTRO.idx.indexOf(idx) : -1;
+        var changed = live ? 0 : fi >= 0 ? (revd > fi ? 1 : 0) : grow(st.rev, hash(s.i * 131 + idx, s.j * 7 + 3, 9));
         if (sw < 6) {
           (live ? pLive : pPrint).rect(rx, ry, sw, sh);
           if (sw >= 3.5) (live ? pStripL : pStripP).rect(rx + STRIP_X * k, ry + sh * .08, stripW, sh * .84);
-          if (changed) { var q = triQ(sw, st.pulse); tri(pRev, rx + sw - q * .55, ry + q * .5, q); }
+          if (changed) { var q = triQ(sw) * changed; tri(pRev, rx + sw - q * .55, ry + q * .5, q); }
         } else {
           big.push([kind, live, rx, ry, changed, s.ours && (kind === 'ours' || kind === 'l2'), xy, s, idx]);
         }
@@ -401,9 +410,10 @@ window.BWScene = (function () {
       /* the paper's edge, thin; live sheets edged in HP blue */
       g.strokeStyle = b[1] ? 'rgba(2, 74, 216, .45)' : 'rgba(22, 20, 29, .22)'; g.lineWidth = LW.thin;
       g.strokeRect(b[2] + .25, b[3] + .25, sw - .5, sh - .5);
-      if (b[4]) revMark(g, b[2], b[3], k);
+      if (b[4]) revMark(g, b[2], b[3], k, b[4]);
     });
     g.fillStyle = C.rev; g.fill(pRev);
+    if (t < INTRO.end) this.intro(t, drafts, sx, sy, k);
     /* the callout chain: where the camera goes next, drawn on before it moves */
     (st.callouts || []).forEach(function (o) {
       if (!(o.p > 0)) return;
@@ -423,11 +433,50 @@ window.BWScene = (function () {
   };
   /* the revision delta in the title strip: a triangle, the drawing set's
      own sign that a sheet has moved on */
-  function revMark(g, x, y, k) {
-    var s = Math.max(5, Math.min(14, 90 * k)), cx = x + (STRIP_X + 200) * k, cy = y + 200 * k;
+  function revMark(g, x, y, k, f) {
+    var s = Math.max(5, Math.min(14, 90 * k)) * (f == null ? 1 : f), cx = x + (STRIP_X + 200) * k, cy = y + 200 * k;
     g.fillStyle = C.rev;
     g.beginPath(); g.moveTo(cx, cy - s * .58); g.lineTo(cx + s * .55, cy + s * .42); g.lineTo(cx - s * .55, cy + s * .42); g.closePath(); g.fill();
   }
+  /* the opening, on its own clock (t, ms from when the drawing is ready):
+     every set in view drafts itself in from the site outward, each sheet's
+     edge traced, then its linework laid down left to right as a pen would;
+     then three of the site's sheets are revised one after another, each a
+     revision cloud scalloping round the sheet that folds into its triangle */
+  var INTRO = { idx: [20, 36, 27], d0: 120, spread: 760, col: 28, dur: 440, rev: [1450, 2100, 2750], revDur: 760, rollAt: 320 };
+  INTRO.draftEnd = INTRO.d0 + INTRO.spread + 8 * INTRO.col + INTRO.dur;
+  INTRO.end = INTRO.rev[2] + INTRO.revDur;
+  function ease(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
+  Renderer.prototype.intro = function (t, drafts, sx, sy, k) {
+    var g = this.g, sw = SHEET.w * k, sh = SHEET.h * k, dmax = Math.hypot(this.W, this.H) / 2 / k, L = 2 * (sw + sh);
+    if (t < INTRO.draftEnd) {
+      g.save(); g.strokeStyle = 'rgba(22, 20, 29, .3)'; g.lineWidth = LW.thin;
+      drafts.forEach(function (s) {
+        var t0 = INTRO.d0 + Math.min(1, Math.hypot(s.x + s.w / 2 - SET.w / 2, s.y + s.h / 2 - SET.h / 2) / dmax) * INTRO.spread;
+        for (var idx = 0; idx < s.n; idx++) {
+          var c = idx % s.cols, p = (t - t0 - c * INTRO.col) / INTRO.dur;
+          if (p >= 1) continue;
+          var xy = sheetXY(s, c, Math.floor(idx / s.cols)), x = sx(xy[0]), y = sy(xy[1]);
+          var pb = Math.max(0, Math.min(1, p / .45)), pl = ease((p - .3) / .7);
+          g.fillStyle = C.ground; g.fillRect(x + sw * pl - .5, y - 1, sw * (1 - pl) + 1.5, sh + 2);   /* not yet laid down */
+          if (pb > 0) { g.setLineDash([L * pb, L + 1]); g.strokeRect(x + .25, y + .25, sw - .5, sh - .5); }   /* the edge, traced */
+        }
+      });
+      g.restore();
+    }
+    INTRO.rev.forEach(function (T0, i) {
+      var u = t - T0; if (u < 0 || u >= INTRO.revDur) return;
+      var idx = INTRO.idx[i], xy = sheetXY(OUR_SET, idx % OUR_SET.cols, Math.floor(idx / OUR_SET.cols)), x = sx(xy[0]), y = sy(xy[1]);
+      var ax = x + (STRIP_X + 200) * k, ay = y + 200 * k, pad = 3, drawn = ease(u / 380), fold = ease((u - 460) / 300);
+      if (fold < 1) {
+        g.save(); g.strokeStyle = C.rev; g.lineWidth = 1.25; g.lineCap = 'round';
+        g.translate(ax, ay); g.scale(1 - fold, 1 - fold); g.translate(-ax, -ay);
+        cloud(g, x - pad, y - pad, sw + 2 * pad, sh + 2 * pad, 2.4, drawn);
+        g.restore();
+      }
+      if (fold > 0) revMark(g, x, y, k, fold);
+    });
+  };
   var LOOP = typeof Path2D !== 'undefined' ? new Path2D('M140 128C124 114 86 116 74 138C62 162 86 186 116 185C146 184 162 162 152 140C146 127 130 121 114 123') : null;
 
   /* where the site's sweep has reached (world x): every sheet left of it is
@@ -719,6 +768,6 @@ window.BWScene = (function () {
     OURS_XY: OURS_XY, L2_XY: L2_XY, onOurs: onOurs, onL2: onL2,
     ratio: ratio, kAt: kAt, isoScale: isoScale, group: group, bar: bar,
     framings: framings, between: between, LW: LW, load: load, whenReady: function (f) { if (ready) f(); else onReady.push(f); },
-    Renderer: Renderer, C: C
+    Renderer: Renderer, C: C, INTRO: INTRO
   };
 })();

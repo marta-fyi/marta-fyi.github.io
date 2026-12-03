@@ -128,7 +128,7 @@
   function u(b, id) { return b - BI[id]; }   /* where b is within beat id (may be < 0 or > 1) */
 
   /* --- the camera ------------------------------------------------------- */
-  var FIELD_R = LOCAL && +Q.get('r') ? +Q.get('r') : 10000;
+  var FIELD_R = LOCAL && +Q.get('r') ? +Q.get('r') : 6000;   /* every site: about twenty sets in view, each sheet readable as a drawing */
   var DIV = SC.WALL.x0 / 2 + SC.WALL.x1 / 2;        /* the divider rests between the print's wall and the source's */
   function camAt(b, F) {
     var a = at(b), x = a.u;
@@ -147,10 +147,24 @@
   }
 
   /* --- the world's state ------------------------------------------------- */
-  var PULSE = 0;   /* the hero's amber marks pulse once as its grey line lands (on load) */
+  /* the opening's clock: ms since the drawing was ready; Infinity once it has
+     played, or when the page opens anywhere but the top (story-scene.js INTRO) */
+  var introT = 0, introT0 = 0;
+  function introStart() {
+    if (B > .25) { introT = Infinity; return; }
+    introT0 = performance.now(); introT = 0;
+    (function tick() {
+      if (!els || introT === Infinity) return;
+      introT = performance.now() - introT0;
+      if (introT >= SC.INTRO.end || B > .6) introT = Infinity;   /* scrolled well on: the opening completes */
+      lastB = -1; frame();
+      if (introT !== Infinity) requestAnimationFrame(tick);
+    })();
+  }
   function stateAt(b, F) {
     var W = SC.WALL, PW = SC.PLAN.w;
-    var st = { rev: .45 + .55 * seg(b, .1, .9), pulse: b < .3 ? PULSE : 0, sweep: null, wave: -1, ours: 'print', div: 1, callout: 0, dim: 0,
+    /* rev: the field's revisions, none at the top, accumulating as the reader scrolls frame 1 */
+    var st = { rev: seg(b, .04, .9), introT: introT, sweep: null, wave: -1, ours: 'print', div: 1, callout: 0, dim: 0,
                marker: true, wallX: W.x1, marks: null };
     /* 3: the print on the left of a divider, the source on its right */
     if (b >= BI.sheet + .5) { st.ours = 'split'; st.div = 1 - (1 - DIV / PW) * GLIDE(seg(b, BI.sheet + .5, BI.sheet + .85)); }
@@ -210,7 +224,11 @@
   }
   /* the drawing's revision, as its title block would carry it */
   function revAt(b) {
-    if (b < BI.sheet) return '\u2014';
+    if (b < BI.sheet) {   /* the opening: no drawing yet, then the set's revisions roll in */
+      var I = SC.INTRO;
+      if (introT < I.draftEnd) return '\u2014';
+      return 'v.0' + (12 + I.rev.filter(function (T0) { return introT >= T0 + I.rollAt; }).length);
+    }
     if (b < BI.record + .6) return 'v.015';   /* v.016 is saved as the history takes it */
     if (b < BI.fix + .32) return 'v.016';
     if (b < BI.siteUp) return 'v.017';
@@ -566,7 +584,7 @@
     R = new SC.Renderer(els.cv);
     built = true;
     layout();
-    SC.whenReady(function () { drawn = true; lastB = -1; frame(); pulse(); });
+    SC.whenReady(function () { drawn = true; lastB = -1; frame(); introStart(); });
   }
 
   function destroy() { run.innerHTML = ''; run.style.height = ''; close.style.marginTop = ''; built = false; els = null; R = null; xf = af = mf = null; cur = -1; said = []; drawn = false; }
@@ -773,22 +791,7 @@
     render(B);
   }
   function onScroll() { if (!raf) raf = requestAnimationFrame(frame); }
-  function go(b) { snapNext = true; window.scrollTo(0, runTop + pAt(b) * (runH - G.SH)); lastB = -1; frame(); }   /* a jump: the words land at once */
-  /* once, on load: the amber marks pulse as the first sentence lands */
-  function pulse() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var t0 = 0;
-    function step(ts) {
-      if (!t0) t0 = ts;
-      var q = (ts - t0) / 900;
-      PULSE = q >= 1 ? 0 : Math.sin(Math.PI * q);
-      if (B < .3) { lastB = -1; frame(); }
-      if (q < 1) requestAnimationFrame(step);
-    }
-    var s0 = els && els.slots[0], at = s0 && s0.hasAttribute('data-t0') ? +s0.getAttribute('data-t0') + SAY[0] : performance.now() + 350;
-    setTimeout(function () { requestAnimationFrame(step); }, Math.max(0, at - performance.now()));
-  }
-
+  function go(b) { snapNext = true; introT = Infinity; window.scrollTo(0, runTop + pAt(b) * (runH - G.SH)); lastB = -1; frame(); }   /* a jump: the words land at once */
   /* --- mode, resize, the mascot ----------------------------------------- */
   function setMode() {
     var plain = plainMode();
