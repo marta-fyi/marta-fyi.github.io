@@ -170,7 +170,31 @@
     /* 11: blue spreads through the amber -- and stops short of all of it */
     var um = u(b, 'market');
     if (um >= 0) { var m = seg(um, .15, .95); st.wave = m * m * F.waveMax * .55; }
+    /* the callout chain: the site, then the sheet, mark where the camera goes;
+       on the way up they come back */
+    var cs = calls(b);
+    st.callouts = [{ x: BOX.site[0], y: BOX.site[1], w: BOX.site[2], h: BOX.site[3], p: cs.site },
+                   { x: BOX.sheet[0], y: BOX.sheet[1], w: BOX.sheet[2], h: BOX.sheet[3], p: cs.sheet }];
+    /* revision clouds round each change: the moved wall, then the rerouted duct */
+    st.clouds = [{ x: W.x0 - 34, y: 520, w: W.x1 - W.x0 + 68, h: 300, p: ur >= 0 && u(b, 'pinned') < .12 ? GLIDE(seg(ur, .64, .82)) : 0, color: SC.C.hp },
+                 { x: 1035, y: 705, w: 290, h: 155, p: uf >= 0 && uu < .1 ? GLIDE(seg(uf, .34, .5)) : 0, color: SC.C.hp }];
     return st;
+  }
+  var BOX = { site: [-900, -900, SC.SET.w + 1800, SC.SET.h + 1800],
+              sheet: [SC.OURS_XY[0] - 170, SC.OURS_XY[1] - 170, SC.SHEET.w + 340, SC.SHEET.h + 340] };
+  function calls(b) {
+    var uu = u(b, 'siteUp'), um = u(b, 'market');
+    var site = b < BI.sheet ? GLIDE(seg(b, .25, .6)) : um >= 0 ? GLIDE(seg(um, .55, .9)) : 0;
+    var sheet = b >= BI.site && b < BI.wall + .3 ? GLIDE(seg(u(b, 'site'), .62, .9)) : uu >= 0 && uu < 1 ? GLIDE(seg(uu, .02, .22)) * (1 - seg(uu, .5, .7)) : 0;
+    return { site: site, sheet: sheet };
+  }
+  /* the drawing's revision, as its title block would carry it */
+  function revAt(b) {
+    if (b < BI.sheet) return '\u2014';
+    if (b < BI.record + .6) return 'v.015';
+    if (b < BI.fix + .32) return 'v.016';
+    if (b < BI.siteUp) return 'v.017';
+    return 'Current';
   }
 
   /* --- the caption box: Focus, Scale, and When in the solution act -------- */
@@ -188,6 +212,12 @@
 
   /* --- overlays: HTML riding the world ------------------------------------ */
   var OVS = [
+    { cls: 'st-tag', html: 'Site T1', at: function () { return [BOX.site[0], BOX.site[1]]; }, ax: 'tl',
+      vis: function (b) { return seg(calls(b).site, .9, 1); } },
+    { cls: 'st-tag', html: 'Sheet C3.1', at: function () { return [BOX.sheet[0], BOX.sheet[1]]; }, ax: 'tl',
+      vis: function (b) { return seg(calls(b).sheet, .9, 1); } },
+    { cls: 'st-tag', html: 'Detail 1', at: function () { var T = window.BWTrace; return SC.onOurs(T.c[0] - T.c[2] * .71, T.c[1] - T.c[2] * .71); }, ax: 'tl',
+      vis: function (b) { return seg(b, BI.wall + .1, BI.wall + .18) * (1 - seg(b, BI.wall + .3, BI.wall + .36)); } },
     { cls: 'st-chip st-chip--print', html: '<i></i>Print<span>v.015</span>', at: function () { return SC.onOurs(DIV, 40); },
       ax: 'left', vis: function (b) { return seg(b, BI.sheet + .78, BI.sheet + .9) * (1 - seg(b, BI.wall + .08, BI.wall + .14)); } },
     { cls: 'st-chip st-chip--live', html: '<i></i>Latest<span>v.016</span>', at: function () { return SC.onOurs(DIV, 40); },
@@ -403,9 +433,10 @@
         '<div class="st-v"><canvas class="st-cv"></canvas><div class="st-ov"></div>' +
           '<div class="st-af"></div><div class="st-xf"></div>' +
           '<div class="st-tb">' +
-            '<div class="st-tb__r"><span class="st-tb__k">Focus</span><span class="st-roll st-roll--r" data-roll="title"></span></div>' +
-            '<div class="st-tb__r"><span class="st-tb__k">Scale</span><span class="st-roll" data-roll="scale"></span><span class="st-bar"><i></i><b></b></span></div>' +
-            '<div class="st-tb__r st-tb__r--x"><span class="st-tb__k" data-x="k"></span><span class="st-roll st-roll--r" data-roll="x"></span></div>' +
+            '<div class="st-tb__row"><div class="st-tb__c"><span class="st-tb__k">Focus</span><span class="st-roll" data-roll="title"></span></div></div>' +
+            '<div class="st-tb__row"><div class="st-tb__c"><span class="st-tb__k">Scale</span><span class="st-tb__v"><span class="st-roll" data-roll="scale"></span><span class="st-bar"><i></i><b></b></span></span></div>' +
+              '<div class="st-tb__c st-tb__c--rev"><span class="st-tb__k">Rev</span><span class="st-roll" data-roll="rev"></span></div></div>' +
+            '<div class="st-tb__row st-tb__r--x"><div class="st-tb__c"><span class="st-tb__k" data-x="k"></span><span class="st-roll" data-roll="x"></span></div></div>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -416,7 +447,7 @@
       slots: Array.prototype.slice.call(st.querySelectorAll('.st-slot')),
       v: st.querySelector('.st-v'), cv: st.querySelector('.st-cv'), ov: st.querySelector('.st-ov'),
       af: st.querySelector('.st-af'), xf: st.querySelector('.st-xf'), tb: st.querySelector('.st-tb'),
-      title: st.querySelector('[data-roll="title"]'), scale: st.querySelector('[data-roll="scale"]'),
+      title: st.querySelector('[data-roll="title"]'), scale: st.querySelector('[data-roll="scale"]'), rev: st.querySelector('[data-roll="rev"]'),
       xk: st.querySelector('[data-x="k"]'), xv: st.querySelector('[data-roll="x"]'),
       barI: st.querySelector('.st-bar i'), barB: st.querySelector('.st-bar b')
     };
@@ -541,7 +572,7 @@
       var e = els.ovs[n], v = o.vis(b);
       if (v <= 0) { show(e, false); return; }
       var w = o.at(), x = (w[0] - cam.cx) * cam.k + Vw / 2, y = (w[1] - cam.cy) * cam.k + Vh / 2;
-      var tx = o.ax === 'left' ? 'translate(-100%,-50%) translateX(-12px)' : o.ax === 'right' ? 'translate(0,-50%) translateX(12px)' : '';
+      var tx = o.ax === 'left' ? 'translate(-100%,-50%) translateX(-12px)' : o.ax === 'right' ? 'translate(0,-50%) translateX(12px)' : o.ax === 'tl' ? 'translate(0,-100%) translateY(-6px)' : '';
       if (o.ax === 'tag') y -= Math.min(55 * cam.k, 30);   /* = the promo's DIM.tag at the sheet's framing, close to the line at 1:10 */
       show(e, true);
       e.style.opacity = v >= .999 ? '' : v.toFixed(3);
@@ -551,7 +582,8 @@
     var dir = cam.k >= lastK ? 1 : -1; lastK = cam.k;
     roll(els.title, levelName(cam.k, F), dir);
     roll(els.scale, '1:' + SC.group(SC.isoScale(cam.k)), dir);
-    var bar = SC.bar(cam.k, 64);
+    roll(els.rev, revAt(b), 1);
+    var bar = SC.bar(cam.k, 56);
     els.barI.style.width = px(bar.px);
     if (els.barB.textContent !== bar.label) els.barB.textContent = bar.label;
     var xr = extraRow(b, ta == null ? 0 : ta);

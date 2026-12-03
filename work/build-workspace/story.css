@@ -31,29 +31,34 @@ html.st-plain-on .st-run { display: none; }
 
 /* the sheet's border: an outer trim line and the inner border, zone
    references between them, as on a drawing */
-.st-frame { position: absolute; border: 1px solid var(--st-hair); pointer-events: none; }
-.st-zone { position: absolute; font-size: 11px; line-height: 1; color: rgba(22, 20, 29, .45); font-variant-numeric: tabular-nums;
+.st-frame { position: absolute; border: 1px solid rgba(22, 20, 29, .14); pointer-events: none; }
+.st-zone { position: absolute; font-size: 11px; line-height: 1; color: rgba(22, 20, 29, .55); font-variant-numeric: tabular-nums;
            transform: translate(-50%, -50%); }
 .st-tick { position: absolute; background: var(--st-hair); }
 
 /* the world: one canvas, overlays over it, the caption box */
-.st-v { position: absolute; overflow: hidden; outline: 1px solid var(--st-line); background: #E2E4EB; }
+.st-v { position: absolute; overflow: hidden; outline: 1.5px solid rgba(22, 20, 29, .32); background: #E3E5E9; }
 .st-cv { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
 .st-ov { position: absolute; inset: 0; pointer-events: none; }
 
-.st-tb { position: absolute; right: 0; bottom: 0; width: 276px; background: #fff; border-left: 1px solid var(--st-line);
-         border-top: 1px solid var(--st-line); font-size: 12px; line-height: 16px; color: var(--st-ink); z-index: 4; }
-.st-tb__r { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 32px; padding: 0 12px; }
-.st-tb__r + .st-tb__r { border-top: 1px solid var(--st-hair); }
-.st-tb__k { color: var(--st-grey); }
+/* the title block: cells with a small label over the value, as on a sheet */
+.st-tb { position: absolute; right: 0; bottom: 0; width: 304px; background: #fff; border-left: 1.5px solid rgba(22, 20, 29, .32);
+         border-top: 1.5px solid rgba(22, 20, 29, .32); color: var(--st-ink); z-index: 4; }
+.st-tb__row { display: flex; }
+.st-tb__row + .st-tb__row { border-top: 1px solid var(--st-hair); }
+.st-tb__c { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; height: 42px; padding: 0 12px; }
+.st-tb__c + .st-tb__c { border-left: 1px solid var(--st-hair); }
+.st-tb__c--rev { flex: none; width: 82px; }
+.st-tb__k { font-size: 10px; line-height: 12px; color: rgba(22, 20, 29, .55); }
+.st-tb__v { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.st-tb .st-roll { font-size: 13px; line-height: 16px; }
 /* the third row, When (the solution act) or Status (the end): it opens as it's needed */
 .st-tb__r--x { height: 0; overflow: hidden; border-top-color: transparent !important; transition: height .4s cubic-bezier(.65, 0, .35, 1), border-color .4s; }
-.st-tb--x .st-tb__r--x { height: 32px; border-top-color: var(--st-hair) !important; }
-.st-roll { position: relative; display: block; overflow: hidden; height: 16px; flex: 1; min-width: 0; }
-.st-roll[data-roll="scale"] { flex: none; width: 74px; }
+.st-tb--x .st-tb__r--x { height: 42px; border-top-color: var(--st-hair) !important; }
+.st-roll { position: relative; display: block; overflow: hidden; height: 16px; flex: none; min-width: 0; }
+.st-roll[data-roll="scale"] { width: 70px; }
 .st-roll > span { position: absolute; left: 0; right: 0; top: 0; white-space: nowrap; transition: transform .5s cubic-bezier(.65, 0, .35, 1); }
-.st-roll--r > span { text-align: right; }
-.st-bar { display: flex; align-items: center; gap: 8px; flex: none; color: var(--st-grey); font-variant-numeric: tabular-nums; }
+.st-bar { display: flex; align-items: center; gap: 7px; flex: none; font-size: 11px; color: var(--st-grey); font-variant-numeric: tabular-nums; }
 .st-bar i { display: block; height: 6px; border: 1px solid var(--st-ink); border-top: 0;
             background: linear-gradient(90deg, var(--st-ink) 0 50%, transparent 50% 100%) bottom / 100% 2px no-repeat; }
 
@@ -70,6 +75,10 @@ html.st-plain-on .st-run { display: none; }
 .st-act .st-rep__st .ic { width: calc(14 * var(--u)); height: calc(14 * var(--u)); stroke-width: 2.2; }
 .st-pmchip.pm--bw { position: absolute; width: 0; height: 0; clip-path: none; }
 .st-pmdim .bw-dim { opacity: 1; }
+
+/* the callout chain's tags: drafting labels, HP blue on paper */
+.st-tag { height: 20px; line-height: 18px; padding: 0 6px; border: 1px solid var(--st-hp); background: #fff; color: var(--st-hp);
+          font-size: 11px; font-weight: 500; letter-spacing: .01em; }
 
 /* chips riding the world: glass, as in the promo */
 .st-o { position: absolute; left: 0; top: 0; white-space: nowrap; transform-origin: 0 0; }
