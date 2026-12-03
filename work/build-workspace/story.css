@@ -114,41 +114,35 @@ html.st-plain-on .st-run { display: none; }
 .st-chip--live i { background: var(--st-hp); }
 .st-chip--live span { color: var(--st-hp); }
 
-/* the words: a narrator (story.js, the narrator). Each beat's message is
-   said when the scroll reaches it, on its own clock: a word or two at a time,
-   each word rising into place from under its own line (moved, never faded:
-   the soft edges are the window's). The message before steps up, smaller and
-   grey; earlier ones leave under the window's top edge. */
+/* the words: the story told as one reply (story.js, the narrator). Each
+   beat adds a paragraph when the scroll reaches it, in one size, a word or
+   two at a time, each word fading up 2 px into place. The reply grows down
+   the column; the column slides up only when the next paragraph needs the
+   room, and the oldest lines leave under the window's soft top edge. What's
+   been said turns grey. */
 .st-words { position: absolute; }
 .st-win { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden;
           -webkit-mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent);
                   mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); }
-.st-col { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
-.st-slot { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; transform-origin: 0 0;
-           transition: transform 360ms cubic-bezier(.2, 0, 0, 1); }
-.st-slot p { transition: color 360ms cubic-bezier(.2, 0, 0, 1); }
-/* a word: clipped to its line box (the clip reaches past it for ascenders
-   and descenders, and doesn't move the baseline as overflow would), waiting
-   below it; said, it rises in over 220 ms after its own delay (--d) and the
-   message's (--lead); unsaid on the way back, all its words drop at once */
-.st-w { display: inline-block; clip-path: inset(-.2em -.15em -.2em -.15em); }
-.st-w > span { display: inline-block; transform: translateY(calc(100% + .35em)); transition: transform 200ms cubic-bezier(.4, 0, 1, 1); }
-.is-on .st-w > span { transform: none; transition: transform 220ms cubic-bezier(.2, 0, 0, 1) calc(var(--lead, 0ms) + var(--d, 0ms)); }
-.is-on.is-again .st-w > span { transition-delay: var(--lead, 0ms); }
-.is-now .st-w > span,
-.st-words.is-snap .st-w > span, .st-words.is-snap .st-slot, .st-words.is-snap .st-slot p, .st-words.is-still .st-slot { transition: none; }
-/* said before: grey, the grey line greyer */
-.is-past .st-say, .is-past .st-kick { color: var(--st-grey); }
-.is-past .st-sub, .is-past .st-small { color: #A3A3A8; }
+.st-col { position: absolute; left: 0; right: 0; top: 0; font-size: clamp(19px, calc(.5vw + 13.5px), 22px);
+          transition: transform 360ms cubic-bezier(.2, 0, 0, 1); }
+.st-slot + .st-slot { margin-top: 1em; }
 .st-kick { margin: 0 0 18px; font-size: 15px; font-weight: 500; color: var(--st-hp); letter-spacing: -.005em; }
-/* two sizes: the headline, then the grey line well below it in size */
-.st-slot { max-width: 440px; }
-.st-say { max-width: 15em; margin: 0; font-size: clamp(28px, calc(1.5vw + 18px), 40px); line-height: 1.08; font-weight: 500; letter-spacing: -.024em;
-          text-wrap: balance; }
-.st-sub { max-width: 24em; margin: 14px 0 0; font-size: 21px; line-height: 1.35; font-weight: 400; letter-spacing: -.008em; color: var(--st-grey);
-          text-wrap: pretty; }
-/* the small line: a fact under the statement */
-.st-small { max-width: 26rem; margin: 22px 0 0; font-size: 15px; line-height: 1.4; color: var(--st-grey); text-wrap: pretty; }
+.st-p { margin: 0; font-weight: 400; line-height: 1.5; letter-spacing: -.006em; color: var(--st-ink); text-wrap: pretty;
+        transition: color 360ms cubic-bezier(.2, 0, 0, 1); }
+.st-p + .st-p { margin-top: .75em; }
+.is-past .st-p { color: var(--st-grey); }
+/* a word: unseen, 2 px low; said, it fades up over 220 ms after its own delay
+   (--d) and its paragraph's (--lead); unsaid on the way back, a paragraph's
+   words go at once */
+.st-w { display: inline-block; opacity: 0; transform: translateY(2px);
+        transition: opacity 200ms cubic-bezier(.4, 0, 1, 1), transform 200ms cubic-bezier(.4, 0, 1, 1); }
+.is-on .st-w { opacity: 1; transform: none;
+               transition: opacity 220ms cubic-bezier(.2, 0, 0, 1) calc(var(--lead, 0ms) + var(--d, 0ms)),
+                           transform 220ms cubic-bezier(.2, 0, 0, 1) calc(var(--lead, 0ms) + var(--d, 0ms)); }
+.is-on.is-again .st-w { transition-delay: var(--lead, 0ms); }
+.is-now .st-w,
+.st-words.is-snap .st-w, .st-words.is-snap .st-col, .st-words.is-snap .st-p, .st-words.is-still .st-col { transition: none; }
 
 /* the home mascot steps aside while the story is pinned (as on miro.design) */
 html.st-on .home { opacity: 0; transform: scale(.18) rotate(-150deg); filter: blur(6px); pointer-events: none;

@@ -86,20 +86,22 @@
   function rampDist(x, len) { return x <= 0 ? 0 : x < len ? x * x / (2 * len) : len / 2 + (x - len); }
 
   /* --- the narrator ------------------------------------------------------ */
-  /* The words are spoken, not scrolled. Each beat's message starts when the
-     scroll reaches it (halfway from the last beat's hold to its own), then
-     arrives on its own clock: a word or two at a time, about reading pace,
-     longer after a comma or a full stop, each word rising into place from
-     under its line (moved, never faded). Only the latest message moves as it
-     arrives; the one before steps up, smaller and grey. Scrolled back to, a
-     message is already said: it never streams backwards or twice. One slot
-     per beat, plus the sign-off. */
-  var HOLDS = BEATS.map(function (bt, i) { return [i + bt.hold[0], i + bt.hold[1]]; }).concat([[NB + .5, NB + .5]]);
+  /* The story is told as one reply, written beside the drawing as the scroll
+     reaches each beat (halfway from the last beat's hold to its own): one
+     paragraph a beat, in one size, arriving on its own clock a word or two
+     at a time, about reading pace, longer after a comma or a full stop. Each
+     word fades up into place. The reply grows down the column; once the next
+     paragraph wouldn't fit, the column slides up just enough before its
+     first word, and the oldest lines leave under the top edge. What's been
+     said turns grey. Scrolled back to, a paragraph is already written: it
+     never streams backwards or twice. */
+  var HOLDS = BEATS.map(function (bt, i) { return [i + bt.hold[0], i + bt.hold[1]]; });
   var TRIG = HOLDS.map(function (h, k) { return k ? (HOLDS[k - 1][1] + h[0]) / 2 : -Infinity; });
-  var HYS = .03;                 /* beats: how far back past a trigger before the message before returns */
-  var FIRST = 300, LEAD = 380;   /* ms before the first word: on load; after the step up (360 ms) */
-  var PAST = .8, GAP = 40;       /* the message before: its scale, and the space above the current one */
-  var SAY = [];                  /* per message, ms from its first word: its grey line said, all of it said */
+  var HYS = .03;                 /* beats: how far back past a trigger before the paragraph before is the latest again */
+  var FIRST = 300, LEAD = 400;   /* ms before a paragraph's first word: on load; otherwise (covers the column's 360 ms slide) */
+  var PACE = 36;                 /* ms a word, give or take a fifth */
+  var START = .16, FLOOR = .86;  /* of the window: where the reply starts; how low the newest paragraph may reach */
+  var SAY = [];                  /* per beat, ms from its first word to its last word in */
   function rng(seed) {           /* seeded, so every load (and screenshot) speaks with the same rhythm */
     return function () {
       seed = (seed + 0x6D2B79F5) | 0;
@@ -117,7 +119,7 @@
       t += base * (.8 + .4 * rnd());
       if (/,$/.test(w)) t += 100;
       if (/[.?!:]$/.test(w)) t += 250;
-      return '<span class="st-w"><span style="--d:' + Math.round(last) + 'ms">' + w + '</span></span>';
+      return '<span class="st-w" style="--d:' + Math.round(last) + 'ms">' + w + '</span>';
     }).join(' ');
     return { html: html, t: t, last: last };
   }
@@ -518,16 +520,14 @@
   function px(n) { return Math.round(n) + 'px'; }
   function place(el, r) { el.style.left = px(r[0]); el.style.top = px(r[1]); el.style.width = px(r[2]); el.style.height = px(r[3]); }
 
-  /* a beat's message: the kick arrives with the first word, the headline at a
-     statement's pace (45 ms a word), the grey and small lines quicker (30) */
+  /* a beat's paragraph: its point, then its support, as prose; the last beat's
+     small line follows as a second paragraph. The kick arrives with the first word */
   function sayHTML(bt, k) {
-    var rnd = rng(k + 7), h = '', a, sub;
-    if (bt.kick) h += '<p class="st-kick"><span class="st-w"><span style="--d:0ms">' + bt.kick + '</span></span></p>';
-    a = spoken(bt.say[0], 45, 0, rnd); h += '<p class="st-say">' + a.html + '</p>'; sub = a.last;
-    if (bt.say[1]) { a = spoken(bt.say[1], 30, a.t + 150, rnd); h += '<p class="st-sub">' + a.html + '</p>'; sub = a.last; }
-    var end = sub;
-    if (bt.small) { a = spoken(bt.small, 30, a.t + 150, rnd); h += '<p class="st-small">' + a.html + '</p>'; end = a.last; }
-    SAY[k] = { sub: sub + 220, end: end + 220 };
+    var rnd = rng(k + 7), h = '', a;
+    if (bt.kick) h += '<p class="st-kick"><span class="st-w" style="--d:0ms">' + bt.kick + '</span></p>';
+    a = spoken(bt.say.join(' '), PACE, 0, rnd); h += '<p class="st-p">' + a.html + '</p>';
+    if (bt.small) { a = spoken(bt.small, PACE, a.t + 150, rnd); h += '<p class="st-p">' + a.html + '</p>'; }
+    SAY[k] = a.last + 220;
     return h;
   }
 
@@ -537,7 +537,6 @@
         '<div class="st-frame"></div><div class="st-zones"></div>' +
         '<div class="st-words"><div class="st-win"><div class="st-col">' +
           BEATS.map(function (bt, k) { return '<div class="st-slot">' + sayHTML(bt, k) + '</div>'; }).join('') +
-          '<div class="st-slot"></div>' +
         '</div></div></div>' +
         '<div class="st-v"><canvas class="st-cv"></canvas><div class="st-ov"></div>' +
           '<div class="st-mf"></div><div class="st-af"></div><div class="st-xf"></div>' +
@@ -589,22 +588,15 @@
     els.ovs.forEach(function (e) { if (e.classList.contains('pm--bw')) e.style.setProperty('--u', AG.du + 'px'); });
   }
 
-  /* the narrator's state: the message being said, which have been, each one's height */
-  var cur = -1, said = [], HT = [], snapNext = false, unsnap = 0, drawn = false;   /* drawn: it speaks once the drawing is there */
-  function speaking(s, j, now) { return s.classList.contains('is-on') && +s.getAttribute('data-t0') + SAY[j].end > now; }
-  /* the current message centred in the frame where the slot used to rest; the
-     one before it above, smaller; older ones up past the window's top edge
-     (they leave through its soft edge as the stack steps up); the ones to
-     come waiting below */
-  function stack() {
-    var c = Math.max(cur, 0), Y = [];
-    Y[c] = Math.round((G.frame[3] - HT[c]) / 2);
-    for (var j = c - 1; j >= 0; j--) {
-      Y[j] = Y[j + 1] - GAP - HT[j] * PAST;
-      if (j < c - 1) Y[j] = Math.min(Y[j], -GAP - HT[j] * PAST);
-    }
-    for (j = c + 1; j < HT.length; j++) Y[j] = Y[j - 1] + HT[j - 1] + GAP;
-    els.slots.forEach(function (s, j) { s.style.transform = 'translate3d(0,' + Y[j].toFixed(1) + 'px,0)' + (j < c ? ' scale(' + PAST + ')' : ''); });
+  /* the narrator's state: the latest paragraph, which have been said, where each sits in the reply */
+  var cur = -1, said = [], TOP = [], HT = [], snapNext = false, unsnap = 0, drawn = false;   /* drawn: it speaks once the drawing is there */
+  function speaking(s, j, now) { return s.classList.contains('is-on') && +s.getAttribute('data-t0') + SAY[j] > now; }
+  /* the reply starts just under the window's soft top edge and grows down; the
+     column slides up only as far as the latest paragraph needs to clear the floor */
+  function scroll() {
+    var c = Math.max(cur, 0), H = G.frame[3];
+    var y = Math.min(START * H - TOP[0], FLOOR * H - (TOP[c] + HT[c]));
+    els.col.style.transform = 'translate3d(0,' + Math.round(y) + 'px,0)';
   }
   /* is-snap (all the words) and is-now (one message): no transitions until two
      frames from now, so a jump (goTo, a resize) or a message passed over lands
@@ -637,7 +629,7 @@
       s.classList.toggle('is-on', on);
       if (on) said[j] = true;
     });
-    stack();
+    scroll();
   }
   function narrate(b) {
     if (!drawn) return;
@@ -659,13 +651,14 @@
     place(els.frame, G.frame);
     place(els.v, G.V);
     zones();
-    /* words: the window is the frame's height; every message is laid out in
-       full from the start (its words waiting under their lines), so its
-       height is known before it's said and nothing reflows as it arrives */
+    /* words: the window is the frame's height; the whole reply is laid out from
+       the start (its words there but unseen), so every paragraph's place is
+       known before it's said and nothing reflows as it arrives */
     place(els.words, [G.wx, G.frame[1], G.wordsW, G.frame[3]]);
+    TOP = els.slots.map(function (s) { return s.offsetTop; });
     HT = els.slots.map(function (s) { return s.offsetHeight; });
-    els.words.classList.add('is-still'); soon();   /* a resize: the stack lands where it now belongs; words keep arriving */
-    stack();
+    els.words.classList.add('is-still'); soon();   /* a resize: the column lands where it now belongs; words keep arriving */
+    scroll();
     var dpr = Math.min(2, window.devicePixelRatio || 1);
     R.size(G.V[2], G.V[3], dpr);
     frames();
@@ -779,7 +772,7 @@
   }
   function onScroll() { if (!raf) raf = requestAnimationFrame(frame); }
   function go(b) { snapNext = true; window.scrollTo(0, runTop + pAt(b) * (runH - G.SH)); lastB = -1; frame(); }   /* a jump: the words land at once */
-  /* once, on load: the amber marks pulse as the hero's grey line lands */
+  /* once, on load: the amber marks pulse as the first paragraph lands */
   function pulse() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var t0 = 0;
@@ -790,7 +783,7 @@
       if (B < .3) { lastB = -1; frame(); }
       if (q < 1) requestAnimationFrame(step);
     }
-    var s0 = els && els.slots[0], at = s0 && s0.hasAttribute('data-t0') ? +s0.getAttribute('data-t0') + SAY[0].sub : performance.now() + 350;
+    var s0 = els && els.slots[0], at = s0 && s0.hasAttribute('data-t0') ? +s0.getAttribute('data-t0') + SAY[0] : performance.now() + 350;
     setTimeout(function () { requestAnimationFrame(step); }, Math.max(0, at - performance.now()));
   }
 
