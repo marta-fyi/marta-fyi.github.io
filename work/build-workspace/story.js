@@ -224,8 +224,8 @@
       ax: 'right', vis: function (b) { return seg(b, BI.sheet + .82, BI.sheet + .94) * (1 - seg(b, BI.wall + .08, BI.wall + .14)); } },
     /* the promo's own +600 mm (page.js dimTag), the same size at every scale */
     { cls: 'pm--bw st-pmchip st-pmdim', html: '<span class="bw-dim"><span>+600 mm</span></span>', at: function () { return SC.onOurs(DIV, SC.DIM_Y); }, ax: 'tag',
-      vis: function (b) {
-        var v = seg(b, BI.wall + .8, BI.wall + .9) * (1 - seg(u(b, 'stays'), 0, .1));
+      vis: function (b) {   /* the product's tag: Act 2 only (the drawing's own dimension carries frame 4) */
+        var v = 0;
         if (u(b, 'record') >= 0) v = seg(u(b, 'record'), .74, .82);
         if (u(b, 'pinned') >= 0) v *= 1 - seg(u(b, 'pinned'), 0, .06);
         return v;

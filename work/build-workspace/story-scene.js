@@ -120,7 +120,7 @@ window.BWScene = (function () {
     var F = {};
     F.set = fit(0, 0, SET.w, SET.h, Vw, Vh, .05);
     F.sheet = fit(OURS_XY[0], OURS_XY[1], SHEET.w, SHEET.h, Vw, Vh, .06);
-    var w = onOurs(940, 515);
+    var w = onOurs(990, 515);
     F.wall = fit(w[0], w[1], 150, 290, Vw, Vh, .03);
     return F;
   }
@@ -135,13 +135,12 @@ window.BWScene = (function () {
   }
 
   /* --- sprites: a sheet of each kind, drawn once per look and size ------- */
-  var IMG = null, IMG_PRINT = null, IMG_LIVE = null, HALF_PRINT = null, HALF_LIVE = null, ready = false, onReady = [];
+  var IMG = null, IMG_PRINT = null, IMG_LIVE = null, ready = false, onReady = [];
   function load(src) {
     IMG = new Image();
     IMG.decoding = 'async';
     IMG.onload = function () {
-      IMG_PRINT = tinted(false); IMG_LIVE = tinted(true);
-      HALF_PRINT = halftone(IMG_PRINT, C.paper); HALF_LIVE = halftone(IMG_LIVE, C.paperLive); ready = true;
+      IMG_PRINT = tinted(false); IMG_LIVE = tinted(true); ready = true;
       onReady.forEach(function (f) { f(); }); onReady = [];
     };
     IMG.src = src;
@@ -157,13 +156,6 @@ window.BWScene = (function () {
       g.globalCompositeOperation = 'multiply'; g.fillStyle = C.paperLive; g.fillRect(0, 0, c.width, c.height);
     }
     return c;
-  }
-
-  /* the plan as context under the detail's vectors: 15% on its paper */
-  function halftone(src, paper) {
-    var c = canvas(src.width, src.height), g = c.getContext('2d');
-    g.fillStyle = paper; g.fillRect(0, 0, c.width, c.height);
-    g.globalAlpha = .15; g.drawImage(src, 0, 0); return c;
   }
 
   /* a whole set, small: its sheets with their linework, drawn once per
@@ -452,7 +444,7 @@ window.BWScene = (function () {
       detail(g, st, s, mode, divX, true);
       if (st.dim > 0) dimension(g, st.dim, s);
       clouds(g, st, s);
-      if (mode === 'split') { g.fillStyle = C.hp; g.fillRect(divX - 1.2 / s, PLAN_AT.y - 40, 2.4 / s, PLAN.h + 80); }
+      if (mode === 'split') { g.fillStyle = C.hp; g.fillRect(divX - .75 / s, PLAN_AT.y - 40, 1.5 / s, PLAN.h + 80); }
       g.restore(); return;
     }
     g.fillStyle = mode === 'print' ? C.paper : C.paperLive; g.fillRect(0, 0, SHEET.w, SHEET.h);
@@ -528,52 +520,145 @@ window.BWScene = (function () {
     g.globalAlpha = 1;
   }
 
-  /* Detail 1: inside the callout the plan is redrawn as vectors (the traced
-     walls and lines, story-trace.js) over a halftone of the bitmap, so at
-     1:10 the subject is crisp and the rest reads as the context. Print on
-     the divider's left, the source on its right, as on the sheet. */
+  /* Detail 1, a construction detail. Inside the callout the plan is redrawn
+     as a drawing would be at 1:10: the west wall built up (two boards each
+     side, studs at 600 centres, insulation), the other cut walls hatched,
+     the duct drawn to its width with its centreline, the grid line and its
+     bubble. Print on the divider's left in grey ink, the source on its right
+     in HP blue, as on the sheet. Up close (k >= 2) the build-up shows; at
+     1:50 the same walls are hatched bands. */
+  var INK = {
+    print: { line: '#55555C', hatch: 'rgba(22, 20, 29, .32)', cut: '#1F1D24', fill: '#F0F0F2', paper: '#FFFFFF' },
+    live: { line: '#3366DD', hatch: 'rgba(46, 102, 222, .42)', cut: '#1A47B8', fill: '#E3EBFC', paper: '#F5F8FE' },
+    moved: { line: '#0E3191', hatch: 'rgba(14, 49, 145, .5)', cut: '#0E3191', fill: '#D3DEF9', paper: '#F5F8FE' }
+  };
+  var DUCT_W = 300 / MM, INS = 25 / MM;
+  function isWest(w) { return w[0] < WALL.x0 && w[0] + w[2] > WALL.x0 && w[3] > 300; }
+  function hatch(g, x, y, w, h, step) {
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.beginPath();
+    for (var d = -h; d < w; d += step) { g.moveTo(x + d, y + h); g.lineTo(x + d + h, y); }
+    g.stroke(); g.restore();
+  }
+  /* a stud wall in plan section, centred on xc */
+  function buildUp(g, xc, y0, y1, ink, s, full) {
+    var t = 180 / MM, b = 12.5 / MM, xL = xc - t / 2, xR = xc + t / 2;
+    g.fillStyle = ink.fill; g.fillRect(xL, y0, t, y1 - y0);
+    if (full) {
+      g.strokeStyle = ink.line; g.lineWidth = LW.thin / s; g.beginPath();
+      [xL + b, xL + 2 * b, xR - b, xR - 2 * b].forEach(function (x) { g.moveTo(x, y0); g.lineTo(x, y1); });
+      g.stroke();
+      var c0 = xL + 2 * b, c1 = xR - 2 * b, sw = 50 / MM, pitch = 600 / MM, first = y0 + 35;
+      g.fillStyle = ink.paper;
+      for (var y = first; y < y1; y += pitch) {   /* timber in section: a box with its cross */
+        g.fillRect(c0, y - sw / 2, c1 - c0, sw);
+        g.strokeRect(c0, y - sw / 2, c1 - c0, sw);
+        g.beginPath(); g.moveTo(c0, y - sw / 2); g.lineTo(c1, y + sw / 2); g.moveTo(c1, y - sw / 2); g.lineTo(c0, y + sw / 2); g.stroke();
+      }
+      g.beginPath();   /* insulation: a zigzag between the studs */
+      var zz = (c1 - c0) * .8;
+      for (y = first; y < y1; y += pitch) {
+        var a0 = y + sw / 2 + .6, a1 = Math.min(y1, y + pitch - sw / 2 - .6), side = 0;
+        g.moveTo(c0 + .6, a0);
+        for (var yy = a0 + zz / 2; yy <= a1; yy += zz / 2) { side = 1 - side; g.lineTo(side ? c1 - .6 : c0 + .6, yy); }
+      }
+      g.stroke();
+    } else {
+      g.strokeStyle = ink.hatch; g.lineWidth = LW.thin / s; hatch(g, xL, y0, t, y1 - y0, 6 / s);
+    }
+    g.strokeStyle = ink.cut; g.lineWidth = LW.thick / s; g.strokeRect(xL, y0, t, y1 - y0);
+  }
+  /* the duct to its width: insulation edge, the duct, its centreline */
+  function ductTrace(g, v17) {
+    g.beginPath();
+    if (v17) { g.moveTo(DUCT17.x, DUCT17.y + 80); g.lineTo(DUCT17.x, DUCT.y); g.lineTo(DUCT.x1 + 120, DUCT.y); }
+    else { g.moveTo(DUCT.x0, DUCT.y); g.lineTo(DUCT.x1 + 120, DUCT.y); }
+  }
+  function ductDetail(g, s, v17, paper, alpha) {
+    g.save(); g.globalAlpha = alpha == null ? 1 : alpha; g.lineJoin = 'miter'; g.lineCap = 'butt';
+    var amber = C.rev, thin = LW.thin / s, med = LW.medium / s;
+    ductTrace(g, v17); g.strokeStyle = amber; g.lineWidth = DUCT_W + 2 * INS + thin; g.stroke();
+    ductTrace(g, v17); g.strokeStyle = paper; g.lineWidth = DUCT_W + 2 * INS - thin; g.stroke();
+    ductTrace(g, v17); g.strokeStyle = amber; g.lineWidth = DUCT_W + med; g.stroke();
+    ductTrace(g, v17); g.strokeStyle = paper; g.lineWidth = DUCT_W - med; g.stroke();
+    ductTrace(g, v17); g.strokeStyle = amber; g.lineWidth = thin; g.setLineDash([14 / s, 3 / s, 2 / s, 3 / s]); g.stroke(); g.setLineDash([]);
+    g.restore();
+  }
+  function label(g, s, x, y, txt, color, align) {
+    g.font = '500 ' + (11 / s) + 'px Archivo, system-ui, sans-serif'; g.textAlign = align || 'left'; g.textBaseline = 'middle';
+    g.lineWidth = 4 / s; g.strokeStyle = '#FFFFFF'; g.strokeText(txt, x, y); g.fillStyle = color; g.fillText(txt, x, y);
+  }
   function detail(g, st, s, mode, divX, covered) {
     var T = window.BWTrace; if (!T) return;
-    var cx = PLAN_AT.x + T.c[0], cy = PLAN_AT.y + T.c[1], r = st.callout * T.c[2];
+    var cx = PLAN_AT.x + T.c[0], cy = PLAN_AT.y + T.c[1], r = st.callout * T.c[2], full = s >= 2;
+    var m = st.marks || {}, ghost = m.ghost == null ? 1 : m.ghost;
     var halves = mode === 'split' ? [[false, 0, divX], [true, divX, SHEET.w]] : [[mode === 'live', 0, SHEET.w]];
     halves.forEach(function (h) {
-      var live = h[0];
+      var live = h[0], ink = live ? INK.live : INK.print;
       g.save();
       if (!covered) { g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); g.clip(); }   /* covering the view, the circle clips nothing */
       g.beginPath(); g.rect(h[1], 0, h[2] - h[1], SHEET.h); g.clip();
-      g.fillStyle = live ? C.paperLive : C.paper; g.fillRect(cx - r, cy - r, 2 * r, 2 * r);
-      var src = live ? HALF_LIVE : HALF_PRINT;
-      if (src) g.drawImage(src, PLAN_AT.x, PLAN_AT.y, PLAN.w, PLAN.h);
+      g.fillStyle = ink.paper; g.fillRect(cx - T.c[2], cy - T.c[2], 2 * T.c[2], 2 * T.c[2]);
       g.translate(PLAN_AT.x, PLAN_AT.y);
-      var lw = 1 / s;
-      g.fillStyle = live ? '#94B0EE' : '#8C8C91'; g.strokeStyle = live ? '#3E6FDF' : '#2A2A2F'; g.lineWidth = 1.2 * lw;
-      var moving = live && st.wallX != null;   /* null: v.015, the west wall where the print has it */
-      T.walls.forEach(function (w) {
-        if (moving && w[0] < WALL.x0 && w[0] + w[2] > WALL.x0 && w[3] > 300) return;   /* the west wall, picked up */
-        g.fillRect(w[0], w[1], w[2], w[3]); g.strokeRect(w[0], w[1], w[2], w[3]);
-      });
-      g.beginPath();
+      /* linework, then the cut walls */
+      g.strokeStyle = ink.line; g.lineWidth = LW.thin / s; g.beginPath();
       T.lines.forEach(function (l) { g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); });
-      g.lineWidth = lw; g.stroke();
-      if (live) {
-        /* where the wall was, as a dashed ghost; where it is now, a wall */
-        if (moving) {
-          if (st.wallX > WALL.x0 + 2) {
-            g.setLineDash([6 * lw, 5 * lw]); g.strokeStyle = C.hpLine; g.lineWidth = 1.2 * lw;
-            g.strokeRect(WALL.x0 - 10.5, WALL.y0, 21, WALL.y1 - WALL.y0);
-            g.setLineDash([]);
-          }
-          g.fillStyle = C.deep; g.fillRect(st.wallX - 10.5, WALL.y0, 21, WALL.y1 - WALL.y0);
+      g.stroke();
+      T.walls.forEach(function (w) {
+        if (isWest(w)) return;
+        g.fillStyle = ink.paper; g.fillRect(w[0], w[1], w[2], w[3]);
+        g.strokeStyle = ink.hatch; g.lineWidth = LW.thin / s; hatch(g, w[0], w[1], w[2], w[3], 6 / s);
+        g.strokeStyle = ink.cut; g.lineWidth = LW.thick / s; g.strokeRect(w[0], w[1], w[2], w[3]);
+      });
+      /* the duct: v.016's run, or v.017's, compared in behind a divider */
+      var cut = m.cmp == null ? (m.duct17 ? PLAN.w + 100 : -100) : m.cmp;
+      g.save(); g.beginPath(); g.rect(cut, -100, PLAN.w + 200, PLAN.h + 200); g.clip(); ductDetail(g, s, false, ink.paper); g.restore();
+      if (cut > 0) {
+        g.save(); g.beginPath(); g.rect(-100, -100, cut + 100, PLAN.h + 200); g.clip(); ductDetail(g, s, true, ink.paper);
+        if (m.cmpOn > 0) {   /* v.017 against v.016: removed in magenta, added in cyan */
+          g.globalAlpha = m.cmpOn; g.lineCap = 'butt';
+          g.strokeStyle = '#FE6AFF'; g.lineWidth = 2 / s; g.setLineDash([8 / s, 5 / s]);
+          g.beginPath(); g.moveTo(DUCT.x0, DUCT.y); g.lineTo(DUCT17.x, DUCT.y); g.stroke(); g.setLineDash([]);
+          g.strokeStyle = 'rgba(0, 211, 255, .55)'; g.lineWidth = DUCT_W;
+          g.beginPath(); g.moveTo(DUCT17.x, DUCT17.y + 80); g.lineTo(DUCT17.x, DUCT.y); g.stroke();
+          g.globalAlpha = 1;
         }
-        /* the duct, drawn to its width: 300 mm */
-        g.strokeStyle = C.rev; g.lineWidth = 1.5 * lw; g.setLineDash([9 * lw, 6 * lw]);
-        g.beginPath(); g.moveTo(DUCT.x0, DUCT.y - 17.5); g.lineTo(DUCT.x1, DUCT.y - 17.5); g.moveTo(DUCT.x0, DUCT.y + 17.5); g.lineTo(DUCT.x1, DUCT.y + 17.5); g.stroke();
-        g.setLineDash([]);
+        g.restore();
+      }
+      /* the west wall: where the print has it, or picked up and moved */
+      var moving = live && st.wallX != null;
+      if (!moving) buildUp(g, WALL.x0, WALL.y0, WALL.y1, ink, s, full);
+      else {
+        if (st.wallX > WALL.x0 + 2 && ghost > 0) {
+          g.save(); g.globalAlpha = ghost; g.setLineDash([6 / s, 5 / s]); g.strokeStyle = C.hpLine; g.lineWidth = LW.medium / s;
+          g.strokeRect(WALL.x0 - 90 / MM, WALL.y0, 180 / MM, WALL.y1 - WALL.y0); g.restore();
+        }
+        buildUp(g, st.wallX, WALL.y0, WALL.y1, INK.moved, s, full);
+      }
+      /* the clash, where the moved wall crosses the duct */
+      if (m.clash > 0 && !(m.duct17)) {
+        g.save(); g.globalAlpha = m.clash; g.strokeStyle = '#E5484D'; g.lineWidth = LW.thick / s;
+        g.beginPath(); g.arc(WALL.x1, DUCT.y, 34, 0, 6.2832); g.stroke(); g.restore();
+      }
+      if (live && s >= 1.5) {   /* the duct's note, on a leader */
+        var lx = 1190, ly = DUCT.y - DUCT_W / 2 - INS;
+        g.strokeStyle = '#B45309'; g.lineWidth = LW.thin / s;
+        g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx + 18, ly - 34); g.lineTo(lx + 30, ly - 34); g.stroke();
+        g.fillStyle = '#B45309'; g.beginPath(); g.arc(lx, ly, 1.6 / s, 0, 6.2832); g.fill();
+        label(g, s, lx + 33, ly - 34, 'Duct 300 × 200', '#B45309');
       }
       g.restore();
     });
+    /* the grid line the west wall sat on, and its bubble */
+    g.save(); g.translate(PLAN_AT.x, PLAN_AT.y);
+    g.strokeStyle = 'rgba(22, 20, 29, .45)'; g.lineWidth = LW.thin / s; g.setLineDash([16 / s, 3 / s, 2 / s, 3 / s]);
+    g.beginPath(); g.moveTo(WALL.x0, T.c[1] - T.c[2]); g.lineTo(WALL.x0, 780 - 12 / s); g.stroke(); g.setLineDash([]);
+    var br = 11 / s;
+    g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(WALL.x0, 780, br, 0, 6.2832); g.fill(); g.stroke();
+    g.font = '500 ' + (11 / s) + 'px Archivo, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#1F1D24';
+    g.fillText('C', WALL.x0, 780 + .5 / s);
+    g.restore();
     if (covered) return;
-    g.strokeStyle = C.hp; g.lineWidth = 1.5 / s;
+    g.strokeStyle = C.hp; g.lineWidth = 1.25 / s;
     g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); g.stroke();
   }
   /* revision clouds round what changed, in plan px on our sheet */
@@ -584,24 +669,20 @@ window.BWScene = (function () {
       cloud(g, c.x, c.y, c.w, c.h, 9 / s, c.p); g.restore();
     });
   }
-  /* the 600 mm between the print's wall and the source's: the promo's own
-     dimension (page.css .bw-dimline: 4 plan px, end ticks 36 tall), drawn
-     on in its order (tick, line, tick); capped at 2 and 36 CSS px so it
-     stays fine at 1:10, which leaves it exact at the week's hand-off */
+  /* the 600 mm between the print's wall and the source's, as a drawing
+     dimensions it: a thin line from centre to centre, 45-degree ticks, the
+     figure set above the line; drawn on from the print's side */
   function dimension(g, p, s) {
-    var y = PLAN_AT.y + DIM_Y, a = PLAN_AT.x + WALL.x0, b = PLAN_AT.x + WALL.x1;
-    var h = Math.min(18, 18 / s), segs = [[a, y - h, a, y + h], [a, y, b, y], [b, y - h, b, y + h]];
-    var L = 0; segs.forEach(function (q) { L += Math.hypot(q[2] - q[0], q[3] - q[1]); });
-    var left = p * L;
-    g.save(); g.strokeStyle = C.hp; g.lineWidth = Math.min(4, 2 / s); g.lineCap = 'round';
+    var y = PLAN_AT.y + DIM_Y, a = PLAN_AT.x + WALL.x0, b = PLAN_AT.x + WALL.x1, t = 5 / s, o = 7 / s;
+    g.save(); g.strokeStyle = C.hp; g.lineWidth = LW.thin * 1.6 / s; g.lineCap = 'butt';
+    var e = a + (b - a) * Math.min(1, p / .85);
     g.beginPath();
-    segs.forEach(function (q) {
-      if (left <= 0) return;
-      var len = Math.hypot(q[2] - q[0], q[3] - q[1]), f = Math.min(1, left / len);
-      g.moveTo(q[0], q[1]); g.lineTo(q[0] + (q[2] - q[0]) * f, q[1] + (q[3] - q[1]) * f);
-      left -= len;
-    });
-    g.stroke(); g.restore();
+    g.moveTo(a - o, y); g.lineTo(e + (p >= .85 ? o : 0), y);
+    g.moveTo(a - t, y + t); g.lineTo(a + t, y - t);
+    if (p >= .85) { g.moveTo(b - t, y + t); g.lineTo(b + t, y - t); }
+    g.stroke();
+    if (p >= .9) label(g, s, (a + b) / 2, y - 9 / s, '600', C.hp, 'center');
+    g.restore();
   }
 
   return {
