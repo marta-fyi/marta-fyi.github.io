@@ -378,7 +378,7 @@ window.BWScene = (function () {
   /* the sheet's furniture: border, title strip, its cells; a QR once live */
   var TITLES = { ours: ['C3.1', 'Level 1'], l2: ['C3.2', 'Level 2'], plan: ['Plan', 'Level 1'], planM: ['Plan', 'Upper level'],
                  rcp: ['Ceiling', 'Reflected'], elev: ['Elevation', 'South'], sect: ['Section', 'A\u2013A'], site: ['Site', 'Plan'], grid: ['Grid', 'Structure'], det: ['Details', '1\u20134'] };
-  function furniture(g, live, s, kind) {
+  function furniture(g, live, s, kind, rev) {
     g.strokeStyle = live ? 'rgba(2, 74, 216, .5)' : 'rgba(22, 20, 29, .32)';
     g.lineWidth = Math.max(3, LW.thin / s);
     g.strokeRect(EDGE, EDGE, SHEET.w - 2 * EDGE, SHEET.h - 2 * EDGE);
@@ -391,7 +391,7 @@ window.BWScene = (function () {
     g.fillStyle = live ? C.hp : '#55545C'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     g.font = '500 62px Archivo, system-ui, sans-serif'; g.fillText(t[0], STRIP_X + 40, 1735);
     g.fillStyle = live ? 'rgba(2, 74, 216, .7)' : '#8A8990';
-    g.font = '400 50px Archivo, system-ui, sans-serif'; g.fillText(t[1], STRIP_X + 40, 1870);
+    g.font = '400 50px Archivo, system-ui, sans-serif'; g.fillText(t[1] + (rev ? ' \u00b7 ' + rev : ''), STRIP_X + 40, 1870);
     if (live) qr(g, STRIP_X + 40, 1160, 300);
   }
   /* the print's QR (page.js qr()): finder squares and seeded modules */
@@ -404,9 +404,9 @@ window.BWScene = (function () {
     }
     return a;
   })();
-  function qr(g, x, y, w) {
+  function qr(g, x, y, w, color) {
     var m = w / 21;
-    g.save(); g.translate(x, y); g.scale(m, m); g.fillStyle = C.hp;
+    g.save(); g.translate(x, y); g.scale(m, m); g.fillStyle = color || C.hp;
     g.beginPath();
     QR_BITS.forEach(function (b) { g.rect(b[0], b[1], 1, 1); });
     [[0, 0], [14, 0], [0, 14]].forEach(function (f) { g.rect(f[0], f[1], 7, 7); g.rect(f[0] + 1, f[1] + 1, 5, 5); g.rect(f[0] + 2, f[1] + 2, 3, 3); });
@@ -485,6 +485,8 @@ window.BWScene = (function () {
         if (xy[0] > x1 || xy[1] > y1 || xy[0] + SHEET.w < x0 || xy[1] + SHEET.h < y0) continue;
         var kind = kindOf(s, idx), live = setLive || xy[0] + SHEET.w / 2 < sweep, rx = sx(xy[0]), ry = sy(xy[1]);
         if (s.ours) live = kind === 'ours' ? st.ours === 'live' : xy[0] + SHEET.w / 2 < sweep;
+        var di = s.ours && st.deps ? DEPS.indexOf(idx) : -1, wipe = 0;   /* a sheet the moved wall is on: current in its turn */
+        if (di >= 0 && !live) { wipe = st.deps[di].live; if (wipe >= 1) { live = true; wipe = 0; } }
         /* its revision mark, 0..1: the opening's three sheets once revised, the rest as the field's revisions grow */
         var fi = s.ours ? INTRO.idx.indexOf(idx) : -1;
         var changed = live ? 0 : fi >= 0 ? (revd > fi ? 1 : 0) : grow(st.rev, hash(s.i * 131 + idx, s.j * 7 + 3, 9));
@@ -493,7 +495,7 @@ window.BWScene = (function () {
           if (sw >= 3.5) (live ? pStripL : pStripP).rect(rx + STRIP_X * k, ry + sh * .08, stripW, sh * .84);
           if (changed) { var q = triQ(sw) * changed; tri(pRev, rx + sw - q * .55, ry + q * .5, q); }
         } else {
-          big.push([kind, live, rx, ry, changed, s.ours && (kind === 'ours' || kind === 'l2'), xy, s, idx]);
+          big.push([kind, live, rx, ry, changed, s.ours && (kind === 'ours' || kind === 'l2'), xy, s, idx, wipe]);
         }
         if (!live && sw >= 30 && sw <= 180 && st.marker && hash(s.i + idx, s.j, 13) < .16) loops.push([rx, ry]);   /* pen on paper: a site's sheets, not a sheet up close */
       }
@@ -509,7 +511,15 @@ window.BWScene = (function () {
     big.forEach(function (b) {
       var full = b[5] && sw >= 260;
       if (full) self.full(b[0], b[2], b[3], k, st, b[1]);
-      else { var dw = sw * self.dpr; g.drawImage(sprite(b[0], b[1], dw > 320 ? 2 : dw > 128 ? 1 : 0), b[2], b[3], sw, sh); }
+      else {
+        var dw = sw * self.dpr, wi = dw > 320 ? 2 : dw > 128 ? 1 : 0;
+        g.drawImage(sprite(b[0], b[1], wi), b[2], b[3], sw, sh);
+        if (b[9] > 0) {   /* turning current: the live sheet wiped in behind the story's thin HP-blue divider */
+          var wx = sw * b[9];
+          g.save(); g.beginPath(); g.rect(b[2], b[3], wx, sh); g.clip(); g.drawImage(sprite(b[0], true, wi), b[2], b[3], sw, sh); g.restore();
+          g.fillStyle = C.hp; g.fillRect(b[2] + wx - .75, b[3] - 2, 1.5, sh + 4);
+        }
+      }
       /* the paper's edge, thin; live sheets edged in HP blue */
       g.strokeStyle = b[1] ? 'rgba(2, 74, 216, .45)' : 'rgba(22, 20, 29, .22)'; g.lineWidth = LW.thin;
       g.strokeRect(b[2] + .25, b[3] + .25, sw - .5, sh - .5);
@@ -517,6 +527,7 @@ window.BWScene = (function () {
     });
     g.fillStyle = C.rev; g.fill(pRev);
     if (t < INTRO.end) this.intro(t, drafts, sx, sy, k);
+    if (st.deps) this.deps(st.deps, sx, sy, k);
     /* the callout chain: where the camera goes next, drawn on before it moves */
     (st.callouts || []).forEach(function (o) {
       if (!(o.p > 0)) return;
@@ -580,6 +591,58 @@ window.BWScene = (function () {
       if (fold > 0) revMark(g, x, y, k, fold);
     });
   };
+  /* frame 10, the multiplier: the moved wall is on more sheets than C3.1.
+     From the wall on C3.1 a thin HP-blue leader runs to where the same wall
+     sits on each of them (the ceiling plan above, Level 2, two sections,
+     two detail sheets); a cloud draws round it there, and the sheet turns
+     current. Then leaders run back home and the clouds fold to their spot. */
+  var DEPS = [19, 28, 36, 37, 43, 44];
+  function depSpot(kind) {   /* where the west wall sits on a sheet of this kind, in sheet units */
+    var x = 1012, y = 700, G = geo();
+    if (kind === 'l2' || kind === 'rcp' || kind === 'planM') return [PLAN_AT.x + PLAN.w - x, PLAN_AT.y + y];
+    if (kind === 'sect' && G) return [PLAN_AT.x + 164 + (975 - G.x0) * 2000 / (G.x1 - G.x0), PLAN_AT.y + 1390 - 1.5 * 330];
+    if (kind === 'det') return [PLAN_AT.x + 590, PLAN_AT.y + 400];
+    return [PLAN_AT.x + x, PLAN_AT.y + y];
+  }
+  Renderer.prototype.deps = function (deps, sx, sy, k) {
+    var g = this.g, home = sheetXY(OUR_SET, OURS[0], OURS[1]), h = depSpot('ours'), hx = sx(home[0] + h[0]), hy = sy(home[1] + h[1]);
+    g.save(); g.strokeStyle = C.hp; g.fillStyle = C.hp; g.lineCap = 'round';
+    deps.forEach(function (d, i) {
+      var idx = DEPS[i], kind = OUR_KINDS[idx], xy = sheetXY(OUR_SET, idx % OUR_SET.cols, Math.floor(idx / OUR_SET.cols)), sp = depSpot(kind);
+      var tx = sx(xy[0] + sp[0]), ty = sy(xy[1] + sp[1]);
+      if (d.lead > 0) {
+        g.lineWidth = 1.1; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + (tx - hx) * d.lead, hy + (ty - hy) * d.lead); g.stroke();
+        if (d.lead >= 1) { g.beginPath(); g.arc(tx, ty, 2, 0, 6.2832); g.fill(); }
+      }
+      if (d.cloud > 0 && d.fold < 1) {
+        var cw = 640 * k, ch = 520 * k, f = 1 - d.fold;
+        g.save(); g.translate(tx, ty); g.scale(f, f); g.lineWidth = 1.2;
+        cloud(g, -cw / 2, -ch / 2, cw, ch, Math.max(1.8, cw / 14), d.cloud);
+        g.restore();
+      }
+    });
+    if (deps.some(function (d) { return d.lead > 0; })) { g.beginPath(); g.arc(hx, hy, 2.4, 0, 6.2832); g.fill(); }
+    g.restore();
+  };
+  /* a sheet drawn whole into a canvas (frames 5 and 7: the print in hand).
+     The print: C3.1 in grey, its title strip carrying v.015 (its QR is the
+     frame's own, drawn on it). The live sheet: v.016 in HP blue, the west
+     wall picked up and set 600 mm east, in a cloud */
+  function drawSheet(cv, kind, live, opts) {
+    var g = cv.getContext('2d'), s = cv.width / SHEET.w;
+    g.setTransform(s, 0, 0, s, 0, 0);
+    g.fillStyle = live ? C.paperLive : C.paper; g.fillRect(0, 0, SHEET.w, SHEET.h);
+    lines(g, kind, live, s);
+    if (opts && opts.moved) {
+      g.save(); g.translate(PLAN_AT.x, PLAN_AT.y);
+      g.fillStyle = C.paperLive; g.fillRect(WALL.x0 - 16, WALL.y0, 32, WALL.y1 - WALL.y0);
+      g.fillStyle = C.deep; g.fillRect(WALL.x1 - 6, WALL.y0, 12, WALL.y1 - WALL.y0);
+      g.strokeStyle = C.hp; g.lineWidth = Math.max(3, 1.2 / s); g.lineCap = 'round';
+      cloud(g, WALL.x0 - 70, 470, WALL.x1 - WALL.x0 + 140, 360, 26, 1);
+      g.restore();
+    }
+    furniture(g, live, s, kind, opts && opts.rev);
+  }
   var LOOP = typeof Path2D !== 'undefined' ? new Path2D('M140 128C124 114 86 116 74 138C62 162 86 186 116 185C146 184 162 162 152 140C146 127 130 121 114 123') : null;
 
   /* where the site's sweep has reached (world x): every sheet left of it is
@@ -871,6 +934,7 @@ window.BWScene = (function () {
     OURS_XY: OURS_XY, L2_XY: L2_XY, onOurs: onOurs, onL2: onL2,
     ratio: ratio, kAt: kAt, isoScale: isoScale, group: group, bar: bar,
     framings: framings, between: between, LW: LW, load: load, whenReady: function (f) { if (ready) f(); else onReady.push(f); },
-    Renderer: Renderer, C: C, INTRO: INTRO
+    Renderer: Renderer, C: C, INTRO: INTRO, DEPS: DEPS, drawSheet: drawSheet, STRIP_X: STRIP_X,
+    drawQR: function (cv, color) { var g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); qr(g, 0, 0, cv.width, color); }
   };
 })();

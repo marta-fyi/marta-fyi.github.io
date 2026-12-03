@@ -58,7 +58,7 @@
     { id: 'knows', w: 1.3, act: 1, tell: 'An hour later, one scan of the old print shows it’s out of date and opens the new one.', hold: [.1, .9] },
     { id: 'pinned', w: 1.6, act: 1, tell: 'When the duct then clashes with the new wall, the crew pins a photo and a task right where it is, and pen notes on paper are scanned back onto the drawing.', hold: [.1, .92] },
     { id: 'fix', w: 1.6, act: 1, tell: 'The fix comes back as the next version of the same drawing, and Friday’s report is written from it, not from memory.', hold: [.08, .92] },
-    { id: 'siteUp', w: 1.4, act: 2, tell: 'Paper is still everywhere on site, but now every sheet is current and every change is on record.', hold: [.35, .92] },
+    { id: 'siteUp', w: 1.4, act: 2, tell: 'That wall sits on more than one sheet, so the ceiling plan, the floor above, two sections and the details update with it, then the rest, until every sheet on site is current.', hold: [.35, .92] },
     { id: 'market', w: 1.5, act: 2, tell: 'HP has printed and scanned for construction teams for more than 30 years. Now every print is a way in, and pilots with general contractors made it a new business.', hold: [.45, .97] },
   ];
   var BI = {}; BEATS.forEach(function (bt, i) { BI[bt.id] = i; });
@@ -199,9 +199,14 @@
       if (uf >= .32) st.marks.duct17 = true;
       st.marks.cmpOn = 1 - seg(uf, .55, .65);
     }
-    /* 10: one sweep, every sheet on site current */
+    /* 10: the moved wall's sheets, then one sweep: every sheet on site current */
     var uu = u(b, 'siteUp');
-    if (uu >= 0) st.sweep = uu >= 1 ? Infinity : -600 + (SC.SET.w + 1200) * GLIDE(seg(uu, .45, .9));
+    if (uu >= 0) st.sweep = uu >= 1 ? Infinity : -600 + (SC.SET.w + 1200) * GLIDE(seg(uu, .7, .92));
+    /* the multiplier: the moved wall reaches every sheet it's on, one after another, before the rest follow */
+    if (uu >= .38 && uu < 1) st.deps = SC.DEPS.map(function (idx, i) {
+      var a = .4 + i * .045, back = GLIDE(seg(uu, .86, .95));
+      return { lead: GLIDE(seg(uu, a, a + .07)) * (1 - back), cloud: GLIDE(seg(uu, a + .06, a + .12)), live: GLIDE(seg(uu, a + .1, a + .16)), fold: back };
+    });
     /* 11: blue spreads through the amber from the site out, past the edge of
        frame 1's view, until no amber is left; then the field holds, live */
     var um = u(b, 'market');
@@ -270,38 +275,68 @@
       } }
   ];
 
-  /* --- the print and the phone (frames 5 and 7) --------------------------- */
-  /* a 600 x 600 design-px frame over the wall; the print rises from below the
-     sheet and the phone comes in from its right edge, solid, and they leave
-     the same way */
-  var XG = { paper: [64, 96, 300, 400], phone: [330, 128, 186] };
-  var XOFF = { x: 400, y: 600 };                     /* set per layout: how far out they wait */
+  /* --- the print (frames 5 and 7) ------------------------------------------ */
+  /* A print of C3.1 in a 600 x 600 design-px frame over the wall, lying a
+     little askew like paper on site; it rises from below the sheet and leaves
+     the same way. 5: its QR prints itself. 7: no phone -- the print opens
+     itself: scan corners close on the QR and lock, a chip says it's out of
+     date, and the story's thin HP-blue divider sweeps from the QR across the
+     print, turning it into the live v.016 with the wall moved; the chip rolls
+     to say so. The sheets are drawn by the scene (SC.drawSheet). */
+  var XG = { print: [70, 140, 460, 325] };
+  var XOFF = { y: 600 };                             /* set per layout: how far below it waits */
+  function qrBox() {   /* the QR's square on the print: furniture()'s (STRIP_X + 40, 1160, 300) on a 3000 x 2120 sheet */
+    var P = XG.print, k = P[2] / SC.SHEET.w;
+    return [(SC.STRIP_X + 40) * k, 1160 * k, 300 * k];
+  }
   var P_EXP = {
     cls: 'pm--bw st-exp', stages: [], captions: [], stageW: { d: 600, m: 600 },
-    description: 'A print of T1 C3.1, Level 1, version 015, carries a QR code. On site John scans it: the phone says it is outdated, the latest is version 016, and opens it.',
+    description: 'A print of T1 C3.1, Level 1, version 015, carries a QR code. On site it is scanned: it is out of date, the latest is version 016, and the print turns into it, with the west wall moved 600 mm.',
     rail: function () { return ''; },
     markup: function () {
-      return { stage: PR.parts.print(XG, { label: 'T1 C3.1 – Level 1 · v.015' }) +
-        PR.parts.phone(XG, { printed: 'Printed v.015 · Latest v.016', open: 'Open v.016', ok: 'Now on v.016', okSub: 'West wall moved 600 mm' }) +
-        PR.parts.tap(), float: '' };
+      var P = XG.print, q = qrBox(), m = 7, W = P[2];
+      return { stage:
+        '<div class="st-print" data-a="paper" style="' + E.at(P[0], P[1], P[2], P[3]) + '">' +
+          '<div class="st-print__sheet">' +
+            '<canvas data-a="pc0"></canvas>' +
+            '<span class="st-print__qr" data-a="pqr" style="' + E.at(q[0], q[1], q[2], q[2]) + '"><canvas data-a="pqc"></canvas></span>' +
+            '<i class="st-print__brk" data-a="brk" style="' + E.at(q[0] - m, q[1] - m, q[2] + 2 * m, q[2] + 2 * m) + '"><b></b><b></b><b></b><b></b></i>' +
+            '<div class="st-print__win" data-a="pwin"><div class="st-print__in" data-a="pin"><canvas data-a="pc1"></canvas></div><i class="st-print__div"></i></div>' +
+          '</div>' +
+          '<span class="bw-glass st-print__chip" data-a="chip" style="top:' + E.U(P[3] + 14) + '">' +
+            '<span class="st-print__row" data-a="ca"><i class="st-print__dot"></i>Printed v.015 \u00b7 Latest v.016</span>' +
+            '<span class="st-print__row" data-a="cb"><i class="st-print__dot st-print__dot--live"></i>Now on v.016 \u00b7 West wall moved 600&nbsp;mm</span>' +
+          '</span>' +
+        '</div>', float: '' };
     },
-    choreography: function (q, rect) {
-      var T = [];
+    choreography: function (q) {
+      var T = [], W = XG.print[2] + 4;
       function tr(n, keys) { var el = q(n); if (el) T.push(new E.Track(el, keys)); }
-      /* 5: in, and its QR draws itself; 6: out (the office); 7: back, with the phone */
+      /* 5: in, and its QR prints itself; 6: out (the office); 7: back, and it opens */
       tr('paper', [[0, { o: 1, y: XOFF.y }], [.2, { y: XOFF.y }], [1.0, { y: 0 }, ENTER], [1.9, { y: 0 }], [2.4, { y: XOFF.y }, EXIT],
                    [2.7, { y: XOFF.y }], [3.5, { y: 0 }, ENTER], [7.4, { y: 0 }], [7.9, { y: XOFF.y }, EXIT]]);
       tr('pqr', [[0, { cp: 0 }], [1.1, { cp: 0 }], [1.7, { cp: 1 }, TRAVEL]]);
-      tr('phone', [[0, { o: 1, x: XOFF.x }], [3.3, { x: XOFF.x }], [4.0, { x: 0 }, ENTER], [7.3, { x: 0 }], [7.75, { x: XOFF.x }, EXIT]]);
-      tr('brk', [[0, { o: 0, s: 1.3 }], [4.4, { o: 0, s: 1.3 }], [4.45, { o: 1 }, LIN], [4.75, { s: 1 }, TRAVEL]]);
-      tr('qbad', [[0, { o: 0, y: 24 }], [4.9, { o: 0, y: 24 }], [4.9 + D_IN, { o: 1, y: 0 }], [6.25, { o: 1 }], [6.45, { o: 0 }]]);
-      tr('qbtn', [[0, { s: 1 }], [6.0, { s: 1 }], [6.08, { s: .94 }, TRAVEL], [6.18, { s: 1 }, TRAVEL]]);
-      tr('qok', [[0, { o: 0, s: .96 }], [6.25, { o: 0, s: .96 }], [6.25 + D_IN, { o: 1, s: 1 }]]);
-      var r = rect(q('qbtn')), c = [r.x + r.w / 2, r.y + r.h / 2];
-      tr('tap', [[0, { o: 0, s: .6, x: c[0], y: c[1] }], [5.99, { o: 0, s: .6 }], [6.08, { o: .6, s: 1 }, LIN], [6.42, { o: 0, s: 1.5, x: c[0], y: c[1] }, TRAVEL]]);
+      tr('brk', [[0, { o: 0, s: 1.35 }], [3.9, { o: 0, s: 1.35 }], [3.95, { o: 1 }, LIN], [4.3, { s: 1 }, TRAVEL]]);   /* the scan locks on; the sweep covers it */
+      tr('chip', [[0, { o: 0, y: 10 }], [4.4, { o: 0, y: 10 }], [4.4 + D_IN, { o: 1, y: 0 }]]);
+      tr('pwin', [[0, { x: W }], [4.95, { x: W }], [6.25, { x: 0 }, TRAVEL]]);
+      tr('pin', [[0, { x: -W }], [4.95, { x: -W }], [6.25, { x: 0 }, TRAVEL]]);
+      tr('ca', [[0, { y: 0 }], [6.3, { y: 0 }], [6.6, { y: -32 }, TRAVEL]]);
+      tr('cb', [[0, { y: 32 }], [6.3, { y: 32 }], [6.6, { y: 0 }, TRAVEL]]);
       return { tracks: T, switches: [0] };
     }
   };
+  /* the print's sheets, drawn once the frame is built (and again once the face is in) */
+  function printArt() {
+    if (!xf) return;
+    var P = XG.print, u = G.xf.u, d = Math.min(2, window.devicePixelRatio || 1), el = xf.el;
+    var w = Math.round(P[2] * u * d), h = Math.round(P[3] * u * d), q = qrBox();
+    [['pc0', false, { rev: 'v.015' }], ['pc1', true, { rev: 'v.016', moved: true }]].forEach(function (c) {
+      var cv = el.querySelector('[data-a="' + c[0] + '"]'); if (!cv) return;
+      cv.width = w; cv.height = h; SC.drawSheet(cv, 'ours', c[1], c[2]);
+    });
+    var qc = el.querySelector('[data-a="pqc"]');
+    if (qc) { qc.width = qc.height = Math.round(q[2] * u * d); SC.drawQR(qc, '#16141D'); }
+  }
   function expT(b) {
     var us = u(b, 'stays'), ur = u(b, 'record'), uk = u(b, 'knows');
     if (us < 0 || uk > 1) return null;
@@ -594,10 +629,10 @@
     var X = G.xf;
     els.xf.innerHTML = ''; els.af.innerHTML = '';
     place(els.xf, [X.l, X.t, 600 * X.u, 600 * X.u]);
-    XOFF.y = (G.V[3] - X.t) / X.u - XG.paper[1] + 40;
-    XOFF.x = (G.V[2] - X.l) / X.u - XG.phone[0] + 40;
+    XOFF.y = (G.V[3] - X.t) / X.u - XG.print[1] + 40;
     xf = E.create(P_EXP, false);
     els.xf.appendChild(xf.el); xf.init();
+    printArt(); if (document.fonts) document.fonts.ready.then(printArt);
     AG = actGeo();
     [els.af, els.mf].forEach(function (h) { h.innerHTML = ''; place(h, [0, 0, G.V[2], G.V[3]]); h.style.setProperty('--ah', AG.H.toFixed(2)); });
     mf = E.create(P_MON, false);
