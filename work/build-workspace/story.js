@@ -18,7 +18,7 @@
  *
  * The scaffold is miro.design's (portfolio-manifesto-v3.tsx in the
  * miro26-fall clone), ported to plain JS: beats with weights, one tall run
- * with a sticky stage, a words column that rolls between slots, and a coda
+ * with a sticky stage, the words said beside it by a narrator, and a coda
  * that speeds the stage up to page speed before it lets go into the closing
  * text. The world is drawn by story-scene.js; the print and phone, and the
  * act's cards, are frames on the shared promo engine (page.js's builders,
@@ -85,22 +85,41 @@
   /* distance travelled accelerating from rest to page speed over len, then cruising */
   function rampDist(x, len) { return x <= 0 ? 0 : x < len ? x * x / (2 * len) : len / 2 + (x - len); }
 
-  /* the words column: one slot per beat, plus the sign-off */
+  /* --- the narrator ------------------------------------------------------ */
+  /* The words are spoken, not scrolled. Each beat's message starts when the
+     scroll reaches it (halfway from the last beat's hold to its own), then
+     arrives on its own clock: a word or two at a time, about reading pace,
+     longer after a comma or a full stop, each word rising into place from
+     under its line (moved, never faded). Only the latest message moves as it
+     arrives; the one before steps up, smaller and grey. Scrolled back to, a
+     message is already said: it never streams backwards or twice. One slot
+     per beat, plus the sign-off. */
   var HOLDS = BEATS.map(function (bt, i) { return [i + bt.hold[0], i + bt.hold[1]]; }).concat([[NB + .5, NB + .5]]);
-  function colAt(b) {
-    var D = .12, n = HOLDS.length;
-    if (b <= HOLDS[0][0]) return (b - HOLDS[0][0]) * D;
-    for (var k = 0; k < n; k++) {
-      var h0 = HOLDS[k][0], h1 = HOLDS[k][1];
-      if (b <= h1) return h1 > h0 ? k - D / 2 + D * (b - h0) / (h1 - h0) : k;
-      if (k === n - 1) return k + (b - h1) * D;
-      var nx = HOLDS[k + 1][0];
-      if (b < nx) {
-        var a0 = h1 > h0 ? k + D / 2 : k, a1 = HOLDS[k + 1][1] > nx ? k + 1 - D / 2 : k + 1, q = (b - h1) / (nx - h1);
-        return a0 + (a1 - a0) * (D * q + (1 - D) * q * q * (3 - 2 * q));
-      }
-    }
-    return n - 1;
+  var TRIG = HOLDS.map(function (h, k) { return k ? (HOLDS[k - 1][1] + h[0]) / 2 : -Infinity; });
+  var HYS = .03;                 /* beats: how far back past a trigger before the message before returns */
+  var FIRST = 300, LEAD = 380;   /* ms before the first word: on load; after the step up (360 ms) */
+  var PAST = .8, GAP = 40;       /* the message before: its scale, and the space above the current one */
+  var SAY = [];                  /* per message, ms from its first word: its grey line said, all of it said */
+  function rng(seed) {           /* seeded, so every load (and screenshot) speaks with the same rhythm */
+    return function () {
+      seed = (seed + 0x6D2B79F5) | 0;
+      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  /* a line as words, each with its moment: about base ms apart, give or take a
+     fifth, 100 more after a comma, 250 after a full stop */
+  function spoken(text, base, t, rnd) {
+    var last = t;
+    var html = text.split(' ').map(function (w) {
+      last = t;
+      t += base * (.8 + .4 * rnd());
+      if (/,$/.test(w)) t += 100;
+      if (/[.?!:]$/.test(w)) t += 250;
+      return '<span class="st-w"><span style="--d:' + Math.round(last) + 'ms">' + w + '</span></span>';
+    }).join(' ');
+    return { html: html, t: t, last: last };
   }
   function at(b) { var i = Math.min(Math.floor(b), NB - 1); return { id: BEATS[i].id, u: b >= NB ? 1 : b - i }; }
   function u(b, id) { return b - BI[id]; }   /* where b is within beat id (may be < 0 or > 1) */
@@ -499,10 +518,17 @@
   function px(n) { return Math.round(n) + 'px'; }
   function place(el, r) { el.style.left = px(r[0]); el.style.top = px(r[1]); el.style.width = px(r[2]); el.style.height = px(r[3]); }
 
-  function sayHTML(bt) {
-    return (bt.kick ? '<p class="st-kick">' + bt.kick + '</p>' : '') +
-      '<p class="st-say">' + bt.say[0] + '</p>' + (bt.say[1] ? '<p class="st-sub">' + bt.say[1] + '</p>' : '') +
-      (bt.small ? '<p class="st-small">' + bt.small + '</p>' : '');
+  /* a beat's message: the kick arrives with the first word, the headline at a
+     statement's pace (45 ms a word), the grey and small lines quicker (30) */
+  function sayHTML(bt, k) {
+    var rnd = rng(k + 7), h = '', a, sub;
+    if (bt.kick) h += '<p class="st-kick"><span class="st-w"><span style="--d:0ms">' + bt.kick + '</span></span></p>';
+    a = spoken(bt.say[0], 45, 0, rnd); h += '<p class="st-say">' + a.html + '</p>'; sub = a.last;
+    if (bt.say[1]) { a = spoken(bt.say[1], 30, a.t + 150, rnd); h += '<p class="st-sub">' + a.html + '</p>'; sub = a.last; }
+    var end = sub;
+    if (bt.small) { a = spoken(bt.small, 30, a.t + 150, rnd); h += '<p class="st-small">' + a.html + '</p>'; end = a.last; }
+    SAY[k] = { sub: sub + 220, end: end + 220 };
+    return h;
   }
 
   function build() {
@@ -510,7 +536,7 @@
       '<div class="st-stage">' +
         '<div class="st-frame"></div><div class="st-zones"></div>' +
         '<div class="st-words"><div class="st-win"><div class="st-col">' +
-          BEATS.map(function (bt) { return '<div class="st-slot">' + sayHTML(bt) + '</div>'; }).join('') +
+          BEATS.map(function (bt, k) { return '<div class="st-slot">' + sayHTML(bt, k) + '</div>'; }).join('') +
           '<div class="st-slot"></div>' +
         '</div></div></div>' +
         '<div class="st-v"><canvas class="st-cv"></canvas><div class="st-ov"></div>' +
@@ -540,10 +566,10 @@
     R = new SC.Renderer(els.cv);
     built = true;
     layout();
-    SC.whenReady(function () { lastB = -1; frame(); pulse(); });
+    SC.whenReady(function () { drawn = true; lastB = -1; frame(); pulse(); });
   }
 
-  function destroy() { run.innerHTML = ''; run.style.height = ''; close.style.marginTop = ''; built = false; els = null; R = null; xf = af = mf = null; }
+  function destroy() { run.innerHTML = ''; run.style.height = ''; close.style.marginTop = ''; built = false; els = null; R = null; xf = af = mf = null; cur = -1; said = []; drawn = false; }
 
   /* the two engine frames are rebuilt with the layout: their size is the layout's */
   function frames() {
@@ -563,7 +589,67 @@
     els.ovs.forEach(function (e) { if (e.classList.contains('pm--bw')) e.style.setProperty('--u', AG.du + 'px'); });
   }
 
-  var slotH = 0, runTop = 0, runH = 0;
+  /* the narrator's state: the message being said, which have been, each one's height */
+  var cur = -1, said = [], HT = [], snapNext = false, unsnap = 0, drawn = false;   /* drawn: it speaks once the drawing is there */
+  function speaking(s, j, now) { return s.classList.contains('is-on') && +s.getAttribute('data-t0') + SAY[j].end > now; }
+  /* the current message centred in the frame where the slot used to rest; the
+     one before it above, smaller; older ones up past the window's top edge
+     (they leave through its soft edge as the stack steps up); the ones to
+     come waiting below */
+  function stack() {
+    var c = Math.max(cur, 0), Y = [];
+    Y[c] = Math.round((G.frame[3] - HT[c]) / 2);
+    for (var j = c - 1; j >= 0; j--) {
+      Y[j] = Y[j + 1] - GAP - HT[j] * PAST;
+      if (j < c - 1) Y[j] = Math.min(Y[j], -GAP - HT[j] * PAST);
+    }
+    for (j = c + 1; j < HT.length; j++) Y[j] = Y[j - 1] + HT[j - 1] + GAP;
+    els.slots.forEach(function (s, j) { s.style.transform = 'translate3d(0,' + Y[j].toFixed(1) + 'px,0)' + (j < c ? ' scale(' + PAST + ')' : ''); });
+  }
+  /* is-snap (all the words) and is-now (one message): no transitions until two
+     frames from now, so a jump (goTo, a resize) or a message passed over lands
+     at once, and later changes move again */
+  function soon() {
+    if (unsnap) cancelAnimationFrame(unsnap);
+    unsnap = requestAnimationFrame(function () {
+      unsnap = requestAnimationFrame(function () {
+        unsnap = 0; if (!els) return;
+        els.words.classList.remove('is-snap', 'is-still');
+        els.slots.forEach(function (s) { s.classList.remove('is-now'); });
+      });
+    });
+  }
+  function snap() { els.words.classList.add('is-snap'); soon(); }
+  function speak(k, jump) {
+    var prev = cur, now = performance.now(), lead = prev < 0 ? FIRST : LEAD;
+    cur = k;
+    if (jump) snap();
+    els.slots.forEach(function (s, j) {
+      var on = j <= k, was = s.classList.contains('is-on');
+      /* passed over, or still arriving when the next one starts: said at once */
+      if (j < k && (!was || speaking(s, j, now))) { s.classList.add('is-now'); soon(); }
+      if (j === k && !was) {
+        s.classList.toggle('is-again', !!said[k]);   /* said before: back in one move, not word by word */
+        s.style.setProperty('--lead', lead + 'ms');
+        s.setAttribute('data-t0', String(now + lead));
+      }
+      s.classList.toggle('is-past', j < k);
+      s.classList.toggle('is-on', on);
+      if (on) said[j] = true;
+    });
+    stack();
+  }
+  function narrate(b) {
+    if (!drawn) return;
+    var t = 0, jump = snapNext;
+    snapNext = false;
+    for (var k = 1; k < TRIG.length; k++) if (b >= TRIG[k]) t = k;
+    if (cur > 0 && t === cur - 1 && b >= TRIG[cur] - HYS) t = cur;
+    if (t !== cur) speak(t, jump);
+    else if (jump) snap();
+  }
+
+  var runTop = 0, runH = 0;
   function layout() {
     G = geometry();
     var st = els.stage;
@@ -573,15 +659,13 @@
     place(els.frame, G.frame);
     place(els.v, G.V);
     zones();
-    /* words: the window is as tall as the tallest statement */
+    /* words: the window is the frame's height; every message is laid out in
+       full from the start (its words waiting under their lines), so its
+       height is known before it's said and nothing reflows as it arrives */
     place(els.words, [G.wx, G.frame[1], G.wordsW, G.frame[3]]);
-    els.slots.forEach(function (s) { s.style.position = 'static'; s.style.height = ''; });
-    slotH = 0;
-    els.slots.forEach(function (s) { slotH = Math.max(slotH, s.offsetHeight); });
-    slotH = Math.ceil(slotH + 56);
-    els.slots.forEach(function (s, k) { s.style.position = ''; s.style.top = px(k * slotH); s.style.height = px(slotH); });
-    els.win.style.height = px(slotH);
-    els.win.style.top = px((G.frame[3] - slotH) / 2);
+    HT = els.slots.map(function (s) { return s.offsetHeight; });
+    els.words.classList.add('is-still'); soon();   /* a resize: the stack lands where it now belongs; words keep arriving */
+    stack();
     var dpr = Math.min(2, window.devicePixelRatio || 1);
     R.size(G.V[2], G.V[3], dpr);
     frames();
@@ -677,7 +761,7 @@
     els.tb.classList.toggle('st-tb--x', !!xr);
     if (xr) { if (els.xk.textContent !== xr[0]) els.xk.textContent = xr[0]; roll(els.xv, xr[1], 1); }
     /* words */
-    els.col.style.transform = 'translate3d(0,' + (-colAt(b) * slotH).toFixed(1) + 'px,0)';
+    narrate(b);
     /* the coda: the stage speeds up to page speed, then the page takes over */
     var codaY = b > CODA_AT ? -rampDist(b - CODA_AT, CODA_RAMP) * CODA_W * SCREENS_PER_WEIGHT * G.SH : 0;
     els.stage.style.transform = codaY ? 'translate3d(0,' + codaY.toFixed(1) + 'px,0)' : '';
@@ -694,7 +778,7 @@
     render(B);
   }
   function onScroll() { if (!raf) raf = requestAnimationFrame(frame); }
-  function go(b) { window.scrollTo(0, runTop + pAt(b) * (runH - G.SH)); lastB = -1; frame(); }
+  function go(b) { snapNext = true; window.scrollTo(0, runTop + pAt(b) * (runH - G.SH)); lastB = -1; frame(); }   /* a jump: the words land at once */
   /* once, on load: the amber marks pulse as the hero's grey line lands */
   function pulse() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -706,7 +790,8 @@
       if (B < .3) { lastB = -1; frame(); }
       if (q < 1) requestAnimationFrame(step);
     }
-    setTimeout(function () { requestAnimationFrame(step); }, 350);
+    var s0 = els && els.slots[0], at = s0 && s0.hasAttribute('data-t0') ? +s0.getAttribute('data-t0') + SAY[0].sub : performance.now() + 350;
+    setTimeout(function () { requestAnimationFrame(step); }, Math.max(0, at - performance.now()));
   }
 
   /* --- mode, resize, the mascot ----------------------------------------- */
