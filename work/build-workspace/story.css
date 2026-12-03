@@ -49,6 +49,17 @@ html.st-plain-on .st-run { display: none; }
 .st-bar i { display: block; height: 6px; border: 1px solid var(--st-ink); border-top: 0;
             background: linear-gradient(90deg, var(--st-ink) 0 50%, transparent 50% 100%) bottom / 100% 2px no-repeat; }
 
+/* chips riding the world: glass, as in the promo */
+.st-o { position: absolute; left: 0; top: 0; white-space: nowrap; transform-origin: 0 0; }
+.st-chip { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px 0 10px; border-radius: 15px; font-size: 13px;
+           background: rgba(255, 255, 255, .92); box-shadow: 0 8px 20px -8px rgba(2, 74, 216, .28), 0 0 0 1px rgba(22, 20, 29, .05); }
+.st-chip i { width: 8px; height: 8px; border-radius: 50%; background: #8E8E93; }
+.st-chip span { color: var(--st-grey); font-variant-numeric: tabular-nums; }
+.st-chip--live i { background: var(--st-hp); }
+.st-chip--live span { color: var(--st-hp); }
+.st-dim { height: 26px; line-height: 26px; padding: 0 10px; border-radius: 13px; background: var(--st-hp); color: #fff;
+          font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; box-shadow: 0 8px 20px -8px rgba(2, 74, 216, .45); }
+
 /* the words: one column of statements rolling through a window one slot
    tall (moved, never faded: the soft edge is the window's) */
 .st-words { position: absolute; }

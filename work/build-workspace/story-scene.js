@@ -116,8 +116,8 @@ window.BWScene = (function () {
     var F = {};
     F.set = fit(0, 0, SET.w, SET.h, Vw, Vh, .05);
     F.sheet = fit(OURS_XY[0], OURS_XY[1], SHEET.w, SHEET.h, Vw, Vh, .06);
-    var w = onOurs(1012.5, 650);
-    F.wall = { cx: w[0], cy: w[1], k: Math.max(kAt(10), Math.min(Vw, Vh) / 300) };
+    var w = onOurs(940, 515);
+    F.wall = fit(w[0], w[1], 150, 290, Vw, Vh, .03);
     return F;
   }
   /* between two framings: zoom about the one point that stays put on screen,
@@ -356,7 +356,7 @@ window.BWScene = (function () {
   /* the revision delta in the title strip: a triangle, the drawing set's
      own sign that a sheet has moved on */
   function revMark(g, x, y, k) {
-    var s = Math.max(4, 150 * k), cx = x + (STRIP_X + 200) * k, cy = y + 230 * k;
+    var s = Math.max(4, Math.min(14, 90 * k)), cx = x + (STRIP_X + 200) * k, cy = y + 200 * k;
     g.fillStyle = C.rev;
     g.beginPath(); g.moveTo(cx, cy - s * .58); g.lineTo(cx + s * .55, cy + s * .42); g.lineTo(cx - s * .55, cy + s * .42); g.closePath(); g.fill();
   }
@@ -397,7 +397,9 @@ window.BWScene = (function () {
         if (mode === 'live') marks(g, st, s);
       }
     }
-    furniture(g, mode !== 'print', s);
+    if (isOurs && st.callout > 0) detail(g, st, s, mode, divX);
+    furniture(g, mode === 'live', s);   /* a print's title block stays paper until the print is live */
+    if (isOurs && st.dim > 0) dimension(g, st.dim, s);
     if (isOurs && mode === 'split') {   /* the divider: print on its left, the source on its right */
       g.fillStyle = C.hp; g.fillRect(divX - 1.2 / s, PLAN_AT.y - 40, 2.4 / s, PLAN.h + 80);
     }
@@ -422,6 +424,62 @@ window.BWScene = (function () {
     g.beginPath(); g.moveTo(DUCT.x0, DUCT.y); g.lineTo(DUCT.x1, DUCT.y); g.stroke();
     g.setLineDash([]);
     g.restore();
+  }
+
+  /* Detail 1: inside the callout the plan is redrawn as vectors (the traced
+     walls and lines, story-trace.js) over a halftone of the bitmap, so at
+     1:10 the subject is crisp and the rest reads as the context. Print on
+     the divider's left, the source on its right, as on the sheet. */
+  function detail(g, st, s, mode, divX) {
+    var T = window.BWTrace; if (!T) return;
+    var cx = PLAN_AT.x + T.c[0], cy = PLAN_AT.y + T.c[1], r = st.callout * T.c[2];
+    var halves = mode === 'split' ? [[false, 0, divX], [true, divX, SHEET.w]] : [[mode === 'live', 0, SHEET.w]];
+    halves.forEach(function (h) {
+      var live = h[0];
+      g.save();
+      g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); g.clip();
+      g.beginPath(); g.rect(h[1], 0, h[2] - h[1], SHEET.h); g.clip();
+      g.fillStyle = live ? C.paperLive : C.paper; g.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+      var src = live ? IMG_LIVE : IMG_PRINT;
+      if (src) { g.globalAlpha = .15; g.drawImage(src, PLAN_AT.x, PLAN_AT.y, PLAN.w, PLAN.h); g.globalAlpha = 1; }
+      g.translate(PLAN_AT.x, PLAN_AT.y);
+      var lw = 1 / s;
+      g.fillStyle = live ? '#94B0EE' : '#8C8C91'; g.strokeStyle = live ? '#3E6FDF' : '#2A2A2F'; g.lineWidth = 1.2 * lw;
+      T.walls.forEach(function (w) {
+        if (live && w[0] < WALL.x0 && w[0] + w[2] > WALL.x0 && w[3] > 300) return;   /* the old west wall: gone from the source */
+        g.fillRect(w[0], w[1], w[2], w[3]); g.strokeRect(w[0], w[1], w[2], w[3]);
+      });
+      g.beginPath();
+      T.lines.forEach(function (l) { g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); });
+      g.lineWidth = lw; g.stroke();
+      if (live) {
+        /* where the wall was, as a dashed ghost; where it is now, a wall */
+        g.setLineDash([6 * lw, 5 * lw]); g.strokeStyle = C.hpLine; g.lineWidth = 1.2 * lw;
+        g.strokeRect(WALL.x0 - 10.5, WALL.y0, 21, WALL.y1 - WALL.y0);
+        g.setLineDash([]);
+        g.fillStyle = C.deep; g.fillRect(WALL.x1 - 10.5, WALL.y0, 21, WALL.y1 - WALL.y0);
+        /* the duct, drawn to its width: 300 mm */
+        g.strokeStyle = C.rev; g.lineWidth = 1.5 * lw; g.setLineDash([9 * lw, 6 * lw]);
+        g.beginPath(); g.moveTo(DUCT.x0, DUCT.y - 17.5); g.lineTo(DUCT.x1, DUCT.y - 17.5); g.moveTo(DUCT.x0, DUCT.y + 17.5); g.lineTo(DUCT.x1, DUCT.y + 17.5); g.stroke();
+        g.setLineDash([]);
+      }
+      g.restore();
+    });
+    g.strokeStyle = C.hp; g.lineWidth = 1.5 / s;
+    g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); g.stroke();
+  }
+  /* the 600 mm between the print's wall and the source's: an architect's
+     dimension, ticks at 45 degrees, drawn on from the print's side */
+  function dimension(g, p, s) {
+    var y = PLAN_AT.y + DIM_Y, a = PLAN_AT.x + WALL.x0, b = PLAN_AT.x + WALL.x1, lw = 1.25 / s, t = 7 / s;
+    g.save(); g.strokeStyle = C.hp; g.lineWidth = lw; g.lineCap = 'butt';
+    g.beginPath();
+    g.moveTo(a, y - 3 * t); g.lineTo(a, y + 3 * t);
+    var e = a + (b - a) * Math.min(1, p / .85);
+    g.moveTo(a - 2 * t, y); g.lineTo(e + (p >= .85 ? 2 * t : 0), y);
+    g.moveTo(a - t, y + t); g.lineTo(a + t, y - t);
+    if (p >= .85) { g.moveTo(b, y - 3 * t); g.lineTo(b, y + 3 * t); g.moveTo(b - t, y + t); g.lineTo(b + t, y - t); }
+    g.stroke(); g.restore();
   }
 
   return {

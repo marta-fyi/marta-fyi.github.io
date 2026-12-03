@@ -39,8 +39,13 @@
      hold: where in its beat the statement rests (the column drifts through
      it slowly, then glides on). */
   var BEATS = [
-    { id: 'field', w: 1.2, kick: 'HP Build Workspace', say: ['Every building is built from drawings.', 'And every drawing changes.'], hold: [0, .6] }
+    { id: 'field', w: 1.2, kick: 'HP Build Workspace', say: ['Every building is built from drawings.', 'And every drawing changes.'], hold: [0, .6] },
+    { id: 'site', w: 1.6, say: ['So we went to the sites.', 'Paper was everywhere, trusted more than any tablet.'], hold: [.5, .9] },
+    { id: 'sheet', w: 1.5, say: ['Paper wasn\u2019t the problem.', 'Not knowing which paper is current was.'], hold: [.5, .92] },
+    { id: 'wall', w: 1.5, say: ['One version behind is 600 mm off.'], hold: [.55, .95] },
+    { id: 'turn', w: .9, say: ['Understand it to the millimetre.', 'Then build it back up.'], hold: [.1, .85] }
   ];
+  var BI = {}; BEATS.forEach(function (bt, i) { BI[bt.id] = i; });
   var NB = BEATS.length;
   var SIGN_W = .15, CODA_W = .45, CODA_RAMP = .7, SCREENS_PER_BEAT = 1.1;
   var WEIGHTS = BEATS.map(function (bt) { return bt.w; }).concat([SIGN_W, CODA_W]);
@@ -85,12 +90,38 @@
   /* --- the camera and the world's state, per beat ------------------------ */
   var FIELD_R = LOCAL && +Q.get('r') ? +Q.get('r') : 10000;
   function camAt(b, F) {
-    /* every site: the hero creeps in, a little */
-    return SC.between(F.field0, F.field, clamp(b));
+    var i = Math.floor(b), u = b - i, id = BEATS[Math.min(i, NB - 1)].id;
+    if (i >= NB) id = BEATS[NB - 1].id, u = 1;
+    switch (id) {
+      case 'field': return SC.between(F.field0, F.field, u);             /* the hero creeps in, a little */
+      case 'site': return SC.between(F.field, F.set, GLIDE(seg(u, 0, .55)));
+      case 'sheet': return SC.between(F.set, F.sheet, GLIDE(seg(u, 0, .45)));
+      case 'wall': return SC.between(F.sheet, F.wall, GLIDE(seg(u, .12, .62)));
+      case 'turn': var w = F.wall; return { cx: w.cx, cy: w.cy, k: w.k * (1 + .05 * u) };
+    }
+    return F.field;
   }
+  var DIV = SC.WALL.x0 / 2 + SC.WALL.x1 / 2;        /* the divider rests between the print's wall and the source's */
   function stateAt(b) {
-    return { rev: seg(b, .12, .9), pilot: 0, wave: -1, ours: 'print', marker: false };
+    var st = { rev: seg(b, .12, .9), pilot: 0, wave: -1, ours: 'print', div: 1, callout: 0, dim: 0, marker: true };
+    var sh = BI.sheet;
+    if (b >= sh + .5) { st.ours = 'split'; st.div = 1 - (1 - DIV / SC.PLAN.w) * GLIDE(seg(b, sh + .5, sh + .85)); }
+    st.callout = E.TRAVEL(seg(b, BI.wall, BI.wall + .16));
+    st.dim = seg(b, BI.wall + .64, BI.wall + .84);
+    return st;
   }
+
+  /* --- overlays: HTML riding the world (chips, the dimension's figure) --- */
+  /* at: a world point; dx/dy: CSS px from it; vis(b): 0..1 (it blooms, then
+     rests). Every overlay keeps its size while the world zooms. */
+  var OVS = [
+    { cls: 'st-chip st-chip--print', html: '<i></i>Print<span>v.015</span>', at: function () { return SC.onOurs(DIV, 40); },
+      ax: 'left', vis: function (b) { return seg(b, BI.sheet + .78, BI.sheet + .9) * (1 - seg(b, BI.wall + .08, BI.wall + .14)); } },
+    { cls: 'st-chip st-chip--live', html: '<i></i>Latest<span>v.016</span>', at: function () { return SC.onOurs(DIV, 40); },
+      ax: 'right', vis: function (b) { return seg(b, BI.sheet + .82, BI.sheet + .94) * (1 - seg(b, BI.wall + .08, BI.wall + .14)); } },
+    { cls: 'st-dim', html: '600 mm', at: function () { return SC.onOurs(DIV, SC.DIM_Y); }, ax: 'above',
+      vis: function (b) { return seg(b, BI.wall + .8, BI.wall + .9); } }
+  ];
 
   /* --- the stage -------------------------------------------------------- */
   var G = null, R = null, els = null, raf = 0, lastB = -1, lastKey = '', built = false;
@@ -148,6 +179,9 @@
       title: st.querySelector('[data-roll="title"]'), scale: st.querySelector('[data-roll="scale"]'),
       barI: st.querySelector('.st-bar i'), barB: st.querySelector('.st-bar b')
     };
+    els.ovs = OVS.map(function (o) {
+      var e = document.createElement('div'); e.className = 'st-o ' + o.cls; e.innerHTML = o.html; els.ov.appendChild(e); return e;
+    });
     R = new SC.Renderer(els.cv);
     built = true;
     layout();
@@ -236,6 +270,16 @@
   function render(b) {
     var F = G.F, cam = camAt(b, F), st = stateAt(b);
     R.draw(cam, st);
+    var Vw = G.V[2], Vh = G.V[3];
+    OVS.forEach(function (o, n) {
+      var e = els.ovs[n], v = o.vis(b);
+      if (v <= 0) { if (e.style.visibility !== 'hidden') e.style.visibility = 'hidden'; return; }
+      var w = o.at(), x = (w[0] - cam.cx) * cam.k + Vw / 2, y = (w[1] - cam.cy) * cam.k + Vh / 2;
+      var tx = o.ax === 'left' ? 'translate(-100%,-50%) translateX(-12px)' : o.ax === 'right' ? 'translate(0,-50%) translateX(12px)' : 'translate(-50%,-100%) translateY(-12px)';
+      e.style.visibility = '';
+      e.style.opacity = v >= .999 ? '' : v.toFixed(3);
+      e.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) ' + tx + ' scale(' + (.94 + .06 * v).toFixed(3) + ')';
+    });
     /* words */
     els.col.style.transform = 'translate3d(0,' + (-colAt(b) * slotH).toFixed(1) + 'px,0)';
     /* title block: the drawing at this scale, and the scale itself */
