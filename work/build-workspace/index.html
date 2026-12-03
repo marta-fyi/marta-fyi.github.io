@@ -21,72 +21,72 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&display=swap" rel="stylesheet">
+<!-- the story or the plain read, decided before first paint (story.js keeps it up to date) -->
+<script>(function () { var d = document.documentElement, m = window.matchMedia;
+  var plain = /[?&]stage=plain/.test(location.search) || !window.CanvasRenderingContext2D ||
+    m('(prefers-reduced-motion: reduce)').matches || m('(max-width: 767px), (orientation: portrait) and (max-width: 1023px)').matches;
+  d.classList.add(plain ? 'st-plain-on' : 'st-on'); })();</script>
 <link rel="stylesheet" href="/style.css?v=276c92d9">
 <link rel="stylesheet" href="/work/_shared/promo.css?v=28f14634">
 <script src="/work/_shared/promo.js?v=6e3dfa96" defer></script>
-<link rel="stylesheet" href="/work/build-workspace/page.css?v=c7a1c3d2">
+<link rel="stylesheet" href="/work/build-workspace/page.css?v=2ac9cf9e">
 <script src="/work/build-workspace/page.js?v=1ebc0162" defer></script>
+<link rel="stylesheet" href="/work/build-workspace/story.css?v=e2a03a23">
+<script src="/work/build-workspace/story-scene.js?v=53133859" defer></script>
+<script src="/work/build-workspace/story.js?v=5c6dce92" defer></script>
 </head>
 <body>
   <a class="home" href="/" aria-label="Home">
     <img class="spinner" src="/assets/spinner.png" alt="">
   </a>
 
-  <main class="study">
-    <h1>HP Build Workspace</h1>
-    <p class="live"><a href="https://build.hp.com/landing" target="_blank" rel="noopener noreferrer">View live</a></p>
-    <div class="body">
-      <div class="pmr">
-      <div class="pmr__lead">
-      <h2>Overview</h2>
-      <p>HP Build Workspace connects digital drawings and printed plans around one
-      reliable source. I helped shape the product around the drawing as a shared
-      workspace, keeping versions, markups, photos, tasks, and decisions together as
-      work moved between the office and job site.</p>
+  <main class="st">
+    <a class="st-skip" href="#details">Skip to the details</a>
+    <!-- the scroll story: one camera, from every site down to one wall and back up (story.js) -->
+    <div class="st-run" aria-hidden="true"></div>
 
-      <dl class="details">
-        <dt>Role</dt>
-        <dd>Design Lab Lead</dd>
-        <dt>Focus</dt>
-        <dd>Product strategy and office-to-site collaboration</dd>
-        <dt>Timeline</dt>
-        <dd>2024</dd>
-        <dt>Team</dt>
-        <dd>Design Lab team and HP Build Workspace team</dd>
-        <dt>Status</dt>
-        <dd>Live</dd>
-      </dl>
-      </div>
+    <!-- the same story as a plain read: for reduced motion, phones for now, and screen readers -->
+    <div class="st-plain">
+      <h1>HP Build Workspace</h1>
+      <ol class="st-plain__list">
+        <li><p>Every building is built from drawings. And every drawing changes.</p></li>
+      </ol>
+    </div>
 
-      <aside class="pmr__vis" aria-label="One wall, Monday to Friday, on drawing T1 C3.1 – Level 1"></aside>
-      <div class="pmr__prose">
-      <p>The project started as an exploration of new markets for HP, investigating
-      how its expertise in printing, scanning, and document management could address
-      challenges beyond traditional print production. Construction emerged as an
-      opportunity: teams relied on fragmented tools and paper-based workflows to manage
-      drawings, revisions, and on-site communication. The challenge was to identify a
-      meaningful role for HP in this ecosystem.</p>
+    <div class="study st-close" id="details">
+      <div class="body">
+        <dl class="details">
+          <dt>Role</dt>
+          <dd>Design Lab Lead</dd>
+          <dt>Focus</dt>
+          <dd>Product strategy and office-to-site collaboration</dd>
+          <dt>Timeline</dt>
+          <dd>2024</dd>
+          <dt>Team</dt>
+          <dd>Design Lab team and HP Build Workspace team</dd>
+          <dt>Status</dt>
+          <dd>Live</dd>
+        </dl>
 
-      <p>As Design Lab Lead, I helped translate that market opportunity into a product
-      vision: make the drawing the shared workspace. We designed around four core
-      workflows: storing and sharing plans, collaborating directly on drawings,
-      reviewing revisions, and reporting progress from the field. Annotations, photos,
-      comments, and tasks remained connected to specific drawing locations, while QR
-      codes bridged printed plans with their digital source.</p>
+        <p>The project began in HP&rsquo;s Design Lab as a search for new markets:
+        where could HP&rsquo;s expertise in printing, scanning and document
+        management matter beyond print production? Construction stood out. Teams
+        managed drawings, revisions and site communication across fragmented tools
+        and paper.</p>
 
-      <p>The key design decision was to keep paper. Early on, site visits showed
-      foremen working from printed sets they trusted more than any tablet, so instead
-      of replacing plans we made them a way in: every printed sheet carries a QR code
-      that opens its latest version, with markups and open tasks pinned in place.
-      That kept HP&rsquo;s printing at the centre of the product rather than at its
-      edge.</p>
+        <p>Site visits showed foremen working from printed sets they trusted more
+        than any tablet. So instead of replacing paper, we made it a way in: every
+        printed sheet carries a QR code that opens its latest version, with markups,
+        photos and open tasks pinned in place. That kept HP&rsquo;s printing at the
+        centre of the product rather than at its edge.</p>
 
-      <p>The result was HP Build Workspace, a live product connecting digital and
-      physical construction workflows through a shared project record. Pilots with
-      general contractors ran on active job sites before launch, and their results
-      were what convinced HP to fund it as a new business rather than an
-      experiment.</p>
-      </div>
+        <p>Around it we designed four workflows on the drawing itself: storing and
+        sharing plans, collaborating on them, reviewing revisions and reporting from
+        the field. Pilots with general contractors ran on active job sites before
+        launch, and their results convinced HP to fund it as a new business rather
+        than an experiment.</p>
+
+        <p class="live"><a href="https://build.hp.com/landing" target="_blank" rel="noopener noreferrer">View live</a></p>
       </div>
     </div>
   </main>

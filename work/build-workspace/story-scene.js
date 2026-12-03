@@ -1,0 +1,434 @@
+/* HP Build Workspace -- the scroll story's world.
+ *
+ * One camera over one world, drawn on one canvas: every site, one site's
+ * drawing set, one sheet (T1 C3.1 - Level 1, the promo's drawing) and one
+ * wall. story.js owns scroll, words and the promo frames; this file is
+ * geometry and drawing only, a pure function of (camera, state).
+ *
+ * World units are plan px, the promo's own: the plan crop is 2328 x 1608
+ * and its +600 mm is 70 px, so a plan px is 8.57 mm. Everything else is
+ * built around that sheet:
+ *   sheet  3000 x 2120 (ISO's 1 : sqrt 2), the plan at (120, 256), a title
+ *          strip down the right
+ *   set    8 x 7 sheets, 200 apart; ours is the one site, at the origin,
+ *          and T1 C3.1 - Level 1 is its sheet (3, 3), Level 2 beside it
+ *   field  sets on a 29 400 x 20 040 pitch, seeded sizes, a few empty
+ *          blocks: a city of job sites
+ * The scale in the title block is measured, not named: CSS px at 96 dpi
+ * against those 8.57 mm, snapped to ISO 5455's scales.
+ *
+ * Colour says one thing each: grey is paper as it was, amber a drawing
+ * that changed after it was printed, HP blue live.
+ */
+window.BWScene = (function () {
+  'use strict';
+
+  var MM = 600 / 70;                 /* mm per plan px */
+  var CSS_MM = 25.4 / 96;            /* mm per CSS px */
+  var SHEET = { w: 3000, h: 2120 };
+  var PLAN = { w: 2328, h: 1608 }, PLAN_AT = { x: 120, y: 256 };
+  var STRIP_X = 2540, EDGE = 60;
+  var GAP = 200, COLS = 8, ROWS = 7;
+  var SET = { w: COLS * SHEET.w + (COLS - 1) * GAP, h: ROWS * SHEET.h + (ROWS - 1) * GAP };
+  var PITCH = { x: SET.w + 4000, y: SET.h + 4000 };
+  var OURS = [3, 3], L2 = [4, 3];
+
+  /* the promo's plan geometry (page.js), in plan px */
+  var WALL = { x0: 977.5, x1: 1047.5, x2: 1022.5, y0: 292, y1: 1269 };
+  var DUCT = { x0: 1000, x1: 1300, y: 745 };
+  var DIM_Y = 560;
+
+  var C = {
+    ground: '#E2E4EB', paper: '#FFFFFF', paperLive: '#F5F8FE',
+    line: '#9A9AA0', wall: '#C4C4C9', hair: 'rgba(22, 20, 29, .16)',
+    hp: '#024AD8', deep: '#0E3191', hpLine: '#2E66DE', hpPale: '#E6EEFC',
+    small: '#FFFFFF', smallLive: '#D4E0FA',
+    rev: '#D97706', marker: '#1F1D2B', ink: '#16141D'
+  };
+
+  /* --- scale ------------------------------------------------------------ */
+  function ratio(k) { return MM / (k * CSS_MM); }
+  function kAt(R) { return MM / (R * CSS_MM); }
+  var ISO = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000];
+  function isoScale(k) {
+    var r = Math.log(ratio(k)), best = ISO[0];
+    for (var i = 0; i < ISO.length; i++) if (Math.abs(Math.log(ISO[i]) - r) < Math.abs(Math.log(best) - r)) best = ISO[i];
+    return best;
+  }
+  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }   /* 20 000, ISO style */
+  /* a scale bar of a round length between lo and hi CSS px */
+  function bar(k, lo) {
+    var steps = [1, 2, 5];
+    for (var e = 0; e < 9; e++) for (var s = 0; s < 3; s++) {
+      var mm = steps[s] * Math.pow(10, e), px = mm / MM * k;
+      if (px >= lo) return { px: px, label: mm >= 1e6 ? group(mm / 1e6) + ' km' : mm >= 1000 ? group(mm / 1000) + ' m' : mm + ' mm' };
+    }
+    return { px: lo, label: '' };
+  }
+
+  /* --- the world -------------------------------------------------------- */
+  function hash(i, j, s) {
+    var h = Math.imul(i | 0, 374761393) ^ Math.imul(j | 0, 668265263) ^ Math.imul(s | 0, 1274126177);
+    h = Math.imul(h ^ (h >>> 13), 1103515245); h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  var KINDS = ['plan', 'planM', 'rcp', 'elev', 'sect', 'site', 'grid', 'det'];
+  /* ours: the cover row, then the floors (plans and their ceilings), then
+     elevations, sections and details; the last row short */
+  var OUR_KINDS = [
+    'site', 'grid', 'site', 'det', 'grid', 'det', 'site', 'grid',
+    'plan', 'planM', 'plan', 'planM', 'plan', 'planM', 'plan', 'planM',
+    'rcp', 'rcp', 'rcp', 'rcp', 'rcp', 'rcp', 'rcp', 'rcp',
+    'planM', 'plan', 'planM', 'ours', 'l2', 'plan', 'planM', 'plan',
+    'elev', 'elev', 'elev', 'elev', 'sect', 'sect', 'sect', 'sect',
+    'det', 'det', 'det', 'det', 'det', 'det', 'det', 'det',
+    'det', 'det', 'sect', 'sect', 'elev', 'elev'
+  ];
+  var OUR_SET = { i: 0, j: 0, x: 0, y: 0, cols: COLS, rows: ROWS, n: OUR_KINDS.length, w: SET.w, h: SET.h, ours: true };
+  var sets = {};
+  function setAt(i, j) {
+    if (i === 0 && j === 0) return OUR_SET;
+    var key = i + ',' + j;
+    if (key in sets) return sets[key];
+    var s = null;
+    if (hash(i, j, 1) >= .12) {
+      var cols = 4 + Math.floor(hash(i, j, 2) * 5), rows = 3 + Math.floor(hash(i, j, 3) * 5);
+      var w = cols * SHEET.w + (cols - 1) * GAP, h = rows * SHEET.h + (rows - 1) * GAP;
+      s = { i: i, j: j, cols: cols, rows: rows, n: cols * (rows - 1) + 1 + Math.floor(hash(i, j, 4) * cols), w: w, h: h,
+            x: i * PITCH.x + (SET.w - w) / 2, y: j * PITCH.y + (SET.h - h) / 2 };
+    }
+    sets[key] = s;
+    return s;
+  }
+  function sheetXY(s, c, r) { return [s.x + c * (SHEET.w + GAP), s.y + r * (SHEET.h + GAP)]; }
+  function kindOf(s, idx) { return s.ours ? OUR_KINDS[idx] : KINDS[Math.floor(hash(s.i * 97 + idx, s.j, 5) * KINDS.length)]; }
+  var OURS_XY = sheetXY(OUR_SET, OURS[0], OURS[1]), L2_XY = sheetXY(OUR_SET, L2[0], L2[1]);
+  /* plan px on our sheet -> world */
+  function onOurs(x, y) { return [OURS_XY[0] + PLAN_AT.x + x, OURS_XY[1] + PLAN_AT.y + y]; }
+  function onL2(x, y) { return [L2_XY[0] + PLAN_AT.x + x, L2_XY[1] + PLAN_AT.y + y]; }
+
+  /* --- framings: { cx, cy, k } ------------------------------------------ */
+  function fit(x, y, w, h, Vw, Vh, m) {
+    var k = Math.min(Vw * (1 - 2 * m) / w, Vh * (1 - 2 * m) / h);
+    return { cx: x + w / 2, cy: y + h / 2, k: k };
+  }
+  function framings(Vw, Vh) {
+    var F = {};
+    F.set = fit(0, 0, SET.w, SET.h, Vw, Vh, .05);
+    F.sheet = fit(OURS_XY[0], OURS_XY[1], SHEET.w, SHEET.h, Vw, Vh, .06);
+    var w = onOurs(1012.5, 650);
+    F.wall = { cx: w[0], cy: w[1], k: Math.max(kAt(10), Math.min(Vw, Vh) / 300) };
+    return F;
+  }
+  /* between two framings: zoom about the one point that stays put on screen,
+     so a dive is one straight move */
+  function between(A, B, e) {
+    if (e <= 0) return A; if (e >= 1) return B;
+    if (Math.abs(Math.log(B.k / A.k)) < 1e-4) return { cx: A.cx + (B.cx - A.cx) * e, cy: A.cy + (B.cy - A.cy) * e, k: A.k };
+    var fx = (B.cx * B.k - A.cx * A.k) / (B.k - A.k), fy = (B.cy * B.k - A.cy * A.k) / (B.k - A.k);
+    var k = A.k * Math.pow(B.k / A.k, e);
+    return { cx: fx - (fx - A.cx) * A.k / k, cy: fy - (fy - A.cy) * A.k / k, k: k };
+  }
+
+  /* --- sprites: a sheet of each kind, drawn once per look and size ------- */
+  var IMG = null, IMG_PRINT = null, IMG_LIVE = null, ready = false, onReady = [];
+  function load(src) {
+    IMG = new Image();
+    IMG.decoding = 'async';
+    IMG.onload = function () {
+      IMG_PRINT = tinted(false); IMG_LIVE = tinted(true); ready = true;
+      onReady.forEach(function (f) { f(); }); onReady = [];
+    };
+    IMG.src = src;
+  }
+  function canvas(w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+  /* the promo's blends (page.css .bw-tint): live is black -> HP line blue,
+     white -> the sheet; a print stays grey on white */
+  function tinted(live) {
+    var c = canvas(IMG.naturalWidth, IMG.naturalHeight), g = c.getContext('2d');
+    g.drawImage(IMG, 0, 0);
+    if (live) {
+      g.globalCompositeOperation = 'screen'; g.fillStyle = C.hpLine; g.fillRect(0, 0, c.width, c.height);
+      g.globalCompositeOperation = 'multiply'; g.fillStyle = C.paperLive; g.fillRect(0, 0, c.width, c.height);
+    }
+    return c;
+  }
+
+  /* procedural linework for the other kinds, in plan px inside the plan area */
+  function lines(g, kind, live, s) {
+    var ln = live ? C.hpLine : C.line, wl = live ? '#A9C0F1' : C.wall;
+    g.save(); g.translate(PLAN_AT.x, PLAN_AT.y);
+    g.lineWidth = Math.max(4, 1 / s); g.strokeStyle = ln; g.fillStyle = wl;
+    var i, x, y;
+    if (kind === 'plan' || kind === 'planM' || kind === 'rcp' || kind === 'ours' || kind === 'l2') {
+      var src = live ? IMG_LIVE : IMG_PRINT;
+      if (src) {
+        g.save();
+        if (kind !== 'plan' && kind !== 'ours') { g.translate(PLAN.w, 0); g.scale(-1, 1); }
+        g.drawImage(src, 0, 0, PLAN.w, PLAN.h);
+        g.restore();
+      }
+      if (kind === 'rcp' || kind === 'l2') {
+        g.fillStyle = live ? 'rgba(245, 248, 254, .5)' : 'rgba(255, 255, 255, .5)'; g.fillRect(0, 0, PLAN.w, PLAN.h);
+        ceiling(g, live, s, true);
+      }
+    } else if (kind === 'elev' || kind === 'sect') {
+      var base = 1380;
+      g.beginPath(); g.moveTo(80, base); g.lineTo(2250, base); g.lineWidth = Math.max(10, 1.5 / s); g.stroke();
+      g.lineWidth = Math.max(4, 1 / s);
+      for (i = 0; i < 4; i++) {
+        y = base - 280 * (i + 1);
+        if (kind === 'sect') g.fillRect(260, y - 18, 1800, 36); else { g.beginPath(); g.moveTo(260, y); g.lineTo(2060, y); g.stroke(); }
+        for (x = 340; x < 2000; x += 170) if (kind === 'elev') g.strokeRect(x, y + 70, 110, 150);
+      }
+      g.strokeRect(260, base - 1120, 1800, 1120);
+      if (kind === 'sect') for (x = 260; x <= 2060; x += 450) g.fillRect(x - 16, base - 1120, 32, 1120);
+    } else if (kind === 'site') {
+      g.strokeRect(120, 120, 2088, 1368);
+      g.fillRect(620, 420, 980, 700);
+      g.beginPath(); g.moveTo(0, 1300); g.lineTo(PLAN.w, 1240); g.moveTo(1900, 0); g.lineTo(1960, PLAN.h); g.stroke();
+      for (i = 0; i < 9; i++) { g.beginPath(); g.arc(240 + i * 200, 1420, 44, 0, 6.283); g.stroke(); }
+    } else if (kind === 'grid') {
+      g.setLineDash([60, 30]);
+      for (x = 300; x <= 2100; x += 360) { g.beginPath(); g.moveTo(x, 160); g.lineTo(x, 1460); g.stroke(); }
+      for (y = 260; y <= 1360; y += 275) { g.beginPath(); g.moveTo(200, y); g.lineTo(2160, y); g.stroke(); }
+      g.setLineDash([]);
+      for (x = 300; x <= 2100; x += 360) { g.beginPath(); g.arc(x, 100, 48, 0, 6.283); g.stroke(); }
+      for (x = 300; x <= 2100; x += 360) for (y = 260; y <= 1360; y += 275) g.fillRect(x - 22, y - 22, 44, 44);
+    } else {   /* det: four details, each a hatched section in a box */
+      for (i = 0; i < 4; i++) {
+        x = 120 + (i % 2) * 1080; y = 100 + Math.floor(i / 2) * 760;
+        g.strokeRect(x, y, 980, 660);
+        g.fillRect(x + 160, y + 240, 660, 120);
+        g.beginPath(); for (var h = 0; h < 660; h += 60) { g.moveTo(x + 160 + h, y + 240); g.lineTo(x + 160 + h + 60, y + 360); } g.stroke();
+        g.beginPath(); g.arc(x + 70, y + 600, 40, 0, 6.283); g.stroke();
+      }
+    }
+    g.restore();
+  }
+  /* Level 2's reflected ceiling: page.js's RCP rooms, grid and lights */
+  var RCP = [[0, 320, 960, 1077], [1640, 553, 2163, 1086], [1756, 310, 2163, 533]];
+  function ceiling(g, live, s, inPlan) {
+    var T = 70;
+    g.save(); if (!inPlan) g.translate(PLAN_AT.x, PLAN_AT.y);
+    g.strokeStyle = live ? 'rgba(46, 102, 222, .55)' : 'rgba(140, 140, 146, .55)'; g.lineWidth = Math.max(2.2, .6 / s);
+    g.beginPath();
+    RCP.forEach(function (r) {
+      for (var x = r[0]; x <= r[2]; x += T) { g.moveTo(x, r[1]); g.lineTo(x, r[3]); }
+      for (var y = r[1]; y <= r[3]; y += T) { g.moveTo(r[0], y); g.lineTo(r[2], y); }
+    });
+    g.stroke();
+    g.strokeStyle = live ? C.hp : '#8E8E93'; g.fillStyle = live ? C.paperLive : C.paper; g.lineWidth = Math.max(4, .8 / s);
+    RCP.forEach(function (r) {
+      for (var lx = r[0] + T * 1.5; lx < r[2]; lx += T * 3) for (var ly = r[1] + T * 1.5; ly < r[3]; ly += T * 3) {
+        g.beginPath(); g.arc(lx, ly, 16, 0, 6.283); g.fill(); g.stroke();
+      }
+    });
+    g.restore();
+  }
+  /* the sheet's furniture: border, title strip, its cells; a QR once live */
+  function furniture(g, live, s) {
+    g.strokeStyle = live ? 'rgba(2, 74, 216, .35)' : 'rgba(22, 20, 29, .28)';
+    g.lineWidth = Math.max(3, .75 / s);
+    g.strokeRect(EDGE, EDGE, SHEET.w - 2 * EDGE, SHEET.h - 2 * EDGE);
+    g.beginPath();
+    g.moveTo(STRIP_X, EDGE); g.lineTo(STRIP_X, SHEET.h - EDGE);
+    [1500, 1640, 1780, 1920].forEach(function (y) { g.moveTo(STRIP_X, y); g.lineTo(SHEET.w - EDGE, y); });
+    g.stroke();
+    /* the title text, as bars */
+    g.fillStyle = live ? 'rgba(2, 74, 216, .45)' : 'rgba(22, 20, 29, .3)';
+    g.fillRect(STRIP_X + 40, 1690, 220, 26); g.fillRect(STRIP_X + 40, 1830, 300, 26); g.fillRect(STRIP_X + 40, 1960, 160, 26);
+    if (live) qr(g, STRIP_X + 40, 1160, 300);
+  }
+  /* the print's QR (page.js qr()): finder squares and seeded modules */
+  var QR_BITS = (function () {
+    var n = 21, a = [], seed = 7;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      var inF = (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
+      if (!inF && rnd() > .55) a.push([x, y]);
+    }
+    return a;
+  })();
+  function qr(g, x, y, w) {
+    var m = w / 21;
+    g.save(); g.translate(x, y); g.scale(m, m); g.fillStyle = C.hp;
+    g.beginPath();
+    QR_BITS.forEach(function (b) { g.rect(b[0], b[1], 1, 1); });
+    [[0, 0], [14, 0], [0, 14]].forEach(function (f) { g.rect(f[0], f[1], 7, 7); g.rect(f[0] + 1, f[1] + 1, 5, 5); g.rect(f[0] + 2, f[1] + 2, 3, 3); });
+    g.fill('evenodd');
+    g.restore();
+  }
+
+  var SPRITES = {};
+  var SPRITE_W = [96, 384];
+  function sprite(kind, live, wi) {
+    var key = kind + (live ? 1 : 0) + wi;
+    if (SPRITES[key]) return SPRITES[key];
+    var W = SPRITE_W[wi], s = W / SHEET.w, c = canvas(W, W * SHEET.h / SHEET.w), g = c.getContext('2d');
+    g.scale(s, s);
+    g.fillStyle = live ? C.paperLive : C.paper; g.fillRect(0, 0, SHEET.w, SHEET.h);
+    lines(g, kind === 'ours' ? 'plan' : kind === 'l2' ? 'rcp' : kind, live, s);
+    furniture(g, live, s);
+    if (ready) SPRITES[key] = c;   /* image kinds wait for the plan */
+    return c;
+  }
+
+  /* --- the renderer ----------------------------------------------------- */
+  function Renderer(cv) {
+    this.cv = cv; this.g = cv.getContext('2d', { alpha: false });
+    this.W = 1; this.H = 1; this.dpr = 1;
+  }
+  Renderer.prototype.size = function (W, H, dpr) {
+    this.W = W; this.H = H; this.dpr = dpr;
+    this.cv.width = Math.round(W * dpr); this.cv.height = Math.round(H * dpr);
+  };
+  /* st: { rev 0..1 (how many drawings have changed since print),
+           pilot 0..1 (our set going live, nearest first),
+           wave (world px: the radius inside which every site is live),
+           ours: 'print' | 'split' | 'live', div (0..1 across the plan),
+           marks: { ghost, wall, dim } } */
+  Renderer.prototype.draw = function (cam, st) {
+    var g = this.g, W = this.W, H = this.H, k = cam.k;
+    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    g.fillStyle = C.ground; g.fillRect(0, 0, W, H);
+    var x0 = cam.cx - W / 2 / k, y0 = cam.cy - H / 2 / k, x1 = cam.cx + W / 2 / k, y1 = cam.cy + H / 2 / k;
+    function sx(x) { return (x - cam.cx) * k + W / 2; }
+    function sy(y) { return (y - cam.cy) * k + H / 2; }
+    var i0 = Math.floor(x0 / PITCH.x) - 1, i1 = Math.ceil(x1 / PITCH.x) + 1;
+    var j0 = Math.floor(y0 / PITCH.y) - 1, j1 = Math.ceil(y1 / PITCH.y) + 1;
+    var sw = SHEET.w * k, sh = SHEET.h * k;
+    var pPrint = new Path2D(), pLive = new Path2D(), pStripP = new Path2D(), pStripL = new Path2D(), pRev = new Path2D();
+    var blocksP = new Path2D(), blocksL = new Path2D();
+    var big = [], loops = [];
+    var stripW = Math.max(.6, (SHEET.w - STRIP_X) * k * .08);
+    for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) {
+      var s = setAt(i, j);
+      if (!s || s.x > x1 || s.y > y1 || s.x + s.w < x0 || s.y + s.h < y0) continue;
+      var dist = Math.hypot(s.x + s.w / 2 - SET.w / 2, s.y + s.h / 2 - SET.h / 2);
+      var setLive = !s.ours && dist <= st.wave;
+      if (sw < 1.4) {   /* a whole set below a pixel a sheet: one block */
+        (setLive ? blocksL : blocksP).rect(sx(s.x), sy(s.y), s.w * k, s.h * k);
+        continue;
+      }
+      for (var idx = 0; idx < s.n; idx++) {
+        var c = idx % s.cols, r = Math.floor(idx / s.cols), xy = sheetXY(s, c, r);
+        if (xy[0] > x1 || xy[1] > y1 || xy[0] + SHEET.w < x0 || xy[1] + SHEET.h < y0) continue;
+        var kind = kindOf(s, idx), live = setLive, rx = sx(xy[0]), ry = sy(xy[1]);
+        if (s.ours) live = kind === 'ours' ? st.ours === 'live' : pilotLive(idx, st.pilot) || (kind === 'l2' && st.l2Live);
+        var changed = !live && hash(s.i * 131 + idx, s.j * 7 + 3, 9) < st.rev * .3 + (kind === 'ours' && st.rev > 0 ? 1 : 0);
+        if (sw < 14) {
+          (live ? pLive : pPrint).rect(rx, ry, sw, sh);
+          if (sw >= 3.5) (live ? pStripL : pStripP).rect(rx + STRIP_X * k, ry + sh * .08, stripW, sh * .84);
+          if (changed) { var q = Math.max(2, sw * .24); pRev.rect(rx + sw - q - sw * .05, ry + sh * .07, q, q); }
+        } else {
+          big.push([kind, live, rx, ry, changed, s.ours && (kind === 'ours' || kind === 'l2'), xy, s, idx]);
+        }
+        if (!live && sw >= 30 && st.marker && hash(s.i + idx, s.j, 13) < .16) loops.push([rx, ry]);
+      }
+    }
+    g.fillStyle = C.small; g.globalAlpha = .82; g.fill(blocksP); g.fillStyle = C.smallLive; g.fill(blocksL); g.globalAlpha = 1;
+    g.fillStyle = C.small; g.fill(pPrint);
+    g.fillStyle = C.smallLive; g.fill(pLive);
+    g.fillStyle = 'rgba(22, 20, 29, .14)'; g.fill(pStripP);
+    g.fillStyle = 'rgba(2, 74, 216, .55)'; g.fill(pStripL);
+    /* the larger sheets: sprites, or drawn in full when they're ours and near */
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    var self = this;
+    big.forEach(function (b) {
+      var full = b[5] && sw >= 260;
+      if (full) self.full(b[0], b[2], b[3], k, st, b[1]);
+      else g.drawImage(sprite(b[0], b[1], sw > 150 ? 1 : 0), b[2], b[3], sw, sh);
+      if (sw >= 6) {   /* a sheet's own shadow, as a hairline: they're paper on a wall */
+        g.strokeStyle = 'rgba(22, 20, 29, .08)'; g.lineWidth = 1; g.strokeRect(b[2] + .5, b[3] + .5, sw - 1, sh - 1);
+      }
+      if (b[4]) revMark(g, b[2], b[3], k);
+    });
+    g.fillStyle = C.rev; g.fill(pRev);
+    if (loops.length) {
+      g.strokeStyle = C.marker; g.lineCap = 'round';
+      loops.forEach(function (l) {
+        var m = sw / SHEET.w * 9;
+        g.save(); g.translate(l[0] + sw * .38, l[1] + sh * .3); g.scale(m, m); g.lineWidth = Math.max(1, sw * .012) / m; g.stroke(LOOP); g.restore();
+      });
+    }
+  };
+  /* the revision delta in the title strip: a triangle, the drawing set's
+     own sign that a sheet has moved on */
+  function revMark(g, x, y, k) {
+    var s = Math.max(4, 150 * k), cx = x + (STRIP_X + 200) * k, cy = y + 230 * k;
+    g.fillStyle = C.rev;
+    g.beginPath(); g.moveTo(cx, cy - s * .58); g.lineTo(cx + s * .55, cy + s * .42); g.lineTo(cx - s * .55, cy + s * .42); g.closePath(); g.fill();
+  }
+  var LOOP = typeof Path2D !== 'undefined' ? new Path2D('M140 128C124 114 86 116 74 138C62 162 86 186 116 185C146 184 162 162 152 140C146 127 130 121 114 123') : null;
+
+  /* pilots go live nearest first, from our sheet out */
+  var PILOT_ORDER = (function () {
+    var a = [];
+    for (var idx = 0; idx < OUR_KINDS.length; idx++) {
+      var c = idx % COLS, r = Math.floor(idx / COLS);
+      a.push([idx, Math.hypot(c - OURS[0], (r - OURS[1]) * 1.2) + hash(idx, 0, 21) * .6]);
+    }
+    a.sort(function (p, q) { return p[1] - q[1]; });
+    var rank = []; a.forEach(function (p, n) { rank[p[0]] = (n + .5) / a.length; });
+    return rank;
+  })();
+  function pilotLive(idx, p) { return p > 0 && PILOT_ORDER[idx] <= p; }
+
+  /* our sheet (or Level 2), drawn in full: paper, the plan, its marks */
+  Renderer.prototype.full = function (kind, x, y, k, st, live) {
+    var g = this.g, s = k;
+    g.save(); g.translate(x, y); g.scale(s, s);
+    var isOurs = kind === 'ours';
+    var mode = isOurs ? st.ours : (live ? 'live' : 'print');
+    g.fillStyle = mode === 'print' ? C.paper : C.paperLive; g.fillRect(0, 0, SHEET.w, SHEET.h);
+    if (!isOurs) {
+      lines(g, 'rcp', live, s);
+    } else {
+      var divX = PLAN_AT.x + (st.div == null ? (mode === 'live' ? 0 : 1) : st.div) * PLAN.w;
+      if (mode === 'split') {
+        g.save(); g.beginPath(); g.rect(0, 0, divX, SHEET.h); g.clip();
+        g.fillStyle = C.paper; g.fillRect(0, 0, SHEET.w, SHEET.h);
+        lines(g, 'plan', false, s); g.restore();
+        g.save(); g.beginPath(); g.rect(divX, 0, SHEET.w, SHEET.h); g.clip();
+        lines(g, 'plan', true, s); marks(g, st, s); g.restore();
+      } else {
+        lines(g, 'plan', mode === 'live', s);
+        if (mode === 'live') marks(g, st, s);
+      }
+    }
+    furniture(g, mode !== 'print', s);
+    if (isOurs && mode === 'split') {   /* the divider: print on its left, the source on its right */
+      g.fillStyle = C.hp; g.fillRect(divX - 1.2 / s, PLAN_AT.y - 40, 2.4 / s, PLAN.h + 80);
+    }
+    g.restore();
+  };
+  /* v.016 on the live plan: the old wall erased, the moved wall, the duct
+     (page.css .bw-erase / .bw-wall / .bw-duct, at the same weights) */
+  function marks(g, st, s) {
+    var m = st.marks || {};
+    g.save(); g.translate(PLAN_AT.x, PLAN_AT.y);
+    g.lineCap = 'round';
+    g.strokeStyle = C.paperLive; g.lineWidth = 26;
+    g.beginPath(); g.moveTo(WALL.x0, WALL.y0); g.lineTo(WALL.x0, WALL.y1); g.stroke();
+    if (m.ghost) {
+      g.strokeStyle = C.hpLine; g.lineWidth = 4; g.setLineDash([14, 12]); g.globalAlpha = m.ghost;
+      g.beginPath(); g.moveTo(WALL.x0, WALL.y0); g.lineTo(WALL.x0, WALL.y1); g.stroke();
+      g.setLineDash([]); g.globalAlpha = 1;
+    }
+    g.lineCap = 'butt'; g.strokeStyle = C.deep; g.lineWidth = 11;
+    g.beginPath(); g.moveTo(WALL.x1, WALL.y0); g.lineTo(WALL.x1, WALL.y1); g.stroke();
+    g.strokeStyle = C.rev; g.lineWidth = 9; g.setLineDash([22, 12]); g.lineCap = 'round';
+    g.beginPath(); g.moveTo(DUCT.x0, DUCT.y); g.lineTo(DUCT.x1, DUCT.y); g.stroke();
+    g.setLineDash([]);
+    g.restore();
+  }
+
+  return {
+    MM: MM, SHEET: SHEET, PLAN: PLAN, PLAN_AT: PLAN_AT, SET: SET, PITCH: PITCH, WALL: WALL, DUCT: DUCT, DIM_Y: DIM_Y,
+    OURS_XY: OURS_XY, L2_XY: L2_XY, onOurs: onOurs, onL2: onL2,
+    ratio: ratio, kAt: kAt, isoScale: isoScale, group: group, bar: bar,
+    framings: framings, between: between, load: load, whenReady: function (f) { if (ready) f(); else onReady.push(f); },
+    Renderer: Renderer, C: C
+  };
+})();

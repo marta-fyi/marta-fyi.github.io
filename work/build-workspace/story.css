@@ -1,0 +1,84 @@
+/* HP Build Workspace -- the scroll story (story.js, story-scene.js).
+ *
+ * HP's temperament, not miro.design's: precise, quiet, at scale. The stage
+ * is a drawing: a sheet with a two-line border and zone references, the
+ * world inside it, and a title block whose scale is the camera's. The words
+ * sit beside it in Archivo, one face and two weights, no uppercase, no bold.
+ * Colour from build.hp.com (page.css): HP blue for what's live, amber for a
+ * drawing that changed after it was printed, grey for paper as it was.
+ */
+
+.st {
+  --st-ink: #16141D; --st-grey: #6E6E6E; --st-hp: #024AD8; --st-hp-deep: #0E3191;
+  --st-line: rgba(22, 20, 29, .22); --st-hair: rgba(22, 20, 29, .12);
+  display: block;
+}
+
+.st-skip { position: absolute; left: var(--gutter); top: 12px; z-index: 30; padding: 6px 10px; border-radius: 6px;
+           background: #fff; color: var(--st-ink); font-size: .8125rem; transform: translateY(-200%); }
+.st-skip:focus-visible { transform: none; }
+
+/* --- the story ---------------------------------------------------------- */
+html.st-plain-on .st-run { display: none; }
+.st-run { position: relative; overflow-anchor: none; }
+.st-stage { position: sticky; top: 0; height: 100vh; min-height: 640px; overflow: hidden; color: var(--st-ink); background: var(--bg); }
+
+/* the sheet's border: an outer trim line and the inner border, zone
+   references between them, as on a drawing */
+.st-frame { position: absolute; border: 1px solid var(--st-hair); pointer-events: none; }
+.st-zone { position: absolute; font-size: 11px; line-height: 1; color: rgba(22, 20, 29, .45); font-variant-numeric: tabular-nums;
+           transform: translate(-50%, -50%); }
+.st-tick { position: absolute; background: var(--st-hair); }
+
+/* the world: one canvas, overlays over it, the title block */
+.st-v { position: absolute; overflow: hidden; outline: 1px solid var(--st-line); background: #E2E4EB; }
+.st-cv { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.st-ov { position: absolute; inset: 0; pointer-events: none; }
+
+.st-tb { position: absolute; right: 0; bottom: 0; width: 248px; background: #fff; border-left: 1px solid var(--st-line);
+         border-top: 1px solid var(--st-line); font-size: 12px; line-height: 16px; color: var(--st-ink); z-index: 4; }
+.st-tb__r { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 32px; padding: 0 12px; }
+.st-tb__r + .st-tb__r { border-top: 1px solid var(--st-hair); }
+.st-tb__k { color: var(--st-grey); }
+.st-tb__t { font-weight: 500; }
+.st-roll { position: relative; display: block; overflow: hidden; height: 16px; flex: 1; min-width: 0; }
+.st-roll[data-roll="scale"] { flex: none; width: 74px; }
+.st-roll > span { position: absolute; left: 0; right: 0; top: 0; white-space: nowrap; transition: transform .5s cubic-bezier(.65, 0, .35, 1); }
+.st-roll--r > span { text-align: right; }
+.st-bar { display: flex; align-items: center; gap: 8px; flex: none; color: var(--st-grey); font-variant-numeric: tabular-nums; }
+.st-bar i { display: block; height: 6px; border: 1px solid var(--st-ink); border-top: 0;
+            background: linear-gradient(90deg, var(--st-ink) 0 50%, transparent 50% 100%) bottom / 100% 2px no-repeat; }
+
+/* the words: one column of statements rolling through a window one slot
+   tall (moved, never faded: the soft edge is the window's) */
+.st-words { position: absolute; }
+.st-win { position: absolute; left: 0; right: 0; overflow: hidden;
+          -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+                  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
+.st-col { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+.st-slot { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; justify-content: center; }
+.st-kick { margin: 0 0 18px; font-size: 15px; font-weight: 500; color: var(--st-hp); letter-spacing: -.005em; }
+.st-say { margin: 0; font-size: clamp(26px, calc(1.9vw + 14px), 42px); line-height: 1.12; font-weight: 500; letter-spacing: -.022em;
+          text-wrap: balance; }
+.st-say span { display: block; }
+.st-say span + span { margin-top: .35em; font-weight: 400; color: var(--st-grey); }
+.st-steps { margin: 26px 0 0; padding: 0; list-style: none; font-size: 15px; line-height: 26px; }
+.st-steps li { color: rgba(22, 20, 29, .4); transition: color .3s ease; }
+.st-steps li[aria-current] { color: var(--st-ink); }
+
+/* the home mascot steps aside while the story is pinned (as on miro.design) */
+html.st-on .home { opacity: 0; transform: scale(.18) rotate(-150deg); filter: blur(6px); pointer-events: none;
+                   transition: transform 900ms cubic-bezier(.22, 1.28, .36, 1), opacity 380ms ease, filter 650ms ease; }
+html.st-on .home.st-home-on { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+
+/* --- the plain read ------------------------------------------------------ */
+html.st-on .st-plain { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.st-plain { max-width: 1280px; margin-inline: auto; padding: 18vh var(--gutter) 0; }
+.st-plain h1 { margin: 0 0 3.5rem; font-size: 1.5rem; font-weight: 500; letter-spacing: -0.015em; }
+.st-plain__list { margin: 0; padding: 0; list-style: none; }
+.st-plain__list p { max-width: 34rem; margin: 0 0 2.5rem; font-size: 1.25rem; line-height: 1.35; font-weight: 500; letter-spacing: -.01em; text-wrap: pretty; }
+
+/* --- the closing text ---------------------------------------------------- */
+.st-close { padding-top: 12vh; }
+html.st-plain-on .st-close { padding-top: 4vh; }
+.st-close .body { margin-top: 0; }

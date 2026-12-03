@@ -369,25 +369,3 @@
 .pm--bw.pm--m .bw-cal__sel { left: calc(3 * var(--u)); top: calc(14 * var(--u)); }
 .pm--bw.pm--m .bw-cal__t { padding-left: calc(8 * var(--u)); }
 .pm--bw.pm--m .pm__pp { right: calc(12 * var(--u)); top: calc(20 * var(--u)); width: calc(32 * var(--u)); height: calc(32 * var(--u)); }
-
-/* pinned height: 760 x 560/600 = 709 tall in the 560px column */
-.pmr__vis { --pmr-half: 355px; }
-
-/* Big screens: the promo grows with the window; the type does not. --vis
-   is the promo's width: 560px until 1930px wide, then 29vw up to 840px,
-   held back on short windows so the whole frame stays above the fold
-   (pinned at 6vh + 112px, 24px foot, 1.268 tall per px of width). The
-   prose keeps its 16px and a 32rem measure; the page widens only by what
-   the promo gains. */
-@media (min-width: 1600px) {
-  .study {
-    --vis: max(35rem, min(29vw, 840px, calc((94vh - 136px) / 1.268)));
-    max-width: calc(32rem + var(--col-gap) + var(--vis) + 2 * var(--gutter));
-  }
-  .pmr { grid-template-columns: minmax(0, 32rem) var(--vis); }
-  .pmr__vis { width: var(--vis); --pmr-half: calc(var(--vis) * 0.634); }
-}
-
-/* The cards waiting past the frame's right edge would widen the page. clip,
-   unlike hidden, makes no scroll box, so the sticky promo still pins. */
-.study { overflow-x: clip; }
