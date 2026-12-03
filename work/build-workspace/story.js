@@ -33,8 +33,7 @@
 
   var SC = window.BWScene, E = window.PromoEngine, PR = window.Promo;
   var root = document.documentElement;
-  var run = document.querySelector('.st-run'), close = document.querySelector('.st-close'), head = document.querySelector('.st-head'),
-      home = document.querySelector('.home');
+  var run = document.querySelector('.st-run'), close = document.querySelector('.st-close'), home = document.querySelector('.home');
   if (!run || !SC || !E || !PR) return;
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var Q = new URLSearchParams(location.search);
@@ -58,8 +57,7 @@
     { id: 'knows', w: 1.3, say: ['A print that knows when it’s old.', 'One scan on site opens the current version.'], hold: [.1, .9] },
     { id: 'pinned', w: 1.6, say: ['Problems get pinned where they are.', 'A photo, a task, an owner. And pen markup, scanned back.'], hold: [.1, .92] },
     { id: 'fix', w: 1.6, say: ['The fix lands on the same drawing.', 'Friday’s report comes from the drawing, not from memory.'], hold: [.08, .92] },
-    { id: 'siteUp', w: 1.4, say: ['Paper is still everywhere.', 'Now every sheet on site is current.'],
-      small: 'Every print logged. Every version stored. Every sheet shared.', hold: [.35, .92] },
+    { id: 'siteUp', w: 1.4, say: ['Paper is still everywhere.', 'Now every sheet on site is current, every print logged, and every version stored.'], hold: [.35, .92] },
     { id: 'market', w: 1.5, say: ['A new business for HP.', 'Every print, a way in.'],
       small: 'HP has served construction teams with printing and scanning for more than 30 years. Now every print leads back to the drawing.', hold: [.45, .97] }
   ];
@@ -146,10 +144,10 @@
     var ur = u(b, 'record');
     if (ur >= 0) {
       st.wallX = null;
-      st.div = 1 - GLIDE(seg(ur, .12, .35));
-      if (ur >= .35) st.ours = 'live';
-      if (ur >= .42) st.wallX = lerp(W.x0, W.x1, GLIDE(seg(ur, .42, .62)));
-      st.dim = seg(ur, .62, .76);
+      st.div = 1 - GLIDE(seg(ur, .1, .28));
+      if (ur >= .28) st.ours = 'live';
+      if (ur >= .3) st.wallX = lerp(W.x0, W.x1, GLIDE(seg(ur, .3, .48)));
+      st.dim = seg(ur, .48, .6);
     }
     /* 7 on: v.016 is the source; the sheet carries the ghost until Tuesday */
     if (u(b, 'knows') >= 0) { st.wallX = W.x1; st.dim = 1; }
@@ -177,7 +175,7 @@
     st.callouts = [{ x: BOX.site[0], y: BOX.site[1], w: BOX.site[2], h: BOX.site[3], p: cs.site },
                    { x: BOX.sheet[0], y: BOX.sheet[1], w: BOX.sheet[2], h: BOX.sheet[3], p: cs.sheet }];
     /* revision clouds round each change: the moved wall, then the rerouted duct */
-    st.clouds = [{ x: W.x0 - 34, y: 520, w: W.x1 - W.x0 + 68, h: 300, p: ur >= 0 && u(b, 'pinned') < .12 ? GLIDE(seg(ur, .64, .82)) : 0, color: SC.C.hp },
+    st.clouds = [{ x: W.x0 - 34, y: 520, w: W.x1 - W.x0 + 68, h: 300, p: ur >= 0 && u(b, 'pinned') < .12 ? GLIDE(seg(ur, .5, .66)) : 0, color: SC.C.hp },
                  { x: 1035, y: 705, w: 290, h: 155, p: uf >= 0 && uu < .1 ? GLIDE(seg(uf, .34, .5)) : 0, color: SC.C.hp }];
     return st;
   }
@@ -192,7 +190,7 @@
   /* the drawing's revision, as its title block would carry it */
   function revAt(b) {
     if (b < BI.sheet) return '\u2014';
-    if (b < BI.record + .6) return 'v.015';
+    if (b < BI.record + .6) return 'v.015';   /* v.016 is saved as the history takes it */
     if (b < BI.fix + .32) return 'v.016';
     if (b < BI.siteUp) return 'v.017';
     return 'Current';
@@ -227,7 +225,7 @@
     { cls: 'pm--bw st-pmchip st-pmdim', html: '<span class="bw-dim"><span>+600 mm</span></span>', at: function () { return SC.onOurs(DIV, SC.DIM_Y); }, ax: 'tag',
       vis: function (b) {   /* the product's tag: Act 2 only (the drawing's own dimension carries frame 4) */
         var v = 0;
-        if (u(b, 'record') >= 0) v = seg(u(b, 'record'), .74, .82);
+        if (u(b, 'record') >= 0) v = seg(u(b, 'record'), .58, .66);
         if (u(b, 'pinned') >= 0) v *= 1 - seg(u(b, 'pinned'), 0, .06);
         return v;
       } }
@@ -293,19 +291,91 @@
       '<div class="bw-rto"><span>To</span><span class="bw-rto__av"><b data-a="ra0">DF</b><b data-a="ra1">KE</b><b data-a="ra2">ND</b></span><span>Level 1 contractors</span></div>' +
       '<div class="st-rep__st" data-a="rst">' + PR.parts.ic('check') + 'Scheduled · <span class="num">Fri 17:00</span></div></div>';
   }
+  /* Monday's share: who, what they can do, a tap, and the sheet on its way to site */
+  function share2() {
+    var h = AG.hist, ic = PR.parts.ic;
+    return '<div class="bw-glass sa-share" data-a="shr" style="' + E.at(h[0], 330, h[2]) + '">' +
+      '<div class="sa-share__h"><span>Share</span><span class="sa-share__d"><span class="num">v.016</span> \u00b7 T1 C3.1 \u2013 Level 1</span></div>' +
+      '<div class="sa-share__r"><span class="sa-share__k">To</span><span class="sa-share__to" data-a="shrTo"><span class="bw-av">JW</span>John Williams<span class="sa-share__s">Site</span></span></div>' +
+      '<div class="sa-share__r"><span class="sa-share__k">Can</span><span class="stack sa-share__roll"><span data-a="shrP0">view</span><span data-a="shrP1">mark up</span></span></div>' +
+      '<div class="sa-share__btn" data-a="shrBtn"><span class="stack"><span class="sa-share__b0" data-a="shrB0">' + ic('send') + 'Share</span>' +
+        '<span class="sa-share__b1" data-a="shrB1">' + ic('check') + 'Shared \u00b7 <span class="num">09:13</span></span></span></div></div>' +
+      '<div class="sa-thumb" data-a="shrThumb"><i></i><b></b></div>';
+  }
   /* leaders: a thin line from each card to the spot it's about, drawn on */
-  var LEADS = ['hist', 'bub', 'task', 'notes', 'c17'];
-  function leaders() {
+  function leaders(names) {
     return '<svg class="sa-leads" viewBox="0 0 600 ' + AG.H.toFixed(1) + '" style="width:' + E.U(600) + ';height:' + E.U(AG.H) + '" aria-hidden="true">' +
-      LEADS.map(function (n) { return '<path data-a="L' + n + '" pathLength="1" d="M0 0"/><circle data-a="D' + n + '" r="2.4" cx="0" cy="0"/>'; }).join('') + '</svg>';
+      names.map(function (n) { return '<path data-a="L' + n + '" pathLength="1" d="M0 0"/><circle data-a="D' + n + '" r="2.4" cx="0" cy="0"/>'; }).join('') + '</svg>';
+  }
+  function leaderFor(q, rect, tr) {
+    return function (n, card, target, t0, t1) {
+      var r = rect(q(card)), right = target[0] > r.x + r.w / 2;
+      var x0 = right ? r.x + r.w : r.x, y0 = r.y + Math.min(r.h / 2, 24), sh = right ? x0 + 14 : x0 - 14;
+      q('L' + n).setAttribute('d', 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + 'H' + sh.toFixed(1) + 'L' + target[0].toFixed(1) + ' ' + target[1].toFixed(1));
+      var d = q('D' + n); d.setAttribute('cx', target[0].toFixed(1)); d.setAttribute('cy', target[1].toFixed(1));
+      /* hidden until it starts to draw: a 0-length dash can still leave a tick */
+      tr('L' + n, [[0, { dp: 0, o: 0 }], [t0, { dp: 0, o: 0 }], [t0 + .01, { o: 1 }, LIN], [t0 + .4, { dp: 1 }, TRAVEL], [t1, { o: 1 }], [t1 + .25, { o: 0 }, EXIT]]);
+      tr('D' + n, [[0, { o: 0 }], [t0 + .35, { o: 0 }], [t0 + .45, { o: 1 }], [t1, { o: 1 }], [t1 + .25, { o: 0 }]]);
+    };
+  }
+  function cardMotion(q, rect, tr) {
+    return {
+      bloom: function (t0) { return [[0, { o: 0, s: .94 }], [t0, { o: 0, s: .94 }], [t0 + D_IN, { o: 1, s: 1 }]]; },
+      dissolve: function (t0) { return [[t0, { o: 1, s: 1 }], [t0 + .25, { o: 0, s: .98 }, EXIT]]; },
+      origin: function (el, p) { var r = rect(el); el.style.transformOrigin = E.U(p[0] - r.x) + ' ' + E.U(p[1] - r.y); }
+    };
+  }
+
+  /* Monday (frame 6): the history and the share, on their own clock */
+  var P_MON = {
+    cls: 'pm--bw st-act', stages: [], captions: [], stageW: { d: 600, m: 600 },
+    description: 'Monday: Elena moves the west wall 600 mm and version 016 is saved with who changed it; then she shares it with John Williams on site, who can mark it up.',
+    rail: function () { return ''; },
+    markup: function () { return { stage: leaders(['hist']) + PR.parts.history(AG) + share2() + PR.parts.tap(), float: '' }; },
+    choreography: function (q, rect) {
+      var T = [];
+      function tr(n, keys) { var el = q(n); if (el) T.push(new E.Track(el, keys)); }
+      var M = cardMotion(q, rect, tr), leader = leaderFor(q, rect, tr), OUT = 5.05;
+      /* the wall has moved (the canvas); now it's saved: the history opens
+         on v.015, and v.016 slides in on top of it */
+      M.origin(q('hist'), [AG.hist[0], AG.hist[1] + 24]);
+      var R0 = rect(q('hr0'));
+      tr('hist', M.bloom(2.6).concat(M.dissolve(OUT)));
+      leader('hist', 'hist', AG.wm, 2.45, OUT);
+      tr('hr1', [[0, { o: 1, y: -R0.h }], [2.95, { y: -R0.h }], [3.35, { y: 0 }, TRAVEL]]);
+      tr('hr0', [[0, { o: 0, y: -10 }], [3.0, { o: 0, y: -10 }], [3.4, { o: 1, y: 0 }, TRAVEL]]);
+      /* and shared to site: John, what he can do, a tap, and it's on its way */
+      var hr = rect(q('hist')), shr = q('shr');
+      shr.style.top = E.U(hr.y + hr.h + 12);
+      M.origin(shr, [AG.hist[0] + 24, hr.y + hr.h]);
+      tr('shr', M.bloom(3.45).concat(M.dissolve(OUT + .05)));
+      tr('shrTo', [[0, { o: 0, x: -14 }], [3.6, { o: 0, x: -14 }], [3.95, { o: 1, x: 0 }, TRAVEL]]);
+      tr('shrP0', [[0, { o: 1, y: 0 }], [4.0, { o: 1, y: 0 }], [4.25, { o: 0, y: -12 }, TRAVEL]]);
+      tr('shrP1', [[0, { o: 0, y: 12 }], [4.0, { o: 0, y: 12 }], [4.25, { o: 1, y: 0 }, TRAVEL]]);
+      var bt = rect(q('shrBtn')), bc = [bt.x + bt.w / 2, bt.y + bt.h / 2];
+      tr('tap', [[0, { o: 0, s: .6, x: bc[0], y: bc[1] }], [4.39, { o: 0, s: .6 }], [4.47, { o: .6, s: 1 }, LIN], [4.8, { o: 0, s: 1.5, x: bc[0], y: bc[1] }, TRAVEL]]);
+      tr('shrBtn', [[0, { s: 1 }], [4.42, { s: 1 }], [4.5, { s: .96 }, TRAVEL], [4.6, { s: 1 }, TRAVEL]]);
+      tr('shrB0', [[0, { o: 1, y: 0 }], [4.55, { o: 1, y: 0 }], [4.8, { o: 0, y: -12 }, TRAVEL]]);
+      tr('shrB1', [[0, { o: 0, y: 12 }], [4.55, { o: 0, y: 12 }], [4.8, { o: 1, y: 0 }, TRAVEL]]);
+      /* a copy of the sheet leaves for site, out past the drawing's edge */
+      tr('shrThumb', [[0, { o: 0, x: bc[0] - 20, y: bc[1] - 14, s: .8 }], [4.6, { o: 0, s: .8 }], [4.66, { o: 1 }, LIN], [4.75, { s: 1 }, ENTER],
+                      [5.25, { x: 600 + 60, y: bc[1] - 60 }, EXIT]]);
+      return { tracks: T, switches: [0] };
+    }
+  };
+  function monT(b) {
+    var ur = u(b, 'record'), uk = u(b, 'knows');
+    if (ur < 0 || uk > .12) return null;
+    if (uk < 0) return 4.9 * seg(ur, .05, .96);
+    return 4.9 + .55 * seg(uk, 0, .1);   /* the sheet on its way; Monday's cards step aside */
   }
   var P_ACT = {
     cls: 'pm--bw st-act', stages: [], captions: [], stageW: { d: 600, m: 600 },
-    description: 'Monday: version 016 is saved with who changed it, and shared with John on site. Tuesday: his photo of the duct clash, with a task for Elena. Wednesday: his pen markup, scanned on an HP DesignJet, becomes note 1. Thursday: version 017 reroutes the duct and note 1 closes. Friday: the weekly report.',
+    description: 'Tuesday: John pins a photo of the duct clash, with a task for Elena. Wednesday: his pen markup is scanned back and becomes note 1. Thursday: version 017 reroutes the duct and note 1 closes. Friday: the weekly report.',
     rail: function () { return ''; },
     markup: function () {
       var P = PR.parts;
-      return { stage: leaders() + P.history(AG) + P.share(AG) + P.bubble(AG) + P.task(AG) + P.pin() + P.keynote() + P.notes(AG) + chip17() + report() +
+      return { stage: leaders(['bub', 'task', 'notes', 'c17']) + P.bubble(AG) + P.task(AG) + P.pin() + P.keynote() + P.notes(AG) + chip17() + report() +
         P.paper(AG) + P.mark(), float: '' };
     },
     choreography: function (q, rect) {
@@ -315,23 +385,7 @@
       function dissolve(t0) { return [[t0, { o: 1, s: 1 }], [t0 + .25, { o: 0, s: .98 }, EXIT]]; }
       function rise(t0) { return [[0, { o: 0, y: 8 }], [t0, { o: 0, y: 8 }], [t0 + D_IN, { o: 1, y: 0 }]]; }
       function origin(el, p) { var r = rect(el); el.style.transformOrigin = E.U(p[0] - r.x) + ' ' + E.U(p[1] - r.y); }
-      var END = 19.6;
-      function leader(n, card, target, t0, t1) {
-        var r = rect(q(card)), right = target[0] > r.x + r.w / 2;
-        var x0 = right ? r.x + r.w : r.x, y0 = r.y + Math.min(r.h / 2, 24), sh = right ? x0 + 14 : x0 - 14;
-        q('L' + n).setAttribute('d', 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + 'H' + sh.toFixed(1) + 'L' + target[0].toFixed(1) + ' ' + target[1].toFixed(1));
-        var d = q('D' + n); d.setAttribute('cx', target[0].toFixed(1)); d.setAttribute('cy', target[1].toFixed(1));
-        /* hidden until it starts to draw: a 0-length dash can still leave a tick */
-        tr('L' + n, [[0, { dp: 0, o: 0 }], [t0, { dp: 0, o: 0 }], [t0 + .01, { o: 1 }, LIN], [t0 + .4, { dp: 1 }, TRAVEL], [t1, { o: 1 }], [t1 + .25, { o: 0 }, EXIT]]);
-        tr('D' + n, [[0, { o: 0 }], [t0 + .35, { o: 0 }], [t0 + .45, { o: 1 }], [t1, { o: 1 }], [t1 + .25, { o: 0 }]]);
-      }
-      /* 6, Monday: the version on record, and shared to site */
-      origin(q('hist'), [AG.hist[0], AG.hist[1] + 24]);
-      tr('hist', bloom(.85).concat(dissolve(3.6)));
-      leader('hist', 'hist', AG.wm, .55, 3.6);
-      tr('hr0', [[0, { o: 0, y: 6 }], [.85, { o: 0, y: 6 }], [.85 + D_IN, { o: 1, y: 0 }]]);
-      tr('hr1', [[0, { o: 0, y: 6 }], [.95, { o: 0, y: 6 }], [.95 + D_IN, { o: 1, y: 0 }]]);
-      tr('share', rise(1.7).concat(dissolve(3.65)));
+      var END = 19.6, leader = leaderFor(q, rect, tr);
       /* 8, Tuesday: John's pin where wall meets duct, his photo, a task for Elena */
       tr('pin', [[0, { o: 0, s: .6, x: X[0], y: X[1] }], [5.0, { o: 0, s: .6 }], [5.1, { o: 1 }, LIN], [5.45, { s: 1 }, SETTLE]].concat(dissolve(END)));
       origin(q('bub'), [AG.bub[0] + AG.bub[2], AG.bub[1] + 24]);
@@ -357,11 +411,16 @@
       var off = AG.H - AG.paper[1] + 40;
       tr('paper', [[0, { o: 1, y: off }], [8.0, { y: off }], [8.6, { y: 0 }, ENTER], [11.0, { y: 0 }], [11.45, { y: off }, EXIT]]);
       tr('sk0', [[0, { dp: 0 }], [8.7, { dp: 0 }], [9.25, { dp: 1 }, TRAVEL]]);
-      tr('pscan', [[0, { o: 0, y: 0 }], [9.35, { o: 0, y: 0 }], [9.45, { o: 1 }, LIN], [9.95, { y: prt.h }, TRAVEL], [10.05, { o: 0 }, LIN]]);
-      tr('pc1', [[0, { o: 0, y: 6 }], [9.35, { o: 0, y: 6 }], [9.35 + D_IN, { o: 1, y: 0 }]]);
-      tr('pc2', [[0, { o: 0 }]]);   /* no AI Vectorize here: that's for legacy prints (frame 10) */
+      /* the scan: the story's divider moves down the print, and behind it the
+         print becomes the live drawing, John's markup on it */
+      tr('pscan', [[0, { o: 0, y: 0 }], [9.3, { o: 0, y: 0 }], [9.32, { o: 1 }, LIN], [10.0, { y: prt.h }, TRAVEL], [10.02, { o: 0 }, LIN]]);
+      tr('pvec', [[0, { cp: 0 }], [9.32, { cp: 0 }], [10.0, { cp: 1 }, TRAVEL]]);
+      q('pc1').innerHTML = PR.parts.ic('scan') + 'Scanned back \u00b7 1 markup';
+      T.push(new E.Track(q('pc1').closest('.bw-pchip'), [[0, { o: 0, y: 6 }], [9.6, { o: 0, y: 6 }], [9.6 + D_IN, { o: 1, y: 0 }]]));   /* the chip comes with its words */
+      tr('pc2', [[0, { o: 0 }]]);
       tr('pdiv', [[0, { o: 0 }]]);
       var va = rect(q('pvloop')), c0 = [va.x + va.w / 2, va.y + va.h / 2], KN = [X[0] + K[0], X[1] + K[1]], loopW = 64 * 80 / 88;
+      tr('vkg', [[0, { o: 1 }], [10.1, { o: 1 }], [10.11, { o: 0 }, LIN]]);   /* the markup leaves the paper for the drawing */
       tr('mk', [[0, { o: 0, x: c0[0], y: c0[1], s: va.w / loopW }], [10.1, { o: 0 }], [10.11, { o: 1 }, LIN], [10.55, { o: 1 }],
                 [10.7, { x: KN[0], y: KN[1], s: PR.KN_D / loopW, o: 0 }, TRAVEL]]);
       tr('kn', [[0, { o: 0, s: .6, x: KN[0], y: KN[1] }], [10.55, { o: 0, s: .6 }], [10.65, { o: 1 }, LIN], [10.95, { s: 1 }, SETTLE]].concat(dissolve(END)));
@@ -385,17 +444,15 @@
     }
   };
   function actT(b) {
-    var ur = u(b, 'record'), up = u(b, 'pinned'), uf = u(b, 'fix'), uu = u(b, 'siteUp');
-    if (ur < 0 || uu > .07) return null;
-    if (u(b, 'knows') < 0) return 4 * seg(ur, .05, .95);
-    if (up < 0) return 4;
+    var up = u(b, 'pinned'), uf = u(b, 'fix'), uu = u(b, 'siteUp');
+    if (up < 0 || uu > .07) return null;
     if (uf < 0) return 4 + 8 * seg(up, .3, .97);
     if (uu < 0) return 12 + 7.6 * seg(uf, .02, .95);
     return 19.6 + .4 * seg(uu, 0, .06);
   }
 
   /* --- the stage -------------------------------------------------------- */
-  var G = null, R = null, els = null, raf = 0, lastB = -1, built = false, xf = null, af = null;
+  var G = null, R = null, els = null, raf = 0, lastB = -1, built = false, xf = null, af = null, mf = null;
   var ZONES_X = 8, ZONES_Y = 6;
 
   function plainMode() {
@@ -457,7 +514,7 @@
           '<div class="st-slot"></div>' +
         '</div></div></div>' +
         '<div class="st-v"><canvas class="st-cv"></canvas><div class="st-ov"></div>' +
-          '<div class="st-af"></div><div class="st-xf"></div>' +
+          '<div class="st-mf"></div><div class="st-af"></div><div class="st-xf"></div>' +
           '<div class="st-tb">' +
             '<div class="st-tb__row"><div class="st-tb__c"><span class="st-tb__k">Focus</span><span class="st-roll" data-roll="title"></span></div></div>' +
             '<div class="st-tb__row"><div class="st-tb__c"><span class="st-tb__k">Scale</span><span class="st-tb__v"><span class="st-roll" data-roll="scale"></span><span class="st-bar"><i></i><b></b></span></span></div>' +
@@ -472,7 +529,7 @@
       words: st.querySelector('.st-words'), win: st.querySelector('.st-win'), col: st.querySelector('.st-col'),
       slots: Array.prototype.slice.call(st.querySelectorAll('.st-slot')),
       v: st.querySelector('.st-v'), cv: st.querySelector('.st-cv'), ov: st.querySelector('.st-ov'),
-      af: st.querySelector('.st-af'), xf: st.querySelector('.st-xf'), tb: st.querySelector('.st-tb'),
+      mf: st.querySelector('.st-mf'), af: st.querySelector('.st-af'), xf: st.querySelector('.st-xf'), tb: st.querySelector('.st-tb'),
       title: st.querySelector('[data-roll="title"]'), scale: st.querySelector('[data-roll="scale"]'), rev: st.querySelector('[data-roll="rev"]'),
       xk: st.querySelector('[data-x="k"]'), xv: st.querySelector('[data-roll="x"]'),
       barI: st.querySelector('.st-bar i'), barB: st.querySelector('.st-bar b')
@@ -486,7 +543,7 @@
     SC.whenReady(function () { lastB = -1; frame(); pulse(); });
   }
 
-  function destroy() { run.innerHTML = ''; run.style.height = ''; close.style.marginTop = ''; built = false; els = null; R = null; xf = af = null; }
+  function destroy() { run.innerHTML = ''; run.style.height = ''; close.style.marginTop = ''; built = false; els = null; R = null; xf = af = mf = null; }
 
   /* the two engine frames are rebuilt with the layout: their size is the layout's */
   function frames() {
@@ -498,8 +555,9 @@
     xf = E.create(P_EXP, false);
     els.xf.appendChild(xf.el); xf.init();
     AG = actGeo();
-    place(els.af, [0, 0, G.V[2], G.V[3]]);
-    els.af.style.setProperty('--ah', AG.H.toFixed(2));
+    [els.af, els.mf].forEach(function (h) { h.innerHTML = ''; place(h, [0, 0, G.V[2], G.V[3]]); h.style.setProperty('--ah', AG.H.toFixed(2)); });
+    mf = E.create(P_MON, false);
+    els.mf.appendChild(mf.el); mf.init();
     af = E.create(P_ACT, false);
     els.af.appendChild(af.el); af.init();
     els.ovs.forEach(function (e) { if (e.classList.contains('pm--bw')) e.style.setProperty('--u', AG.du + 'px'); });
@@ -587,9 +645,11 @@
   function render(b) {
     var F = G.F, cam = camAt(b, F), st = stateAt(b, F), Vw = G.V[2], Vh = G.V[3];
     /* the frames first: seeking reads their layout */
-    var te = expT(b), ta = actT(b);
+    var te = expT(b), ta = actT(b), tm = monT(b);
     show(els.xf, te != null && te > .15 && te < 7.95 && !(te > 2.42 && te < 2.68));
     if (te != null) xf.seek(te);
+    show(els.mf, tm != null);
+    if (tm != null) mf.seek(tm);
     show(els.af, ta != null);
     if (ta != null) af.seek(ta);
     R.draw(cam, st);
@@ -685,15 +745,9 @@
     if (m.addEventListener) m.addEventListener('change', onResize);
   });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (built) { layout(); frame(); } });
-  /* the mascot shows over the text above and below the story, and steps aside while it's pinned */
+  /* the mascot steps aside while the story is pinned, and comes back with the closing text */
   if (home && window.IntersectionObserver) {
-    var seen = new Map();
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { seen.set(e.target, e.isIntersecting); });
-      var on = false; seen.forEach(function (v) { on = on || v; });
-      home.classList.toggle('st-home-on', on);
-    });
-    io.observe(close); if (head) io.observe(head);
+    new IntersectionObserver(function (es) { home.classList.toggle('st-home-on', es[0].isIntersecting); }).observe(close);
   }
   if (built) frame();
 

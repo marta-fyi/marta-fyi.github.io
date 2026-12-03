@@ -19,11 +19,6 @@
            background: #fff; color: var(--st-ink); font-size: .8125rem; transform: translateY(-200%); }
 .st-skip:focus-visible { transform: none; }
 
-/* --- above the scroll: the title and the case study's details ----------- */
-.st-head { padding-bottom: 8vh; }
-.st-head .body { margin-top: 2.5rem; }
-.st-head .details { margin-bottom: 0; }
-
 /* --- the story ---------------------------------------------------------- */
 html.st-plain-on .st-run { display: none; }
 .st-run { position: relative; overflow-anchor: none; }
@@ -64,7 +59,7 @@ html.st-plain-on .st-run { display: none; }
 
 /* the engine frames: the print and phone (600 x 600), and the act's cards
    (a frame as large as the view, set in Archivo) */
-.st-xf, .st-af { position: absolute; container-type: inline-size; visibility: hidden; }
+.st-xf, .st-af, .st-mf { position: absolute; container-type: inline-size; visibility: hidden; }
 .st-v .pm--bw.st-exp { height: calc(600 * var(--u)); clip-path: none; }
 .st-v .st-exp .pm__stage { height: calc(600 * var(--u)); }
 .st-v .pm--bw.st-act { height: calc(var(--ah) * var(--u)); clip-path: none; font-family: 'Archivo', system-ui, -apple-system, sans-serif; letter-spacing: 0; }
@@ -75,6 +70,28 @@ html.st-plain-on .st-run { display: none; }
 .st-act .bw-glass, .st-act .bw-notes { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none;
   border: calc(1 * var(--u)) solid rgba(22, 20, 29, .14); border-radius: calc(8 * var(--u)); box-shadow: 0 calc(1 * var(--u)) calc(2 * var(--u)) rgba(22, 20, 29, .06); }
 .st-act .bw-hist__h, .st-act .bw-rep__t { letter-spacing: -.005em; }
+/* Monday's share: who, what they can do, a tap; the button rolls to Shared */
+.st-act .sa-share { padding: calc(12 * var(--u)) calc(14 * var(--u)); opacity: 0; font-size: calc(13 * var(--u)); }
+.st-act .sa-share__h { display: flex; align-items: baseline; justify-content: space-between; gap: calc(8 * var(--u)); font-weight: 500; margin-bottom: calc(10 * var(--u)); }
+.st-act .sa-share__d { font-size: calc(12 * var(--u)); font-weight: 400; color: var(--grey); white-space: nowrap; }
+.st-act .sa-share__r { display: flex; align-items: center; gap: calc(10 * var(--u)); height: calc(34 * var(--u)); border-top: calc(1 * var(--u)) solid var(--hair); }
+.st-act .sa-share__k { width: calc(30 * var(--u)); flex: none; font-size: calc(12 * var(--u)); color: var(--grey); }
+.st-act .sa-share__to { display: inline-flex; align-items: center; gap: calc(7 * var(--u)); opacity: 0; }
+.st-act .sa-share__s { color: var(--grey); }
+.st-act .sa-share__roll { overflow: hidden; height: calc(18 * var(--u)); line-height: calc(18 * var(--u)); }
+.st-act .sa-share__roll > span:last-child { color: var(--hp); }
+.st-act .sa-share__btn { display: flex; justify-content: center; align-items: center; height: calc(34 * var(--u)); margin-top: calc(10 * var(--u));
+  border-radius: calc(17 * var(--u)); background: var(--hp); color: #fff; font-weight: 500; overflow: hidden; }
+.st-act .sa-share__btn .stack > span { display: inline-flex; align-items: center; justify-content: center; gap: calc(6 * var(--u)); }
+.st-act .sa-share__btn .ic { width: calc(15 * var(--u)); height: calc(15 * var(--u)); }
+/* the copy of the sheet on its way to site */
+.st-act .sa-thumb { position: absolute; left: 0; top: 0; width: calc(40 * var(--u)); height: calc(28 * var(--u)); opacity: 0; transform-origin: 0 0;
+  border-radius: calc(3 * var(--u)); background: #F5F8FE url(/assets/promo-bw/plan.webp) 42% 44% / 300% auto no-repeat;
+  box-shadow: 0 0 0 calc(1 * var(--u)) rgba(2, 74, 216, .35), 0 calc(6 * var(--u)) calc(14 * var(--u)) calc(-6 * var(--u)) rgba(2, 74, 216, .4); }
+/* Wednesday's scan, on brand: a thin HP-blue divider, no glow */
+.st-act .bw-pscan { height: calc(1.5 * var(--u)); background: var(--hp); box-shadow: none; }
+.st-act .bw-print__vec { clip-path: inset(0 0 100% 0); }
+.st-act .bw-vecsk circle { display: none; }   /* the markup lands as ink on the live drawing, not as an editable vector */
 .st-act .sa-leads { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .st-act .sa-leads path { fill: none; stroke: var(--hp); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
 .st-act .sa-leads circle { fill: var(--hp); opacity: 0; }
@@ -123,7 +140,8 @@ html.st-on .home.st-home-on { opacity: 1; transform: none; filter: none; pointer
 /* --- the plain read ------------------------------------------------------ */
 html.st-on .st-plain { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 html.st-on .st-plain img { display: none; }   /* never fetched by the story */
-.st-plain { max-width: 1280px; margin-inline: auto; padding: 0 var(--gutter); }
+.st-plain { max-width: 1280px; margin-inline: auto; padding: 18vh var(--gutter) 0; }
+.st-plain h1 { margin: 0 0 3.5rem; font-size: 1.5rem; font-weight: 500; letter-spacing: -0.015em; }
 .st-plain__list { margin: 0; padding: 0; list-style: none; }
 .st-plain__list li { margin: 0 0 3.5rem; }
 .st-plain__list img { display: block; width: min(640px, 100%); height: auto; margin: 0 0 1.25rem; border-radius: 4px; background: #E2E4EB; }
@@ -133,6 +151,6 @@ html.st-on .st-plain img { display: none; }   /* never fetched by the story */
 
 /* --- the closing text ---------------------------------------------------- */
 .st-close { padding-top: 12vh; }
-html.st-plain-on .st-close { padding-top: 0; }
+html.st-plain-on .st-close { padding-top: 4vh; }
 .st-close .body { margin-top: 0; }
 .st-close .body h2:first-child { margin-top: 0; }

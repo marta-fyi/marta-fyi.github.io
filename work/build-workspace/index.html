@@ -31,10 +31,10 @@
 <script src="/work/_shared/promo.js?v=6e3dfa96" defer></script>
 <link rel="stylesheet" href="/work/build-workspace/page.css?v=2ac9cf9e">
 <script src="/work/build-workspace/page.js?v=08707066" defer></script>
-<link rel="stylesheet" href="/work/build-workspace/story.css?v=9d65e828">
+<link rel="stylesheet" href="/work/build-workspace/story.css?v=ae9a4f9b">
 <script src="/work/build-workspace/story-trace.js?v=6b25b946" defer></script>
 <script src="/work/build-workspace/story-scene.js?v=94ed5f0c" defer></script>
-<script src="/work/build-workspace/story.js?v=2bfff19c" defer></script>
+<script src="/work/build-workspace/story.js?v=33ba7d7f" defer></script>
 </head>
 <body>
   <a class="home" href="/" aria-label="Home">
@@ -43,9 +43,29 @@
 
   <main class="st">
     <a class="st-skip" href="#details">Skip to the details</a>
-    <header class="study st-head">
+
+    <!-- the scroll story: problem, solution, why it matters, in eleven frames (story.js) -->
+    <div class="st-run" aria-hidden="true"></div>
+
+    <!-- the same story as a plain read: for reduced motion, phones for now, and screen readers -->
+    <div class="st-plain">
       <h1>HP Build Workspace</h1>
-      <p class="live"><a href="https://build.hp.com/landing" target="_blank" rel="noopener noreferrer">View live</a></p>
+      <ol class="st-plain__list">
+        <li><img src="/assets/story-bw/01-every-site.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Every building is drawn before it&rsquo;s built.<span>And every drawing changes.</span></p></li>
+        <li><img src="/assets/story-bw/02-one-site.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>On site, paper runs the job.<span>Crews trust the print in their hands more than any tablet.</span></p></li>
+        <li><img src="/assets/story-bw/03-one-sheet.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Paper isn&rsquo;t the problem.<span>Out-of-date paper is.</span></p></li>
+        <li><img src="/assets/story-bw/04-detail.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>One version behind is 600&nbsp;mm off.<span>And it shows up after the wall is built.</span></p></li>
+        <li><img src="/assets/story-bw/05-paper-stays.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>So the paper stays.<span>Every print gets a QR code to its latest version.</span></p></li>
+        <li><img src="/assets/story-bw/06-on-record.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Every change is on record.<span>Who moved the wall, when, and why.</span></p></li>
+        <li><img src="/assets/story-bw/07-print-knows.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>A print that knows when it&rsquo;s old.<span>One scan on site opens the current version.</span></p></li>
+        <li><img src="/assets/story-bw/08-pinned.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Problems get pinned where they are.<span>A photo, a task, an owner. And pen markup, scanned back.</span></p></li>
+        <li><img src="/assets/story-bw/09-the-fix.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>The fix lands on the same drawing.<span>Friday&rsquo;s report comes from the drawing, not from memory.</span></p></li>
+        <li><img src="/assets/story-bw/10-site-current.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Paper is still everywhere.<span>Now every sheet on site is current, every print logged, and every version stored.</span></p></li>
+        <li><img src="/assets/story-bw/11-every-site-live.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>A new business for HP.<span>Every print, a way in.</span></p><small>HP has served construction teams with printing and scanning for more than 30 years. Now every print leads back to the drawing.</small></li>
+      </ol>
+    </div>
+
+    <div class="study st-close" id="details">
       <div class="body">
         <dl class="details">
           <dt>Role</dt>
@@ -59,31 +79,7 @@
           <dt>Status</dt>
           <dd>Live</dd>
         </dl>
-      </div>
-    </header>
 
-    <!-- the scroll story: problem, solution, why it matters, in eleven frames (story.js) -->
-    <div class="st-run" aria-hidden="true"></div>
-
-    <!-- the same story as a plain read: for reduced motion, phones for now, and screen readers -->
-    <div class="st-plain">
-      <ol class="st-plain__list">
-        <li><img src="/assets/story-bw/01-every-site.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Every building is drawn before it&rsquo;s built.<span>And every drawing changes.</span></p></li>
-        <li><img src="/assets/story-bw/02-one-site.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>On site, paper runs the job.<span>Crews trust the print in their hands more than any tablet.</span></p></li>
-        <li><img src="/assets/story-bw/03-one-sheet.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Paper isn&rsquo;t the problem.<span>Out-of-date paper is.</span></p></li>
-        <li><img src="/assets/story-bw/04-detail.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>One version behind is 600&nbsp;mm off.<span>And it shows up after the wall is built.</span></p></li>
-        <li><img src="/assets/story-bw/05-paper-stays.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>So the paper stays.<span>Every print gets a QR code to its latest version.</span></p></li>
-        <li><img src="/assets/story-bw/06-on-record.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Every change is on record.<span>Who moved the wall, when, and why.</span></p></li>
-        <li><img src="/assets/story-bw/07-print-knows.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>A print that knows when it&rsquo;s old.<span>One scan on site opens the current version.</span></p></li>
-        <li><img src="/assets/story-bw/08-pinned.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Problems get pinned where they are.<span>A photo, a task, an owner. And pen markup, scanned back.</span></p></li>
-        <li><img src="/assets/story-bw/09-the-fix.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>The fix lands on the same drawing.<span>Friday&rsquo;s report comes from the drawing, not from memory.</span></p></li>
-        <li><img src="/assets/story-bw/10-site-current.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Paper is still everywhere.<span>Now every sheet on site is current.</span></p><small>Every print logged. Every version stored. Every sheet shared.</small></li>
-        <li><img src="/assets/story-bw/11-every-site-live.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>A new business for HP.<span>Every print, a way in.</span></p><small>HP has served construction teams with printing and scanning for more than 30 years. Now every print leads back to the drawing.</small></li>
-      </ol>
-    </div>
-
-    <div class="study st-close" id="details">
-      <div class="body">
         <h2>Problem</h2>
         <p>Every building is built from drawings, and every drawing changes. On site,
         paper still runs the job: crews trust the print in their hands more than any
@@ -104,6 +100,8 @@
         every markup, photo and fix lands on one record. For HP, printing and scanning,
         what it has done for construction teams for more than 30 years, become the way
         into the product. HP funded it as a new business, and it is now live.</p>
+
+        <p class="live"><a href="https://build.hp.com/landing" target="_blank" rel="noopener noreferrer">View live</a></p>
       </div>
     </div>
   </main>
