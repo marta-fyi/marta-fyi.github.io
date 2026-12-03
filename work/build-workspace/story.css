@@ -99,6 +99,8 @@ html.st-on .st-plain { position: absolute; width: 1px; height: 1px; overflow: hi
 .st-plain { max-width: 1280px; margin-inline: auto; padding: 18vh var(--gutter) 0; }
 .st-plain h1 { margin: 0 0 3.5rem; font-size: 1.5rem; font-weight: 500; letter-spacing: -0.015em; }
 .st-plain__list { margin: 0; padding: 0; list-style: none; }
+.st-plain { overflow-x: clip; }   /* the promo's prints and phone wait past its right edge */
+.st-plain__promo { width: min(560px, 100%); container-type: inline-size; margin: 0 0 3.5rem; }
 .st-plain__list p { max-width: 34rem; margin: 0 0 2.5rem; font-size: 1.25rem; line-height: 1.35; font-weight: 500; letter-spacing: -.01em; text-wrap: pretty; }
 
 /* --- the closing text ---------------------------------------------------- */

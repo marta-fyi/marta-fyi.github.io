@@ -491,10 +491,13 @@
   function go(b) { window.scrollTo(0, runTop + pAt(b) * (runH - G.SH)); lastB = -1; frame(); }
 
   /* --- mode, resize, the mascot ----------------------------------------- */
+  /* the plain read plays the promo itself, as the case study always did (once) */
+  var plainPromo = document.querySelector('.st-plain__promo'), plainMounted = false;
   function setMode() {
     var plain = plainMode();
     root.classList.toggle('st-plain-on', plain);
     root.classList.toggle('st-on', !plain);
+    if (plain && plainPromo && !plainMounted) { plainMounted = true; PR.mount(plainPromo); }
     if (!plain && !built) build();
     else if (plain && built) destroy();
   }
