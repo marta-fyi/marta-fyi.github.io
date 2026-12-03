@@ -287,6 +287,15 @@
       '<span data-a="pc2">' + ic('spark') + 'AI Vectorize</span></span></span></div>';
   }
 
+  /* a plain printout with its QR code, for the scroll story's experiment:
+     the paper's look without Wednesday's marker, scan and vector */
+  function print(g, o) {
+    var p = g.paper;
+    return '<div class="bw-paper" data-a="paper" style="' + at(p[0], p[1], p[2], p[3]) + '">' +
+      '<div class="bw-paper__top"><span class="num">' + o.label + '</span><span class="bw-paper__qr">' + qr() + '</span></div>' +
+      '<div class="bw-print"><div class="bw-print__img"></div></div></div>';
+  }
+
   /* the loop that lands on the plan, centred on the element's (0,0): the
      smoothed loop moved to the origin (80 x 60), plus 4 units for the stroke */
   /* keynote 1: the drawing's own note symbol, centred on its (0,0); green
@@ -323,16 +332,18 @@
       '<div class="bw-stack__top"><div class="bw-print__img"></div><span class="bw-stack__qr">' + qr() + '</span>' +
       '<span class="bw-stack__v num">v.016</span></div></div>';
   }
-  function phone(g) {
+  /* o (optional): the scan's text, for the scroll story's experiment */
+  function phone(g, o) {
     var p = g.phone;
+    o = o || { printed: 'Printed v.016 · Latest v.017', open: 'Open v.017', ok: 'Now on v.017', okSub: 'Opening for duct' };
     return '<div class="bw-phone" data-a="phone" style="' + at(p[0], p[1], p[2]) + '"><div class="bw-phone__scr">' +
       '<div class="bw-phone__bar">Scan a print</div>' +
       '<div class="bw-vf"><div class="bw-print__img bw-vf__cam"></div><i class="bw-vf__frost"></i><span class="bw-vf__qr">' + qr() + '</span><i class="bw-brk" data-a="brk"><b></b><b></b><b></b><b></b></i></div>' +
       '<div class="bw-res bw-res--bad" data-a="qbad"><span class="bw-res__i">' + ic('alert') + '</span>' +
-      '<div class="bw-res__t">This print is outdated</div><div class="bw-res__s num">Printed v.016 · Latest v.017</div>' +
-      '<span class="bw-btn" data-a="qbtn">Open v.017</span></div>' +
+      '<div class="bw-res__t">This print is outdated</div><div class="bw-res__s num">' + o.printed + '</div>' +
+      '<span class="bw-btn" data-a="qbtn">' + o.open + '</span></div>' +
       '<div class="bw-res bw-res--ok" data-a="qok"><span class="bw-res__i">' + ic('check') + '</span>' +
-      '<div class="bw-res__t">Now on v.017</div><div class="bw-res__s">Opening for duct</div></div>' +
+      '<div class="bw-res__t">' + o.ok + '</div><div class="bw-res__s">' + o.okSub + '</div></div>' +
       '</div></div>';
   }
 
@@ -661,7 +672,10 @@
   window.Promo = {
     frame: function (n, opts) { return E.frame(PROMO, n, opts); },
     create: function (mobile) { return E.create(PROMO, mobile); },
-    STAGES: STAGES, FRAME_T: FRAME_T, END: END, GEO: GEO, PLAN: PLAN
+    mount: function (host) { E.mount(host, PROMO); },
+    STAGES: STAGES, FRAME_T: FRAME_T, END: END, GEO: GEO, PLAN: PLAN, S: S, NEXT: NEXT,
+    /* the builders, for the scroll story (story.js) */
+    parts: { qr: qr, phone: phone, print: print, tap: tap, ic: ic }
   };
 
   function boot() { var h = document.querySelector('.pmr__vis'); if (h) E.mount(h, PROMO); }

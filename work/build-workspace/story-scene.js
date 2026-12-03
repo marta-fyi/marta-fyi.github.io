@@ -57,13 +57,13 @@ window.BWScene = (function () {
   }
   function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }   /* 20 000, ISO style */
   /* a scale bar of a round length between lo and hi CSS px */
-  function bar(k, lo) {
-    var steps = [1, 2, 5];
+  function bar(k, hi) {   /* the longest round length that fits in hi CSS px */
+    var steps = [1, 2, 5], best = null;
     for (var e = 0; e < 9; e++) for (var s = 0; s < 3; s++) {
       var mm = steps[s] * Math.pow(10, e), px = mm / MM * k;
-      if (px >= lo) return { px: px, label: mm >= 1e6 ? group(mm / 1e6) + ' km' : mm >= 1000 ? group(mm / 1000) + ' m' : mm + ' mm' };
+      if (px <= hi) best = { px: px, label: mm >= 1e6 ? group(mm / 1e6) + ' km' : mm >= 1000 ? group(mm / 1000) + ' m' : mm + ' mm' };
     }
-    return { px: lo, label: '' };
+    return best || { px: hi, label: '' };
   }
 
   /* --- the world -------------------------------------------------------- */
@@ -131,12 +131,13 @@ window.BWScene = (function () {
   }
 
   /* --- sprites: a sheet of each kind, drawn once per look and size ------- */
-  var IMG = null, IMG_PRINT = null, IMG_LIVE = null, ready = false, onReady = [];
+  var IMG = null, IMG_PRINT = null, IMG_LIVE = null, HALF_PRINT = null, HALF_LIVE = null, ready = false, onReady = [];
   function load(src) {
     IMG = new Image();
     IMG.decoding = 'async';
     IMG.onload = function () {
-      IMG_PRINT = tinted(false); IMG_LIVE = tinted(true); ready = true;
+      IMG_PRINT = tinted(false); IMG_LIVE = tinted(true);
+      HALF_PRINT = halftone(IMG_PRINT, C.paper); HALF_LIVE = halftone(IMG_LIVE, C.paperLive); ready = true;
       onReady.forEach(function (f) { f(); }); onReady = [];
     };
     IMG.src = src;
@@ -154,6 +155,28 @@ window.BWScene = (function () {
     return c;
   }
 
+  /* the plan as context under the detail's vectors: 15% on its paper */
+  function halftone(src, paper) {
+    var c = canvas(src.width, src.height), g = c.getContext('2d');
+    g.fillStyle = paper; g.fillRect(0, 0, c.width, c.height);
+    g.globalAlpha = .15; g.drawImage(src, 0, 0); return c;
+  }
+
+  /* a whole set, small: its sheets as paper with a title strip, drawn once
+     per shape and look (sheets 8 px wide) and scaled */
+  var SETS = {};
+  function setSprite(s, live) {
+    var key = s.cols + 'x' + s.rows + 'n' + s.n + (live ? 'l' : 'p');
+    if (SETS[key]) return SETS[key];
+    var q = 8 / SHEET.w, c = canvas(s.w * q, s.h * q), g = c.getContext('2d');
+    g.scale(q, q);
+    g.fillStyle = live ? C.smallLive : C.small;
+    for (var idx = 0; idx < s.n; idx++) { var cc = idx % s.cols, r = Math.floor(idx / s.cols); g.fillRect(cc * (SHEET.w + GAP), r * (SHEET.h + GAP), SHEET.w, SHEET.h); }
+    g.fillStyle = live ? 'rgba(2, 74, 216, .55)' : 'rgba(22, 20, 29, .14)';
+    for (idx = 0; idx < s.n; idx++) { cc = idx % s.cols; r = Math.floor(idx / s.cols); g.fillRect(cc * (SHEET.w + GAP) + STRIP_X, r * (SHEET.h + GAP) + SHEET.h * .08, 60, SHEET.h * .84); }
+    SETS[key] = c; return c;
+  }
+
   /* procedural linework for the other kinds, in plan px inside the plan area */
   function lines(g, kind, live, s) {
     var ln = live ? C.hpLine : C.line, wl = live ? '#A9C0F1' : C.wall;
@@ -162,16 +185,14 @@ window.BWScene = (function () {
     var i, x, y;
     if (kind === 'plan' || kind === 'planM' || kind === 'rcp' || kind === 'ours' || kind === 'l2') {
       var src = live ? IMG_LIVE : IMG_PRINT;
-      if (src) {
-        g.save();
-        if (kind !== 'plan' && kind !== 'ours') { g.translate(PLAN.w, 0); g.scale(-1, 1); }
-        g.drawImage(src, 0, 0, PLAN.w, PLAN.h);
-        g.restore();
-      }
+      g.save();
+      if (kind !== 'plan' && kind !== 'ours') { g.translate(PLAN.w, 0); g.scale(-1, 1); }   /* another floor: page.js .bw-flip */
+      if (src) g.drawImage(src, 0, 0, PLAN.w, PLAN.h);
       if (kind === 'rcp' || kind === 'l2') {
-        g.fillStyle = live ? 'rgba(245, 248, 254, .5)' : 'rgba(255, 255, 255, .5)'; g.fillRect(0, 0, PLAN.w, PLAN.h);
+        g.fillStyle = live ? 'rgba(245, 248, 254, .5)' : 'rgba(255, 255, 255, .5)'; g.fillRect(0, 0, PLAN.w, PLAN.h);   /* .bw-veil */
         ceiling(g, live, s, true);
       }
+      g.restore();
     } else if (kind === 'elev' || kind === 'sect') {
       var base = 1380;
       g.beginPath(); g.moveTo(80, base); g.lineTo(2250, base); g.lineWidth = Math.max(10, 1.5 / s); g.stroke();
@@ -311,6 +332,15 @@ window.BWScene = (function () {
         (setLive ? blocksL : blocksP).rect(sx(s.x), sy(s.y), s.w * k, s.h * k);
         continue;
       }
+      if (sw < 10 && !s.ours) {   /* small: the set's sprite, then what changed on it */
+        g.drawImage(setSprite(s, setLive), sx(s.x), sy(s.y), s.w * k, s.h * k);
+        if (!setLive && st.rev > 0) for (var ri = 0; ri < s.n; ri++) {
+          if (hash(s.i * 131 + ri, s.j * 7 + 3, 9) >= st.rev * .3) continue;
+          var rxy = sheetXY(s, ri % s.cols, Math.floor(ri / s.cols)), rq = Math.max(2, sw * .24);
+          pRev.rect(sx(rxy[0]) + sw - rq - sw * .05, sy(rxy[1]) + sh * .07, rq, rq);
+        }
+        continue;
+      }
       for (var idx = 0; idx < s.n; idx++) {
         var c = idx % s.cols, r = Math.floor(idx / s.cols), xy = sheetXY(s, c, r);
         if (xy[0] > x1 || xy[1] > y1 || xy[0] + SHEET.w < x0 || xy[1] + SHEET.h < y0) continue;
@@ -379,13 +409,27 @@ window.BWScene = (function () {
   Renderer.prototype.full = function (kind, x, y, k, st, live) {
     var g = this.g, s = k;
     g.save(); g.translate(x, y); g.scale(s, s);
+    /* magnified, bilinear is enough (and "high" costs a lot there) */
+    g.imageSmoothingQuality = k * this.dpr * SHEET.w / 2328 * (2328 / 1800) > 1.2 ? 'low' : 'high';
     var isOurs = kind === 'ours';
     var mode = isOurs ? st.ours : (live ? 'live' : 'print');
+    /* once the callout covers the whole view, nothing outside it shows */
+    var T = window.BWTrace, covered = false;
+    if (isOurs && st.callout > 0 && T) {
+      var ccx = x + (PLAN_AT.x + T.c[0]) * k, ccy = y + (PLAN_AT.y + T.c[1]) * k, cr = st.callout * T.c[2] * k;
+      covered = [[0, 0], [this.W, 0], [0, this.H], [this.W, this.H]].every(function (p) { return Math.hypot(p[0] - ccx, p[1] - ccy) < cr - 2; });
+    }
+    var divX = PLAN_AT.x + (st.div == null ? (mode === 'live' ? 0 : 1) : st.div) * PLAN.w;
+    if (covered) {
+      detail(g, st, s, mode, divX, true);
+      if (st.dim > 0) dimension(g, st.dim, s);
+      if (mode === 'split') { g.fillStyle = C.hp; g.fillRect(divX - 1.2 / s, PLAN_AT.y - 40, 2.4 / s, PLAN.h + 80); }
+      g.restore(); return;
+    }
     g.fillStyle = mode === 'print' ? C.paper : C.paperLive; g.fillRect(0, 0, SHEET.w, SHEET.h);
     if (!isOurs) {
-      lines(g, 'rcp', live, s);
+      lines(g, 'l2', live, s);
     } else {
-      var divX = PLAN_AT.x + (st.div == null ? (mode === 'live' ? 0 : 1) : st.div) * PLAN.w;
       if (mode === 'split') {
         g.save(); g.beginPath(); g.rect(0, 0, divX, SHEET.h); g.clip();
         g.fillStyle = C.paper; g.fillRect(0, 0, SHEET.w, SHEET.h);
@@ -397,7 +441,7 @@ window.BWScene = (function () {
         if (mode === 'live') marks(g, st, s);
       }
     }
-    if (isOurs && st.callout > 0) detail(g, st, s, mode, divX);
+    if (isOurs && st.callout > 0) detail(g, st, s, mode, divX, false);
     furniture(g, mode === 'live', s);   /* a print's title block stays paper until the print is live */
     if (isOurs && st.dim > 0) dimension(g, st.dim, s);
     if (isOurs && mode === 'split') {   /* the divider: print on its left, the source on its right */
@@ -430,18 +474,18 @@ window.BWScene = (function () {
      walls and lines, story-trace.js) over a halftone of the bitmap, so at
      1:10 the subject is crisp and the rest reads as the context. Print on
      the divider's left, the source on its right, as on the sheet. */
-  function detail(g, st, s, mode, divX) {
+  function detail(g, st, s, mode, divX, covered) {
     var T = window.BWTrace; if (!T) return;
     var cx = PLAN_AT.x + T.c[0], cy = PLAN_AT.y + T.c[1], r = st.callout * T.c[2];
     var halves = mode === 'split' ? [[false, 0, divX], [true, divX, SHEET.w]] : [[mode === 'live', 0, SHEET.w]];
     halves.forEach(function (h) {
       var live = h[0];
       g.save();
-      g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); g.clip();
+      if (!covered) { g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); g.clip(); }   /* covering the view, the circle clips nothing */
       g.beginPath(); g.rect(h[1], 0, h[2] - h[1], SHEET.h); g.clip();
       g.fillStyle = live ? C.paperLive : C.paper; g.fillRect(cx - r, cy - r, 2 * r, 2 * r);
-      var src = live ? IMG_LIVE : IMG_PRINT;
-      if (src) { g.globalAlpha = .15; g.drawImage(src, PLAN_AT.x, PLAN_AT.y, PLAN.w, PLAN.h); g.globalAlpha = 1; }
+      var src = live ? HALF_LIVE : HALF_PRINT;
+      if (src) g.drawImage(src, PLAN_AT.x, PLAN_AT.y, PLAN.w, PLAN.h);
       g.translate(PLAN_AT.x, PLAN_AT.y);
       var lw = 1 / s;
       g.fillStyle = live ? '#94B0EE' : '#8C8C91'; g.strokeStyle = live ? '#3E6FDF' : '#2A2A2F'; g.lineWidth = 1.2 * lw;
@@ -465,6 +509,7 @@ window.BWScene = (function () {
       }
       g.restore();
     });
+    if (covered) return;
     g.strokeStyle = C.hp; g.lineWidth = 1.5 / s;
     g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); g.stroke();
   }

@@ -35,7 +35,7 @@ html.st-plain-on .st-run { display: none; }
 .st-cv { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
 .st-ov { position: absolute; inset: 0; pointer-events: none; }
 
-.st-tb { position: absolute; right: 0; bottom: 0; width: 248px; background: #fff; border-left: 1px solid var(--st-line);
+.st-tb { position: absolute; right: 0; bottom: 0; width: 276px; background: #fff; border-left: 1px solid var(--st-line);
          border-top: 1px solid var(--st-line); font-size: 12px; line-height: 16px; color: var(--st-ink); z-index: 4; }
 .st-tb__r { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 32px; padding: 0 12px; }
 .st-tb__r + .st-tb__r { border-top: 1px solid var(--st-hair); }
@@ -48,6 +48,18 @@ html.st-plain-on .st-run { display: none; }
 .st-bar { display: flex; align-items: center; gap: 8px; flex: none; color: var(--st-grey); font-variant-numeric: tabular-nums; }
 .st-bar i { display: block; height: 6px; border: 1px solid var(--st-ink); border-top: 0;
             background: linear-gradient(90deg, var(--st-ink) 0 50%, transparent 50% 100%) bottom / 100% 2px no-repeat; }
+
+/* the week's card: the canvas closes to the promo's card (a clip on the
+   canvas), with the card's shadow under it, as page.css .bw-sheet */
+.st-card { position: absolute; left: 0; top: 0; opacity: 0; background: #F5F8FE; pointer-events: none;
+           box-shadow: 0 24px 50px -24px rgba(2, 74, 216, .28), 0 0 0 1px rgba(2, 74, 216, .06); }
+/* the promo frames: the experiment (600 x 600) and the week (the promo itself) */
+.st-xf, .st-pf { position: absolute; container-type: inline-size; visibility: hidden; }
+.st-v .pm--bw.st-exp { height: calc(600 * var(--u)); clip-path: none; }
+.st-v .st-exp .pm__stage { height: calc(600 * var(--u)); }
+.st-v .pm__pp { display: none; }
+.st-pmchip.pm--bw { position: absolute; width: 0; height: 0; clip-path: none; }
+.st-pmchip .bw-ver { left: 0; top: 0; }
 
 /* chips riding the world: glass, as in the promo */
 .st-o { position: absolute; left: 0; top: 0; white-space: nowrap; transform-origin: 0 0; }
