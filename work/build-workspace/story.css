@@ -2,10 +2,11 @@
  *
  * HP's temperament, not miro.design's: precise, quiet, at scale. The stage
  * is a drawing: a sheet with a two-line border and zone references, the
- * world inside it, and a title block whose scale is the camera's. The words
- * sit beside it in Archivo, one face and two weights, no uppercase, no bold.
- * Colour from build.hp.com (page.css): HP blue for what's live, amber for a
- * drawing that changed after it was printed, grey for paper as it was.
+ * world inside it, and a caption box whose scale is the camera's (and, in
+ * the solution act, when it is). The words sit beside it in Archivo, one
+ * face and two weights, no uppercase, no bold. Colour from build.hp.com
+ * (page.css): HP blue for what's live, amber for a drawing that changed
+ * after it was printed, grey for paper as it was.
  */
 
 .st {
@@ -17,6 +18,11 @@
 .st-skip { position: absolute; left: var(--gutter); top: 12px; z-index: 30; padding: 6px 10px; border-radius: 6px;
            background: #fff; color: var(--st-ink); font-size: .8125rem; transform: translateY(-200%); }
 .st-skip:focus-visible { transform: none; }
+
+/* --- above the scroll: the title and the case study's details ----------- */
+.st-head { padding-bottom: 8vh; }
+.st-head .body { margin-top: 2.5rem; }
+.st-head .details { margin-bottom: 0; }
 
 /* --- the story ---------------------------------------------------------- */
 html.st-plain-on .st-run { display: none; }
@@ -30,7 +36,7 @@ html.st-plain-on .st-run { display: none; }
            transform: translate(-50%, -50%); }
 .st-tick { position: absolute; background: var(--st-hair); }
 
-/* the world: one canvas, overlays over it, the title block */
+/* the world: one canvas, overlays over it, the caption box */
 .st-v { position: absolute; overflow: hidden; outline: 1px solid var(--st-line); background: #E2E4EB; }
 .st-cv { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
 .st-ov { position: absolute; inset: 0; pointer-events: none; }
@@ -40,6 +46,9 @@ html.st-plain-on .st-run { display: none; }
 .st-tb__r { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 32px; padding: 0 12px; }
 .st-tb__r + .st-tb__r { border-top: 1px solid var(--st-hair); }
 .st-tb__k { color: var(--st-grey); }
+/* the third row, When (the solution act) or Status (the end): it opens as it's needed */
+.st-tb__r--x { height: 0; overflow: hidden; border-top-color: transparent !important; transition: height .4s cubic-bezier(.65, 0, .35, 1), border-color .4s; }
+.st-tb--x .st-tb__r--x { height: 32px; border-top-color: var(--st-hair) !important; }
 .st-roll { position: relative; display: block; overflow: hidden; height: 16px; flex: 1; min-width: 0; }
 .st-roll[data-roll="scale"] { flex: none; width: 74px; }
 .st-roll > span { position: absolute; left: 0; right: 0; top: 0; white-space: nowrap; transition: transform .5s cubic-bezier(.65, 0, .35, 1); }
@@ -48,17 +57,18 @@ html.st-plain-on .st-run { display: none; }
 .st-bar i { display: block; height: 6px; border: 1px solid var(--st-ink); border-top: 0;
             background: linear-gradient(90deg, var(--st-ink) 0 50%, transparent 50% 100%) bottom / 100% 2px no-repeat; }
 
-/* the week's card: the canvas closes to the promo's card (a clip on the
-   canvas), with the card's shadow under it, as page.css .bw-sheet */
-.st-card { position: absolute; left: 0; top: 0; opacity: 0; background: #F5F8FE; pointer-events: none;
-           box-shadow: 0 24px 50px -24px rgba(2, 74, 216, .28), 0 0 0 1px rgba(2, 74, 216, .06); }
-/* the promo frames: the experiment (600 x 600) and the week (the promo itself) */
-.st-xf, .st-pf { position: absolute; container-type: inline-size; visibility: hidden; }
+/* the engine frames: the print and phone (600 x 600), and the act's cards
+   (a frame as large as the view, set in Archivo) */
+.st-xf, .st-af { position: absolute; container-type: inline-size; visibility: hidden; }
 .st-v .pm--bw.st-exp { height: calc(600 * var(--u)); clip-path: none; }
 .st-v .st-exp .pm__stage { height: calc(600 * var(--u)); }
+.st-v .pm--bw.st-act { height: calc(var(--ah) * var(--u)); clip-path: none; font-family: 'Archivo', system-ui, -apple-system, sans-serif; letter-spacing: 0; }
+.st-v .st-act .pm__stage { height: calc(var(--ah) * var(--u)); }
 .st-v .pm__pp { display: none; }
+.st-act .st-rep__st { display: flex; align-items: center; gap: calc(5 * var(--u)); height: calc(30 * var(--u)); border-top: calc(1 * var(--u)) solid var(--hair);
+                      font-size: calc(12 * var(--u)); color: var(--ok); opacity: 0; }
+.st-act .st-rep__st .ic { width: calc(14 * var(--u)); height: calc(14 * var(--u)); stroke-width: 2.2; }
 .st-pmchip.pm--bw { position: absolute; width: 0; height: 0; clip-path: none; }
-.st-pmchip .bw-ver { left: 0; top: 0; }
 .st-pmdim .bw-dim { opacity: 1; }
 
 /* chips riding the world: glass, as in the promo */
@@ -74,8 +84,8 @@ html.st-plain-on .st-run { display: none; }
    tall (moved, never faded: the soft edge is the window's) */
 .st-words { position: absolute; }
 .st-win { position: absolute; left: 0; right: 0; overflow: hidden;
-          -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
-                  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
+          -webkit-mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent);
+                  mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); }
 .st-col { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
 .st-slot { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; justify-content: center; }
 .st-kick { margin: 0 0 18px; font-size: 15px; font-weight: 500; color: var(--st-hp); letter-spacing: -.005em; }
@@ -83,9 +93,9 @@ html.st-plain-on .st-run { display: none; }
           text-wrap: balance; }
 .st-say span { display: block; }
 .st-say span + span { margin-top: .35em; font-weight: 400; color: var(--st-grey); }
-.st-steps { margin: 26px 0 0; padding: 0; list-style: none; font-size: 15px; line-height: 26px; }
-.st-steps li { color: rgba(22, 20, 29, .4); transition: color .3s ease; }
-.st-steps li[aria-current] { color: var(--st-ink); }
+/* the small line: a fact under the statement, and its credit */
+.st-small { max-width: 26rem; margin: 22px 0 0; font-size: 15px; line-height: 1.4; color: var(--st-grey); text-wrap: pretty; }
+.st-small span { display: block; margin-top: 6px; font-size: 12px; color: rgba(22, 20, 29, .45); }
 
 /* the home mascot steps aside while the story is pinned (as on miro.design) */
 html.st-on .home { opacity: 0; transform: scale(.18) rotate(-150deg); filter: blur(6px); pointer-events: none;
@@ -94,14 +104,17 @@ html.st-on .home.st-home-on { opacity: 1; transform: none; filter: none; pointer
 
 /* --- the plain read ------------------------------------------------------ */
 html.st-on .st-plain { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-.st-plain { max-width: 1280px; margin-inline: auto; padding: 18vh var(--gutter) 0; }
-.st-plain h1 { margin: 0 0 3.5rem; font-size: 1.5rem; font-weight: 500; letter-spacing: -0.015em; }
+html.st-on .st-plain img { display: none; }   /* never fetched by the story */
+.st-plain { max-width: 1280px; margin-inline: auto; padding: 0 var(--gutter); }
 .st-plain__list { margin: 0; padding: 0; list-style: none; }
-.st-plain { overflow-x: clip; }   /* the promo's prints and phone wait past its right edge */
-.st-plain__promo { width: min(560px, 100%); container-type: inline-size; margin: 0 0 3.5rem; }
-.st-plain__list p { max-width: 34rem; margin: 0 0 2.5rem; font-size: 1.25rem; line-height: 1.35; font-weight: 500; letter-spacing: -.01em; text-wrap: pretty; }
+.st-plain__list li { margin: 0 0 3.5rem; }
+.st-plain__list img { display: block; width: min(640px, 100%); height: auto; margin: 0 0 1.25rem; border-radius: 4px; background: #E2E4EB; }
+.st-plain__list p { max-width: 34rem; margin: 0; font-size: 1.25rem; line-height: 1.35; font-weight: 500; letter-spacing: -.01em; text-wrap: pretty; }
+.st-plain__list p span { display: block; margin-top: .35em; font-weight: 400; color: var(--st-grey); }
+.st-plain__list small { display: block; max-width: 34rem; margin-top: .75rem; font-size: .9375rem; line-height: 1.4; color: var(--st-grey); }
 
 /* --- the closing text ---------------------------------------------------- */
 .st-close { padding-top: 12vh; }
-html.st-plain-on .st-close { padding-top: 4vh; }
+html.st-plain-on .st-close { padding-top: 0; }
 .st-close .body { margin-top: 0; }
+.st-close .body h2:first-child { margin-top: 0; }

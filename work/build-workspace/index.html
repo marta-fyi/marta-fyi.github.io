@@ -30,11 +30,11 @@
 <link rel="stylesheet" href="/work/_shared/promo.css?v=28f14634">
 <script src="/work/_shared/promo.js?v=6e3dfa96" defer></script>
 <link rel="stylesheet" href="/work/build-workspace/page.css?v=2ac9cf9e">
-<script src="/work/build-workspace/page.js?v=c03da01e" defer></script>
-<link rel="stylesheet" href="/work/build-workspace/story.css?v=0107be62">
+<script src="/work/build-workspace/page.js?v=08707066" defer></script>
+<link rel="stylesheet" href="/work/build-workspace/story.css?v=aab58f41">
 <script src="/work/build-workspace/story-trace.js?v=fbbe703f" defer></script>
-<script src="/work/build-workspace/story-scene.js?v=5af0318a" defer></script>
-<script src="/work/build-workspace/story.js?v=459d7f98" defer></script>
+<script src="/work/build-workspace/story-scene.js?v=b28ee3c1" defer></script>
+<script src="/work/build-workspace/story.js?v=5be186cb" defer></script>
 </head>
 <body>
   <a class="home" href="/" aria-label="Home">
@@ -43,28 +43,9 @@
 
   <main class="st">
     <a class="st-skip" href="#details">Skip to the details</a>
-    <!-- the scroll story: one camera, from every site down to one wall and back up (story.js) -->
-    <div class="st-run" aria-hidden="true"></div>
-
-    <!-- the same story as a plain read: for reduced motion, phones for now, and screen readers -->
-    <div class="st-plain">
+    <header class="study st-head">
       <h1>HP Build Workspace</h1>
-      <ol class="st-plain__list">
-        <li><p>Every building is built from drawings. And every drawing changes.</p></li>
-        <li><p>So we went to the sites. Paper was everywhere, trusted more than any tablet.</p></li>
-        <li><p>Paper wasn&rsquo;t the problem. Not knowing which paper is current was.</p></li>
-        <li><p>One version behind is 600&nbsp;mm off.</p></li>
-        <li><p>Understand it to the millimetre. Then build it back up.</p></li>
-        <li><p>The experiment: a print that knows when it&rsquo;s old.</p></li>
-        <li><p>Then the drawing becomes the workspace.</p>
-          <div class="st-plain__promo" aria-label="One wall, Monday to Friday, on drawing T1 C3.1 – Level 1"></div></li>
-        <li><p>AI Vectorization turns old prints into editable CAD.</p></li>
-        <li><p>Piloted with general contractors, on live job sites, before launch.</p></li>
-        <li><p>A new business for HP. Every print, a way in.</p></li>
-      </ol>
-    </div>
-
-    <div class="study st-close" id="details">
+      <p class="live"><a href="https://build.hp.com/landing" target="_blank" rel="noopener noreferrer">View live</a></p>
       <div class="body">
         <dl class="details">
           <dt>Role</dt>
@@ -78,27 +59,51 @@
           <dt>Status</dt>
           <dd>Live</dd>
         </dl>
+      </div>
+    </header>
 
-        <p>The project began in HP&rsquo;s Design Lab as a search for new markets:
-        where could HP&rsquo;s expertise in printing, scanning and document
-        management matter beyond print production? Construction stood out. Teams
-        managed drawings, revisions and site communication across fragmented tools
-        and paper.</p>
+    <!-- the scroll story: problem, solution, why it matters, in eleven frames (story.js) -->
+    <div class="st-run" aria-hidden="true"></div>
 
-        <p>Site visits showed foremen working from printed sets they trusted more
-        than any tablet. So instead of replacing paper, we made it a way in: every
-        printed sheet carries a QR code that opens its latest version, with markups,
-        photos and open tasks pinned in place. That kept HP&rsquo;s printing at the
-        centre of the product rather than at its edge.</p>
+    <!-- the same story as a plain read: for reduced motion, phones for now, and screen readers -->
+    <div class="st-plain">
+      <ol class="st-plain__list">
+        <li><img src="/assets/story-bw/01-every-site.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Every building is built from drawings.<span>And every drawing changes.</span></p></li>
+        <li><img src="/assets/story-bw/02-one-site.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>On site, paper runs the job.<span>Crews trust the print in their hands more than any tablet.</span></p></li>
+        <li><img src="/assets/story-bw/03-one-sheet.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Paper isn&rsquo;t the problem.<span>Not knowing which print is current is.</span></p></li>
+        <li><img src="/assets/story-bw/04-detail.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>One version behind is 600&nbsp;mm off.<span>And it shows up after the wall is built.</span></p><small>Up to 10% of construction project costs are lost to inefficiencies and rework. Source: McKinsey.</small></li>
+        <li><img src="/assets/story-bw/05-paper-stays.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>So the paper stays.<span>And every print gets a QR code that knows its version.</span></p></li>
+        <li><img src="/assets/story-bw/06-on-record.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Every change is on record.<span>The west wall moves 600&nbsp;mm. v.016 is saved with who changed it, and shared with site.</span></p></li>
+        <li><img src="/assets/story-bw/07-print-knows.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>A print that knows when it&rsquo;s old.<span>John scans his v.015 print. It says it is outdated and opens v.016, with what changed.</span></p></li>
+        <li><img src="/assets/story-bw/08-pinned.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Problems get pinned where they are.<span>A photo with a task and an owner, and a pen markup scanned back from an HP DesignJet.</span></p></li>
+        <li><img src="/assets/story-bw/09-the-fix.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>The fix lands on the same drawing.<span>v.017 reroutes the duct, note 1 closes, and Friday&rsquo;s report comes from the drawing, not from memory.</span></p></li>
+        <li><img src="/assets/story-bw/10-site-current.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Paper is still everywhere.<span>Now every sheet on site is current.</span></p><small>Old prints come in too: AI Vectorization turns them into editable CAD.</small></li>
+        <li><img src="/assets/story-bw/11-every-site-live.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>A new business for HP.<span>Every print, a way in.</span></p><small>HP has served construction teams with printing and scanning for more than 30 years. Now every print leads back to the drawing.</small></li>
+      </ol>
+    </div>
 
-        <p>Around it we designed four workflows on the drawing itself: storing and
-        sharing plans, collaborating on them, reviewing revisions and reporting from
-        the field. Paper markups scan back into the record, and AI Vectorization
-        turns printed or legacy drawings into editable CAD. Pilots with general contractors ran on active job sites before
-        launch, and their results convinced HP to fund it as a new business rather
-        than an experiment.</p>
+    <div class="study st-close" id="details">
+      <div class="body">
+        <h2>Problem</h2>
+        <p>Every building is built from drawings, and every drawing changes. On site,
+        paper still runs the job: crews trust the print in their hands more than any
+        tablet. The problem isn&rsquo;t paper; it&rsquo;s not knowing which print is
+        current. One version behind can put a wall 600&nbsp;mm out, and the mistake
+        shows up after it&rsquo;s built.</p>
 
-        <p class="live"><a href="https://build.hp.com/landing" target="_blank" rel="noopener noreferrer">View live</a></p>
+        <h2>Solution</h2>
+        <p>So the paper stays, and learns its version. HP Build Workspace gives every
+        printed sheet a QR code: one scan on site shows whether it is current and opens
+        the latest version, with what changed. Around the drawing, teams keep every
+        version on record, pin photos and tasks where problems are, scan pen markups
+        back from an HP DesignJet and review each fix on the same drawing. AI
+        Vectorization brings legacy prints in as editable CAD.</p>
+
+        <h2>Why it matters</h2>
+        <p>Crews keep working from paper without building from an old version, and
+        every markup, photo and fix lands on one record. For HP, printing and scanning,
+        what it has done for construction teams for more than 30 years, become the way
+        into the product. HP funded it as a new business, and it is now live.</p>
       </div>
     </div>
   </main>

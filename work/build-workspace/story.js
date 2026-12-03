@@ -1,22 +1,28 @@
-/* HP Build Workspace -- the scroll story.
+/* HP Build Workspace -- the scroll story, in three acts and eleven frames.
  *
- * One camera, down from every site to one wall to understand the problem,
- * then back up to scale to build the answer. Each scale is met twice:
+ *   Problem          1  every site   Every building is built from drawings.
+ *   (down to 1:10)   2  one site     On site, paper runs the job.
+ *                    3  one sheet    Paper isn't the problem.
+ *                    4  one wall     One version behind is 600 mm off.
+ *   Solution         5  the wall     So the paper stays.          (the print, its QR drawing itself)
+ *   (the wall, then  6  the wall     Every change is on record.   (Mon: the wall moves; history, share)
+ *    one sheet)      7  the wall     A print that knows when it's old.  (Mon: John's scan)
+ *                    8  one sheet    Problems get pinned where they are. (Tue photo + task; Wed markup)
+ *                    9  one sheet    The fix lands on the same drawing.  (Thu v.017; Fri report)
+ *   Why it matters  10  one site     Paper is still everywhere.   (one sweep: every sheet current)
+ *   (back up)       11  every site   A new business for HP.       (blue spreading through the amber)
  *
- *   scale       down: understand                up: build
- *   every site  drawings, and they all change   a new business: every sheet live
- *   a few sites                                 pilots with general contractors
- *   one site    paper everywhere, trusted       AI Vectorization: old prints -> CAD
- *   one sheet   the print can't tell v.015      the drawing becomes the workspace
- *               from v.016                      (the promo's week from Monday, scrubbed)
- *   one wall    600 mm off                      the experiment: the print knows
+ * Frames 10 and 11 answer frames 2 and 1 at the same scales. Copy rules:
+ * present tense, no "we", the headline a statement and the grey line why
+ * it matters. Day and time live in the caption box (When), not on a chip.
  *
  * The scaffold is miro.design's (portfolio-manifesto-v3.tsx in the
  * miro26-fall clone), ported to plain JS: beats with weights, one tall run
  * with a sticky stage, a words column that rolls between slots, and a coda
  * that speeds the stage up to page speed before it lets go into the closing
- * text. The world is drawn by story-scene.js; the experiment and the week
- * are promo frames (page.js builders, the shared engine) scrubbed by scroll.
+ * text. The world is drawn by story-scene.js; the print and phone, and the
+ * act's cards, are frames on the shared promo engine (page.js's builders,
+ * set in Archivo), scrubbed by scroll.
  *
  * Modes: the story (desktop), or the plain read (reduced motion, phones for
  * now, ?stage=plain, no canvas): the decision is made before first paint by
@@ -27,7 +33,8 @@
 
   var SC = window.BWScene, E = window.PromoEngine, PR = window.Promo;
   var root = document.documentElement;
-  var run = document.querySelector('.st-run'), close = document.querySelector('.st-close'), home = document.querySelector('.home');
+  var run = document.querySelector('.st-run'), close = document.querySelector('.st-close'), head = document.querySelector('.st-head'),
+      home = document.querySelector('.home');
   if (!run || !SC || !E || !PR) return;
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var Q = new URLSearchParams(location.search);
@@ -36,22 +43,26 @@
   function seg(x, a, b) { return clamp((x - a) / (b - a)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   var GLIDE = E.bez(.45, 0, .15, 1, 'glide'), TRAVEL = E.TRAVEL, ENTER = E.ENTER, EXIT = E.EXIT, LIN = E.LIN, D_IN = E.D_IN;
+  var SETTLE = E.bez(.34, 1.4, .64, 1, 'settle');
 
   /* --- beats ------------------------------------------------------------ */
-  /* say: the statement, one line in 500 and an optional second in 400.
-     hold: where in its beat the statement rests (the column drifts through
-     it slowly, then glides on). */
+  /* say: the headline (500) and the grey line (400); small: an optional
+     third line, src its credit. hold: where in its beat the words rest. */
   var BEATS = [
-    { id: 'field', w: 1.2, kick: 'HP Build Workspace', say: ['Every building is built from drawings.', 'And every drawing changes.'], hold: [0, .6] },
-    { id: 'site', w: 1.6, say: ['So we went to the sites.', 'Paper was everywhere, trusted more than any tablet.'], hold: [.5, .9] },
-    { id: 'sheet', w: 1.5, say: ['Paper wasn’t the problem.', 'Not knowing which paper is current was.'], hold: [.5, .92] },
-    { id: 'wall', w: 1.5, say: ['One version behind is 600 mm off.'], hold: [.55, .95] },
-    { id: 'turn', w: .9, say: ['Understand it to the millimetre.', 'Then build it back up.'], hold: [.1, .85] },
-    { id: 'exp', w: 2.0, say: ['The experiment: a print that knows when it’s old.'], hold: [.08, .9] },
-    { id: 'week', w: 6.6, say: ['Then the drawing becomes the workspace.'], steps: ['Store and share', 'Collaborate on site', 'Mark up on paper', 'Review the change', 'Report the week'], hold: [.05, .95] },
-    { id: 'cad', w: 1.6, say: ['AI Vectorization turns old prints into editable CAD.'], hold: [.35, .92] },
-    { id: 'pilots', w: 1.4, say: ['Piloted with general contractors,', 'on live job sites, before launch.'], hold: [.3, .9] },
-    { id: 'market', w: 1.8, say: ['A new business for HP.', 'Every print, a way in.'], hold: [.45, .97] }
+    { id: 'field', w: 1.1, kick: 'HP Build Workspace', say: ['Every building is built from drawings.', 'And every drawing changes.'], hold: [0, .6] },
+    { id: 'site', w: 1.3, say: ['On site, paper runs the job.', 'Crews trust the print in their hands more than any tablet.'], hold: [.5, .9] },
+    { id: 'sheet', w: 1.3, say: ['Paper isn’t the problem.', 'Not knowing which print is current is.'], hold: [.5, .92] },
+    { id: 'wall', w: 1.4, say: ['One version behind is 600 mm off.', 'And it shows up after the wall is built.'],
+      small: 'Up to 10% of construction project costs are lost to inefficiencies and rework.', src: 'Source: McKinsey', hold: [.55, .95] },
+    { id: 'stays', w: 1.0, say: ['So the paper stays.', 'And every print gets a QR code that knows its version.'], hold: [.12, .9] },
+    { id: 'record', w: 1.3, say: ['Every change is on record.', 'The west wall moves 600 mm. v.016 is saved with who changed it, and shared with site.'], hold: [.1, .9] },
+    { id: 'knows', w: 1.3, say: ['A print that knows when it’s old.', 'John scans his v.015 print. It says it is outdated and opens v.016, with what changed.'], hold: [.1, .9] },
+    { id: 'pinned', w: 1.6, say: ['Problems get pinned where they are.', 'A photo with a task and an owner, and a pen markup scanned back from an HP DesignJet.'], hold: [.1, .92] },
+    { id: 'fix', w: 1.6, say: ['The fix lands on the same drawing.', 'v.017 reroutes the duct, note 1 closes, and Friday’s report comes from the drawing, not from memory.'], hold: [.08, .92] },
+    { id: 'siteUp', w: 1.4, say: ['Paper is still everywhere.', 'Now every sheet on site is current.'],
+      small: 'Old prints come in too: AI Vectorization turns them into editable CAD.', hold: [.35, .92] },
+    { id: 'market', w: 1.5, say: ['A new business for HP.', 'Every print, a way in.'],
+      small: 'HP has served construction teams with printing and scanning for more than 30 years. Now every print leads back to the drawing.', hold: [.45, .97] }
   ];
   var BI = {}; BEATS.forEach(function (bt, i) { BI[bt.id] = i; });
   var NB = BEATS.length;
@@ -94,107 +105,104 @@
     }
     return n - 1;
   }
+  function at(b) { var i = Math.min(Math.floor(b), NB - 1); return { id: BEATS[i].id, u: b >= NB ? 1 : b - i }; }
+  function u(b, id) { return b - BI[id]; }   /* where b is within beat id (may be < 0 or > 1) */
 
-  /* --- the week: the promo, scrubbed ------------------------------------ */
-  /* From mid-Monday: the instant v.016 is saved. The wall is already where
-     the descent left it (moved 600 mm, the old one a ghost, the dimension
-     and its +600 mm up), so nothing rewinds; then the version rolls to
-     Latest, its history opens (what, when, who) and it's shared to site.
-     Each day's final frame holds for a moment. */
-  var PS = PR.S, PFT = PR.FRAME_T, PEND = PR.END;
-  var T0 = 3.16;                                    /* the +600 mm tag has bloomed (2.7 + D_IN); the roll to v.016 is under way */
-  var WEEK_IN = .1, WEEK_OUT = .965;                 /* the promo frame shows between these (of the week's beat) */
-  var WARP = (function () {
-    var spans = [[T0, PFT[0]], [PS[1], PFT[1]], [PS[2], PFT[2]], [PS[3], PFT[3]], [PS[4], PEND]];
-    var a = WEEK_IN + .02, z = WEEK_OUT - .01, hold = .028;
-    var motion = spans.reduce(function (m, sp) { return m + sp[1] - sp[0]; }, 0), per = (z - a - hold * spans.length) / motion;
-    var k = [[a, T0]], u = a;
-    spans.forEach(function (sp, i) {
-      if (i) k.push([u, sp[0]]);
-      u += (sp[1] - sp[0]) * per; k.push([u, sp[1]]);
-      u += hold; k.push([u, sp[1]]);
-    });
-    return k;
-  })();
-  function weekT(u) {
-    if (u <= WARP[0][0]) return WARP[0][1];
-    for (var i = 1; i < WARP.length; i++) if (u <= WARP[i][0]) {
-      var a = WARP[i - 1], b = WARP[i];
-      return b[0] > a[0] ? lerp(a[1], b[1], (u - a[0]) / (b[0] - a[0])) : b[1];
-    }
-    return PEND;
-  }
-  function weekU(t) {   /* the first u at which the promo reaches t */
-    for (var i = 1; i < WARP.length; i++) if (t <= WARP[i][1] && WARP[i][1] > WARP[i - 1][1]) return lerp(WARP[i - 1][0], WARP[i][0], seg(t, WARP[i - 1][1], WARP[i][1]));
-    return WARP[WARP.length - 1][0];
-  }
-
-  /* --- the camera and the world's state, per beat ------------------------ */
+  /* --- the camera ------------------------------------------------------- */
   var FIELD_R = LOCAL && +Q.get('r') ? +Q.get('r') : 10000;
   var DIV = SC.WALL.x0 / 2 + SC.WALL.x1 / 2;        /* the divider rests between the print's wall and the source's */
-  function at(b) { var i = Math.min(Math.floor(b), NB - 1); return { id: BEATS[i].id, u: b >= NB ? 1 : b - i }; }
   function camAt(b, F) {
-    var a = at(b), u = a.u, w = F.wall;
+    var a = at(b), x = a.u;
     switch (a.id) {
-      case 'field': return SC.between(F.field0, F.field, u);             /* the hero creeps in, a little */
-      case 'site': return SC.between(F.field, F.set, GLIDE(seg(u, 0, .55)));
-      case 'sheet': return SC.between(F.set, F.sheet, GLIDE(seg(u, 0, .45)));
-      case 'wall': return SC.between(F.sheet, F.wall, GLIDE(seg(u, .12, .62)));
-      case 'turn': return { cx: w.cx, cy: w.cy, k: w.k * (1 + .05 * u) };
-      case 'exp': return { cx: w.cx, cy: w.cy, k: w.k * (1.05 + .03 * u) };
-      case 'week':
-        if (u >= WEEK_OUT) return F.promo2;
-        return SC.between({ cx: w.cx, cy: w.cy, k: w.k * 1.08 }, F.promo, GLIDE(seg(u, 0, WEEK_IN)));
-      case 'cad': return SC.between(F.promo2, F.set, GLIDE(seg(u, .02, .5)));
-      case 'pilots': return SC.between(F.set, F.pilots, GLIDE(seg(u, 0, .45)));
-      case 'market': return SC.between(F.pilots, F.fieldUp, GLIDE(seg(u, 0, .8)));
+      case 'field': return SC.between(F.field0, F.field, x);              /* the hero creeps in, a little */
+      case 'site': return SC.between(F.field, F.set, GLIDE(seg(x, 0, .55)));
+      case 'sheet': return SC.between(F.set, F.sheet, GLIDE(seg(x, 0, .45)));
+      case 'wall': return SC.between(F.sheet, F.wall, GLIDE(seg(x, .12, .62)));
+      case 'stays': case 'record': case 'knows': return F.wall;            /* still: the act's cards sit on it */
+      case 'pinned': return SC.between(F.wall, F.sheet, GLIDE(seg(x, 0, .3)));
+      case 'fix': return F.sheet;
+      case 'siteUp': return SC.between(F.sheet, F.set, GLIDE(seg(x, .02, .45)));
+      case 'market': return SC.between(F.set, F.fieldUp, GLIDE(seg(x, 0, .8)));
     }
     return F.field;
   }
-  function expT(b) { var i = BI.exp; return b < i || b >= i + 1 ? null : 6 * seg(b - i, .04, .96); }
+
+  /* --- the world's state ------------------------------------------------- */
+  var PULSE = 0;   /* the hero's amber marks pulse once as its grey line lands (on load) */
   function stateAt(b, F) {
-    var st = { rev: seg(b, .12, .9), sweep: null, pilots: null, wave: -1, ours: 'print', div: 1, callout: 0, dim: 0, marker: true, l2Live: false, marks: null };
-    var sh = BI.sheet, ex = BI.exp, wk = BI.week, cd = BI.cad, pl = BI.pilots;
-    if (b >= sh + .5) { st.ours = 'split'; st.div = 1 - (1 - DIV / SC.PLAN.w) * GLIDE(seg(b, sh + .5, sh + .85)); }
-    /* the experiment's answer: the print is current, so the divider sweeps
-       the print side away */
-    if (b >= ex + .7) st.div = DIV / SC.PLAN.w * (1 - GLIDE(seg(b, ex + .7, ex + .84)));
-    if (b >= ex + .84) { st.ours = 'live'; st.marks = { ghost: 1 }; }
-    st.callout = TRAVEL(seg(b, BI.wall, BI.wall + .16)) * (1 - TRAVEL(seg(b, wk, wk + .075)));
-    st.dim = seg(b, BI.wall + .64, BI.wall + .84);   /* it stays: the week opens on it */
-    /* after the week, Level 1 is as v.017 left it; Level 2 is live */
-    if (b >= wk + WEEK_OUT) { st.l2Live = true; st.dim = 0; st.marks = { v17: true }; }
-    /* AI Vectorization: one sweep across our set */
-    if (b >= cd + .45) st.sweep = b >= cd + 1 ? Infinity : -600 + (SC.SET.w + 1200) * GLIDE(seg(b, cd + .45, cd + .9));
-    /* pilots: four neighbouring sites, each its own sweep, staggered */
-    if (b >= pl) st.pilots = SC.PILOTS.map(function (o, i) { return b >= pl + 1 ? 1 : seg(b, pl + .3 + i * .12, pl + .52 + i * .12); });
-    var m = seg(b, BI.market + .12, BI.market + .95);
-    if (m > 0) st.wave = m * m * F.waveMax;
+    var W = SC.WALL, PW = SC.PLAN.w;
+    var st = { rev: .45 + .55 * seg(b, .1, .9), pulse: b < .3 ? PULSE : 0, sweep: null, wave: -1, ours: 'print', div: 1, callout: 0, dim: 0,
+               marker: true, wallX: W.x1, marks: null };
+    /* 3: the print on the left of a divider, the source on its right */
+    if (b >= BI.sheet + .5) { st.ours = 'split'; st.div = 1 - (1 - DIV / PW) * GLIDE(seg(b, BI.sheet + .5, BI.sheet + .85)); }
+    /* 4: into the callout; the 600 mm */
+    st.callout = TRAVEL(seg(b, BI.wall, BI.wall + .16)) * (1 - TRAVEL(seg(u(b, 'pinned'), 0, .12)));
+    st.dim = seg(b, BI.wall + .64, BI.wall + .84);
+    /* 5: the paper stays: the divider sweeps the source away, it's all print */
+    var us = u(b, 'stays');
+    if (us >= 0) { st.div = lerp(DIV / PW, 1, GLIDE(seg(us, 0, .35))); st.dim *= 1 - seg(us, 0, .2); }
+    /* 6: Monday, the office: the source again (v.015), then the wall moves */
+    var ur = u(b, 'record');
+    if (ur >= 0) {
+      st.wallX = null;
+      st.div = 1 - GLIDE(seg(ur, .12, .35));
+      if (ur >= .35) st.ours = 'live';
+      if (ur >= .42) st.wallX = lerp(W.x0, W.x1, GLIDE(seg(ur, .42, .62)));
+      st.dim = seg(ur, .62, .76);
+    }
+    /* 7 on: v.016 is the source; the sheet carries the ghost until Tuesday */
+    if (u(b, 'knows') >= 0) { st.wallX = W.x1; st.dim = 1; }
+    var up = u(b, 'pinned'), uf = u(b, 'fix');
+    if (up >= 0) {
+      st.dim = 1 - seg(up, 0, .1);
+      st.marks = { ghost: 1 - seg(up, 0, .1), clash: seg(up, .36, .42) };
+    }
+    /* 9: v.017 compared in, the duct rerouted, the clash gone */
+    if (uf >= 0) {
+      st.marks.clash = 1;
+      if (uf >= .06 && uf < .32) st.marks.cmp = lerp(250, 1600, GLIDE(seg(uf, .06, .32)));
+      if (uf >= .32) st.marks.duct17 = true;
+      st.marks.cmpOn = 1 - seg(uf, .55, .65);
+    }
+    /* 10: one sweep, every sheet on site current */
+    var uu = u(b, 'siteUp');
+    if (uu >= 0) st.sweep = uu >= 1 ? Infinity : -600 + (SC.SET.w + 1200) * GLIDE(seg(uu, .45, .9));
+    /* 11: blue spreads through the amber -- and stops short of all of it */
+    var um = u(b, 'market');
+    if (um >= 0) { var m = seg(um, .15, .95); st.wave = m * m * F.waveMax * .55; }
     return st;
   }
-  /* the card the week plays on: the canvas closes to it, then opens out of it */
-  function maskAt(b) {
-    var wk = BI.week, cd = BI.cad;
-    if (b >= wk && b < wk + WEEK_IN) return GLIDE(seg(b, wk + .01, wk + WEEK_IN));
-    if (b >= wk + WEEK_IN && b < cd) return 1;
-    if (b >= cd && b < cd + .25) return 1 - GLIDE(seg(b, cd, cd + .25));
-    return 0;
+
+  /* --- the caption box: Focus, Scale, and When in the solution act -------- */
+  var DAYS = { mon: 'Mon 14 Apr · 09:12 · Office', mon2: 'Mon 14 Apr · 10:30 · Site', tue: 'Tue 15 Apr · 08:42 · Site',
+               wed: 'Wed 16 Apr · 11:08 · Site', thu: 'Thu 17 Apr · 10:05 · Office', fri: 'Fri 18 Apr · 16:56 · Office' };
+  function extraRow(b, ta) {
+    var a = at(b).id;
+    if (a === 'record') return ['When', DAYS.mon];
+    if (a === 'knows') return ['When', DAYS.mon2];
+    if (a === 'pinned' && u(b, 'pinned') > .3) return ['When', ta < 7.9 ? DAYS.tue : DAYS.wed];
+    if (a === 'fix') return ['When', ta < 15.2 ? DAYS.thu : DAYS.fri];
+    if (a === 'market' && u(b, 'market') > .5) return ['Status', 'Live'];
+    return null;
   }
 
-  /* --- overlays: HTML riding the world (chips, the dimension's figure) --- */
-  /* at: a world point; ax: which side of it; vis(b): 0..1 (it blooms, then
-     rests). Every overlay keeps its size while the world zooms. */
+  /* --- overlays: HTML riding the world ------------------------------------ */
   var OVS = [
     { cls: 'st-chip st-chip--print', html: '<i></i>Print<span>v.015</span>', at: function () { return SC.onOurs(DIV, 40); },
       ax: 'left', vis: function (b) { return seg(b, BI.sheet + .78, BI.sheet + .9) * (1 - seg(b, BI.wall + .08, BI.wall + .14)); } },
     { cls: 'st-chip st-chip--live', html: '<i></i>Latest<span>v.016</span>', at: function () { return SC.onOurs(DIV, 40); },
       ax: 'right', vis: function (b) { return seg(b, BI.sheet + .82, BI.sheet + .94) * (1 - seg(b, BI.wall + .08, BI.wall + .14)); } },
-    /* the promo's own +600 mm (page.js dimTag), so the week opens on the same tag */
+    /* the promo's own +600 mm (page.js dimTag), the same size at every scale */
     { cls: 'pm--bw st-pmchip st-pmdim', html: '<span class="bw-dim"><span>+600 mm</span></span>', at: function () { return SC.onOurs(DIV, SC.DIM_Y); }, ax: 'tag',
-      vis: function (b) { return seg(b, BI.wall + .8, BI.wall + .9) * (b >= BI.week + WEEK_OUT ? 0 : 1); } }
+      vis: function (b) {
+        var v = seg(b, BI.wall + .8, BI.wall + .9) * (1 - seg(u(b, 'stays'), 0, .1));
+        if (u(b, 'record') >= 0) v = seg(u(b, 'record'), .74, .82);
+        if (u(b, 'pinned') >= 0) v *= 1 - seg(u(b, 'pinned'), 0, .06);
+        return v;
+      } }
   ];
 
-  /* --- the experiment: a print with its QR, and the phone that checks it -- */
+  /* --- the print and the phone (frames 5 and 7) --------------------------- */
   /* a 600 x 600 design-px frame over the wall; the print rises from below the
      sheet and the phone comes in from its right edge, solid, and they leave
      the same way */
@@ -202,7 +210,7 @@
   var XOFF = { x: 400, y: 600 };                     /* set per layout: how far out they wait */
   var P_EXP = {
     cls: 'pm--bw st-exp', stages: [], captions: [], stageW: { d: 600, m: 600 },
-    description: 'An old print of T1 C3.1, Level 1, version 015, is scanned by its QR code: the phone says it is outdated, the latest is version 016, and opens it.',
+    description: 'A print of T1 C3.1, Level 1, version 015, carries a QR code. On site John scans it: the phone says it is outdated, the latest is version 016, and opens it.',
     rail: function () { return ''; },
     markup: function () {
       return { stage: PR.parts.print(XG, { label: 'T1 C3.1 – Level 1 · v.015' }) +
@@ -212,20 +220,131 @@
     choreography: function (q, rect) {
       var T = [];
       function tr(n, keys) { var el = q(n); if (el) T.push(new E.Track(el, keys)); }
-      tr('paper', [[0, { o: 1, y: XOFF.y }], [.2, { y: XOFF.y }], [1.0, { y: 0 }, ENTER], [5.0, { y: 0 }], [5.5, { y: XOFF.y }, EXIT]]);
-      tr('phone', [[0, { o: 1, x: XOFF.x }], [.9, { x: XOFF.x }], [1.6, { x: 0 }, ENTER], [4.9, { x: 0 }], [5.35, { x: XOFF.x }, EXIT]]);
-      tr('brk', [[0, { o: 0, s: 1.3 }], [2.0, { o: 0, s: 1.3 }], [2.05, { o: 1 }, LIN], [2.35, { s: 1 }, TRAVEL]]);
-      tr('qbad', [[0, { o: 0, y: 24 }], [2.5, { o: 0, y: 24 }], [2.5 + D_IN, { o: 1, y: 0 }], [3.85, { o: 1 }], [4.05, { o: 0 }]]);
-      tr('qbtn', [[0, { s: 1 }], [3.6, { s: 1 }], [3.68, { s: .94 }, TRAVEL], [3.78, { s: 1 }, TRAVEL]]);
-      tr('qok', [[0, { o: 0, s: .96 }], [3.85, { o: 0, s: .96 }], [3.85 + D_IN, { o: 1, s: 1 }]]);
+      /* 5: in, and its QR draws itself; 6: out (the office); 7: back, with the phone */
+      tr('paper', [[0, { o: 1, y: XOFF.y }], [.2, { y: XOFF.y }], [1.0, { y: 0 }, ENTER], [1.9, { y: 0 }], [2.4, { y: XOFF.y }, EXIT],
+                   [2.7, { y: XOFF.y }], [3.5, { y: 0 }, ENTER], [7.4, { y: 0 }], [7.9, { y: XOFF.y }, EXIT]]);
+      tr('pqr', [[0, { cp: 0 }], [1.1, { cp: 0 }], [1.7, { cp: 1 }, TRAVEL]]);
+      tr('phone', [[0, { o: 1, x: XOFF.x }], [3.3, { x: XOFF.x }], [4.0, { x: 0 }, ENTER], [7.3, { x: 0 }], [7.75, { x: XOFF.x }, EXIT]]);
+      tr('brk', [[0, { o: 0, s: 1.3 }], [4.4, { o: 0, s: 1.3 }], [4.45, { o: 1 }, LIN], [4.75, { s: 1 }, TRAVEL]]);
+      tr('qbad', [[0, { o: 0, y: 24 }], [4.9, { o: 0, y: 24 }], [4.9 + D_IN, { o: 1, y: 0 }], [6.25, { o: 1 }], [6.45, { o: 0 }]]);
+      tr('qbtn', [[0, { s: 1 }], [6.0, { s: 1 }], [6.08, { s: .94 }, TRAVEL], [6.18, { s: 1 }, TRAVEL]]);
+      tr('qok', [[0, { o: 0, s: .96 }], [6.25, { o: 0, s: .96 }], [6.25 + D_IN, { o: 1, s: 1 }]]);
       var r = rect(q('qbtn')), c = [r.x + r.w / 2, r.y + r.h / 2];
-      tr('tap', [[0, { o: 0, s: .6, x: c[0], y: c[1] }], [3.59, { o: 0, s: .6 }], [3.68, { o: .6, s: 1 }, LIN], [4.02, { o: 0, s: 1.5, x: c[0], y: c[1] }, TRAVEL]]);
+      tr('tap', [[0, { o: 0, s: .6, x: c[0], y: c[1] }], [5.99, { o: 0, s: .6 }], [6.08, { o: .6, s: 1 }, LIN], [6.42, { o: 0, s: 1.5, x: c[0], y: c[1] }, TRAVEL]]);
       return { tracks: T, switches: [0] };
     }
   };
+  function expT(b) {
+    var us = u(b, 'stays'), ur = u(b, 'record'), uk = u(b, 'knows');
+    if (us < 0 || uk > 1) return null;
+    if (ur < 0) return 1.8 * seg(us, .1, .75);
+    if (uk < 0) return 1.8 + .7 * seg(ur, 0, .14);
+    return 2.5 + 5.6 * seg(uk, .03, .97);
+  }
+
+  /* --- the act's cards (frames 6, 8, 9): history, share, photo, task, the
+     printed markup, note 1, v.017, the report -------------------------------- */
+  /* One frame over the whole sheet view, its design px = V's width / 600;
+     positions come from the world through the act's still camera. */
+  var AG = null;                                     /* set per layout */
+  function chip17() {
+    return '<div class="bw-glass bw-cmpc" data-a="c17" style="' + E.at(AG.c17[0], AG.c17[1]) + '">' +
+      '<span class="bw-cmpc__k"><i class="bw-dot bw-dot--rem"></i><span class="num">v.016</span></span>' +
+      '<span class="bw-cmpc__k"><i class="bw-dot bw-dot--add"></i><span class="num">v.017</span> · Duct rerouted · EM</span></div>';
+  }
+  var REP = [['Outdated prints caught', '1'], ['Clash', 'found Tue, fixed Thu'], ['Markups from paper', '1'], ['Site photos', '1'], ['Versions', 'v.016, v.017']];
+  function report() {
+    var r = AG.rep;
+    return '<div class="bw-glass bw-rep" data-a="rep" style="' + E.at(r[0], r[1], r[2]) + '">' +
+      '<div class="bw-rep__h"><div><div class="bw-rep__t">Weekly report</div><div class="bw-rep__s">Level 1 · <span class="num">14–18 Apr</span></div></div>' +
+      '<span class="bw-rep__pdf">PDF</span></div>' +
+      REP.map(function (x, i) { return '<div class="bw-rrow" data-a="rr' + i + '"><span>' + x[0] + '</span><span class="num">' + x[1] + '</span></div>'; }).join('') +
+      '<div class="bw-rto"><span>To</span><span class="bw-rto__av"><b data-a="ra0">DF</b><b data-a="ra1">KE</b><b data-a="ra2">ND</b></span><span>Level 1 contractors</span></div>' +
+      '<div class="st-rep__st" data-a="rst">' + PR.parts.ic('check') + 'Scheduled · <span class="num">Fri 17:00</span></div></div>';
+  }
+  var P_ACT = {
+    cls: 'pm--bw st-act', stages: [], captions: [], stageW: { d: 600, m: 600 },
+    description: 'Monday: version 016 is saved with who changed it, and shared with John on site. Tuesday: his photo of the duct clash, with a task for Elena. Wednesday: his pen markup, scanned on an HP DesignJet, becomes note 1. Thursday: version 017 reroutes the duct and note 1 closes. Friday: the weekly report.',
+    rail: function () { return ''; },
+    markup: function () {
+      var P = PR.parts;
+      return { stage: P.history(AG) + P.share(AG) + P.bubble(AG) + P.task(AG) + P.pin() + P.keynote() + P.notes(AG) + chip17() + report() +
+        P.paper(AG) + P.mark(), float: '' };
+    },
+    choreography: function (q, rect) {
+      var T = [], K = PR.KN_OFF, B = PR.BADGE, X = AG.x;
+      function tr(n, keys) { var el = q(n); if (el) T.push(new E.Track(el, keys)); }
+      function bloom(t0) { return [[0, { o: 0, s: .94 }], [t0, { o: 0, s: .94 }], [t0 + D_IN, { o: 1, s: 1 }]]; }
+      function dissolve(t0) { return [[t0, { o: 1, s: 1 }], [t0 + .25, { o: 0, s: .98 }, EXIT]]; }
+      function rise(t0) { return [[0, { o: 0, y: 8 }], [t0, { o: 0, y: 8 }], [t0 + D_IN, { o: 1, y: 0 }]]; }
+      function origin(el, p) { var r = rect(el); el.style.transformOrigin = E.U(p[0] - r.x) + ' ' + E.U(p[1] - r.y); }
+      var END = 19.6;
+      /* 6, Monday: the version on record, and shared to site */
+      origin(q('hist'), [AG.hist[0], AG.hist[1]]);
+      tr('hist', bloom(.7).concat(dissolve(3.6)));
+      tr('hr0', [[0, { o: 0, y: 6 }], [.85, { o: 0, y: 6 }], [.85 + D_IN, { o: 1, y: 0 }]]);
+      tr('hr1', [[0, { o: 0, y: 6 }], [.95, { o: 0, y: 6 }], [.95 + D_IN, { o: 1, y: 0 }]]);
+      tr('share', rise(1.7).concat(dissolve(3.65)));
+      /* 8, Tuesday: John's pin where wall meets duct, his photo, a task for Elena */
+      tr('pin', [[0, { o: 0, s: .6, x: X[0], y: X[1] }], [5.0, { o: 0, s: .6 }], [5.1, { o: 1 }, LIN], [5.45, { s: 1 }, SETTLE]].concat(dissolve(END)));
+      origin(q('bub'), [X[0] + 15, X[1] - 15]);
+      tr('bub', bloom(5.5).concat(dissolve(7.6)));
+      origin(q('task'), [AG.task[0], AG.task[1]]);
+      tr('task', bloom(6.1).concat(dissolve(7.65)));
+      tr('asg0', [[0, { o: 1, y: 0 }], [6.6, { o: 1, y: 0 }], [6.8, { o: 0, y: -8 }, TRAVEL]]);
+      tr('asg1', [[0, { o: 0, y: 8 }], [6.6, { o: 0, y: 8 }], [6.8, { o: 1, y: 0 }, TRAVEL]]);
+      tr('asgav', [[0, { s: .5 }], [6.65, { s: .5 }], [7.0, { s: 1 }, SETTLE]]);
+      tr('notif', [[0, { o: 0, x: -4 }], [6.9, { o: 0, x: -4 }], [6.9 + D_IN, { o: 1, x: 0 }]]);
+      tr('st0', [[0, { o: 1, y: 0 }], [7.1, { o: 1, y: 0 }], [7.3, { o: 0, y: -10 }, TRAVEL]]);
+      tr('st1', [[0, { o: 0, y: 10 }], [7.1, { o: 0, y: 10 }], [7.3, { o: 1, y: 0 }, TRAVEL]]);
+      tr('tb', [[0, { o: 0, s: .4, x: X[0] + B[0], y: X[1] + B[1] }], [7.8, { o: 0, s: .4 }], [7.9, { o: 1 }, LIN], [8.15, { s: 1 }, SETTLE]].concat(dissolve(END)));
+      /* Wednesday: the pen markup on a printout, scanned on the DesignJet, lands as note 1 */
+      var prt = rect(q('pscan').parentNode), PL = PR.PLAN, CR = PR.CROSS;
+      var bw = prt.w * 3.2, bh = bw * PL.h / PL.w, bx = (prt.w - bw) * .42, by = (prt.h - bh) * .44;
+      ['pw0', 'pw1'].forEach(function (k) { var e = q(k); e.style.left = E.U(bx); e.style.top = E.U(by); e.style.width = E.U(bw); e.style.height = E.U(bh); });
+      var cx = bx + CR[0] / PL.w * bw, cy = by + CR[1] / PL.h * bh;
+      var sk = Math.min(prt.w / 228, prt.h / 300), skx = (cx - (prt.w - 228 * sk) / 2) / sk, sky = (cy - (prt.h - 300 * sk) / 2) / sk;
+      ['skg', 'vkg'].forEach(function (k) { q(k).setAttribute('transform', 'translate(' + (skx - 112).toFixed(1) + ' ' + (sky - 154).toFixed(1) + ')'); });
+      var off = AG.H - AG.paper[1] + 40;
+      tr('paper', [[0, { o: 1, y: off }], [8.0, { y: off }], [8.6, { y: 0 }, ENTER], [11.0, { y: 0 }], [11.45, { y: off }, EXIT]]);
+      tr('sk0', [[0, { dp: 0 }], [8.7, { dp: 0 }], [9.25, { dp: 1 }, TRAVEL]]);
+      tr('pscan', [[0, { o: 0, y: 0 }], [9.35, { o: 0, y: 0 }], [9.45, { o: 1 }, LIN], [9.95, { y: prt.h }, TRAVEL], [10.05, { o: 0 }, LIN]]);
+      tr('pc1', [[0, { o: 0, y: 6 }], [9.35, { o: 0, y: 6 }], [9.35 + D_IN, { o: 1, y: 0 }]]);
+      tr('pc2', [[0, { o: 0 }]]);   /* no AI Vectorize here: that's for legacy prints (frame 10) */
+      tr('pdiv', [[0, { o: 0 }]]);
+      var va = rect(q('pvloop')), c0 = [va.x + va.w / 2, va.y + va.h / 2], KN = [X[0] + K[0], X[1] + K[1]], loopW = 64 * 80 / 88;
+      tr('mk', [[0, { o: 0, x: c0[0], y: c0[1], s: va.w / loopW }], [10.1, { o: 0 }], [10.11, { o: 1 }, LIN], [10.55, { o: 1 }],
+                [10.7, { x: KN[0], y: KN[1], s: PR.KN_D / loopW, o: 0 }, TRAVEL]]);
+      tr('kn', [[0, { o: 0, s: .6, x: KN[0], y: KN[1] }], [10.55, { o: 0, s: .6 }], [10.65, { o: 1 }, LIN], [10.95, { s: 1 }, SETTLE]].concat(dissolve(END)));
+      tr('notes', bloom(10.9).concat(dissolve(END)));
+      tr('nrow', [[0, { o: 0, y: 6 }], [11.05, { o: 0, y: 6 }], [11.05 + D_IN, { o: 1, y: 0 }]]);
+      /* 9, Thursday: v.017 (the canvas compares it in); note 1 and the task close */
+      tr('c17', bloom(13.3).concat(dissolve(END)));
+      tr('knok', [[0, { o: 0 }], [13.9, { o: 0 }], [14.15, { o: 1 }]]);
+      tr('nkok', [[0, { o: 0 }], [13.9, { o: 0 }], [14.15, { o: 1 }]]);
+      tr('nok', [[0, { o: 0, x: -4 }], [13.95, { o: 0, x: -4 }], [13.95 + D_IN, { o: 1, x: 0 }]]);
+      tr('tbok', [[0, { o: 0 }], [13.9, { o: 0 }], [14.1, { o: 1 }]]);
+      /* Friday: the report, from the drawing, scheduled */
+      origin(q('rep'), [AG.rep[0] + AG.rep[2] / 2, AG.rep[1] + 40]);
+      tr('rep', bloom(15.4).concat(dissolve(END)));
+      for (var i = 0; i < REP.length; i++) tr('rr' + i, [[0, { o: 0, y: 6 }], [15.6 + i * .1, { o: 0, y: 6 }], [15.6 + i * .1 + D_IN, { o: 1, y: 0 }]]);
+      for (i = 0; i < 3; i++) tr('ra' + i, [[0, { o: 0, s: .5 }], [16.3 + i * .08, { o: 0, s: .5 }], [16.4 + i * .08, { o: 1 }, LIN], [16.7 + i * .08, { s: 1 }, SETTLE]]);
+      tr('rst', [[0, { o: 0, x: -6 }], [16.9, { o: 0, x: -6 }], [16.9 + D_IN, { o: 1, x: 0 }]]);
+      return { tracks: T, switches: [0] };
+    }
+  };
+  function actT(b) {
+    var ur = u(b, 'record'), up = u(b, 'pinned'), uf = u(b, 'fix'), uu = u(b, 'siteUp');
+    if (ur < 0 || uu > .07) return null;
+    if (u(b, 'knows') < 0) return 4 * seg(ur, .05, .95);
+    if (up < 0) return 4;
+    if (uf < 0) return 4 + 8 * seg(up, .3, .97);
+    if (uu < 0) return 12 + 7.6 * seg(uf, .02, .95);
+    return 19.6 + .4 * seg(uu, 0, .06);
+  }
 
   /* --- the stage -------------------------------------------------------- */
-  var G = null, R = null, els = null, raf = 0, lastB = -1, built = false, xf = null, pf = null;
+  var G = null, R = null, els = null, raf = 0, lastB = -1, built = false, xf = null, af = null;
   var ZONES_X = 8, ZONES_Y = 6;
 
   function plainMode() {
@@ -236,7 +355,7 @@
 
   function geometry() {
     var W = document.documentElement.clientWidth, H = Math.max(640, window.innerHeight);
-    /* the words share their left edge with the closing text (.study: 1280 wide, centred) */
+    /* the words share their left edge with the text (.study: 1280 wide, centred) */
     var gut = Math.round(W * .05), wx = Math.round(Math.max(0, (W - 1280) / 2) + gut), wordsW = Math.round(Math.min(W * .34, 500)), M = 18;
     var fx = wx + wordsW + 64, fy = Math.round(Math.max(24, H * .05)), fw = W - fx - gut, fh = H - 2 * fy;
     var V = [fx + M, fy + M, fw - 2 * M, fh - 2 * M], Vw = V[2], Vh = V[3];
@@ -244,23 +363,24 @@
     F.field = { cx: SC.SET.w / 2, cy: SC.SET.h / 2, k: SC.kAt(FIELD_R) };
     F.field0 = { cx: F.field.cx, cy: F.field.cy, k: F.field.k / 1.3 };
     F.fieldUp = { cx: F.field.cx, cy: F.field.cy, k: F.field.k / 2.2 };   /* the end pulls back further than the start */
-    F.pilots = { cx: F.field.cx, cy: F.field.cy, k: Math.min(Vw / (2.6 * SC.PITCH.x), Vh / (2.6 * SC.PITCH.y)) };   /* ours and its neighbours */
     F.waveMax = Math.hypot(Vw, Vh) / 2 / F.fieldUp.k * 1.05;
-    /* the week's frame: the promo's 600 x 760, as large as fits */
-    var pu = Math.min(Vw * .98 / 600, Vh * .985 / 760), pl = (Vw - 600 * pu) / 2, pt = (Vh - 760 * pu) / 2;
-    var g = PR.GEO.d, card = [pl + g.card[0] * pu, pt + g.card[1] * pu, g.card[2] * pu, g.card[3] * pu];
-    /* the camera that puts our sheet's plan where the promo draws it: Tuesday
-       on, the west framing; Level 2 at the end, the full framing */
-    function onCard(cam, origin) {
-      var k = g.pw * cam.s * pu / SC.PLAN.w, sx = card[0] + cam.x * pu, sy = card[1] + cam.y * pu;
-      return { cx: origin[0] + (Vw / 2 - sx) / k, cy: origin[1] + (Vh / 2 - sy) / k, k: k };
-    }
-    F.promo = onCard(g.cams.west, SC.onOurs(0, 0));
-    F.promo2 = onCard(g.cams.full, SC.onL2(0, 0));
-    /* the experiment's frame */
+    /* the print and phone's frame */
     var xs = Math.min(Vw, Vh) * .94, xu = xs / 600, xl = (Vw - xs) / 2, xt = (Vh - xs) / 2;
-    return { W: W, SH: H, gut: gut, wx: wx, wordsW: wordsW, M: M, frame: [fx, fy, fw, fh], V: V, F: F,
-             pf: { u: pu, l: pl, t: pt, card: card, r: 20 * pu }, xf: { u: xu, l: xl, t: xt } };
+    return { W: W, SH: H, gut: gut, wx: wx, wordsW: wordsW, M: M, frame: [fx, fy, fw, fh], V: V, F: F, xf: { u: xu, l: xl, t: xt } };
+  }
+  /* the act's card layout, design px of a 600-wide frame over V */
+  function actGeo() {
+    var Vw = G.V[2], Vh = G.V[3], du = Vw / 600, H = Vh / du, F = G.F.sheet;
+    var w = SC.onOurs(PR.CROSS[0], PR.CROSS[1]);
+    var x = [((w[0] - F.cx) * F.k + Vw / 2) / du, ((w[1] - F.cy) * F.k + Vh / 2) / du];
+    return {
+      du: du, H: H, x: x, m: false,
+      hist: [20, 20, 252], share: { left: 20, top: 196 },
+      bub: [Math.min(600 - 220, x[0] + 36), Math.max(20, x[1] - 210), 196], task: [Math.min(600 - 234, x[0] + 36), x[1] + 22, 214],
+      notes: [20, 20, 236], c17: [20, 108],
+      paper: [600 - 256 - 28, Math.max(20, H - 446 - 120), 256, 446],
+      rep: [600 - 264 - 24, 24, 264]
+    };
   }
 
   function px(n) { return Math.round(n) + 'px'; }
@@ -269,7 +389,7 @@
   function sayHTML(bt) {
     return (bt.kick ? '<p class="st-kick">' + bt.kick + '</p>' : '') +
       '<p class="st-say">' + bt.say.map(function (s) { return '<span>' + s + '</span>'; }).join('') + '</p>' +
-      (bt.steps ? '<ol class="st-steps">' + bt.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' : '');
+      (bt.small ? '<p class="st-small">' + bt.small + (bt.src ? '<span>' + bt.src + '</span>' : '') + '</p>' : '');
   }
 
   function build() {
@@ -280,11 +400,12 @@
           BEATS.map(function (bt) { return '<div class="st-slot">' + sayHTML(bt) + '</div>'; }).join('') +
           '<div class="st-slot"></div>' +
         '</div></div></div>' +
-        '<div class="st-v"><i class="st-card"></i><canvas class="st-cv"></canvas><div class="st-ov"></div>' +
-          '<div class="st-xf"></div><div class="st-pf"></div>' +
+        '<div class="st-v"><canvas class="st-cv"></canvas><div class="st-ov"></div>' +
+          '<div class="st-af"></div><div class="st-xf"></div>' +
           '<div class="st-tb">' +
             '<div class="st-tb__r"><span class="st-tb__k">Focus</span><span class="st-roll st-roll--r" data-roll="title"></span></div>' +
             '<div class="st-tb__r"><span class="st-tb__k">Scale</span><span class="st-roll" data-roll="scale"></span><span class="st-bar"><i></i><b></b></span></div>' +
+            '<div class="st-tb__r st-tb__r--x"><span class="st-tb__k" data-x="k"></span><span class="st-roll st-roll--r" data-roll="x"></span></div>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -293,50 +414,38 @@
       stage: st, frame: st.querySelector('.st-frame'), zones: st.querySelector('.st-zones'),
       words: st.querySelector('.st-words'), win: st.querySelector('.st-win'), col: st.querySelector('.st-col'),
       slots: Array.prototype.slice.call(st.querySelectorAll('.st-slot')),
-      steps: Array.prototype.slice.call(st.querySelectorAll('.st-steps li')),
-      v: st.querySelector('.st-v'), card: st.querySelector('.st-card'), cv: st.querySelector('.st-cv'), ov: st.querySelector('.st-ov'),
-      xf: st.querySelector('.st-xf'), pf: st.querySelector('.st-pf'), tb: st.querySelector('.st-tb'),
+      v: st.querySelector('.st-v'), cv: st.querySelector('.st-cv'), ov: st.querySelector('.st-ov'),
+      af: st.querySelector('.st-af'), xf: st.querySelector('.st-xf'), tb: st.querySelector('.st-tb'),
       title: st.querySelector('[data-roll="title"]'), scale: st.querySelector('[data-roll="scale"]'),
+      xk: st.querySelector('[data-x="k"]'), xv: st.querySelector('[data-roll="x"]'),
       barI: st.querySelector('.st-bar i'), barB: st.querySelector('.st-bar b')
     };
     els.ovs = OVS.map(function (o) {
       var e = document.createElement('div'); e.className = 'st-o ' + o.cls; e.innerHTML = o.html; els.ov.appendChild(e); return e;
     });
-    /* Level 2's chip, in the promo's own markup and size, riding its sheet out of the week */
-    els.l2 = document.createElement('div');
-    els.l2.className = 'st-o pm--bw st-pmchip';
-    els.l2.innerHTML = '<div class="bw-glass bw-ver"><svg class="bw-ok" viewBox="0 0 24 24" aria-hidden="true"><circle class="bw-ok__ring" cx="12" cy="12" r="9"/></svg>' +
-      '<span>Level 2 · Ceilings</span><span class="bw-ver2__v num">v.001</span></div>';
-    els.ov.appendChild(els.l2);
     R = new SC.Renderer(els.cv);
     built = true;
     layout();
-    SC.whenReady(function () { lastB = -1; frame(); });
+    SC.whenReady(function () { lastB = -1; frame(); pulse(); });
   }
 
-  function destroy() { run.innerHTML = ''; run.style.height = ''; close.style.marginTop = ''; built = false; els = null; R = null; xf = pf = null; }
+  function destroy() { run.innerHTML = ''; run.style.height = ''; close.style.marginTop = ''; built = false; els = null; R = null; xf = af = null; }
 
-  /* the two promo frames are rebuilt with the layout: their size is the layout's */
+  /* the two engine frames are rebuilt with the layout: their size is the layout's */
   function frames() {
-    var X = G.xf, P = G.pf;
-    els.xf.innerHTML = ''; els.pf.innerHTML = '';
+    var X = G.xf;
+    els.xf.innerHTML = ''; els.af.innerHTML = '';
     place(els.xf, [X.l, X.t, 600 * X.u, 600 * X.u]);
     XOFF.y = (G.V[3] - X.t) / X.u - XG.paper[1] + 40;
     XOFF.x = (G.V[2] - X.l) / X.u - XG.phone[0] + 40;
     xf = E.create(P_EXP, false);
     els.xf.appendChild(xf.el); xf.init();
-    place(els.pf, [P.l, P.t, 600 * P.u, 760 * P.u]);
-    pf = PR.create(false);
-    els.pf.appendChild(pf.el); pf.init();
-    pf.cal = pf.el.querySelector('.bw-cal'); pf.ver = pf.q('verc');
-    /* the days still go to their day: they scroll the story there */
-    pf.nodes.forEach(function (n, i) {
-      n.tabIndex = -1;
-      n.addEventListener('click', function () { go(BI.week + weekU(PFT[i]) - .001); });
-    });
-    els.l2.style.setProperty('--u', P.u + 'px');
-    els.ovs.forEach(function (e) { if (e.classList.contains('pm--bw')) e.style.setProperty('--u', P.u + 'px'); });
-    xf.shown = pf.shown = null;
+    AG = actGeo();
+    place(els.af, [0, 0, G.V[2], G.V[3]]);
+    els.af.style.setProperty('--ah', AG.H.toFixed(2));
+    af = E.create(P_ACT, false);
+    els.af.appendChild(af.el); af.init();
+    els.ovs.forEach(function (e) { if (e.classList.contains('pm--bw')) e.style.setProperty('--u', AG.du + 'px'); });
   }
 
   var slotH = 0, runTop = 0, runH = 0;
@@ -409,10 +518,10 @@
     setTimeout(function () { if (old.parentNode === el) el.removeChild(old); }, 520);
   }
 
-  function levelName(k, F, b) {
+  function levelName(k, F) {
     if (k < Math.sqrt(F.field.k * F.set.k)) return 'Every site';
     if (k < Math.sqrt(F.set.k * F.sheet.k)) return 'One site';
-    if (k < Math.sqrt(F.sheet.k * F.wall.k)) return b >= BI.week + WEEK_OUT ? 'T1 C3.2 – Level 2' : 'T1 C3.1 – Level 1';
+    if (k < Math.sqrt(F.sheet.k * F.wall.k)) return 'T1 C3.1 – Level 1';
     return 'Detail 1 · West wall';
   }
   function show(el, on) { var v = on ? 'visible' : 'hidden'; if (el.style.visibility !== v) el.style.visibility = v; }
@@ -421,65 +530,33 @@
   function render(b) {
     var F = G.F, cam = camAt(b, F), st = stateAt(b, F), Vw = G.V[2], Vh = G.V[3];
     /* the frames first: seeking reads their layout */
-    var te = expT(b), wk = at(b).id === 'week' ? b - BI.week : -1, inWeek = wk >= WEEK_IN && wk < WEEK_OUT;
-    show(els.xf, te != null && te > .15 && te < 5.6);
+    var te = expT(b), ta = actT(b);
+    show(els.xf, te != null && te > .15 && te < 7.95 && !(te > 2.42 && te < 2.68));
     if (te != null) xf.seek(te);
-    show(els.pf, inWeek);
-    if (inWeek) {
-      var tp = weekT(wk);
-      pf.seek(tp);
-      /* the calendar and the version chip bloom as the week opens */
-      var bl = seg(wk, WEEK_IN, WEEK_IN + .03), sc = 'scale(' + (.94 + .06 * bl).toFixed(3) + ')';
-      pf.ver.style.opacity = bl >= 1 ? '' : bl.toFixed(3);
-      pf.ver.style.transform = bl >= 1 ? '' : sc;
-      /* the calendar blooms with the week and dissolves before the card hands back */
-      var cb = bl * (1 - seg(wk, WEEK_OUT - .02, WEEK_OUT - .004));
-      pf.cal.style.opacity = cb >= 1 ? '' : cb.toFixed(3);
-      pf.cal.style.transform = cb >= 1 ? '' : 'scale(' + (.94 + .06 * cb).toFixed(3) + ')';
-      var day = tp < PS[1] ? 0 : tp < PS[2] ? 1 : tp < PS[3] ? 2 : tp < PS[4] ? 3 : 4;
-      els.steps.forEach(function (li, i) { if (li.hasAttribute('aria-current') !== (i === day)) { if (i === day) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); } });
-    } else {
-      els.steps.forEach(function (li, i) { if (li.hasAttribute('aria-current') !== (i === 0)) { if (i === 0) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); } });
-    }
-    /* the card mask: the canvas clipped to the promo's card, its shadow under it */
-    var m = maskAt(b), C = G.pf.card;
-    if (m > 0) {
-      var x = lerp(0, C[0], m), y = lerp(0, C[1], m), w = lerp(Vw, C[2], m), h = lerp(Vh, C[3], m), r = G.pf.r * m;
-      els.cv.style.clipPath = 'inset(' + y.toFixed(1) + 'px ' + (Vw - x - w).toFixed(1) + 'px ' + (Vh - y - h).toFixed(1) + 'px ' + x.toFixed(1) + 'px round ' + r.toFixed(1) + 'px)';
-      els.card.style.cssText = 'left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;border-radius:' + r.toFixed(1) + 'px;opacity:' + m.toFixed(3);
-    } else if (els.cv.style.clipPath) { els.cv.style.clipPath = ''; els.card.style.cssText = 'opacity:0'; }
-    if (!inWeek) R.draw(cam, st);   /* under the week the promo's card covers it */
+    show(els.af, ta != null);
+    if (ta != null) af.seek(ta);
+    R.draw(cam, st);
     /* overlays */
     OVS.forEach(function (o, n) {
       var e = els.ovs[n], v = o.vis(b);
       if (v <= 0) { show(e, false); return; }
       var w = o.at(), x = (w[0] - cam.cx) * cam.k + Vw / 2, y = (w[1] - cam.cy) * cam.k + Vh / 2;
       var tx = o.ax === 'left' ? 'translate(-100%,-50%) translateX(-12px)' : o.ax === 'right' ? 'translate(0,-50%) translateX(12px)' : '';
-      if (o.ax === 'tag') y -= Math.min(55 * cam.k, 30);   /* = the promo's DIM.tag at the week's framing, close to the line at 1:10 */
+      if (o.ax === 'tag') y -= Math.min(55 * cam.k, 30);   /* = the promo's DIM.tag at the sheet's framing, close to the line at 1:10 */
       show(e, true);
       e.style.opacity = v >= .999 ? '' : v.toFixed(3);
       e.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) ' + tx + ' scale(' + (.94 + .06 * v).toFixed(3) + ')';
     });
-    /* Level 2's chip: where the promo left it, riding the sheet as the camera pulls back */
-    var l2 = b >= BI.week + WEEK_OUT && b < BI.cad + .4;
-    show(els.l2, l2);
-    if (l2) {
-      var P = G.pf, g = PR.GEO.d, F2 = F.promo2;
-      var ax = P.l + g.ver[0] * P.u, ay = P.t + g.ver[1] * P.u;
-      var wx = F2.cx + (ax - Vw / 2) / F2.k, wy = F2.cy + (ay - Vh / 2) / F2.k;
-      var sx = (wx - cam.cx) * cam.k + Vw / 2, sy = (wy - cam.cy) * cam.k + Vh / 2, lv = 1 - seg(b, BI.cad + .2, BI.cad + .4);
-      els.l2.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
-      els.l2.style.opacity = lv >= .999 ? '' : lv.toFixed(3);
-    }
-    /* title block: the drawing at this scale, and the scale; it steps out for the week */
-    var tbOut = at(b).id === 'week' ? GLIDE(seg(wk, .02, WEEK_IN)) * (1 - GLIDE(seg(wk, WEEK_OUT, 1))) : 0;
-    els.tb.style.transform = tbOut ? 'translate3d(0,' + (tbOut * 110).toFixed(1) + '%,0)' : '';
+    /* the caption box: the drawing at this scale, the scale, and when */
     var dir = cam.k >= lastK ? 1 : -1; lastK = cam.k;
-    roll(els.title, levelName(cam.k, F, b), dir);
+    roll(els.title, levelName(cam.k, F), dir);
     roll(els.scale, '1:' + SC.group(SC.isoScale(cam.k)), dir);
     var bar = SC.bar(cam.k, 64);
     els.barI.style.width = px(bar.px);
     if (els.barB.textContent !== bar.label) els.barB.textContent = bar.label;
+    var xr = extraRow(b, ta == null ? 0 : ta);
+    els.tb.classList.toggle('st-tb--x', !!xr);
+    if (xr) { if (els.xk.textContent !== xr[0]) els.xk.textContent = xr[0]; roll(els.xv, xr[1], 1); }
     /* words */
     els.col.style.transform = 'translate3d(0,' + (-colAt(b) * slotH).toFixed(1) + 'px,0)';
     /* the coda: the stage speeds up to page speed, then the page takes over */
@@ -499,15 +576,25 @@
   }
   function onScroll() { if (!raf) raf = requestAnimationFrame(frame); }
   function go(b) { window.scrollTo(0, runTop + pAt(b) * (runH - G.SH)); lastB = -1; frame(); }
+  /* once, on load: the amber marks pulse as the hero's grey line lands */
+  function pulse() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var t0 = 0;
+    function step(ts) {
+      if (!t0) t0 = ts;
+      var q = (ts - t0) / 900;
+      PULSE = q >= 1 ? 0 : Math.sin(Math.PI * q);
+      if (B < .3) { lastB = -1; frame(); }
+      if (q < 1) requestAnimationFrame(step);
+    }
+    setTimeout(function () { requestAnimationFrame(step); }, 350);
+  }
 
   /* --- mode, resize, the mascot ----------------------------------------- */
-  /* the plain read plays the promo itself, as the case study always did (once) */
-  var plainPromo = document.querySelector('.st-plain__promo'), plainMounted = false;
   function setMode() {
     var plain = plainMode();
     root.classList.toggle('st-plain-on', plain);
     root.classList.toggle('st-on', !plain);
-    if (plain && plainPromo && !plainMounted) { plainMounted = true; PR.mount(plainPromo); }
     if (!plain && !built) build();
     else if (plain && built) destroy();
   }
@@ -540,15 +627,22 @@
     if (m.addEventListener) m.addEventListener('change', onResize);
   });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (built) { layout(); frame(); } });
+  /* the mascot shows over the text above and below the story, and steps aside while it's pinned */
   if (home && window.IntersectionObserver) {
-    new IntersectionObserver(function (es) { home.classList.toggle('st-home-on', es[0].isIntersecting); }).observe(close);
+    var seen = new Map();
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { seen.set(e.target, e.isIntersecting); });
+      var on = false; seen.forEach(function (v) { on = on || v; });
+      home.classList.toggle('st-home-on', on);
+    });
+    io.observe(close); if (head) io.observe(head);
   }
   if (built) frame();
 
   /* dev only: drive the story from the console or Playwright */
   if (LOCAL) {
     window.__story = {
-      beats: BEATS, BI: BI, weights: WEIGHTS, bAt: bAt, pAt: pAt, warp: WARP, weekT: weekT,
+      beats: BEATS, BI: BI, weights: WEIGHTS, bAt: bAt, pAt: pAt,
       b: function () { return B; }, goTo: go,
       cam: function () { return camAt(B, G.F); }, geo: function () { return G; }, ready: function () { return built && !!R; }
     };

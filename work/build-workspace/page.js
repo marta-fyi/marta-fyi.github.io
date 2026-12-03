@@ -292,7 +292,7 @@
   function print(g, o) {
     var p = g.paper;
     return '<div class="bw-paper" data-a="paper" style="' + at(p[0], p[1], p[2], p[3]) + '">' +
-      '<div class="bw-paper__top"><span class="num">' + o.label + '</span><span class="bw-paper__qr">' + qr() + '</span></div>' +
+      '<div class="bw-paper__top"><span class="num">' + o.label + '</span><span class="bw-paper__qr" data-a="pqr">' + qr() + '</span></div>' +
       '<div class="bw-print"><div class="bw-print__img"></div></div></div>';
   }
 
@@ -675,7 +675,9 @@
     mount: function (host) { E.mount(host, PROMO); },
     STAGES: STAGES, FRAME_T: FRAME_T, END: END, GEO: GEO, PLAN: PLAN, S: S, NEXT: NEXT,
     /* the builders, for the scroll story (story.js) */
-    parts: { qr: qr, phone: phone, print: print, tap: tap, ic: ic }
+    parts: { qr: qr, phone: phone, print: print, tap: tap, ic: ic, history: history, share: share, bubble: bubble, task: task,
+             pin: pin, keynote: keynote, notes: notes, mark: mark, paper: paper },
+    CROSS: CROSS, KN_OFF: KN_OFF, KN_D: KN_D, BADGE: BADGE
   };
 
   function boot() { var h = document.querySelector('.pmr__vis'); if (h) E.mount(h, PROMO); }

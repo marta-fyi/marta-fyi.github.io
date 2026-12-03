@@ -337,7 +337,7 @@ window.BWScene = (function () {
         g.drawImage(setSprite(s, setLive), sx(s.x), sy(s.y), s.w * k, s.h * k);
         if (!setLive && st.rev > 0) for (var ri = 0; ri < s.n; ri++) {
           if (hash(s.i * 131 + ri, s.j * 7 + 3, 9) >= st.rev * .3) continue;
-          var rxy = sheetXY(s, ri % s.cols, Math.floor(ri / s.cols)), rq = Math.max(2, sw * .24);
+          var rxy = sheetXY(s, ri % s.cols, Math.floor(ri / s.cols)), rq = Math.max(2, sw * .24) * (1 + .8 * (st.pulse || 0));
           pRev.rect(sx(rxy[0]) + sw - rq - sw * .05, sy(rxy[1]) + sh * .07, rq, rq);
         }
         continue;
@@ -346,12 +346,12 @@ window.BWScene = (function () {
         var c = idx % s.cols, r = Math.floor(idx / s.cols), xy = sheetXY(s, c, r);
         if (xy[0] > x1 || xy[1] > y1 || xy[0] + SHEET.w < x0 || xy[1] + SHEET.h < y0) continue;
         var kind = kindOf(s, idx), live = setLive || xy[0] + SHEET.w / 2 < sweep, rx = sx(xy[0]), ry = sy(xy[1]);
-        if (s.ours) live = kind === 'ours' ? st.ours === 'live' : (kind === 'l2' && st.l2Live) || xy[0] + SHEET.w / 2 < sweep;
+        if (s.ours) live = kind === 'ours' ? st.ours === 'live' : xy[0] + SHEET.w / 2 < sweep;
         var changed = !live && hash(s.i * 131 + idx, s.j * 7 + 3, 9) < st.rev * .3 + (kind === 'ours' && st.rev > 0 ? 1 : 0);
         if (sw < 14) {
           (live ? pLive : pPrint).rect(rx, ry, sw, sh);
           if (sw >= 3.5) (live ? pStripL : pStripP).rect(rx + STRIP_X * k, ry + sh * .08, stripW, sh * .84);
-          if (changed) { var q = Math.max(2, sw * .24); pRev.rect(rx + sw - q - sw * .05, ry + sh * .07, q, q); }
+          if (changed) { var q = Math.max(2, sw * .24) * (1 + .8 * (st.pulse || 0)); pRev.rect(rx + sw - q - sw * .05, ry + sh * .07, q, q); }
         } else {
           big.push([kind, live, rx, ry, changed, s.ours && (kind === 'ours' || kind === 'l2'), xy, s, idx]);
         }
@@ -395,20 +395,9 @@ window.BWScene = (function () {
   }
   var LOOP = typeof Path2D !== 'undefined' ? new Path2D('M140 128C124 114 86 116 74 138C62 162 86 186 116 185C146 184 162 162 152 140C146 127 130 121 114 123') : null;
 
-  /* the pilot sites: four of our neighbours (non-empty), in this order */
-  var PILOTS = [], PILOT_IDX = {};
-  [[1, 0], [-1, 1], [0, -1], [1, 1], [-1, 0], [0, 1], [-1, -1], [1, -1]].forEach(function (o) {
-    if (PILOTS.length < 4 && setAt(o[0], o[1])) { PILOT_IDX[o[0] + ',' + o[1]] = PILOTS.length; PILOTS.push(o); }
-  });
-  /* where a sweep has reached across a set (world x): everything left of it is
-     vectorized, live; -Infinity before it starts */
-  function sweepOf(s, st) {
-    if (s.ours) return st.sweep == null ? -Infinity : st.sweep;
-    var pi = PILOT_IDX[s.i + ',' + s.j];
-    if (pi == null || !st.pilots) return -Infinity;
-    var p = st.pilots[pi] || 0;
-    return p <= 0 ? -Infinity : p >= 1 ? Infinity : s.x - 600 + p * (s.w + 1200);
-  }
+  /* where the site's sweep has reached (world x): every sheet left of it is
+     current, live; -Infinity before it starts */
+  function sweepOf(s, st) { return s.ours && st.sweep != null ? st.sweep : -Infinity; }
 
   /* our sheet (or Level 2), drawn in full: paper, the plan, its marks */
   Renderer.prototype.full = function (kind, x, y, k, st, live) {
@@ -462,23 +451,45 @@ window.BWScene = (function () {
     g.lineCap = 'round';
     g.strokeStyle = C.paperLive; g.lineWidth = 26;
     g.beginPath(); g.moveTo(WALL.x0, WALL.y0); g.lineTo(WALL.x0, WALL.y1); g.stroke();
-    if (m.ghost) {
+    if (m.ghost > 0) {
       g.strokeStyle = C.hpLine; g.lineWidth = 4; g.setLineDash([14, 12]); g.globalAlpha = m.ghost;
       g.beginPath(); g.moveTo(WALL.x0, WALL.y0); g.lineTo(WALL.x0, WALL.y1); g.stroke();
       g.setLineDash([]); g.globalAlpha = 1;
     }
     g.lineCap = 'butt'; g.strokeStyle = C.deep; g.lineWidth = 11;
-    g.beginPath();
-    if (m.v17) {   /* page.js wall17(): back to x2, an opening the duct runs through */
-      var x = WALL.x2, c = 18;
-      g.moveTo(x, WALL.y0); g.lineTo(x, WALL.door[0]); g.moveTo(x, WALL.door[1]); g.lineTo(x, WALL.y1);
-      g.moveTo(x - c, WALL.door[0]); g.lineTo(x + c, WALL.door[0]); g.moveTo(x - c, WALL.door[1]); g.lineTo(x + c, WALL.door[1]);
-    } else { g.moveTo(WALL.x1, WALL.y0); g.lineTo(WALL.x1, WALL.y1); }
-    g.stroke();
-    g.strokeStyle = C.rev; g.lineWidth = 9; g.setLineDash([22, 12]); g.lineCap = 'round';
-    g.beginPath(); g.moveTo(DUCT.x0, DUCT.y); g.lineTo(DUCT.x1, DUCT.y); g.stroke();
-    g.setLineDash([]);
+    g.beginPath(); g.moveTo(WALL.x1, WALL.y0); g.lineTo(WALL.x1, WALL.y1); g.stroke();
+    /* the duct: the run the moved wall crosses, or v.017's, which starts east of the wall */
+    var cut = m.cmp == null ? (m.duct17 ? PLAN.w + 100 : -100) : m.cmp;   /* the divider: v.017 left of it, v.016 right */
+    g.save(); g.beginPath(); g.rect(cut, -100, PLAN.w + 200, PLAN.h + 200); g.clip(); duct(g, false); clash(g, m.clash); g.restore();
+    if (cut > 0) {
+      g.save(); g.beginPath(); g.rect(-100, -100, cut + 100, PLAN.h + 200); g.clip(); duct(g, true);
+      if (m.cmpOn > 0) {   /* what v.017 removed (magenta) and added (cyan), page.css .bw-cmp */
+        g.globalAlpha = m.cmpOn; g.lineCap = 'butt';
+        g.strokeStyle = '#FE6AFF'; g.lineWidth = 7; g.setLineDash([18, 12]);
+        g.beginPath(); g.moveTo(DUCT.x0, DUCT.y); g.lineTo(DUCT17.x, DUCT.y); g.stroke(); g.setLineDash([]);
+        g.strokeStyle = '#00D3FF'; g.lineWidth = 18;
+        g.beginPath(); g.moveTo(DUCT17.x, DUCT17.y); g.lineTo(DUCT17.x, DUCT.y); g.stroke();
+        g.globalAlpha = 1;
+      }
+      g.restore();
+      if (m.cmp != null && m.cmp > 0 && m.cmp < PLAN.w) { g.fillStyle = C.hp; g.fillRect(m.cmp - 1.2 / s, -20, 2.4 / s, PLAN.h + 40); }
+    }
     g.restore();
+  }
+  var DUCT17 = { x: 1075, y: 830 };   /* v.017: the run rises east of the moved wall and never meets it */
+  function duct(g, v17) {
+    g.strokeStyle = C.rev; g.lineWidth = 9; g.setLineDash([22, 12]); g.lineCap = 'round';
+    g.beginPath();
+    if (v17) { g.moveTo(DUCT17.x, DUCT17.y); g.lineTo(DUCT17.x, DUCT.y); g.lineTo(DUCT.x1, DUCT.y); }
+    else { g.moveTo(DUCT.x0, DUCT.y); g.lineTo(DUCT.x1, DUCT.y); }
+    g.stroke(); g.setLineDash([]);
+  }
+  /* the crossing, as the clash Tuesday's photo reports (page.css .bw-clash) */
+  function clash(g, o) {
+    if (!(o > 0)) return;
+    g.globalAlpha = o; g.strokeStyle = '#E5484D'; g.lineWidth = 16; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(WALL.x1 - 34, DUCT.y); g.lineTo(WALL.x1 + 34, DUCT.y); g.stroke();
+    g.globalAlpha = 1;
   }
 
   /* Detail 1: inside the callout the plan is redrawn as vectors (the traced
@@ -500,8 +511,9 @@ window.BWScene = (function () {
       g.translate(PLAN_AT.x, PLAN_AT.y);
       var lw = 1 / s;
       g.fillStyle = live ? '#94B0EE' : '#8C8C91'; g.strokeStyle = live ? '#3E6FDF' : '#2A2A2F'; g.lineWidth = 1.2 * lw;
+      var moving = live && st.wallX != null;   /* null: v.015, the west wall where the print has it */
       T.walls.forEach(function (w) {
-        if (live && w[0] < WALL.x0 && w[0] + w[2] > WALL.x0 && w[3] > 300) return;   /* the old west wall: gone from the source */
+        if (moving && w[0] < WALL.x0 && w[0] + w[2] > WALL.x0 && w[3] > 300) return;   /* the west wall, picked up */
         g.fillRect(w[0], w[1], w[2], w[3]); g.strokeRect(w[0], w[1], w[2], w[3]);
       });
       g.beginPath();
@@ -509,10 +521,14 @@ window.BWScene = (function () {
       g.lineWidth = lw; g.stroke();
       if (live) {
         /* where the wall was, as a dashed ghost; where it is now, a wall */
-        g.setLineDash([6 * lw, 5 * lw]); g.strokeStyle = C.hpLine; g.lineWidth = 1.2 * lw;
-        g.strokeRect(WALL.x0 - 10.5, WALL.y0, 21, WALL.y1 - WALL.y0);
-        g.setLineDash([]);
-        g.fillStyle = C.deep; g.fillRect(WALL.x1 - 10.5, WALL.y0, 21, WALL.y1 - WALL.y0);
+        if (moving) {
+          if (st.wallX > WALL.x0 + 2) {
+            g.setLineDash([6 * lw, 5 * lw]); g.strokeStyle = C.hpLine; g.lineWidth = 1.2 * lw;
+            g.strokeRect(WALL.x0 - 10.5, WALL.y0, 21, WALL.y1 - WALL.y0);
+            g.setLineDash([]);
+          }
+          g.fillStyle = C.deep; g.fillRect(st.wallX - 10.5, WALL.y0, 21, WALL.y1 - WALL.y0);
+        }
         /* the duct, drawn to its width: 300 mm */
         g.strokeStyle = C.rev; g.lineWidth = 1.5 * lw; g.setLineDash([9 * lw, 6 * lw]);
         g.beginPath(); g.moveTo(DUCT.x0, DUCT.y - 17.5); g.lineTo(DUCT.x1, DUCT.y - 17.5); g.moveTo(DUCT.x0, DUCT.y + 17.5); g.lineTo(DUCT.x1, DUCT.y + 17.5); g.stroke();
@@ -548,7 +564,7 @@ window.BWScene = (function () {
     MM: MM, SHEET: SHEET, PLAN: PLAN, PLAN_AT: PLAN_AT, SET: SET, PITCH: PITCH, WALL: WALL, DUCT: DUCT, DIM_Y: DIM_Y,
     OURS_XY: OURS_XY, L2_XY: L2_XY, onOurs: onOurs, onL2: onL2,
     ratio: ratio, kAt: kAt, isoScale: isoScale, group: group, bar: bar,
-    framings: framings, between: between, PILOTS: PILOTS, load: load, whenReady: function (f) { if (ready) f(); else onReady.push(f); },
+    framings: framings, between: between, load: load, whenReady: function (f) { if (ready) f(); else onReady.push(f); },
     Renderer: Renderer, C: C
   };
 })();
