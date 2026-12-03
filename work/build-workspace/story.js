@@ -321,7 +321,8 @@
         var x0 = right ? r.x + r.w : r.x, y0 = r.y + Math.min(r.h / 2, 24), sh = right ? x0 + 14 : x0 - 14;
         q('L' + n).setAttribute('d', 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + 'H' + sh.toFixed(1) + 'L' + target[0].toFixed(1) + ' ' + target[1].toFixed(1));
         var d = q('D' + n); d.setAttribute('cx', target[0].toFixed(1)); d.setAttribute('cy', target[1].toFixed(1));
-        tr('L' + n, [[0, { dp: 0, o: 1 }], [t0, { dp: 0 }], [t0 + .4, { dp: 1 }, TRAVEL], [t1, { o: 1 }], [t1 + .25, { o: 0 }, EXIT]]);
+        /* hidden until it starts to draw: a 0-length dash can still leave a tick */
+        tr('L' + n, [[0, { dp: 0, o: 0 }], [t0, { dp: 0, o: 0 }], [t0 + .01, { o: 1 }, LIN], [t0 + .4, { dp: 1 }, TRAVEL], [t1, { o: 1 }], [t1 + .25, { o: 0 }, EXIT]]);
         tr('D' + n, [[0, { o: 0 }], [t0 + .35, { o: 0 }], [t0 + .45, { o: 1 }], [t1, { o: 1 }], [t1 + .25, { o: 0 }]]);
       }
       /* 6, Monday: the version on record, and shared to site */
