@@ -207,56 +207,154 @@ window.BWScene = (function () {
     g.stroke();
   }
 
-  /* procedural linework for the other kinds, in plan px inside the plan area */
+  /* --- the sheets' drawings, all from the real Level 1 plan -------------
+     (story-plan.js: its walls and lines, traced). A plan sheet is the plan;
+     another floor is it mirrored; a ceiling plan its walls with the grid;
+     an elevation its facade, bays where its walls meet it; a section a cut
+     through it on the duct's line; a site plan its footprint; a grid sheet
+     its structural grid; details are enlargements of it. One line language,
+     in plan px inside the plan area. */
+  var GEO = null;
+  function geo() {
+    var P = window.BWPlan; if (!P) return null;
+    if (GEO) return GEO;
+    var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, vx = [], hy = [];
+    P.walls.forEach(function (w) {
+      x0 = Math.min(x0, w[0]); x1 = Math.max(x1, w[0] + w[2]); y0 = Math.min(y0, w[1]); y1 = Math.max(y1, w[1] + w[3]);
+      if (w[3] > 3 * w[2] && w[3] > 140) vx.push(w[0] + w[2] / 2);
+      if (w[2] > 3 * w[3] && w[2] > 140) hy.push(w[1] + w[3] / 2);
+    });
+    function cluster(a, d) {
+      a.sort(function (p, q) { return p - q; });
+      var out = [];
+      a.forEach(function (v) { var c = out[out.length - 1]; if (c && v - c[1] < d) c[1] = v; else out.push([v, v]); });
+      return out.map(function (c) { return (c[0] + c[1]) / 2; });
+    }
+    GEO = { x0: x0, x1: x1, y0: y0, y1: y1, bx: cluster(vx, 70), by: cluster(hy, 70) };
+    return GEO;
+  }
+  function inkOf(live) {
+    return live ? { line: C.hpLine, wall: '#B4C7F2', cut: '#2F62D8', faint: 'rgba(46, 102, 222, .3)', text: '#2F62D8' }
+                : { line: '#77777F', wall: '#B9B9BF', cut: '#3C3B43', faint: 'rgba(22, 20, 29, .2)', text: '#55545C' };
+  }
+  function planOf(g, ink, lw, fillWalls) {
+    var P = window.BWPlan;
+    g.strokeStyle = ink.line; g.lineWidth = lw; g.beginPath();
+    P.lines.forEach(function (l) { g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); });
+    g.stroke();
+    g.beginPath(); P.walls.forEach(function (w) { g.rect(w[0], w[1], w[2], w[3]); });
+    if (fillWalls) { g.fillStyle = ink.wall; g.fill(); }
+    g.strokeStyle = ink.cut; g.lineWidth = lw * .9; g.stroke();
+  }
+  /* a facade or a section across the building's width (x) or depth (y) */
+  function upright(g, ink, lw, axis, cut) {
+    var G = geo(), a0 = axis === 'x' ? G.x0 : G.y0, a1 = axis === 'x' ? G.x1 : G.y1, bays = axis === 'x' ? G.bx : G.by;
+    var m = 2000 / (a1 - a0), X = function (v) { return 164 + (v - a0) * m; };
+    var base = 1390, lvl = 330, n = 3, top = base - n * lvl;
+    g.lineWidth = lw;
+    if (cut == null) {   /* elevation: the facade, its floors, a window in every bay its walls make */
+      g.strokeStyle = ink.line; g.strokeRect(X(a0), top, X(a1) - X(a0), n * lvl);
+      g.beginPath();
+      for (var i = 1; i < n; i++) { g.moveTo(X(a0), base - i * lvl); g.lineTo(X(a1), base - i * lvl); }
+      g.stroke();
+      var edges = [a0].concat(bays.filter(function (v) { return v > a0 + 40 && v < a1 - 40; })).concat([a1]);
+      g.beginPath();
+      for (i = 0; i < n; i++) for (var e = 0; e + 1 < edges.length; e++) {
+        var l = X(edges[e]) + 26, r = X(edges[e + 1]) - 26;
+        if (r - l < 70) continue;
+        var wy = base - (i + 1) * lvl + 70, wh = lvl - 130;
+        if (i === 0 && e === Math.floor(edges.length / 2) - 1) { g.rect(l + (r - l) / 2 - 60, base - 250, 120, 250); continue; }   /* the way in */
+        g.rect(l, wy, r - l, wh); g.moveTo((l + r) / 2, wy); g.lineTo((l + r) / 2, wy + wh);
+      }
+      g.stroke();
+      g.strokeStyle = ink.cut; g.lineWidth = lw * 1.6; g.beginPath(); g.moveTo(X(a0), top - 14); g.lineTo(X(a1), top - 14); g.stroke();   /* the parapet */
+    } else {             /* section: on the cut, the walls it crosses, cut through every floor; the slabs */
+      var P = window.BWPlan, cuts = [];
+      P.walls.forEach(function (w) { if (axis === 'x' ? (w[1] <= cut && w[1] + w[3] >= cut && w[2] < 60) : (w[0] <= cut && w[0] + w[2] >= cut && w[3] < 60)) cuts.push(axis === 'x' ? [w[0], w[2]] : [w[1], w[3]]); });
+      g.strokeStyle = ink.faint; g.beginPath();
+      bays.forEach(function (v) { if (v > a0 && v < a1) { g.moveTo(X(v), top); g.lineTo(X(v), base); } });   /* walls beyond */
+      g.stroke();
+      g.fillStyle = ink.cut;
+      for (var k = 0; k <= n; k++) g.fillRect(X(a0), base - k * lvl - (k ? 0 : 0), X(a1) - X(a0), 26);   /* slabs and roof */
+      cuts.forEach(function (c) { g.fillRect(X(c[0]), top, Math.max(16, c[1] * m), n * lvl); });
+    }
+    /* the ground, and the earth below it */
+    g.strokeStyle = ink.cut; g.lineWidth = lw * 2; g.beginPath(); g.moveTo(80, base + 26); g.lineTo(PLAN.w - 80, base + 26); g.stroke();
+    g.strokeStyle = ink.faint; g.lineWidth = lw; g.beginPath();
+    for (var h = 100; h < PLAN.w - 120; h += 46) { g.moveTo(h, base + 40); g.lineTo(h + 34, base + 74); }
+    g.stroke();
+  }
+  /* an enlargement of the plan around (cx, cy), into a box */
+  function detailOf(g, ink, lw, bx, by, bw, bh, cx, cy, z, no) {
+    var T = window.BWTrace;
+    g.save(); g.beginPath(); g.rect(bx, by, bw, bh); g.clip();
+    g.translate(bx + bw / 2, by + bh / 2); g.scale(z, z); g.translate(-cx, -cy);
+    planOf(g, ink, lw / z, true);
+    if (T && T.fx) {   /* the fixtures measured round the west wall: door swings, the stair */
+      g.strokeStyle = ink.line; g.lineWidth = lw / z; g.beginPath();
+      T.fx.lines.forEach(function (l) { g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); });
+      T.fx.arcs.forEach(function (c) { g.moveTo(c[0] + c[2] * Math.cos(c[3]), c[1] + c[2] * Math.sin(c[3])); g.arc(c[0], c[1], c[2], c[3], c[4]); });
+      g.stroke();
+    }
+    g.restore();
+    g.strokeStyle = ink.line; g.lineWidth = lw; g.strokeRect(bx, by, bw, bh);
+    g.beginPath(); g.arc(bx + 70, by + bh - 70, 42, 0, 6.2832); g.stroke();
+    g.fillStyle = ink.text; g.font = '500 52px Archivo, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(no), bx + 70, by + bh - 68);
+  }
   function lines(g, kind, live, s) {
-    var ln = live ? C.hpLine : C.line, wl = live ? '#A9C0F1' : C.wall;
+    var ink = inkOf(live), lw = Math.max(2.5, 1 / s), G = geo();
     g.save(); g.translate(PLAN_AT.x, PLAN_AT.y);
-    g.lineWidth = Math.max(4, 1 / s); g.strokeStyle = ln; g.fillStyle = wl;
-    var i, x, y;
-    if (kind === 'plan' || kind === 'planM' || kind === 'rcp' || kind === 'ours' || kind === 'l2') {
-      var src = live ? IMG_LIVE : IMG_PRINT;
-      g.save();
-      if (kind !== 'plan' && kind !== 'ours') { g.translate(PLAN.w, 0); g.scale(-1, 1); }   /* another floor: page.js .bw-flip */
-      if (src) g.drawImage(src, 0, 0, PLAN.w, PLAN.h);
-      if (kind === 'rcp' || kind === 'l2') {
-        g.fillStyle = live ? 'rgba(245, 248, 254, .5)' : 'rgba(255, 255, 255, .5)'; g.fillRect(0, 0, PLAN.w, PLAN.h);   /* .bw-veil */
-        ceiling(g, live, s, true);
-      }
+    if (!G) { g.restore(); return; }
+    if (kind === 'plan' || kind === 'planM' || kind === 'ours') {
+      if (kind === 'planM') { g.translate(PLAN.w, 0); g.scale(-1, 1); }   /* another floor */
+      planOf(g, ink, lw, true);
+    } else if (kind === 'rcp' || kind === 'l2') {
+      g.translate(PLAN.w, 0); g.scale(-1, 1);   /* other floors, as page.js's .bw-flip */
+      planOf(g, { line: ink.faint, wall: ink.wall, cut: ink.line }, lw, false);
+      ceiling(g, live, s, true);
+    } else if (kind === 'elev') {
+      upright(g, ink, lw, 'x');
+    } else if (kind === 'sect') {
+      upright(g, ink, lw, 'x', SC_CUT);
+    } else if (kind === 'site') {   /* the footprint, the plot, the street, north */
+      g.save(); g.translate(PLAN.w / 2, PLAN.h / 2); g.scale(.5, .5); g.translate(-(G.x0 + G.x1) / 2, -(G.y0 + G.y1) / 2);
+      g.fillStyle = ink.cut; window.BWPlan.walls.forEach(function (w) { g.fillRect(w[0], w[1], w[2], w[3]); });
       g.restore();
-    } else if (kind === 'elev' || kind === 'sect') {
-      var base = 1380;
-      g.beginPath(); g.moveTo(80, base); g.lineTo(2250, base); g.lineWidth = Math.max(10, 1.5 / s); g.stroke();
-      g.lineWidth = Math.max(4, 1 / s);
-      for (i = 0; i < 4; i++) {
-        y = base - 280 * (i + 1);
-        if (kind === 'sect') g.fillRect(260, y - 18, 1800, 36); else { g.beginPath(); g.moveTo(260, y); g.lineTo(2060, y); g.stroke(); }
-        for (x = 340; x < 2000; x += 170) if (kind === 'elev') g.strokeRect(x, y + 70, 110, 150);
-      }
-      g.strokeRect(260, base - 1120, 1800, 1120);
-      if (kind === 'sect') for (x = 260; x <= 2060; x += 450) g.fillRect(x - 16, base - 1120, 32, 1120);
-    } else if (kind === 'site') {
-      g.strokeRect(120, 120, 2088, 1368);
-      g.fillRect(620, 420, 980, 700);
-      g.beginPath(); g.moveTo(0, 1300); g.lineTo(PLAN.w, 1240); g.moveTo(1900, 0); g.lineTo(1960, PLAN.h); g.stroke();
-      for (i = 0; i < 9; i++) { g.beginPath(); g.arc(240 + i * 200, 1420, 44, 0, 6.283); g.stroke(); }
-    } else if (kind === 'grid') {
-      g.setLineDash([60, 30]);
-      for (x = 300; x <= 2100; x += 360) { g.beginPath(); g.moveTo(x, 160); g.lineTo(x, 1460); g.stroke(); }
-      for (y = 260; y <= 1360; y += 275) { g.beginPath(); g.moveTo(200, y); g.lineTo(2160, y); g.stroke(); }
-      g.setLineDash([]);
-      for (x = 300; x <= 2100; x += 360) { g.beginPath(); g.arc(x, 100, 48, 0, 6.283); g.stroke(); }
-      for (x = 300; x <= 2100; x += 360) for (y = 260; y <= 1360; y += 275) g.fillRect(x - 22, y - 22, 44, 44);
-    } else {   /* det: four details, each a hatched section in a box */
-      for (i = 0; i < 4; i++) {
-        x = 120 + (i % 2) * 1080; y = 100 + Math.floor(i / 2) * 760;
-        g.strokeRect(x, y, 980, 660);
-        g.fillRect(x + 160, y + 240, 660, 120);
-        g.beginPath(); for (var h = 0; h < 660; h += 60) { g.moveTo(x + 160 + h, y + 240); g.lineTo(x + 160 + h + 60, y + 360); } g.stroke();
-        g.beginPath(); g.arc(x + 70, y + 600, 40, 0, 6.283); g.stroke();
-      }
+      g.strokeStyle = ink.line; g.lineWidth = lw; g.setLineDash([40, 18, 6, 18]); g.strokeRect(330, 220, PLAN.w - 660, PLAN.h - 440); g.setLineDash([]);
+      g.beginPath(); g.moveTo(0, PLAN.h - 130); g.lineTo(PLAN.w, PLAN.h - 130); g.moveTo(0, PLAN.h - 60); g.lineTo(PLAN.w, PLAN.h - 60); g.stroke();
+      g.beginPath(); g.arc(PLAN.w - 170, 170, 70, 0, 6.2832); g.stroke();
+      g.fillStyle = ink.cut; g.beginPath(); g.moveTo(PLAN.w - 170, 110); g.lineTo(PLAN.w - 145, 200); g.lineTo(PLAN.w - 195, 200); g.closePath(); g.fill();
+    } else if (kind === 'grid') {   /* the structural grid the walls sit on, with its bubbles */
+      planOf(g, { line: ink.faint, wall: ink.faint, cut: ink.faint }, lw, false);
+      g.strokeStyle = ink.line; g.lineWidth = lw; g.setLineDash([60, 18, 8, 18]); g.beginPath();
+      G.bx.forEach(function (x) { g.moveTo(x, 90); g.lineTo(x, PLAN.h - 20); });
+      G.by.forEach(function (y) { g.moveTo(90, y); g.lineTo(PLAN.w - 20, y); });
+      g.stroke(); g.setLineDash([]);
+      g.fillStyle = ink.text; g.font = '500 46px Archivo, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      G.bx.forEach(function (x, i) { g.beginPath(); g.arc(x, 50, 38, 0, 6.2832); g.stroke(); g.fillText(String(i + 1), x, 52); });
+      G.by.forEach(function (y, i) { g.beginPath(); g.arc(50, y, 38, 0, 6.2832); g.stroke(); g.fillText(String.fromCharCode(65 + i), 50, y + 2); });
+    } else {   /* det: four enlargements -- the west wall, the stair, a door, the washrooms */
+      [[990, 640, 2.6], [1255, 1015, 2.4], [880, 1130, 2.4], [1340, 600, 2.2]].forEach(function (d, i) {
+        detailOf(g, ink, lw, 60 + (i % 2) * 1120, 40 + Math.floor(i / 2) * 780, 1060, 720, d[0], d[1], d[2], i + 1);
+      });
     }
     g.restore();
   }
+  /* a sheet drawn in full, up close (frames 3-4 and Act 2): the plan itself,
+     tinted (page.css .bw-tint); Level 2 mirrored under its ceiling */
+  function plate(g, kind, live, s) {
+    var src = live ? IMG_LIVE : IMG_PRINT;
+    g.save(); g.translate(PLAN_AT.x, PLAN_AT.y);
+    if (kind !== 'plan') { g.translate(PLAN.w, 0); g.scale(-1, 1); }
+    if (src) g.drawImage(src, 0, 0, PLAN.w, PLAN.h);
+    if (kind === 'l2') {
+      g.fillStyle = live ? 'rgba(245, 248, 254, .5)' : 'rgba(255, 255, 255, .5)'; g.fillRect(0, 0, PLAN.w, PLAN.h);   /* .bw-veil */
+      ceiling(g, live, s, true);
+    }
+    g.restore();
+  }
+  var SC_CUT = 830;   /* the section's cut: through the west wall and six more */
   /* Level 2's reflected ceiling: page.js's RCP rooms, grid and lights */
   var RCP = [[0, 320, 960, 1077], [1640, 553, 2163, 1086], [1756, 310, 2163, 533]];
   function ceiling(g, live, s, inPlan) {
@@ -278,7 +376,9 @@ window.BWScene = (function () {
     g.restore();
   }
   /* the sheet's furniture: border, title strip, its cells; a QR once live */
-  function furniture(g, live, s) {
+  var TITLES = { ours: ['C3.1', 'Level 1'], l2: ['C3.2', 'Level 2'], plan: ['Plan', 'Level 1'], planM: ['Plan', 'Upper level'],
+                 rcp: ['Ceiling', 'Reflected'], elev: ['Elevation', 'South'], sect: ['Section', 'A\u2013A'], site: ['Site', 'Plan'], grid: ['Grid', 'Structure'], det: ['Details', '1\u20134'] };
+  function furniture(g, live, s, kind) {
     g.strokeStyle = live ? 'rgba(2, 74, 216, .5)' : 'rgba(22, 20, 29, .32)';
     g.lineWidth = Math.max(3, LW.thin / s);
     g.strokeRect(EDGE, EDGE, SHEET.w - 2 * EDGE, SHEET.h - 2 * EDGE);
@@ -286,9 +386,12 @@ window.BWScene = (function () {
     g.moveTo(STRIP_X, EDGE); g.lineTo(STRIP_X, SHEET.h - EDGE);
     [1500, 1640, 1780, 1920].forEach(function (y) { g.moveTo(STRIP_X, y); g.lineTo(SHEET.w - EDGE, y); });
     g.stroke();
-    /* the title text, as bars */
-    g.fillStyle = live ? 'rgba(2, 74, 216, .45)' : 'rgba(22, 20, 29, .3)';
-    g.fillRect(STRIP_X + 40, 1690, 220, 26); g.fillRect(STRIP_X + 40, 1830, 300, 26); g.fillRect(STRIP_X + 40, 1960, 160, 26);
+    /* the title: what the sheet is, and for ours its number */
+    var t = TITLES[kind] || TITLES.plan;
+    g.fillStyle = live ? C.hp : '#55545C'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.font = '500 62px Archivo, system-ui, sans-serif'; g.fillText(t[0], STRIP_X + 40, 1735);
+    g.fillStyle = live ? 'rgba(2, 74, 216, .7)' : '#8A8990';
+    g.font = '400 50px Archivo, system-ui, sans-serif'; g.fillText(t[1], STRIP_X + 40, 1870);
     if (live) qr(g, STRIP_X + 40, 1160, 300);
   }
   /* the print's QR (page.js qr()): finder squares and seeded modules */
@@ -312,16 +415,16 @@ window.BWScene = (function () {
   }
 
   var SPRITES = {};
-  var SPRITE_W = [96, 384];
+  var SPRITE_W = [128, 320, 720];   /* tiers by the sheet's width in device px: never stretched */
   function sprite(kind, live, wi) {
     var key = kind + (live ? 1 : 0) + wi;
     if (SPRITES[key]) return SPRITES[key];
     var W = SPRITE_W[wi], s = W / SHEET.w, c = canvas(W, W * SHEET.h / SHEET.w), g = c.getContext('2d');
     g.scale(s, s);
     g.fillStyle = live ? C.paperLive : C.paper; g.fillRect(0, 0, SHEET.w, SHEET.h);
-    lines(g, kind === 'ours' ? 'plan' : kind === 'l2' ? 'rcp' : kind, live, s);
-    furniture(g, live, s);
-    if (ready) SPRITES[key] = c;   /* image kinds wait for the plan */
+    lines(g, kind, live, s);
+    furniture(g, live, s, kind);
+    if (!document.fonts || document.fonts.status === 'loaded') SPRITES[key] = c;   /* the title's face, once it's there */
     return c;
   }
 
@@ -406,7 +509,7 @@ window.BWScene = (function () {
     big.forEach(function (b) {
       var full = b[5] && sw >= 260;
       if (full) self.full(b[0], b[2], b[3], k, st, b[1]);
-      else g.drawImage(sprite(b[0], b[1], sw > 150 ? 1 : 0), b[2], b[3], sw, sh);
+      else { var dw = sw * self.dpr; g.drawImage(sprite(b[0], b[1], dw > 320 ? 2 : dw > 128 ? 1 : 0), b[2], b[3], sw, sh); }
       /* the paper's edge, thin; live sheets edged in HP blue */
       g.strokeStyle = b[1] ? 'rgba(2, 74, 216, .45)' : 'rgba(22, 20, 29, .22)'; g.lineWidth = LW.thin;
       g.strokeRect(b[2] + .25, b[3] + .25, sw - .5, sh - .5);
@@ -507,22 +610,22 @@ window.BWScene = (function () {
     }
     g.fillStyle = mode === 'print' ? C.paper : C.paperLive; g.fillRect(0, 0, SHEET.w, SHEET.h);
     if (!isOurs) {
-      lines(g, 'l2', live, s);
+      plate(g, 'l2', live, s);
     } else {
       if (mode === 'split') {
         g.save(); g.beginPath(); g.rect(0, 0, divX, SHEET.h); g.clip();
         g.fillStyle = C.paper; g.fillRect(0, 0, SHEET.w, SHEET.h);
-        lines(g, 'plan', false, s); g.restore();
+        plate(g, 'plan', false, s); g.restore();
         g.save(); g.beginPath(); g.rect(divX, 0, SHEET.w, SHEET.h); g.clip();
-        lines(g, 'plan', true, s); marks(g, st, s); g.restore();
+        plate(g, 'plan', true, s); marks(g, st, s); g.restore();
       } else {
-        lines(g, 'plan', mode === 'live', s);
+        plate(g, 'plan', mode === 'live', s);
         if (mode === 'live') marks(g, st, s);
       }
     }
     if (isOurs && st.callout > 0) detail(g, st, s, mode, divX, false);
     if (isOurs) clouds(g, st, s);
-    furniture(g, mode === 'live', s);   /* a print's title block stays paper until the print is live */
+    furniture(g, mode === 'live', s, kind);   /* a print's title block stays paper until the print is live */
     if (isOurs && st.dim > 0) dimension(g, st.dim, s);
     if (isOurs && mode === 'split') {   /* the divider: print on its left, the source on its right */
       g.fillStyle = C.hp; g.fillRect(divX - 1.2 / s, PLAN_AT.y - 40, 2.4 / s, PLAN.h + 80);
