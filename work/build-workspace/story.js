@@ -1,6 +1,6 @@
 /* HP Build Workspace -- the scroll story, in three acts and eleven frames.
  *
- *   Problem          1  every site   Every building is built from drawings.
+ *   Problem          1  every site   Every building is drawn before it's built.
  *   (down to 1:10)   2  one site     On site, paper runs the job.
  *                    3  one sheet    Paper isn't the problem.
  *                    4  one wall     One version behind is 600 mm off.
@@ -49,16 +49,16 @@
   /* say: the headline (500) and the grey line (400); small: an optional
      third line, src its credit. hold: where in its beat the words rest. */
   var BEATS = [
-    { id: 'field', w: 1.1, kick: 'HP Build Workspace', say: ['Every building is built from drawings.', 'And every drawing changes.'], hold: [0, .6] },
+    { id: 'field', w: 1.1, kick: 'HP Build Workspace', say: ['Every building is drawn before it’s built.', 'And every drawing changes.'], hold: [0, .6] },
     { id: 'site', w: 1.3, say: ['On site, paper runs the job.', 'Crews trust the print in their hands more than any tablet.'], hold: [.5, .9] },
-    { id: 'sheet', w: 1.3, say: ['Paper isn’t the problem.', 'Not knowing which print is current is.'], hold: [.5, .92] },
+    { id: 'sheet', w: 1.3, say: ['Paper isn’t the problem.', 'Out-of-date paper is.'], hold: [.5, .92] },
     { id: 'wall', w: 1.4, say: ['One version behind is 600 mm off.', 'And it shows up after the wall is built.'],
       small: 'Up to 10% of construction project costs are lost to inefficiencies and rework.', src: 'Source: McKinsey', hold: [.55, .95] },
-    { id: 'stays', w: 1.0, say: ['So the paper stays.', 'And every print gets a QR code that knows its version.'], hold: [.12, .9] },
-    { id: 'record', w: 1.3, say: ['Every change is on record.', 'The west wall moves 600 mm. v.016 is saved with who changed it, and shared with site.'], hold: [.1, .9] },
-    { id: 'knows', w: 1.3, say: ['A print that knows when it’s old.', 'John scans his v.015 print. It says it is outdated and opens v.016, with what changed.'], hold: [.1, .9] },
-    { id: 'pinned', w: 1.6, say: ['Problems get pinned where they are.', 'A photo with a task and an owner, and a pen markup scanned back from an HP DesignJet.'], hold: [.1, .92] },
-    { id: 'fix', w: 1.6, say: ['The fix lands on the same drawing.', 'v.017 reroutes the duct, note 1 closes, and Friday’s report comes from the drawing, not from memory.'], hold: [.08, .92] },
+    { id: 'stays', w: 1.0, say: ['So the paper stays.', 'Every print gets a QR code to its latest version.'], hold: [.12, .9] },
+    { id: 'record', w: 1.3, say: ['Every change is on record.', 'Who moved the wall, when, and why.'], hold: [.1, .9] },
+    { id: 'knows', w: 1.3, say: ['A print that knows when it’s old.', 'One scan on site opens the current version.'], hold: [.1, .9] },
+    { id: 'pinned', w: 1.6, say: ['Problems get pinned where they are.', 'A photo, a task, an owner. And pen markup, scanned back.'], hold: [.1, .92] },
+    { id: 'fix', w: 1.6, say: ['The fix lands on the same drawing.', 'Friday’s report comes from the drawing, not from memory.'], hold: [.08, .92] },
     { id: 'siteUp', w: 1.4, say: ['Paper is still everywhere.', 'Now every sheet on site is current.'],
       small: 'Old prints come in too: AI Vectorization turns them into editable CAD.', hold: [.35, .92] },
     { id: 'market', w: 1.5, say: ['A new business for HP.', 'Every print, a way in.'],
@@ -388,7 +388,7 @@
 
   function sayHTML(bt) {
     return (bt.kick ? '<p class="st-kick">' + bt.kick + '</p>' : '') +
-      '<p class="st-say">' + bt.say.map(function (s) { return '<span>' + s + '</span>'; }).join('') + '</p>' +
+      '<p class="st-say">' + bt.say[0] + '</p>' + (bt.say[1] ? '<p class="st-sub">' + bt.say[1] + '</p>' : '') +
       (bt.small ? '<p class="st-small">' + bt.small + (bt.src ? '<span>' + bt.src + '</span>' : '') + '</p>' : '');
   }
 

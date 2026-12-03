@@ -89,10 +89,12 @@ html.st-plain-on .st-run { display: none; }
 .st-col { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
 .st-slot { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; justify-content: center; }
 .st-kick { margin: 0 0 18px; font-size: 15px; font-weight: 500; color: var(--st-hp); letter-spacing: -.005em; }
-.st-say { margin: 0; font-size: clamp(26px, calc(1.9vw + 14px), 42px); line-height: 1.12; font-weight: 500; letter-spacing: -.022em;
+/* two sizes: the headline, then the grey line well below it in size */
+.st-slot { max-width: 440px; }
+.st-say { max-width: 15em; margin: 0; font-size: clamp(28px, calc(1.5vw + 18px), 40px); line-height: 1.08; font-weight: 500; letter-spacing: -.024em;
           text-wrap: balance; }
-.st-say span { display: block; }
-.st-say span + span { margin-top: .35em; font-weight: 400; color: var(--st-grey); }
+.st-sub { max-width: 24em; margin: 14px 0 0; font-size: 21px; line-height: 1.35; font-weight: 400; letter-spacing: -.008em; color: var(--st-grey);
+          text-wrap: pretty; }
 /* the small line: a fact under the statement, and its credit */
 .st-small { max-width: 26rem; margin: 22px 0 0; font-size: 15px; line-height: 1.4; color: var(--st-grey); text-wrap: pretty; }
 .st-small span { display: block; margin-top: 6px; font-size: 12px; color: rgba(22, 20, 29, .45); }
