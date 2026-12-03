@@ -3,12 +3,13 @@
 
     /usr/bin/python3 tools/trace-plan.py      (system Python: it has PIL)
 
-Writes work/build-workspace/story-trace.js: window.BWTrace = { walls, lines },
+Writes work/build-workspace/story-trace.js: window.BWTrace = { walls, lines, fx },
 in plan px (the promo's 2328 x 1608 coordinates; the image is 1800 wide).
 Walls are the plan's grey-filled bands (fill ~132, outlined in near-black);
-lines are thin dark horizontal and vertical runs outside them. Arcs, fixtures
-and hatching are left to the bitmap, which the story shows as a halftone
-under these lines."""
+lines are thin dark horizontal and vertical runs outside them. Arcs, fixtures,
+diagonals and the plan's light grey lines can't be traced that way: they're
+measured once, below (FX_*), and the story draws them at about 1:50 only."""
+import math
 import os
 from PIL import Image
 
@@ -101,11 +102,68 @@ lines = dedupe([l for l in lines if l[0] == l[2]]) + dedupe(sorted([l for l in l
 def P(v): return round(v / S * 2) / 2   # image px -> plan px, to the half
 
 
+# Fixtures: what the straight-line trace can't see, for the 1:50 view. Arcs,
+# circles and diagonals, and the light grey lines (~150, above ink()'s cut),
+# measured off plan.webp by circle and line fits, in plan px. Angles in
+# degrees, canvas-style (y down: 90 points down the sheet).
+FX_LINES = [   # solid, the drawing's linework weight
+    (992.5, 307.8, 992.5, 605.3), (992.5, 627.3, 992.5, 711.3), (992.5, 719.1, 992.5, 923.4),   # the stalls' back line
+    (1095.5, 589, 1390.3, 589), (1095.5, 645.4, 1396.8, 645.4),                               # benches along the corridor wall
+    (1312.7, 402.3, 1385.2, 402.3), (1312.7, 829, 1418.8, 829),                               # counter edges
+    (1091, 886.5, 1283, 886.5),                                                               # the lower bench's front
+    (803, 1107, 803, 1163.5), (935, 1107, 935, 1163.5),                                       # the deck doors' leaves
+    (1312, 337, 1349, 337), (1349, 365, 1312, 365), (1312, 866, 1346, 866), (1346, 895, 1312, 895),   # WC bowls' sides
+]
+FX_ARCS = [    # cx, cy, r, from, to
+    (803, 1107, 56.5, 0, 90), (935, 1107, 56.5, 90, 180),   # the double door to the deck
+    (1357, 1105, 64, 90, 180),                              # the door south of the stair
+    (1349, 351, 14, -90, 90), (1346, 880.5, 14.5, -90, 90),  # WC bowls' fronts
+]
+FX_CIRCLES = [(1034.1, 326.4, 7), (1010.6, 470.4, 7), (1010.5, 563.7, 7), (1010.5, 668.7, 7), (1010.5, 762.2, 7), (1034.3, 905.9, 7),   # shower heads
+              (1347.6, 430.4, 16), (1347.6, 802.2, 16)]   # basins
+FX_OVALS = [(1338, 350, 5, 7.5), (1338, 879.5, 5, 7.5)]   # WC seats
+FX_DOTS = [(1347.7, 424.7, 3), (1347.6, 807.4, 3)]         # basins' wastes
+# stall doors: hinged on the jamb at x 1074, 46 long, drawn 28 degrees open,
+# closing up (hinge at the stall's foot) or down (hinge at its head)
+for hy, up in [(414.5, True), (507.5, True), (524, False), (707, True), (722, False), (815, False)]:
+    shut = -90 if up else 90
+    leaf = shut - 28 if up else shut + 28
+    a = math.radians(leaf)
+    FX_LINES.append((1074, hy, round(1074 + 46 * math.cos(a), 1), round(hy + 46 * math.sin(a), 1)))
+    FX_ARCS.append((1074, hy, 46, min(leaf, shut), max(leaf, shut)))
+# the spiral stair: two handrail lines and the inner string, 82-332 degrees,
+# and a tread every 30 degrees from the centre post
+SPIRAL = (1255.5, 1014.6)
+for r in (38.5, 68.5, 72.5): FX_ARCS.append((SPIRAL[0], SPIRAL[1], r, 82, 332))
+for n in range(9):
+    a = math.radians(87.5 + 30 * n)
+    FX_LINES.append((SPIRAL[0], SPIRAL[1], round(SPIRAL[0] + 68.5 * math.cos(a), 1), round(SPIRAL[1] + 68.5 * math.sin(a), 1)))
+# the two slatted benches: a diagonal in every bay between the dividers
+BAYS = [1090, 1123, 1155, 1187, 1220, 1251, 1283]
+for i in range(6):
+    FX_LINES.append((BAYS[i] + .5, 306, BAYS[i + 1] - 4.8, 339.5))
+    FX_LINES.append((BAYS[i] + 2.5, 924, BAYS[i + 1] - 2, 890))
+FX_LIGHT = [(474.7, 1115.5 + 7.75 * n, 959.7, 1115.5 + 7.75 * n) for n in range(19)]   # deck boards, in the plan's light grey
+FX_DASH = [(CX - R, 321.4, 963.5, 321.4),                                                # an overhead line
+           (992, 942, 1029.5, 942), (992, 990, 1029.5, 990), (992, 1038.5, 1029.5, 1038.5), (992, 1085.5, 1029.5, 1085.5),
+           (992, 942, 992, 1085.5), (1029.5, 942, 1029.5, 1085.5)]                       # lockers
+FX_DASH_CIRCLES = [(1130.3, 983.4, 31)]
+
+
+def N(v): return ('%.4f' % v).rstrip('0').rstrip('.') if isinstance(v, float) else str(v)
+def arr(rows): return '[' + ','.join('[' + ','.join(N(v) for v in r) + ']' for r in rows) + ']'
+def rad(rows): return [r[:3] + (round(math.radians(r[3]), 4), round(math.radians(r[4]), 4)) for r in rows]
+
+
+fx = ('{ lines: %s,\n    light: %s,\n    arcs: %s,\n    circles: %s, ovals: %s, dots: %s,\n    dash: %s, dashCircles: %s }'
+      % (arr(FX_LINES), arr(FX_LIGHT), arr(rad(FX_ARCS)), arr(FX_CIRCLES), arr(FX_OVALS), arr(FX_DOTS), arr(FX_DASH), arr(FX_DASH_CIRCLES)))
+
 wl = ['[%s,%s,%s,%s]' % (P(w[0]), P(w[1]), P(w[2]), P(w[3])) for w in walls]
 ll = ['[%s,%s,%s,%s]' % (P(l[0]), P(l[1]), P(l[2]), P(l[3])) for l in lines]
 with open(OUT, 'w') as f:
     f.write('/* Generated by tools/trace-plan.py from assets/promo-bw/plan.webp: the walls\n'
-            '   (x, y, w, h) and straight lines (x0, y0, x1, y1) around the west wall, in plan px.\n'
+            '   (x, y, w, h) and straight lines (x0, y0, x1, y1) around the west wall, in plan px,\n'
+            '   and the fixtures measured off it for the 1:50 view (fx; arcs in radians).\n'
             '   Do not edit; rerun the script. */\n')
-    f.write('window.BWTrace = { c: [%s, %s, %s],\n  walls: [%s],\n  lines: [%s] };\n' % (CX, CY, R, ','.join(wl), ','.join(ll)))
-print('walls', len(walls), 'lines', len(lines), '->', os.path.relpath(OUT))
+    f.write('window.BWTrace = { c: [%s, %s, %s],\n  walls: [%s],\n  lines: [%s],\n  fx: %s };\n' % (CX, CY, R, ','.join(wl), ','.join(ll), fx))
+print('walls', len(walls), 'lines', len(lines), 'fixtures', len(FX_LINES) + len(FX_LIGHT) + len(FX_ARCS) + len(FX_CIRCLES) + len(FX_OVALS) + len(FX_DOTS) + len(FX_DASH) + len(FX_DASH_CIRCLES), '->', os.path.relpath(OUT))

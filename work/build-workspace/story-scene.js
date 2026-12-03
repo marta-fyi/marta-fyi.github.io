@@ -183,6 +183,9 @@ window.BWScene = (function () {
   }
   /* the revision triangle, the drawing set's own sign that a sheet has moved on */
   function tri(path, cx, cy, z) { path.moveTo(cx, cy - z * .58); path.lineTo(cx + z * .55, cy + z * .42); path.lineTo(cx - z * .55, cy + z * .42); path.closePath(); }
+  /* its size on a sheet sw px wide: 4 px down to sheets of 7.3 px (all of frame 1),
+     then shrinking with the sheet, so a far field isn't half triangles (frame 11) */
+  function triQ(sw, pulse) { return Math.max(Math.min(4, sw * .55), sw * .28) * (1 + .6 * (pulse || 0)); }
   /* a revision cloud: scallops along a rectangle, drawn on in order (p 0..1) */
   function cloud(g, x, y, w, h, r, p) {
     var pts = [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], arcs = [];
@@ -361,7 +364,7 @@ window.BWScene = (function () {
         g.drawImage(setSprite(s, setLive), sx(s.x), sy(s.y), s.w * k, s.h * k);
         if (!setLive && st.rev > 0) for (var ri = 0; ri < s.n; ri++) {
           if (hash(s.i * 131 + ri, s.j * 7 + 3, 9) >= st.rev * .18) continue;
-          var rxy = sheetXY(s, ri % s.cols, Math.floor(ri / s.cols)), rq = Math.max(4, sw * .28) * (1 + .6 * (st.pulse || 0));
+          var rxy = sheetXY(s, ri % s.cols, Math.floor(ri / s.cols)), rq = triQ(sw, st.pulse);
           tri(pRev, sx(rxy[0]) + sw - rq * .55, sy(rxy[1]) + rq * .5, rq);
         }
         continue;
@@ -375,7 +378,7 @@ window.BWScene = (function () {
         if (sw < 6) {
           (live ? pLive : pPrint).rect(rx, ry, sw, sh);
           if (sw >= 3.5) (live ? pStripL : pStripP).rect(rx + STRIP_X * k, ry + sh * .08, stripW, sh * .84);
-          if (changed) { var q = Math.max(4, sw * .28) * (1 + .6 * (st.pulse || 0)); tri(pRev, rx + sw - q * .55, ry + q * .5, q); }
+          if (changed) { var q = triQ(sw, st.pulse); tri(pRev, rx + sw - q * .55, ry + q * .5, q); }
         } else {
           big.push([kind, live, rx, ry, changed, s.ours && (kind === 'ours' || kind === 'l2'), xy, s, idx]);
         }
@@ -592,6 +595,25 @@ window.BWScene = (function () {
     g.font = '500 ' + (11 / s) + 'px Archivo, system-ui, sans-serif'; g.textAlign = align || 'left'; g.textBaseline = 'middle';
     g.lineWidth = 4 / s; g.strokeStyle = '#FFFFFF'; g.strokeText(txt, x, y); g.fillStyle = color; g.fillText(txt, x, y);
   }
+  /* the plan's fixtures at about 1:50: door swings, the spiral stair, showers,
+     basins and WCs, the benches' slats, the deck (story-trace.js fx). Up close
+     a construction detail leaves them out, so they thin away as the camera
+     nears 1:10, gone where the build-up starts (s = 2) */
+  var FX_GONE = 2, FX_FADE = .6;
+  function fixtures(g, fx, ink, s, a) {
+    function segs(ls) { ls.forEach(function (l) { g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); }); }
+    function arcs(cs) { cs.forEach(function (c) { g.moveTo(c[0] + c[2] * Math.cos(c[3]), c[1] + c[2] * Math.sin(c[3])); g.arc(c[0], c[1], c[2], c[3], c[4]); }); }
+    function rings(cs) { cs.forEach(function (c) { g.moveTo(c[0] + c[2], c[1]); g.arc(c[0], c[1], c[2], 0, 6.2832); }); }
+    g.save(); g.globalAlpha *= a; g.lineWidth = LW.thin / s; g.lineCap = 'butt';
+    g.strokeStyle = ink.hatch; g.beginPath(); segs(fx.light); g.stroke();
+    g.strokeStyle = ink.line; g.beginPath();
+    segs(fx.lines); arcs(fx.arcs); rings(fx.circles);
+    fx.ovals.forEach(function (o) { g.moveTo(o[0] + o[2], o[1]); g.ellipse(o[0], o[1], o[2], o[3], 0, 0, 6.2832); });
+    g.stroke();
+    g.setLineDash([5 / s, 3 / s]); g.beginPath(); segs(fx.dash); rings(fx.dashCircles); g.stroke(); g.setLineDash([]);
+    g.fillStyle = ink.line; g.beginPath(); rings(fx.dots); g.fill();
+    g.restore();
+  }
   function detail(g, st, s, mode, divX, covered) {
     var T = window.BWTrace; if (!T) return;
     var cx = PLAN_AT.x + T.c[0], cy = PLAN_AT.y + T.c[1], r = st.callout * CALLOUT_R, full = s >= 2;
@@ -608,6 +630,7 @@ window.BWScene = (function () {
       g.strokeStyle = ink.line; g.lineWidth = LW.thin / s; g.beginPath();
       T.lines.forEach(function (l) { g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); });
       g.stroke();
+      if (T.fx && s < FX_GONE) fixtures(g, T.fx, ink, s, Math.min(1, (FX_GONE - s) / FX_FADE));
       T.walls.forEach(function (w) {
         if (isWest(w)) return;
         g.fillStyle = ink.paper; g.fillRect(w[0], w[1], w[2], w[3]);

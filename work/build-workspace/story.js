@@ -636,7 +636,8 @@
   function levelName(k, F) {
     if (k < Math.sqrt(F.field.k * F.set.k)) return 'Every site';
     if (k < Math.sqrt(F.set.k * F.sheet.k)) return 'One site';
-    if (k < Math.sqrt(F.sheet.k * F.wall.k)) return 'T1 C3.1 – Level 1';
+    if (k < Math.sqrt(F.sheet.k * F.close.k)) return 'T1 C3.1 – Level 1';
+    if (k < Math.sqrt(F.close.k * F.wall.k)) return 'Level 1 · West wall';   /* about 1:50, Act 2's view */
     return 'Detail 1 · West wall';
   }
   function show(el, on) { var v = on ? 'visible' : 'hidden'; if (el.style.visibility !== v) el.style.visibility = v; }
