@@ -114,27 +114,27 @@ html.st-plain-on .st-run { display: none; }
 .st-chip--live i { background: var(--st-hp); }
 .st-chip--live span { color: var(--st-hp); }
 
-/* the words: the story told as one reply (story.js, the narrator). Each
-   beat adds a paragraph when the scroll reaches it, in one size, a word or
-   two at a time, each word fading up 2 px into place. The reply grows down
-   the column; the column slides up only when the next paragraph needs the
+/* the words: the story, told (story.js, the narrator). Each beat's sentence
+   is said when the scroll reaches it, in the closing text's size, continuing
+   the line where the last one ended; a new paragraph only where the story
+   turns. Words fade up 2 px, a word or two at a time. The text grows down
+   the column; the column slides up only when the next sentence needs the
    room, and the oldest lines leave under the window's soft top edge. What's
    been said turns grey. */
 .st-words { position: absolute; }
 .st-win { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden;
           -webkit-mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent);
                   mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); }
-.st-col { position: absolute; left: 0; right: 0; top: 0; font-size: clamp(19px, calc(.5vw + 13.5px), 22px);
+.st-col { position: absolute; left: 0; right: 0; top: 0; font-size: 1rem; line-height: 1.5;
           transition: transform 360ms cubic-bezier(.2, 0, 0, 1); }
-.st-slot + .st-slot { margin-top: 1em; }
 .st-kick { margin: 0 0 18px; font-size: 15px; font-weight: 500; color: var(--st-hp); letter-spacing: -.005em; }
-.st-p { margin: 0; font-weight: 400; line-height: 1.5; letter-spacing: -.006em; color: var(--st-ink); text-wrap: pretty;
-        transition: color 360ms cubic-bezier(.2, 0, 0, 1); }
-.st-p + .st-p { margin-top: .75em; }
-.is-past .st-p { color: var(--st-grey); }
+.st-p { margin: 0; font-weight: 400; color: var(--st-ink); text-wrap: pretty; }
+.st-p + .st-p { margin-top: 1rem; }
+.st-beat { transition: color 360ms cubic-bezier(.2, 0, 0, 1); }
+.st-beat.is-past { color: var(--st-grey); }
 /* a word: unseen, 2 px low; said, it fades up over 220 ms after its own delay
-   (--d) and its paragraph's (--lead); unsaid on the way back, a paragraph's
-   words go at once */
+   (--d) and its beat's (--lead); unsaid on the way back, a beat's words go
+   at once */
 .st-w { display: inline-block; opacity: 0; transform: translateY(2px);
         transition: opacity 200ms cubic-bezier(.4, 0, 1, 1), transform 200ms cubic-bezier(.4, 0, 1, 1); }
 .is-on .st-w { opacity: 1; transform: none;
@@ -142,7 +142,7 @@ html.st-plain-on .st-run { display: none; }
                            transform 220ms cubic-bezier(.2, 0, 0, 1) calc(var(--lead, 0ms) + var(--d, 0ms)); }
 .is-on.is-again .st-w { transition-delay: var(--lead, 0ms); }
 .is-now .st-w,
-.st-words.is-snap .st-w, .st-words.is-snap .st-col, .st-words.is-snap .st-p, .st-words.is-still .st-col { transition: none; }
+.st-words.is-snap .st-w, .st-words.is-snap .st-col, .st-words.is-snap .st-beat, .st-words.is-still .st-col { transition: none; }
 
 /* the home mascot steps aside while the story is pinned (as on miro.design) */
 html.st-on .home { opacity: 0; transform: scale(.18) rotate(-150deg); filter: blur(6px); pointer-events: none;
@@ -157,9 +157,7 @@ html.st-on .st-plain img { display: none; }   /* never fetched by the story */
 .st-plain__list { margin: 0; padding: 0; list-style: none; }
 .st-plain__list li { margin: 0 0 3.5rem; }
 .st-plain__list img { display: block; width: min(640px, 100%); height: auto; margin: 0 0 1.25rem; border-radius: 4px; background: #E2E4EB; }
-.st-plain__list p { max-width: 34rem; margin: 0; font-size: 1.25rem; line-height: 1.35; font-weight: 500; letter-spacing: -.01em; text-wrap: pretty; }
-.st-plain__list p span { display: block; margin-top: .35em; font-weight: 400; color: var(--st-grey); }
-.st-plain__list small { display: block; max-width: 34rem; margin-top: .75rem; font-size: .9375rem; line-height: 1.4; color: var(--st-grey); }
+.st-plain__list p { max-width: 34rem; margin: 0; font-size: 1rem; line-height: 1.5; font-weight: 400; text-wrap: pretty; }   /* the story's sentences, as the closing text */
 
 /* --- the closing text ---------------------------------------------------- */
 .st-close { padding-top: 12vh; }

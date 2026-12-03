@@ -45,21 +45,21 @@
   var SETTLE = E.bez(.34, 1.4, .64, 1, 'settle');
 
   /* --- beats ------------------------------------------------------------ */
-  /* say: the headline (500) and the grey line (400); small: an optional
-     third line. hold: where in its beat the words rest. */
+  /* tell: the beat's sentence, told as the scroll reaches it; act: which of the
+     story's three paragraphs it continues (the problem, what we built, why it
+     matters). hold: where in its beat the camera rests. */
   var BEATS = [
-    { id: 'field', w: 1.1, kick: 'HP Build Workspace', say: ['Every building is drawn before it’s built.', 'And every drawing changes.'], hold: [0, .6] },
-    { id: 'site', w: 1.3, say: ['On site, paper runs the job.', 'Crews trust the print in their hands more than any tablet.'], hold: [.5, .9] },
-    { id: 'sheet', w: 1.3, say: ['Paper isn’t the problem.', 'Out-of-date paper is.'], hold: [.5, .92] },
-    { id: 'wall', w: 1.4, say: ['One version behind is 600 mm off.', 'And it shows up after the wall is built.'], hold: [.55, .95] },
-    { id: 'stays', w: 1.0, say: ['So the paper stays.', 'Every print gets a QR code to its latest version.'], hold: [.12, .9] },
-    { id: 'record', w: 1.3, say: ['Every change is on record.', 'Who moved the wall, when, and why.'], hold: [.1, .9] },
-    { id: 'knows', w: 1.3, say: ['A print that knows when it’s old.', 'One scan on site opens the current version.'], hold: [.1, .9] },
-    { id: 'pinned', w: 1.6, say: ['Problems get pinned where they are.', 'A photo, a task, an owner. And pen markup, scanned back.'], hold: [.1, .92] },
-    { id: 'fix', w: 1.6, say: ['The fix lands on the same drawing.', 'Friday’s report comes from the drawing, not from memory.'], hold: [.08, .92] },
-    { id: 'siteUp', w: 1.4, say: ['Paper is still everywhere.', 'Now every sheet on site is current, every print logged, and every version stored.'], hold: [.35, .92] },
-    { id: 'market', w: 1.5, say: ['A new business for HP.', 'Every print, a way in.'],
-      small: 'HP has served construction teams with printing and scanning for more than 30 years. Now every print leads back to the drawing.', hold: [.45, .97] }
+    { id: 'field', w: 1.1, kick: 'HP Build Workspace', act: 0, tell: 'Every building is drawn before it’s built, and the drawings keep changing until the end.', hold: [0, .6] },
+    { id: 'site', w: 1.3, act: 0, tell: 'On site, though, the work runs on paper, because crews trust the print in their hands more than any tablet.', hold: [.5, .9] },
+    { id: 'sheet', w: 1.3, act: 0, tell: 'The trouble starts when the drawing changes and the print doesn’t: nothing on the paper says it’s out of date.', hold: [.5, .92] },
+    { id: 'wall', w: 1.4, act: 0, tell: 'One version behind, a wall goes up 600 mm from where it should be, and nobody notices until it’s built.', hold: [.55, .95] },
+    { id: 'stays', w: 1.0, act: 1, tell: 'So instead of replacing paper, we gave every print a QR code that leads to its latest version.', hold: [.12, .9] },
+    { id: 'record', w: 1.3, act: 1, tell: 'When the office moves the wall on Monday morning, the change is saved with who made it and why, and shared with the site.', hold: [.1, .9] },
+    { id: 'knows', w: 1.3, act: 1, tell: 'An hour later, one scan of the old print shows it’s out of date and opens the new one.', hold: [.1, .9] },
+    { id: 'pinned', w: 1.6, act: 1, tell: 'When the duct then clashes with the new wall, the crew pins a photo and a task right where it is, and pen notes on paper are scanned back onto the drawing.', hold: [.1, .92] },
+    { id: 'fix', w: 1.6, act: 1, tell: 'The fix comes back as the next version of the same drawing, and Friday’s report is written from it, not from memory.', hold: [.08, .92] },
+    { id: 'siteUp', w: 1.4, act: 2, tell: 'Paper is still everywhere on site, but now every sheet is current and every change is on record.', hold: [.35, .92] },
+    { id: 'market', w: 1.5, act: 2, tell: 'HP has printed and scanned for construction teams for more than 30 years. Now every print is a way in, and pilots with general contractors made it a new business.', hold: [.45, .97] },
   ];
   var BI = {}; BEATS.forEach(function (bt, i) { BI[bt.id] = i; });
   var NB = BEATS.length;
@@ -86,21 +86,22 @@
   function rampDist(x, len) { return x <= 0 ? 0 : x < len ? x * x / (2 * len) : len / 2 + (x - len); }
 
   /* --- the narrator ------------------------------------------------------ */
-  /* The story is told as one reply, written beside the drawing as the scroll
-     reaches each beat (halfway from the last beat's hold to its own): one
-     paragraph a beat, in one size, arriving on its own clock a word or two
-     at a time, about reading pace, longer after a comma or a full stop. Each
-     word fades up into place. The reply grows down the column; once the next
-     paragraph wouldn't fit, the column slides up just enough before its
-     first word, and the oldest lines leave under the top edge. What's been
-     said turns grey. Scrolled back to, a paragraph is already written: it
-     never streams backwards or twice. */
+  /* The story is told beside the drawing, as the scroll reaches each beat
+     (halfway from the last beat's hold to its own): a sentence a beat, in the
+     closing text's size, each one continuing the line where the last ended,
+     a new paragraph only where the story turns. It arrives on its own clock,
+     a word or two at a time, about reading pace, longer after a comma or a
+     full stop; each word fades up into place. The text grows down the
+     column; once the next sentence wouldn't fit, the column slides up just
+     enough before its first word, and the oldest lines leave under the top
+     edge. What's been said turns grey. Scrolled back to, a sentence is
+     already there: it never streams backwards or twice. */
   var HOLDS = BEATS.map(function (bt, i) { return [i + bt.hold[0], i + bt.hold[1]]; });
   var TRIG = HOLDS.map(function (h, k) { return k ? (HOLDS[k - 1][1] + h[0]) / 2 : -Infinity; });
-  var HYS = .03;                 /* beats: how far back past a trigger before the paragraph before is the latest again */
-  var FIRST = 300, LEAD = 400;   /* ms before a paragraph's first word: on load; otherwise (covers the column's 360 ms slide) */
-  var PACE = 36;                 /* ms a word, give or take a fifth */
-  var START = .16, FLOOR = .86;  /* of the window: where the reply starts; how low the newest paragraph may reach */
+  var HYS = .03;                 /* beats: how far back past a trigger before the beat before is the latest again */
+  var FIRST = 300, LEAD = 400;   /* ms before a beat's first word: on load; otherwise (covers the column's 360 ms slide) */
+  var PACE = 30;                 /* ms a word, give or take a fifth */
+  var START = .16, FLOOR = .86;  /* of the window: where the story starts; how low its newest line may reach */
   var SAY = [];                  /* per beat, ms from its first word to its last word in */
   function rng(seed) {           /* seeded, so every load (and screenshot) speaks with the same rhythm */
     return function () {
@@ -520,15 +521,17 @@
   function px(n) { return Math.round(n) + 'px'; }
   function place(el, r) { el.style.left = px(r[0]); el.style.top = px(r[1]); el.style.width = px(r[2]); el.style.height = px(r[3]); }
 
-  /* a beat's paragraph: its point, then its support, as prose; the last beat's
-     small line follows as a second paragraph. The kick arrives with the first word */
-  function sayHTML(bt, k) {
-    var rnd = rng(k + 7), h = '', a;
-    if (bt.kick) h += '<p class="st-kick"><span class="st-w" style="--d:0ms">' + bt.kick + '</span></p>';
-    a = spoken(bt.say.join(' '), PACE, 0, rnd); h += '<p class="st-p">' + a.html + '</p>';
-    if (bt.small) { a = spoken(bt.small, PACE, a.t + 150, rnd); h += '<p class="st-p">' + a.html + '</p>'; }
-    SAY[k] = a.last + 220;
-    return h;
+  /* the story: three paragraphs, one per act, each beat a span continuing
+     the line where the last one ended; the kick arrives with the first word */
+  function tellHTML() {
+    var acts = [];
+    BEATS.forEach(function (bt, k) {
+      var a = spoken(bt.tell, PACE, 0, rng(k + 7));
+      SAY[k] = a.last + 220;
+      (acts[bt.act] = acts[bt.act] || []).push('<span class="st-beat">' + a.html + '</span>');
+    });
+    return '<p class="st-kick"><span class="st-w" style="--d:0ms">' + BEATS[0].kick + '</span></p>' +
+      acts.map(function (a) { return '<p class="st-p">' + a.join(' ') + '</p>'; }).join('');
   }
 
   function build() {
@@ -536,7 +539,7 @@
       '<div class="st-stage">' +
         '<div class="st-frame"></div><div class="st-zones"></div>' +
         '<div class="st-words"><div class="st-win"><div class="st-col">' +
-          BEATS.map(function (bt, k) { return '<div class="st-slot">' + sayHTML(bt, k) + '</div>'; }).join('') +
+          tellHTML() +
         '</div></div></div>' +
         '<div class="st-v"><canvas class="st-cv"></canvas><div class="st-ov"></div>' +
           '<div class="st-mf"></div><div class="st-af"></div><div class="st-xf"></div>' +
@@ -552,7 +555,7 @@
     els = {
       stage: st, frame: st.querySelector('.st-frame'), zones: st.querySelector('.st-zones'),
       words: st.querySelector('.st-words'), win: st.querySelector('.st-win'), col: st.querySelector('.st-col'),
-      slots: Array.prototype.slice.call(st.querySelectorAll('.st-slot')),
+      slots: Array.prototype.slice.call(st.querySelectorAll('.st-beat')), kick: st.querySelector('.st-kick'),
       v: st.querySelector('.st-v'), cv: st.querySelector('.st-cv'), ov: st.querySelector('.st-ov'),
       mf: st.querySelector('.st-mf'), af: st.querySelector('.st-af'), xf: st.querySelector('.st-xf'), tb: st.querySelector('.st-tb'),
       title: st.querySelector('[data-roll="title"]'), scale: st.querySelector('[data-roll="scale"]'), rev: st.querySelector('[data-roll="rev"]'),
@@ -588,14 +591,14 @@
     els.ovs.forEach(function (e) { if (e.classList.contains('pm--bw')) e.style.setProperty('--u', AG.du + 'px'); });
   }
 
-  /* the narrator's state: the latest paragraph, which have been said, where each sits in the reply */
-  var cur = -1, said = [], TOP = [], HT = [], snapNext = false, unsnap = 0, drawn = false;   /* drawn: it speaks once the drawing is there */
+  /* the narrator's state: the latest beat, which have been said, where each one's last line ends */
+  var cur = -1, said = [], BOT = [], snapNext = false, unsnap = 0, drawn = false;   /* drawn: it speaks once the drawing is there */
   function speaking(s, j, now) { return s.classList.contains('is-on') && +s.getAttribute('data-t0') + SAY[j] > now; }
-  /* the reply starts just under the window's soft top edge and grows down; the
-     column slides up only as far as the latest paragraph needs to clear the floor */
+  /* the story starts just under the window's soft top edge and grows down; the
+     column slides up only as far as the latest beat's last line needs to clear the floor */
   function scroll() {
     var c = Math.max(cur, 0), H = G.frame[3];
-    var y = Math.min(START * H - TOP[0], FLOOR * H - (TOP[c] + HT[c]));
+    var y = Math.min(START * H, FLOOR * H - BOT[c]);
     els.col.style.transform = 'translate3d(0,' + Math.round(y) + 'px,0)';
   }
   /* is-snap (all the words) and is-now (one message): no transitions until two
@@ -607,7 +610,7 @@
       unsnap = requestAnimationFrame(function () {
         unsnap = 0; if (!els) return;
         els.words.classList.remove('is-snap', 'is-still');
-        els.slots.forEach(function (s) { s.classList.remove('is-now'); });
+        Array.prototype.forEach.call(els.words.querySelectorAll('.is-now'), function (s) { s.classList.remove('is-now'); });
       });
     });
   }
@@ -617,16 +620,17 @@
     cur = k;
     if (jump) snap();
     els.slots.forEach(function (s, j) {
-      var on = j <= k, was = s.classList.contains('is-on');
-      /* passed over, or still arriving when the next one starts: said at once */
-      if (j < k && (!was || speaking(s, j, now))) { s.classList.add('is-now'); soon(); }
-      if (j === k && !was) {
-        s.classList.toggle('is-again', !!said[k]);   /* said before: back in one move, not word by word */
-        s.style.setProperty('--lead', lead + 'ms');
-        s.setAttribute('data-t0', String(now + lead));
-      }
-      s.classList.toggle('is-past', j < k);
-      s.classList.toggle('is-on', on);
+      var on = j <= k, was = s.classList.contains('is-on'), fast = j < k && (!was || speaking(s, j, now));
+      (j ? [s] : [s, els.kick]).forEach(function (e) {   /* the kick goes with the first beat */
+        if (fast) { e.classList.add('is-now'); soon(); }   /* passed over, or still arriving when the next starts: said at once */
+        if (j === k && !was) {
+          e.classList.toggle('is-again', !!said[k]);   /* said before: back in one move, not word by word */
+          e.style.setProperty('--lead', lead + 'ms');
+        }
+        e.classList.toggle('is-past', j < k);
+        e.classList.toggle('is-on', on);
+      });
+      if (j === k && !was) s.setAttribute('data-t0', String(now + lead));
       if (on) said[j] = true;
     });
     scroll();
@@ -655,8 +659,8 @@
        the start (its words there but unseen), so every paragraph's place is
        known before it's said and nothing reflows as it arrives */
     place(els.words, [G.wx, G.frame[1], G.wordsW, G.frame[3]]);
-    TOP = els.slots.map(function (s) { return s.offsetTop; });
-    HT = els.slots.map(function (s) { return s.offsetHeight; });
+    var top = els.col.getBoundingClientRect().top;
+    BOT = els.slots.map(function (s) { var r = s.getClientRects(); return r[r.length - 1].bottom - top; });
     els.words.classList.add('is-still'); soon();   /* a resize: the column lands where it now belongs; words keep arriving */
     scroll();
     var dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -772,7 +776,7 @@
   }
   function onScroll() { if (!raf) raf = requestAnimationFrame(frame); }
   function go(b) { snapNext = true; window.scrollTo(0, runTop + pAt(b) * (runH - G.SH)); lastB = -1; frame(); }   /* a jump: the words land at once */
-  /* once, on load: the amber marks pulse as the first paragraph lands */
+  /* once, on load: the amber marks pulse as the first sentence lands */
   function pulse() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var t0 = 0;
