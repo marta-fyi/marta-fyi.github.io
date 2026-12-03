@@ -112,9 +112,8 @@ html.st-plain-on .st-run { display: none; }
           text-wrap: balance; }
 .st-sub { max-width: 24em; margin: 14px 0 0; font-size: 21px; line-height: 1.35; font-weight: 400; letter-spacing: -.008em; color: var(--st-grey);
           text-wrap: pretty; }
-/* the small line: a fact under the statement, and its credit */
+/* the small line: a fact under the statement */
 .st-small { max-width: 26rem; margin: 22px 0 0; font-size: 15px; line-height: 1.4; color: var(--st-grey); text-wrap: pretty; }
-.st-small span { display: block; margin-top: 6px; font-size: 12px; color: rgba(22, 20, 29, .45); }
 
 /* the home mascot steps aside while the story is pinned (as on miro.design) */
 html.st-on .home { opacity: 0; transform: scale(.18) rotate(-150deg); filter: blur(6px); pointer-events: none;

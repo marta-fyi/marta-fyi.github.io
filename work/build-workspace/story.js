@@ -47,13 +47,12 @@
 
   /* --- beats ------------------------------------------------------------ */
   /* say: the headline (500) and the grey line (400); small: an optional
-     third line, src its credit. hold: where in its beat the words rest. */
+     third line. hold: where in its beat the words rest. */
   var BEATS = [
     { id: 'field', w: 1.1, kick: 'HP Build Workspace', say: ['Every building is drawn before it’s built.', 'And every drawing changes.'], hold: [0, .6] },
     { id: 'site', w: 1.3, say: ['On site, paper runs the job.', 'Crews trust the print in their hands more than any tablet.'], hold: [.5, .9] },
     { id: 'sheet', w: 1.3, say: ['Paper isn’t the problem.', 'Out-of-date paper is.'], hold: [.5, .92] },
-    { id: 'wall', w: 1.4, say: ['One version behind is 600 mm off.', 'And it shows up after the wall is built.'],
-      small: 'Up to 10% of construction project costs are lost to inefficiencies and rework.', src: 'Source: McKinsey', hold: [.55, .95] },
+    { id: 'wall', w: 1.4, say: ['One version behind is 600 mm off.', 'And it shows up after the wall is built.'], hold: [.55, .95] },
     { id: 'stays', w: 1.0, say: ['So the paper stays.', 'Every print gets a QR code to its latest version.'], hold: [.12, .9] },
     { id: 'record', w: 1.3, say: ['Every change is on record.', 'Who moved the wall, when, and why.'], hold: [.1, .9] },
     { id: 'knows', w: 1.3, say: ['A print that knows when it’s old.', 'One scan on site opens the current version.'], hold: [.1, .9] },
@@ -445,7 +444,7 @@
   function sayHTML(bt) {
     return (bt.kick ? '<p class="st-kick">' + bt.kick + '</p>' : '') +
       '<p class="st-say">' + bt.say[0] + '</p>' + (bt.say[1] ? '<p class="st-sub">' + bt.say[1] + '</p>' : '') +
-      (bt.small ? '<p class="st-small">' + bt.small + (bt.src ? '<span>' + bt.src + '</span>' : '') + '</p>' : '');
+      (bt.small ? '<p class="st-small">' + bt.small + '</p>' : '');
   }
 
   function build() {
