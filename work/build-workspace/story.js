@@ -435,7 +435,7 @@
       bub: [28, Math.max(24, x[1] - 262), col], task: [28, x[1] + 46, col + 14],
       notes: [28, 28, col + 20], c17: [28, 120],
       paper: [right + 8, 30, 600 - right - 26, 372],
-      rep: [right, 28, 600 - right - 16]
+      rep: [right + 10, Math.max(16, Math.min(28, x[1] - 44 - 300)), 600 - right - 26]   /* above the pin at every size */
     };
   }
 
