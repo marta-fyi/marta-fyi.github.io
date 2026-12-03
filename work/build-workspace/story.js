@@ -119,9 +119,9 @@
       case 'sheet': return SC.between(F.set, F.sheet, GLIDE(seg(x, 0, .45)));
       case 'wall': return SC.between(F.sheet, F.wall, GLIDE(seg(x, .12, .62)));
       case 'stays': case 'record': case 'knows': return F.wall;            /* still: the act's cards sit on it */
-      case 'pinned': return SC.between(F.wall, F.sheet, GLIDE(seg(x, 0, .3)));
-      case 'fix': return F.sheet;
-      case 'siteUp': return SC.between(F.sheet, F.set, GLIDE(seg(x, .02, .45)));
+      case 'pinned': return SC.between(F.wall, F.close, GLIDE(seg(x, 0, .3)));   /* out to about 1:50, still all vector */
+      case 'fix': return F.close;
+      case 'siteUp': return SC.between(F.close, F.set, GLIDE(seg(x, .02, .45)));
       case 'market': return SC.between(F.set, F.fieldUp, GLIDE(seg(x, 0, .8)));
     }
     return F.field;
@@ -136,7 +136,9 @@
     /* 3: the print on the left of a divider, the source on its right */
     if (b >= BI.sheet + .5) { st.ours = 'split'; st.div = 1 - (1 - DIV / PW) * GLIDE(seg(b, BI.sheet + .5, BI.sheet + .85)); }
     /* 4: into the callout; the 600 mm */
-    st.callout = TRAVEL(seg(b, BI.wall, BI.wall + .16)) * (1 - TRAVEL(seg(u(b, 'pinned'), 0, .12)));
+    /* the callout opens to the detail; in Act 2 it widens with the camera so
+       the drawing stays vector; it closes as the camera leaves for the site */
+    st.callout = TRAVEL(seg(b, BI.wall, BI.wall + .16)) * (1 + 1.05 * GLIDE(seg(u(b, 'pinned'), 0, .3))) * (1 - TRAVEL(seg(u(b, 'siteUp'), 0, .16)));
     st.dim = seg(b, BI.wall + .64, BI.wall + .84);
     /* 5: the paper stays: the divider sweeps the source away, it's all print */
     var us = u(b, 'stays');
@@ -216,7 +218,7 @@
       vis: function (b) { return seg(calls(b).site, .9, 1); } },
     { cls: 'st-tag', html: 'Sheet C3.1', at: function () { return [BOX.sheet[0], BOX.sheet[1]]; }, ax: 'tl',
       vis: function (b) { return seg(calls(b).sheet, .9, 1); } },
-    { cls: 'st-tag', html: 'Detail 1', at: function () { var T = window.BWTrace; return SC.onOurs(T.c[0] - T.c[2] * .71, T.c[1] - T.c[2] * .71); }, ax: 'tl',
+    { cls: 'st-tag', html: 'Detail 1', at: function () { var T = window.BWTrace, r = SC.CALLOUT_R * .71; return SC.onOurs(T.c[0] - r, T.c[1] - r); }, ax: 'tl',
       vis: function (b) { return seg(b, BI.wall + .1, BI.wall + .18) * (1 - seg(b, BI.wall + .3, BI.wall + .36)); } },
     { cls: 'st-chip st-chip--print', html: '<i></i>Print<span>v.015</span>', at: function () { return SC.onOurs(DIV, 40); },
       ax: 'left', vis: function (b) { return seg(b, BI.sheet + .78, BI.sheet + .9) * (1 - seg(b, BI.wall + .08, BI.wall + .14)); } },
@@ -292,13 +294,19 @@
       '<div class="bw-rto"><span>To</span><span class="bw-rto__av"><b data-a="ra0">DF</b><b data-a="ra1">KE</b><b data-a="ra2">ND</b></span><span>Level 1 contractors</span></div>' +
       '<div class="st-rep__st" data-a="rst">' + PR.parts.ic('check') + 'Scheduled · <span class="num">Fri 17:00</span></div></div>';
   }
+  /* leaders: a thin line from each card to the spot it's about, drawn on */
+  var LEADS = ['hist', 'bub', 'task', 'notes', 'c17'];
+  function leaders() {
+    return '<svg class="sa-leads" viewBox="0 0 600 ' + AG.H.toFixed(1) + '" style="width:' + E.U(600) + ';height:' + E.U(AG.H) + '" aria-hidden="true">' +
+      LEADS.map(function (n) { return '<path data-a="L' + n + '" pathLength="1" d="M0 0"/><circle data-a="D' + n + '" r="2.4" cx="0" cy="0"/>'; }).join('') + '</svg>';
+  }
   var P_ACT = {
     cls: 'pm--bw st-act', stages: [], captions: [], stageW: { d: 600, m: 600 },
     description: 'Monday: version 016 is saved with who changed it, and shared with John on site. Tuesday: his photo of the duct clash, with a task for Elena. Wednesday: his pen markup, scanned on an HP DesignJet, becomes note 1. Thursday: version 017 reroutes the duct and note 1 closes. Friday: the weekly report.',
     rail: function () { return ''; },
     markup: function () {
       var P = PR.parts;
-      return { stage: P.history(AG) + P.share(AG) + P.bubble(AG) + P.task(AG) + P.pin() + P.keynote() + P.notes(AG) + chip17() + report() +
+      return { stage: leaders() + P.history(AG) + P.share(AG) + P.bubble(AG) + P.task(AG) + P.pin() + P.keynote() + P.notes(AG) + chip17() + report() +
         P.paper(AG) + P.mark(), float: '' };
     },
     choreography: function (q, rect) {
@@ -309,18 +317,29 @@
       function rise(t0) { return [[0, { o: 0, y: 8 }], [t0, { o: 0, y: 8 }], [t0 + D_IN, { o: 1, y: 0 }]]; }
       function origin(el, p) { var r = rect(el); el.style.transformOrigin = E.U(p[0] - r.x) + ' ' + E.U(p[1] - r.y); }
       var END = 19.6;
+      function leader(n, card, target, t0, t1) {
+        var r = rect(q(card)), right = target[0] > r.x + r.w / 2;
+        var x0 = right ? r.x + r.w : r.x, y0 = r.y + Math.min(r.h / 2, 24), sh = right ? x0 + 14 : x0 - 14;
+        q('L' + n).setAttribute('d', 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + 'H' + sh.toFixed(1) + 'L' + target[0].toFixed(1) + ' ' + target[1].toFixed(1));
+        var d = q('D' + n); d.setAttribute('cx', target[0].toFixed(1)); d.setAttribute('cy', target[1].toFixed(1));
+        tr('L' + n, [[0, { dp: 0, o: 1 }], [t0, { dp: 0 }], [t0 + .4, { dp: 1 }, TRAVEL], [t1, { o: 1 }], [t1 + .25, { o: 0 }, EXIT]]);
+        tr('D' + n, [[0, { o: 0 }], [t0 + .35, { o: 0 }], [t0 + .45, { o: 1 }], [t1, { o: 1 }], [t1 + .25, { o: 0 }]]);
+      }
       /* 6, Monday: the version on record, and shared to site */
-      origin(q('hist'), [AG.hist[0], AG.hist[1]]);
-      tr('hist', bloom(.7).concat(dissolve(3.6)));
+      origin(q('hist'), [AG.hist[0], AG.hist[1] + 24]);
+      tr('hist', bloom(.85).concat(dissolve(3.6)));
+      leader('hist', 'hist', AG.wm, .55, 3.6);
       tr('hr0', [[0, { o: 0, y: 6 }], [.85, { o: 0, y: 6 }], [.85 + D_IN, { o: 1, y: 0 }]]);
       tr('hr1', [[0, { o: 0, y: 6 }], [.95, { o: 0, y: 6 }], [.95 + D_IN, { o: 1, y: 0 }]]);
       tr('share', rise(1.7).concat(dissolve(3.65)));
       /* 8, Tuesday: John's pin where wall meets duct, his photo, a task for Elena */
       tr('pin', [[0, { o: 0, s: .6, x: X[0], y: X[1] }], [5.0, { o: 0, s: .6 }], [5.1, { o: 1 }, LIN], [5.45, { s: 1 }, SETTLE]].concat(dissolve(END)));
-      origin(q('bub'), [X[0] + 15, X[1] - 15]);
-      tr('bub', bloom(5.5).concat(dissolve(7.6)));
-      origin(q('task'), [AG.task[0], AG.task[1]]);
-      tr('task', bloom(6.1).concat(dissolve(7.65)));
+      origin(q('bub'), [AG.bub[0] + AG.bub[2], AG.bub[1] + 24]);
+      tr('bub', bloom(5.55).concat(dissolve(7.6)));
+      leader('bub', 'bub', [X[0] + 13, X[1] - 16], 5.25, 7.6);
+      origin(q('task'), [AG.task[0] + AG.task[2], AG.task[1] + 24]);
+      tr('task', bloom(6.15).concat(dissolve(7.65)));
+      leader('task', 'task', [X[0] + 2, X[1] - 2], 5.85, 7.65);
       tr('asg0', [[0, { o: 1, y: 0 }], [6.6, { o: 1, y: 0 }], [6.8, { o: 0, y: -8 }, TRAVEL]]);
       tr('asg1', [[0, { o: 0, y: 8 }], [6.6, { o: 0, y: 8 }], [6.8, { o: 1, y: 0 }, TRAVEL]]);
       tr('asgav', [[0, { s: .5 }], [6.65, { s: .5 }], [7.0, { s: 1 }, SETTLE]]);
@@ -346,10 +365,12 @@
       tr('mk', [[0, { o: 0, x: c0[0], y: c0[1], s: va.w / loopW }], [10.1, { o: 0 }], [10.11, { o: 1 }, LIN], [10.55, { o: 1 }],
                 [10.7, { x: KN[0], y: KN[1], s: PR.KN_D / loopW, o: 0 }, TRAVEL]]);
       tr('kn', [[0, { o: 0, s: .6, x: KN[0], y: KN[1] }], [10.55, { o: 0, s: .6 }], [10.65, { o: 1 }, LIN], [10.95, { s: 1 }, SETTLE]].concat(dissolve(END)));
-      tr('notes', bloom(10.9).concat(dissolve(END)));
+      tr('notes', bloom(10.95).concat(dissolve(END)));
+      leader('notes', 'notes', KN, 10.75, END);
       tr('nrow', [[0, { o: 0, y: 6 }], [11.05, { o: 0, y: 6 }], [11.05 + D_IN, { o: 1, y: 0 }]]);
       /* 9, Thursday: v.017 (the canvas compares it in); note 1 and the task close */
-      tr('c17', bloom(13.3).concat(dissolve(END)));
+      tr('c17', bloom(13.35).concat(dissolve(END)));
+      leader('c17', 'c17', AG.riser, 13.15, END);
       tr('knok', [[0, { o: 0 }], [13.9, { o: 0 }], [14.15, { o: 1 }]]);
       tr('nkok', [[0, { o: 0 }], [13.9, { o: 0 }], [14.15, { o: 1 }]]);
       tr('nok', [[0, { o: 0, x: -4 }], [13.95, { o: 0, x: -4 }], [13.95 + D_IN, { o: 1, x: 0 }]]);
@@ -400,16 +421,21 @@
   }
   /* the act's card layout, design px of a 600-wide frame over V */
   function actGeo() {
-    var Vw = G.V[2], Vh = G.V[3], du = Vw / 600, H = Vh / du, F = G.F.sheet;
-    var w = SC.onOurs(PR.CROSS[0], PR.CROSS[1]);
-    var x = [((w[0] - F.cx) * F.k + Vw / 2) / du, ((w[1] - F.cy) * F.k + Vh / 2) / du];
+    var Vw = G.V[2], Vh = G.V[3], du = Vw / 600, H = Vh / du;
+    function toD(F, px, py) { var w = SC.onOurs(px, py); return [((w[0] - F.cx) * F.k + Vw / 2) / du, ((w[1] - F.cy) * F.k + Vh / 2) / du]; }
+    var x = toD(G.F.close, PR.CROSS[0], PR.CROSS[1]);            /* where the moved wall crosses the duct, at 1:50 */
+    var wm = toD(G.F.wall, SC.WALL.x1, 640);                      /* the moved wall, at 1:10 */
+    var riser = toD(G.F.close, 1075, 805);                        /* v.017's duct, rising east of the wall */
+    var col = Math.max(190, Math.min(250, x[0] - 96)), right = Math.min(600 - 214, x[0] + 30), hx = Math.max(wm[0] + 92, 348);
     return {
-      du: du, H: H, x: x, m: false,
-      hist: [20, 20, 252], share: { left: 20, top: 196 },
-      bub: [Math.min(600 - 220, x[0] + 36), Math.max(20, x[1] - 210), 196], task: [Math.min(600 - 234, x[0] + 36), x[1] + 22, 214],
-      notes: [20, 20, 236], c17: [20, 108],
-      paper: [600 - 256 - 28, Math.max(20, H - 446 - 120), 256, 446],
-      rep: [600 - 264 - 24, 24, 264]
+      du: du, H: H, x: x, wm: wm, riser: riser, m: false,
+      /* frame 6, at 1:10: to the right of the moved wall and its cloud */
+      hist: [hx, 150, 600 - hx - 16], share: { left: hx, top: 318 },
+      /* frames 8 and 9, at 1:50: the cards in the empty room west of the wall, the print and the report east of it */
+      bub: [28, Math.max(24, x[1] - 262), col], task: [28, x[1] + 46, col + 14],
+      notes: [28, 28, col + 20], c17: [28, 120],
+      paper: [right + 8, 30, 600 - right - 26, 372],
+      rep: [right, 28, 600 - right - 16]
     };
   }
 

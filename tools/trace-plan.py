@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', 'assets', 'promo-bw', 'plan.webp')
 OUT = os.path.join(HERE, '..', 'work', 'build-workspace', 'story-trace.js')
 PLAN_W = 2328
-CX, CY, R = 1012.5, 650, 360          # the callout, plan px (story-scene.js CALLOUT)
+CX, CY, R = 1012.5, 650, 720          # the area the story draws as vectors (the callout itself is 360: story-scene.js CALLOUT_R)
 
 im = Image.open(SRC).convert('L')
 W, H = im.size

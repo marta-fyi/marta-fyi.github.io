@@ -37,6 +37,7 @@ window.BWScene = (function () {
   var WALL = { x0: 977.5, x1: 1047.5, x2: 1022.5, y0: 292, y1: 1269, door: [700, 790] };
   var DUCT = { x0: 1000, x1: 1300, y: 745 };
   var DIM_Y = 560;
+  var CALLOUT_R = 360;   /* Detail 1's circle, plan px; the vectors behind it reach further (story-trace.js) */
 
   var C = {
     ground: '#E3E5E9', paper: '#FFFFFF', paperLive: '#F5F8FE',
@@ -122,6 +123,10 @@ window.BWScene = (function () {
     F.sheet = fit(OURS_XY[0], OURS_XY[1], SHEET.w, SHEET.h, Vw, Vh, .06);
     var w = onOurs(990, 515);
     F.wall = fit(w[0], w[1], 150, 290, Vw, Vh, .03);
+    /* Act 2, about 1:50: the crossing a little right of centre, the empty
+       room west of the wall free for the product's cards */
+    var c = onOurs(990, 745);
+    F.close = { cx: c[0], cy: c[1], k: Math.min(Vw / 760, Vh / 640) };
     return F;
   }
   /* between two framings: zoom about the one point that stays put on screen,
@@ -436,7 +441,7 @@ window.BWScene = (function () {
     /* once the callout covers the whole view, nothing outside it shows */
     var T = window.BWTrace, covered = false;
     if (isOurs && st.callout > 0 && T) {
-      var ccx = x + (PLAN_AT.x + T.c[0]) * k, ccy = y + (PLAN_AT.y + T.c[1]) * k, cr = st.callout * T.c[2] * k;
+      var ccx = x + (PLAN_AT.x + T.c[0]) * k, ccy = y + (PLAN_AT.y + T.c[1]) * k, cr = Math.min(st.callout * CALLOUT_R, T.c[2]) * k;
       covered = [[0, 0], [this.W, 0], [0, this.H], [this.W, this.H]].every(function (p) { return Math.hypot(p[0] - ccx, p[1] - ccy) < cr - 2; });
     }
     var divX = PLAN_AT.x + (st.div == null ? (mode === 'live' ? 0 : 1) : st.div) * PLAN.w;
@@ -589,7 +594,7 @@ window.BWScene = (function () {
   }
   function detail(g, st, s, mode, divX, covered) {
     var T = window.BWTrace; if (!T) return;
-    var cx = PLAN_AT.x + T.c[0], cy = PLAN_AT.y + T.c[1], r = st.callout * T.c[2], full = s >= 2;
+    var cx = PLAN_AT.x + T.c[0], cy = PLAN_AT.y + T.c[1], r = st.callout * CALLOUT_R, full = s >= 2;
     var m = st.marks || {}, ghost = m.ghost == null ? 1 : m.ghost;
     var halves = mode === 'split' ? [[false, 0, divX], [true, divX, SHEET.w]] : [[mode === 'live', 0, SHEET.w]];
     halves.forEach(function (h) {
@@ -686,7 +691,7 @@ window.BWScene = (function () {
   }
 
   return {
-    MM: MM, SHEET: SHEET, PLAN: PLAN, PLAN_AT: PLAN_AT, SET: SET, PITCH: PITCH, WALL: WALL, DUCT: DUCT, DIM_Y: DIM_Y,
+    MM: MM, CALLOUT_R: CALLOUT_R, SHEET: SHEET, PLAN: PLAN, PLAN_AT: PLAN_AT, SET: SET, PITCH: PITCH, WALL: WALL, DUCT: DUCT, DIM_Y: DIM_Y,
     OURS_XY: OURS_XY, L2_XY: L2_XY, onOurs: onOurs, onL2: onL2,
     ratio: ratio, kAt: kAt, isoScale: isoScale, group: group, bar: bar,
     framings: framings, between: between, LW: LW, load: load, whenReady: function (f) { if (ready) f(); else onReady.push(f); },

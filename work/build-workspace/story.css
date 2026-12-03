@@ -70,6 +70,14 @@ html.st-plain-on .st-run { display: none; }
 .st-v .pm--bw.st-act { height: calc(var(--ah) * var(--u)); clip-path: none; font-family: 'Archivo', system-ui, -apple-system, sans-serif; letter-spacing: 0; }
 .st-v .st-act .pm__stage { height: calc(var(--ah) * var(--u)); }
 .st-v .pm__pp { display: none; }
+/* the product's cards, redrawn in the story's system: white, a thin ink
+   edge, no glass; leaders tie each to its spot on the drawing */
+.st-act .bw-glass, .st-act .bw-notes { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none;
+  border: calc(1 * var(--u)) solid rgba(22, 20, 29, .14); border-radius: calc(8 * var(--u)); box-shadow: 0 calc(1 * var(--u)) calc(2 * var(--u)) rgba(22, 20, 29, .06); }
+.st-act .bw-hist__h, .st-act .bw-rep__t { letter-spacing: -.005em; }
+.st-act .sa-leads { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.st-act .sa-leads path { fill: none; stroke: var(--hp); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; vector-effect: non-scaling-stroke; opacity: 0; }
+.st-act .sa-leads circle { fill: var(--hp); opacity: 0; }
 .st-act .st-rep__st { display: flex; align-items: center; gap: calc(5 * var(--u)); height: calc(30 * var(--u)); border-top: calc(1 * var(--u)) solid var(--hair);
                       font-size: calc(12 * var(--u)); color: var(--ok); opacity: 0; }
 .st-act .st-rep__st .ic { width: calc(14 * var(--u)); height: calc(14 * var(--u)); stroke-width: 2.2; }
