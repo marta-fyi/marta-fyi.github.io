@@ -360,9 +360,10 @@ window.BWScene = (function () {
         (setLive ? blocksL : blocksP).rect(sx(s.x), sy(s.y), s.w * k, s.h * k);
         continue;
       }
-      if (sw < 10 && !s.ours) {   /* small: the set's sprite, then what changed on it */
-        g.drawImage(setSprite(s, setLive), sx(s.x), sy(s.y), s.w * k, s.h * k);
-        if (!setLive && st.rev > 0) for (var ri = 0; ri < s.n; ri++) {
+      var oursLive = s.ours && sweep === Infinity && st.ours === 'live';   /* the whole site current: at a distance, one set among the live */
+      if (sw < 10 && (!s.ours || oursLive)) {   /* small: the set's sprite, then what changed on it */
+        g.drawImage(setSprite(s, setLive || oursLive), sx(s.x), sy(s.y), s.w * k, s.h * k);
+        if (!setLive && !oursLive && st.rev > 0) for (var ri = 0; ri < s.n; ri++) {
           if (hash(s.i * 131 + ri, s.j * 7 + 3, 9) >= st.rev * .18) continue;
           var rxy = sheetXY(s, ri % s.cols, Math.floor(ri / s.cols)), rq = triQ(sw, st.pulse);
           tri(pRev, sx(rxy[0]) + sw - rq * .55, sy(rxy[1]) + rq * .5, rq);

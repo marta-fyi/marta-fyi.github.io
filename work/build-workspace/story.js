@@ -141,7 +141,7 @@
       case 'pinned': return SC.between(F.wall, F.close, GLIDE(seg(x, 0, .3)));   /* out to about 1:50, still all vector */
       case 'fix': return F.close;
       case 'siteUp': return SC.between(F.close, F.set, GLIDE(seg(x, .02, .45)));
-      case 'market': return SC.between(F.set, F.fieldUp, GLIDE(seg(x, 0, .8)));
+      case 'market': return SC.between(F.set, F.field, GLIDE(seg(x, 0, .7)));   /* back to frame 1's view */
     }
     return F.field;
   }
@@ -188,11 +188,11 @@
     /* 10: one sweep, every sheet on site current */
     var uu = u(b, 'siteUp');
     if (uu >= 0) st.sweep = uu >= 1 ? Infinity : -600 + (SC.SET.w + 1200) * GLIDE(seg(uu, .45, .9));
-    /* 11: blue spreads through the amber -- and stops short of all of it */
+    /* 11: blue spreads through the amber from the site out, past the edge of
+       frame 1's view, until no amber is left; then the field holds, live */
     var um = u(b, 'market');
-    if (um >= 0) { var m = seg(um, .15, .95); st.wave = m * m * F.waveMax * .55; }
-    /* the callout chain: the site, then the sheet, mark where the camera goes;
-       at the end the site's box comes back */
+    if (um >= 0) { var m = seg(um, .1, .72); st.wave = m * m * F.waveMax; }
+    /* the callout chain: the site, then the sheet, mark where the camera goes */
     var cs = calls(b);
     st.callouts = [{ x: BOX.site[0], y: BOX.site[1], w: BOX.site[2], h: BOX.site[3], p: cs.site },
                    { x: BOX.sheet[0], y: BOX.sheet[1], w: BOX.sheet[2], h: BOX.sheet[3], p: cs.sheet }];
@@ -204,8 +204,7 @@
   var BOX = { site: [-900, -900, SC.SET.w + 1800, SC.SET.h + 1800],
               sheet: [SC.OURS_XY[0] - 170, SC.OURS_XY[1] - 170, SC.SHEET.w + 340, SC.SHEET.h + 340] };
   function calls(b) {
-    var uu = u(b, 'siteUp'), um = u(b, 'market');
-    var site = b < BI.sheet ? GLIDE(seg(b, .25, .6)) : um >= 0 ? GLIDE(seg(um, .55, .9)) : 0;
+    var site = b < BI.sheet ? GLIDE(seg(b, .25, .6)) : 0;
     var sheet = b >= BI.site && b < BI.wall + .3 ? GLIDE(seg(u(b, 'site'), .62, .9)) : 0;   /* on the way up the sweep carries the site; only the site's box returns */
     return { site: site, sheet: sheet };
   }
@@ -492,8 +491,7 @@
     var F = SC.framings(Vw, Vh);
     F.field = { cx: SC.SET.w / 2, cy: SC.SET.h / 2, k: SC.kAt(FIELD_R) };
     F.field0 = { cx: F.field.cx, cy: F.field.cy, k: F.field.k / 1.3 };
-    F.fieldUp = { cx: F.field.cx, cy: F.field.cy, k: F.field.k / 2.2 };   /* the end pulls back further than the start */
-    F.waveMax = Math.hypot(Vw, Vh) / 2 / F.fieldUp.k * 1.05;
+    F.waveMax = Math.hypot(Vw, Vh) / 2 / F.field.k + Math.hypot(SC.PITCH.x, SC.PITCH.y);   /* every set frame 1's view touches */
     /* the print and phone's frame */
     var xs = Math.min(Vw, Vh) * .94, xu = xs / 600, xl = (Vw - xs) / 2, xt = (Vh - xs) / 2;
     return { W: W, SH: H, gut: gut, wx: wx, wordsW: wordsW, M: M, frame: [fx, fy, fw, fh], V: V, F: F, xf: { u: xu, l: xl, t: xt } };
