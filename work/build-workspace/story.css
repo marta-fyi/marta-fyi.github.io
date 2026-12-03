@@ -40,7 +40,6 @@ html.st-plain-on .st-run { display: none; }
 .st-tb__r { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 32px; padding: 0 12px; }
 .st-tb__r + .st-tb__r { border-top: 1px solid var(--st-hair); }
 .st-tb__k { color: var(--st-grey); }
-.st-tb__t { font-weight: 500; }
 .st-roll { position: relative; display: block; overflow: hidden; height: 16px; flex: 1; min-width: 0; }
 .st-roll[data-roll="scale"] { flex: none; width: 74px; }
 .st-roll > span { position: absolute; left: 0; right: 0; top: 0; white-space: nowrap; transition: transform .5s cubic-bezier(.65, 0, .35, 1); }

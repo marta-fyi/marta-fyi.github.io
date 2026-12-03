@@ -274,8 +274,7 @@
         '<div class="st-v"><i class="st-card"></i><canvas class="st-cv"></canvas><div class="st-ov"></div>' +
           '<div class="st-xf"></div><div class="st-pf"></div>' +
           '<div class="st-tb">' +
-            '<div class="st-tb__r"><span class="st-tb__k">Project</span><span class="st-tb__t">HP Build Workspace</span></div>' +
-            '<div class="st-tb__r"><span class="st-tb__k">Drawing</span><span class="st-roll st-roll--r" data-roll="title"></span></div>' +
+            '<div class="st-tb__r"><span class="st-tb__k">Focus</span><span class="st-roll st-roll--r" data-roll="title"></span></div>' +
             '<div class="st-tb__r"><span class="st-tb__k">Scale</span><span class="st-roll" data-roll="scale"></span><span class="st-bar"><i></i><b></b></span></div>' +
           '</div>' +
         '</div>' +
