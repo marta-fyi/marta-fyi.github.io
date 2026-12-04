@@ -44,3 +44,14 @@
 .ph-tl__sub u { transform: translateY(calc(var(--ans, 0) * -100%)); }
 .ph-tl__l:not(.is-done) .ph-tl__sub u { visibility: hidden; }
 .ph-tl__sub s { color: var(--st-ink); transform: translateY(calc((1 - var(--ans, 0)) * 100%)); }
+
+/* --- the teams' moments: page.js's cards on one engine frame over the view (story.js P_TEAM) --- */
+.ph-tf { position: absolute; container-type: inline-size; visibility: hidden; }
+.st-v .pm.ph-team { --u: calc(100cqw / 860); height: calc(var(--ah) * var(--u)); clip-path: none; background: none;
+                    font-family: 'Archivo', system-ui, -apple-system, sans-serif; letter-spacing: 0; }
+.ph-team .slot { display: none; }   /* the promo's token docks here; the story's order is the caption's timeline */
+.st-v .ph-team .pm__stage { height: calc(var(--ah) * var(--u)); }
+/* the product's cards, set as the story's cards: iOS's, a soft lift, no lavender glow */
+.ph-team .c { border-radius: calc(14 * var(--u));
+  box-shadow: 0 calc(8 * var(--u)) calc(24 * var(--u)) calc(-8 * var(--u)) rgba(22, 20, 29, .2), 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(22, 20, 29, .06), 0 0 0 calc(.5 * var(--u)) rgba(22, 20, 29, .08); }
+

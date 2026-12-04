@@ -651,7 +651,11 @@
   window.Promo = {
     frame: function (n, opts) { return E.frame(PROMO, n, opts); },
     create: function (mobile) { return E.create(PROMO, mobile); },
-    STAGES: STAGES, FRAME_T: FRAME_T, END: END
+    STAGES: STAGES, FRAME_T: FRAME_T, END: END,
+    /* the builders, for the scroll story (story.js) */
+    parts: { ic: ic, slot: slot, uploadCard: uploadCard, dropPill: dropPill, orderCard: orderCard, quoteCard: quoteCard, toast: toast, job: job,
+             doneCard: doneCard, taskMenu: taskMenu, courierCard: courierCard, shipmentCard: shipmentCard, mailCard: mailCard, ownerCard: ownerCard },
+    STATES: STATES, HISTORY: HISTORY
   };
 
   function boot() { var h = document.querySelector('.pmr__vis'); if (h) E.mount(h, PROMO); }

@@ -52,7 +52,7 @@ window.PHScene = (function () {
     var k = Vw * .94 / SCR.w;
     F.team = TEAMS.map(function (t, i) {
       var p = screenXY(i, 0);
-      return { cx: p[0] + SCR.w / 2, cy: p[1] + SCR.h / 2 + (Vh * .5 - Vh * .34) / k, k: k };
+      return { cx: p[0] + SCR.w / 2, cy: p[1] + SCR.h / 2 + (Vh * .5 - Vh * .3) / k, k: k };
     });
     F.field = { cx: PLANE.w / 2, cy: PLANE.h / 2, k: F.shop.k / 8 };
     return F;
@@ -171,6 +171,7 @@ window.PHScene = (function () {
   var COLX = [167, 462, 757, 1050, 1350], COLW = [287, 287, 287, 287, 220];
   function calendar(g, st, dim) {
     var stop = st.stop || 0, tl = ease(st.bars == null ? 1 : st.bars);
+    var landed = st.landed == null ? 1 : st.landed, lit = st.lit || 0, now = st.now == null ? 11.4 : st.now;
     g.fillStyle = C.card; g.fillRect(96, 192, 52, 790);
     for (var h = 0; h < 15; h++) bar(g, 104, 252 + h * 49, 32, 9, C.bar);
     box(g, 160, 194, 295, 32, 6, '#EDEAF0'); box(g, 460, 194, 878, 32, 6, '#EAEAF1'); box(g, 1344, 194, 226, 32, 6, '#E8EDE6');
@@ -191,15 +192,31 @@ window.PHScene = (function () {
       var col = j[0], dx = 0, x, w = COLW[col] - 8;
       if (col === 2 && j[1] >= 584 && stop > 0) dx = (COLX[3] - COLX[2]) * ease((stop - .3) / .5);   /* Printer 2 stops: its later jobs move to Printer 3 */
       x = COLX[col] + 4 + dx;
-      var grow = dim ? 1 : ease((tl * 1.6) - (n % 5) * .12);
+      var grow = dim ? 1 : ease((tl * 1.6) - (n % 5) * .12), ours = j[4] === 'a39208';
+      if (ours && !dim && landed < 1) {   /* #39208's free slot: dashed, lit as it's chosen; then its job lands in it */
+        g.save(); g.setLineDash([10, 7]); rr(g, x, j[1], w, j[2], 4);
+        g.strokeStyle = lit > 0 ? 'rgba(71, 89, 245, ' + (.35 + .5 * lit) + ')' : 'rgba(22, 20, 29, .22)'; g.lineWidth = 2; g.stroke();
+        if (lit > 0) { g.fillStyle = 'rgba(71, 89, 245, ' + (.06 * lit) + ')'; g.fill(); }
+        g.restore();
+        if (!(landed > 0)) return;
+      }
+      if (ours && !dim) grow = Math.min(grow, ease(landed));
       if (!(grow > 0)) return;
+      if (ours && !dim && grow < 1) { g.save(); g.beginPath(); g.rect(x - 2, j[1] - 2, w + 4, (j[2] + 4) * grow); g.clip(); }
       box(g, x, j[1], w, j[2], 4, j[4] === 'a39208' && !dim ? C.card : '#F1F1F5');
       g.fillStyle = IDS[j[3]]; g.fillRect(x, j[1], 6 * grow, j[2]);   /* its colour: who it is */
       if (j[4]) img(g, IMG[j[4]], x + 6, j[1], 60, Math.min(j[2], 150), 0); else box(g, x + 6, j[1], 60, Math.min(j[2], 150), 0, ['#D9CFC9', '#C9D4DD', '#D6D0E2'][n % 3]);
       bar(g, x + 76, j[1] + 14, 60, 10, C.barD); bar(g, x + 76, j[1] + 34, Math.min(w - 90, 140), 10); bar(g, x + 76, j[1] + 52, 110, 8);
       dot(g, x + 86, j[1] + Math.min(j[2] - 18, 132), 9, '#C9C3BC'); dot(g, x + 104, j[1] + Math.min(j[2] - 18, 132), 9, '#B8C0C8');
+      if (ours && !dim) {
+        if (grow < 1) g.restore();
+        /* done once the now line has passed its end: iOS's checkmark.circle.fill */
+        var done = now - (col === 4 ? 11.5 : 10.75);
+        if (done > 0) { var f = ease(done / .12), cx = x + w - 20, cy = j[1] + 20; dot(g, cx, cy, 13 * (.6 + .4 * f), C.ok);
+          g.strokeStyle = '#fff'; g.lineWidth = 3; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(cx - 5.5, cy + .5); g.lineTo(cx - 1.5, cy + 4.5); g.lineTo(cx + 6, cy - 4); g.stroke(); g.lineWidth = 1; }
+      }
     });
-    if (!dim) { g.fillStyle = C.now; g.fillRect(96, 636, SCR.w - 130, 2); box(g, 98, 625, 48, 24, 6, C.now); }
+    if (!dim) { var ny = 252 + (now - 7.5) * 98; g.fillStyle = C.now; g.fillRect(96, ny - 1, SCR.w - 130, 2); box(g, 98, ny - 12, 48, 24, 6, C.now); }
   }
   function production(g, st) { calendar(g, st, false); }
 
@@ -324,7 +341,7 @@ window.PHScene = (function () {
       g.lineWidth = 1 / k;
       chrome(g, n, st.split || 0);
       g.save(); rr(g, 72, 102, SCR.w - 72, SCR.h - 102, 0); g.clip();
-      CONTENT[n](g, { bars: t === Infinity ? 1 : (t - 650) / 900, stop: st.stop || 0 });
+      CONTENT[n](g, { bars: t === Infinity ? 1 : (t - 650) / 900, stop: st.stop || 0, landed: st.landed, lit: st.lit, now: st.now });
       g.restore();
       /* #39208's piece, selected as iOS selects: a rounded outline, a breath of tint */
       var m = st.mark ? st.mark[n] : 0;

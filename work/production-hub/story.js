@@ -83,8 +83,12 @@
       if (a.id === 'one') mark[5] = 1 - seg(x, 0, .15);
       field = a.id === 'every' ? seg(x, .1, .7) : 0;
     }
+    /* Production: #39208's slots light, its print and its cut land in them, and the now line runs on until both are done */
+    var kp = BI.production, landed = b < kp ? 0 : a.id === 'production' ? seg(x, .3, .45) : 1;
+    var lit = a.id === 'production' ? seg(x, .2, .3) : 0;
+    var now = b < kp ? 9.5 : a.id === 'production' ? 9.5 + 2.05 * seg(x, .45, .88) : 11.55;
     SPLIT = split;
-    return { introT: t, split: split, mark: mark, stop: stop, wave: wave, field: field };
+    return { introT: t, split: split, mark: mark, stop: stop, wave: wave, field: field, landed: landed, lit: lit, now: now };
   }
 
   /* --- the tags riding the screens: the teams, or the apps they were --------- */
@@ -113,6 +117,135 @@
       return 0;
     }));
   });
+
+  /* --- the teams' moments: the product's own cards (page.js), on one engine
+     frame over the view, set in the story's face. Its clock is the scroll's:
+     ten units a team beat (Accounts 0-10 ... Owner 50-60); each team's cards
+     come after the camera arrives and leave before it moves on */
+  var E = window.PromoEngine, PR = window.Promo, P = PR && PR.parts;
+  var TT = 10, D_IN = E ? E.D_IN : .45, EXIT = E && E.EXIT, TRAVEL = E && E.TRAVEL, LIN = E && E.LIN;
+  var SETTLE = E ? E.bez(.34, 1.45, .64, 1, 'settle') : null;
+  function teamT(b) { var a = at(b), k = BI[a.id] - TEAM0; return k < 0 || k > 5 ? null : k * TT + a.u * TT; }
+  var AG = null;
+  /* the band under the team's screen, above the caption card, in design px of
+     an 860-wide frame (the product's cards at about 70% of the promo's size) */
+  var DW = 860;
+  function teamGeo(G) {
+    var Vw = G.V[2], Vh = G.V[3], du = Vw / DW, F = G.F.team[0], p = SC.screenXY(0, 0);
+    var bot = ((p[1] + SC.SCR.h - F.cy) * F.k + Vh / 2) / du;
+    return { du: du, H: Vh / du, y: bot + 16, cap: (Vh - 12 - 128) / du };
+  }
+  var P_TEAM = {
+    cls: 'ph-team', stages: [], captions: [], stageW: { d: DW, m: DW },
+    description: 'Order #39208, team by team: Accounts (the files, the quote accepted and paid), Pre-press (approved; split into its print and its cut), Production (printed on Printer 2, cut on Cutter 1), Operations (the courier called, the task marked done), Shipping (picked up; the client told, with a tracker), and the owner (the week, and a free slot offered as rush slots).',
+    rail: function () { return ''; },
+    markup: function () {
+      var Y = AG.y, L = 30, R = 450, W = 380;
+      return { float: '', stage:
+        P.uploadCard(L, Y, W, false) + P.dropPill() + P.orderCard(R, Y, W, false) + P.quoteCard(L, Y, W, false) +
+        P.toast('t1', 250, Y + 8, 360, 'req', 'Approve #39208 for production', 'Sent by Account Manager') +
+        P.job({ x: L, y: Y + 110, w: W, h: 86, order: '39208', id: '#39208-01', nm: 'Print · Printer 2', a: 'j1' }) +
+        P.job({ x: R, y: Y + 110, w: W, h: 86, order: '39208', id: '#39208-02', nm: 'Cutting · Cutter 1', a: 'j2' }) +
+        P.toast('t3', L, Y + 14, 360, 'ok', '#39208-01 printed', 'Ready for cutting on Cutter 1') +
+        P.toast('t4', R - 60, Y + 104, 360, 'ok', '#39208-02 cut', 'Ready to pack and ship') +
+        P.doneCard(L, Y, W) + P.taskMenu(R, Y, W) + P.courierCard(R, Y, W) +
+        P.shipmentCard(L, Y, W, false) + P.mailCard(R, Y, W, false) +
+        P.ownerCard(240, Y, W, false) + P.toast('t5', 250, Y, 360, 'req', 'New rush order #39241', 'Thu 14:00 · Printer 2') };
+    },
+    choreography: function (q, rect) {
+      var T = [];
+      function tr(n, keys) { var el = q(n); if (el) T.push(new E.Track(el, keys)); }
+      /* a card's life: in (a short rise), held, out; hidden outside it */
+      function life(t0, t1) { return [[0, { o: 0, y: 12 }], [t0, { o: 0, y: 12 }], [t0 + D_IN, { o: 1, y: 0 }], [t1, { o: 1, y: 0 }], [t1 + .3, { o: 0, y: -8 }, EXIT]]; }
+      function on(t0) { return [[0, { o: 0 }], [t0, { o: 0 }], [t0 + .2, { o: 1 }]]; }
+      function off(t0) { return [[0, { o: 1 }], [t0, { o: 1 }], [t0 + .2, { o: 0 }]]; }
+      function pop(t0) { return [[0, { o: 0, s: .8 }], [t0, { o: 0, s: .8 }], [t0 + D_IN, { o: 1, s: 1 }, SETTLE]]; }
+      function rise(t0) { return [[0, { o: 0, x: 8 }], [t0, { o: 0, x: 8 }], [t0 + D_IN, { o: 1, x: 0 }]]; }
+      function grow(n, from, t0, axis) { var a = {}, b = {}; a[axis] = from; b[axis] = .99999; tr(n, [[0, { o: 0 }], [t0, ext({ o: 0 }, a)], [t0 + .15, { o: 1 }], [t0 + .1, a], [t0 + .7, b, TRAVEL]]); }
+      function ext(a, b) { for (var k in b) a[k] = b[k]; return a; }
+      /* the right column clears the caption card: its cards sit on the card's top and rise over the screen */
+      ['order', 'menu', 'cour', 'mail'].forEach(function (n) { var el = q(n); el.style.top = E.U(AG.cap - 14 - rect(el).h); });
+      /* the left column stays inside the view on short screens */
+      ['up', 'quote', 'done', 'track'].forEach(function (n) { var el = q(n), r = rect(el); if (r.y + r.h > AG.H - 14) el.style.top = E.U(AG.H - 14 - r.h); });
+      /* Accounts (0-10): the file in, the order's details, the quote accepted and paid */
+      tr('up', life(2.6, 5.1));
+      var dropi = rect(q('dropi')), pill = q('pill'), pw = rect(pill).w, pAt = [dropi.x + dropi.w / 2 - pw / 2, dropi.y + dropi.h / 2 - 15];
+      pill.style.left = E.U(pAt[0]); pill.style.top = E.U(pAt[1]);
+      var from = { x: 30, y: AG.cap - pAt[1] };
+      tr('pill', [[0, { o: 0, x: from.x, y: from.y }], [3.0, { o: 0, x: from.x, y: from.y }], [3.1, { o: 1 }, LIN], [3.8, { x: 0, y: 0 }, TRAVEL], [3.85, { o: 1, s: 1 }], [4.0, { o: 0, s: .92 }, EXIT]]);
+      tr('drophl', [[0, { o: 0 }], [3.5, { o: 0 }], [3.65, { o: 1 }], [3.8, { o: 1 }], [4.1, { o: 0 }]]);
+      tr('dropi', [[0, { o: 1 }], [3.5, { o: 1 }], [3.65, { o: 0 }], [3.8, { o: 0 }], [4.1, { o: 1 }]]);
+      tr('frowup', on(3.85));
+      tr('pfill', [[0, { sx: 0 }], [3.85, { sx: 0 }], [4.6, { sx: .99999 }, TRAVEL]]);
+      tr('pcheck', rise(4.6));
+      tr('order', life(4.2, 9.3));
+      tr('queued', [[0, { o: 0 }]]);
+      tr('quote', life(5.4, 9.2));
+      for (var i = 0; i < 4; i++) tr('ql' + i, rise(5.6 + i * .08));
+      tr('qt', rise(5.9));
+      tr('sent', [[0, { o: 1, y: 0 }], [6.6, { o: 1, y: 0 }], [6.8, { o: 0, y: -10 }, EXIT]]);
+      tr('accepted', [[0, { o: 0, y: 10 }], [6.6, { o: 0, y: 10 }], [6.8, { o: 1, y: 0 }]]);
+      tr('cardon', on(6.9));
+      tr('qby', rise(7.0));
+      /* Pre-press (10-20): asked to approve it; approved, it splits into its print and its cut */
+      tr('t1', life(12.6, 15.0));
+      var j1 = rect(q('j1')), j2 = rect(q('j2')), mid = (j1.x + j2.x) / 2;
+      tr('j1', [[0, { o: 0, x: mid - j1.x }], [15.3, { o: 0, x: mid - j1.x }], [15.45, { o: 1 }, LIN], [16.1, { x: 0 }, TRAVEL], [19.2, { o: 1, x: 0 }], [19.5, { o: 0 }, EXIT]]);
+      tr('j2', [[0, { o: 0, x: mid - j2.x }], [15.3, { o: 0, x: mid - j2.x }], [15.45, { o: 1 }, LIN], [16.1, { x: 0 }, TRAVEL], [19.2, { o: 1, x: 0 }], [19.5, { o: 0 }, EXIT]]);
+      /* Production (20-30): the world lands them and runs the clock; the product says when each is done */
+      tr('t3', life(27.2, 29.5));
+      tr('t4', life(28.8, 29.5));
+      /* Operations (30-40): Task actions from the job's dots, Notify courier, the request sent, marked done */
+      tr('done', life(32.6, 39.3));
+      var mr = rect(q('menu')), dots = rect(q('dots'));
+      q('menu').style.transformOrigin = E.U(dots.x + dots.w / 2 - mr.x) + ' ' + E.U(dots.y + dots.h / 2 - mr.y);
+      tr('menu', [[0, { o: 0, s: .96 }], [33.5, { o: 0, s: .96 }], [33.75, { o: 1, s: 1 }], [35.0, { o: 1, s: 1 }], [35.2, { o: 0, s: .98 }, EXIT]]);
+      tr('courhl', on(34.2));
+      tr('cour', life(35.3, 39.3));
+      tr('csent', pop(36.0));
+      var travel = rect(q('slide')).w - 12 - 44;
+      tr('knob', [[0, { x: 0 }], [36.8, { x: 0 }], [37.5, { x: travel }, TRAVEL]]);
+      tr('slabel', [[0, { o: 1 }], [36.9, { o: 1 }], [37.2, { o: 0 }, LIN]]);
+      tr('knobok', on(37.5));
+      tr('sdone', [[0, { o: 0, x: -8 }], [37.5, { o: 0, x: -8 }], [37.5 + D_IN, { o: 1, x: 0 }]]);
+      /* Shipping (40-50): Seur has it; the client's own email, its tracker catching up */
+      tr('track', life(42.6, 49.3));
+      tr('shp', pop(43.2));
+      for (i = 0; i < 3; i++) tr('ur' + i, rise(43.4 + i * .06));
+      tr('mail', life(44.6, 49.3));
+      tr('auto', pop(45.2));
+      tr('mfill', [[0, { sx: 0 }], [45.6, { sx: 0 }], [46.1, { sx: 1 / 3 }, TRAVEL], [46.4, { sx: 1 / 3 }], [46.9, { sx: 2 / 3 }, TRAVEL]]);
+      [45.5, 46.1, 46.9].forEach(function (t0, k) { tr('mn' + k, on(t0)); });
+      tr('mbtn', [[0, { o: 0, y: 6 }], [47.4, { o: 0, y: 6 }], [47.4 + D_IN, { o: 1, y: 0 }]]);
+      /* the owner (50-60): the week grows by the order; Thursday's free slot, offered, fills; a rush order arrives */
+      var own = q('own'), oh = rect(own).h; own.style.top = E.U(AG.cap - 14 - oh);   /* up against the caption, over the screen if it must */
+      q('t5').style.top = E.U(AG.cap - 14 - oh - rect(q('t5')).h - 12);
+      tr('own', life(52.6, 59.4));
+      grow('oh1', .9, 53.3, 'sx'); grow('oh2', .9, 53.5, 'sx'); grow('ohc', .96, 54.0, 'sy');
+      tr('ogap', [[0, { o: 0 }], [54.8, { o: 0 }], [55.05, { o: 1 }], [57.4, { o: 1 }], [57.6, { o: 0 }, EXIT]]);
+      tr('oins', [[0, { o: 0, y: 12 }], [55.2, { o: 0, y: 12 }], [55.2 + D_IN, { o: 1, y: 0 }]]);
+      var otravel = rect(q('oslide')).w - 12 - 44;
+      tr('oknob', [[0, { x: 0 }], [56.2, { x: 0 }], [56.9, { x: otravel }, TRAVEL]]);
+      tr('oslabel', [[0, { o: 1 }], [56.3, { o: 1 }], [56.6, { o: 0 }, LIN]]);
+      tr('oknobok', on(56.9));
+      tr('osdone', [[0, { o: 0, x: -8 }], [56.9, { o: 0, x: -8 }], [56.9 + D_IN, { o: 1, x: 0 }]]);
+      grow('ohg', .6, 57.2, 'sx');
+      tr('t5', life(58.0, 59.4));
+      return { tracks: T, switches: [0] };
+    }
+  };
+  var tf = null;
+  function frames(G, e) {
+    if (!P) return;
+    AG = teamGeo(G);
+    e.tf.innerHTML = ''; CORE.place(e.tf, [0, 0, G.V[2], G.V[3]]); e.tf.style.setProperty('--ah', AG.H.toFixed(2));
+    tf = E.create(P_TEAM, false); e.tf.appendChild(tf.el); tf.init();
+  }
+  function seek(b) {
+    var t = teamT(b);
+    if (tf) { CORE.show(els.tf, t != null); if (t != null) tf.seek(t); }
+    return { t: t };
+  }
 
   /* --- the caption card: the order, in the product's own view of it -------
      Not a drawing's title block: #39208 as Production Hub shows an order, a
@@ -169,15 +302,18 @@
     world: { Renderer: SC.Renderer, whenReady: SC.whenReady, load: SC.load },
     intro: { end: 2400 },
     geometry: geometry, camAt: camAt, stateAt: stateAt, overlays: OVS,
+    hosts: '<div class="ph-tf"></div>',
     caption: { html: CAPTION, update: caption },
     build: function (e) {
       els = e;
       var q = function (s) { return e.stage.querySelector(s); };
       var all = function (s) { return Array.prototype.slice.call(e.stage.querySelectorAll(s)); };
+      e.tf = q('.ph-tf');
       T = { cap: q('.ph-cap'), state: q('[data-roll="state"]'), segs: all('.ph-tl__s'), nodes: all('.ph-tl__n'), labels: all('.ph-tl__l') };
     },
-    layout: function (g, e) { els = e; },
-    destroy: function () { els = null; },
+    layout: function (g, e) { els = e; frames(g, e); },
+    seek: seek,
+    destroy: function () { els = null; tf = null; },
     marks: 'print'
   });
 })();
