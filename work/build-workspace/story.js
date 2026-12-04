@@ -216,14 +216,17 @@
     if (um >= 0) { var m = seg(um, .1, .72); st.wave = m * m * F.waveMax; }
     /* the callout chain: the site, then the sheet, mark where the camera goes */
     var cs = calls(b);
-    st.callouts = [{ x: BOX.site[0], y: BOX.site[1], w: BOX.site[2], h: BOX.site[3], p: cs.site },
-                   { x: BOX.sheet[0], y: BOX.sheet[1], w: BOX.sheet[2], h: BOX.sheet[3], p: cs.sheet }];
+    st.callouts = [cbox(BOX.site, cs.site), cbox(BOX.sheet, cs.sheet)];
     /* no revision clouds: the moved wall carries its +600 mm and its ghost, the duct's fix note 1's check */
     st.clouds = [];
     return st;
   }
-  var BOX = { site: [-900, -900, SC.SET.w + 1800, SC.SET.h + 1800],
-              sheet: [SC.OURS_XY[0] - 170, SC.OURS_XY[1] - 170, SC.SHEET.w + 340, SC.SHEET.h + 340] };
+  /* what each box frames (world units, with that shape's corner radius) and
+     its gap: T1's plot (its corners 900), then the square sheet. The gap
+     stops growing at 6 CSS px up close (story-scene.js boxAt) */
+  var BOX = { site: { x: -700, y: -700, w: SC.SET.w + 1400, h: SC.SET.h + 1400, ri: 900, pad: 200 },
+              sheet: { x: SC.OURS_XY[0], y: SC.OURS_XY[1], w: SC.SHEET.w, h: SC.SHEET.h, ri: 0, pad: 170 } };
+  function cbox(B, p) { return { x: B.x, y: B.y, w: B.w, h: B.h, ri: B.ri, pad: B.pad, p: p }; }
   function calls(b) {
     var site = b < BI.sheet ? GLIDE(seg(b, .25, .6)) : 0;
     var sheet = b >= BI.site && b < BI.wall + .3 ? GLIDE(seg(u(b, 'site'), .62, .9)) : 0;   /* on the way up the sweep carries the site; only the site's box returns */
@@ -253,9 +256,9 @@
 
   /* --- overlays: HTML riding the world ------------------------------------ */
   var OVS = [
-    { cls: 'st-tag', html: 'Site T1', at: function () { return [BOX.site[0], BOX.site[1]]; }, ax: 'tl',
+    { cls: 'st-tag', html: 'Site T1', at: function (cam) { return SC.boxAt(BOX.site, cam.k); }, ax: 'tl',
       vis: function (b) { return seg(calls(b).site, .9, 1); } },
-    { cls: 'st-tag', html: 'Sheet C3.1', at: function () { return [BOX.sheet[0], BOX.sheet[1]]; }, ax: 'tl',
+    { cls: 'st-tag', html: 'Sheet C3.1', at: function (cam) { return SC.boxAt(BOX.sheet, cam.k); }, ax: 'tl',
       vis: function (b) { return seg(calls(b).sheet, .9, 1); } },
     { cls: 'st-tag', html: 'Detail 1', at: function () { var T = window.BWTrace, r = SC.CALLOUT_R * .71; return SC.onOurs(T.c[0] - r, T.c[1] - r); }, ax: 'tl',
       vis: function (b) { return seg(b, BI.wall + .1, BI.wall + .18) * (1 - seg(b, BI.wall + .3, BI.wall + .36)); } },
@@ -374,7 +377,9 @@
         '<span class="sa-share__b1" data-a="shrB1">' + ic('check') + 'Shared \u00b7 <span class="num">09:13</span></span></span></div></div>' +
       '<div class="sa-thumb" data-a="shrThumb"><i></i><b></b></div>';
   }
-  /* leaders: a thin line from each card to the spot it's about, drawn on */
+  /* leaders: a thin line from a card to the spot it's about, drawn on. A
+     target with no y (a wall, which runs the height of the view) is met
+     level with the card: one straight line, the dot on the wall */
   function leaders(names) {
     return '<svg class="sa-leads" viewBox="0 0 600 ' + AG.H.toFixed(1) + '" style="width:' + E.U(600) + ';height:' + E.U(AG.H) + '" aria-hidden="true">' +
       names.map(function (n) { return '<path data-a="L' + n + '" pathLength="1" d="M0 0"/><circle data-a="D' + n + '" r="2.4" cx="0" cy="0"/>'; }).join('') + '</svg>';
@@ -383,7 +388,8 @@
     return function (n, card, target, t0, t1) {
       var r = rect(q(card)), right = target[0] > r.x + r.w / 2;
       var x0 = right ? r.x + r.w : r.x, y0 = r.y + Math.min(r.h / 2, 24), sh = right ? x0 + 14 : x0 - 14;
-      q('L' + n).setAttribute('d', 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + 'H' + sh.toFixed(1) + 'L' + target[0].toFixed(1) + ' ' + target[1].toFixed(1));
+      if (target[1] == null) target = [target[0], y0];
+      q('L' + n).setAttribute('d', 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + (target[1] === y0 ? '' : 'H' + sh.toFixed(1)) + 'L' + target[0].toFixed(1) + ' ' + target[1].toFixed(1));
       var d = q('D' + n); d.setAttribute('cx', target[0].toFixed(1)); d.setAttribute('cy', target[1].toFixed(1));
       /* hidden until it starts to draw: a 0-length dash can still leave a tick */
       tr('L' + n, [[0, { dp: 0, o: 0 }], [t0, { dp: 0, o: 0 }], [t0 + .01, { o: 1 }, LIN], [t0 + .4, { dp: 1 }, TRAVEL], [t1, { o: 1 }], [t1 + .25, { o: 0 }, EXIT]]);
@@ -413,7 +419,7 @@
       M.origin(q('hist'), [AG.hist[0], AG.hist[1] + 24]);
       var R0 = rect(q('hr0'));
       tr('hist', M.bloom(2.6).concat(M.dissolve(OUT)));
-      leader('hist', 'hist', AG.wm, 2.45, OUT);
+      leader('hist', 'hist', [AG.wm[0], null], 2.45, OUT);
       tr('hr1', [[0, { o: 1, y: -R0.h }], [2.95, { y: -R0.h }], [3.35, { y: 0 }, TRAVEL]]);
       tr('hr0', [[0, { o: 0, y: -10 }], [3.0, { o: 0, y: -10 }], [3.4, { o: 1, y: 0 }, TRAVEL]]);
       /* and shared to site: John, what he can do, a tap, and it's on its way */
@@ -447,7 +453,7 @@
     rail: function () { return ''; },
     markup: function () {
       var P = PR.parts;
-      return { stage: leaders(['bub', 'task', 'notes', 'c17']) + P.bubble(AG) + P.task(AG) + P.pin() + P.keynote() + P.notes(AG) + chip17() + report() +
+      return { stage: P.bubble(AG) + P.task(AG) + P.pin() + P.keynote() + P.notes(AG) + chip17() + report() +
         P.paper(AG) + P.mark(), float: '' };
     },
     choreography: function (q, rect) {
@@ -457,15 +463,13 @@
       function dissolve(t0) { return [[t0, { o: 1, s: 1 }], [t0 + .25, { o: 0, s: .98 }, EXIT]]; }
       function rise(t0) { return [[0, { o: 0, y: 8 }], [t0, { o: 0, y: 8 }], [t0 + D_IN, { o: 1, y: 0 }]]; }
       function origin(el, p) { var r = rect(el); el.style.transformOrigin = E.U(p[0] - r.x) + ' ' + E.U(p[1] - r.y); }
-      var END = 19.6, leader = leaderFor(q, rect, tr);
+      var END = 19.6;   /* no leaders: the cards are the pin's task, open */
       /* 8, Tuesday: John's pin where wall meets duct, his photo, a task for Elena */
       tr('pin', [[0, { o: 0, s: .6, x: X[0], y: X[1] }], [5.0, { o: 0, s: .6 }], [5.1, { o: 1 }, LIN], [5.45, { s: 1 }, SETTLE]].concat(dissolve(END)));
       origin(q('bub'), [AG.bub[0] + AG.bub[2], AG.bub[1] + 24]);
       tr('bub', bloom(5.55).concat(dissolve(7.6)));
-      leader('bub', 'bub', [X[0] + 13, X[1] - 16], 5.25, 7.6);
       origin(q('task'), [AG.task[0] + AG.task[2], AG.task[1] + 24]);
       tr('task', bloom(6.15).concat(dissolve(7.65)));
-      leader('task', 'task', [X[0] + 2, X[1] - 2], 5.85, 7.65);
       tr('asg0', [[0, { o: 1, y: 0 }], [6.6, { o: 1, y: 0 }], [6.8, { o: 0, y: -8 }, TRAVEL]]);
       tr('asg1', [[0, { o: 0, y: 8 }], [6.6, { o: 0, y: 8 }], [6.8, { o: 1, y: 0 }, TRAVEL]]);
       tr('asgav', [[0, { s: .5 }], [6.65, { s: .5 }], [7.0, { s: 1 }, SETTLE]]);
@@ -495,13 +499,15 @@
       tr('vkg', [[0, { o: 1 }], [10.1, { o: 1 }], [10.11, { o: 0 }, LIN]]);   /* the markup leaves the paper for the drawing */
       tr('mk', [[0, { o: 0, x: c0[0], y: c0[1], s: va.w / loopW }], [10.1, { o: 0 }], [10.11, { o: 1 }, LIN], [10.55, { o: 1 }],
                 [10.7, { x: KN[0], y: KN[1], s: PR.KN_D / loopW, o: 0 }, TRAVEL]]);
+      /* the note and v.017's key sit beside the pin: the note's 1 level with
+         the drawing's, the key under it and as wide */
+      var nt = q('notes'), nr = rect(nt), kr = rect(nt.querySelector('.bw-kn--s')), ny = KN[1] - (kr.y + kr.h / 2 - nr.y), ck = q('c17');
+      nt.style.top = E.U(ny); ck.style.top = E.U(ny + nr.h + 8); ck.style.width = E.U(nr.w);
       tr('kn', [[0, { o: 0, s: .6, x: KN[0], y: KN[1] }], [10.55, { o: 0, s: .6 }], [10.65, { o: 1 }, LIN], [10.95, { s: 1 }, SETTLE]].concat(dissolve(END)));
       tr('notes', bloom(10.95).concat(dissolve(END)));
-      leader('notes', 'notes', KN, 10.75, END);
       tr('nrow', [[0, { o: 0, y: 6 }], [11.05, { o: 0, y: 6 }], [11.05 + D_IN, { o: 1, y: 0 }]]);
       /* 9, Thursday: v.017 (the canvas compares it in); note 1 and the task close */
       tr('c17', bloom(13.35).concat(dissolve(END)));
-      leader('c17', 'c17', AG.riser, 13.15, END);
       tr('knok', [[0, { o: 0 }], [13.9, { o: 0 }], [14.15, { o: 1 }]]);
       tr('nkok', [[0, { o: 0 }], [13.9, { o: 0 }], [14.15, { o: 1 }]]);
       tr('nok', [[0, { o: 0, x: -4 }], [13.95, { o: 0, x: -4 }], [13.95 + D_IN, { o: 1, x: 0 }]]);
@@ -554,6 +560,7 @@
     var x = toD(G.F.close, PR.CROSS[0], PR.CROSS[1]);            /* where the moved wall crosses the duct, at 1:50 */
     var wm = toD(G.F.wall, SC.WALL.x1, 640);                      /* the moved wall, at 1:10 */
     var riser = toD(G.F.close, 1075, 805);                        /* v.017's duct, rising east of the wall */
+    var gridC = toD(G.F.close, SC.WALL.x0, 780);                  /* grid C's bubble, west of the pin (11 CSS px round) */
     var col = Math.max(190, Math.min(250, x[0] - 96)), right = Math.min(600 - 214, x[0] + 30), hx = Math.max(wm[0] + 92, 348);
     return {
       du: du, H: H, x: x, wm: wm, riser: riser, m: false,
@@ -561,7 +568,8 @@
       hist: [hx, 150, 600 - hx - 16], share: { left: hx, top: 318 },
       /* frames 8 and 9, at 1:50: the cards in the empty room west of the wall, the print and the report east of it */
       bub: [28, Math.max(24, x[1] - 262), col], task: [28, x[1] + 46, col + 14],
-      notes: [28, 28, col + 20], c17: [28, 120],
+      /* 9: the note beside the pin (its top set in P_ACT), clear of grid C's bubble; v.017's key under it */
+      notes: [28, 28, Math.min(col + 20, gridC[0] - 11 / du - 12 - 28)], c17: [28, 120],
       paper: [right + 8, 30, 600 - right - 26, 372],
       rep: [right + 10, Math.max(16, Math.min(28, x[1] - 44 - 300)), 600 - right - 26]   /* above the pin at every size */
     };
@@ -788,7 +796,7 @@
     OVS.forEach(function (o, n) {
       var e = els.ovs[n], v = o.vis(b);
       if (v <= 0) { show(e, false); return; }
-      var w = o.at(), x = (w[0] - cam.cx) * cam.k + Vw / 2, y = (w[1] - cam.cy) * cam.k + Vh / 2;
+      var w = o.at(cam), x = (w[0] - cam.cx) * cam.k + Vw / 2, y = (w[1] - cam.cy) * cam.k + Vh / 2;
       var tx = o.ax === 'left' ? 'translate(-100%,-50%) translateX(-12px)' : o.ax === 'right' ? 'translate(0,-50%) translateX(12px)' : o.ax === 'tl' ? 'translate(0,-100%) translateY(-6px)' : '';
       if (o.ax === 'tag') y -= Math.min(55 * cam.k, 30);   /* = the promo's DIM.tag at the sheet's framing, close to the line at 1:10 */
       show(e, true);

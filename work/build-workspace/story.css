@@ -25,31 +25,36 @@ html.st-plain-on .st-run { display: none; }
 .st-stage { position: sticky; top: 0; height: 100vh; min-height: 640px; overflow: hidden; color: var(--st-ink); background: var(--bg); }
 
 /* the sheet's border: an outer trim line and the inner border, zone
-   references between them, as on a drawing */
-.st-frame { position: absolute; border: 1px solid rgba(22, 20, 29, .14); pointer-events: none; }
+   references between them, as on a drawing; straight, and light */
+.st-frame { position: absolute; border: 1px solid rgba(22, 20, 29, .1); pointer-events: none; }
 .st-zone { position: absolute; font-size: 11px; line-height: 1; color: rgba(22, 20, 29, .55); font-variant-numeric: tabular-nums;
            transform: translate(-50%, -50%); }
 .st-tick { position: absolute; background: var(--st-hair); }
 
 /* the world: one canvas, overlays over it, the caption box */
-.st-v { position: absolute; overflow: hidden; outline: 1.5px solid rgba(22, 20, 29, .32); background: #E3E5E9; }
+.st-v { position: absolute; overflow: hidden; outline: 1px solid rgba(22, 20, 29, .2); background: #E3E5E9; }
 .st-cv { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
 .st-ov { position: absolute; inset: 0; pointer-events: none; }
 
-/* the title block: cells with a small label over the value, as on a sheet */
-.st-tb { position: absolute; right: 0; bottom: 0; width: 304px; background: #fff; border-left: 1.5px solid rgba(22, 20, 29, .32);
-         border-top: 1.5px solid rgba(22, 20, 29, .32); color: var(--st-ink); z-index: 4; }
-.st-tb__row { display: flex; }
-.st-tb__row + .st-tb__row { border-top: 1px solid var(--st-hair); }
-.st-tb__c { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; height: 42px; padding: 0 12px; }
-.st-tb__c + .st-tb__c { border-left: 1px solid var(--st-hair); }
+/* the caption: an iOS card floating inside the drawing, clear of its edges;
+   a small label over each value, rows split by hairlines inset as iOS insets
+   them */
+.st-tb { position: absolute; right: 12px; bottom: 12px; width: 304px; background: #fff; border-radius: 12px; overflow: hidden;
+         box-shadow: 0 8px 24px -8px rgba(22, 20, 29, .2), 0 1px 3px rgba(22, 20, 29, .06), 0 0 0 .5px rgba(22, 20, 29, .08);
+         color: var(--st-ink); z-index: 4; }
+.st-tb__row { position: relative; display: flex; }
+.st-tb__row + .st-tb__row::before { content: ''; position: absolute; left: 14px; right: 0; top: 0; height: 1px; background: var(--st-hair); }
+.st-tb__c { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; height: 42px; padding: 0 14px; }
+.st-tb__c + .st-tb__c::before { content: ''; position: absolute; left: 0; top: 9px; bottom: 9px; width: 1px; background: var(--st-hair); }
 .st-tb__c--rev { flex: none; width: 82px; }
-.st-tb__k { font-size: 10px; line-height: 12px; color: rgba(22, 20, 29, .55); }
+.st-tb__k { font-size: 10px; line-height: 12px; color: rgba(60, 60, 67, .6); }
 .st-tb__v { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .st-tb .st-roll { font-size: 13px; line-height: 16px; }
 /* the third row, When (the solution act) or Status (the end): it opens as it's needed */
-.st-tb__r--x { height: 0; overflow: hidden; border-top-color: transparent !important; transition: height .4s cubic-bezier(.65, 0, .35, 1), border-color .4s; }
-.st-tb--x .st-tb__r--x { height: 42px; border-top-color: var(--st-hair) !important; }
+.st-tb__r--x { height: 0; overflow: hidden; transition: height .4s cubic-bezier(.65, 0, .35, 1); }
+.st-tb__r--x::before { opacity: 0; transition: opacity .4s; }
+.st-tb--x .st-tb__r--x { height: 42px; }
+.st-tb--x .st-tb__r--x::before { opacity: 1; }
 .st-roll { position: relative; display: block; overflow: hidden; height: 16px; flex: none; min-width: 0; }
 .st-roll[data-roll="scale"] { width: 70px; }
 .st-roll > span { position: absolute; left: 0; right: 0; top: 0; white-space: nowrap; transition: transform .5s cubic-bezier(.65, 0, .35, 1); }
@@ -119,11 +124,13 @@ html.st-plain-on .st-run { display: none; }
 .st-act .st-rep__st { display: flex; align-items: center; gap: calc(5 * var(--u)); height: calc(30 * var(--u)); border-top: calc(1 * var(--u)) solid var(--hair);
                       font-size: calc(12 * var(--u)); color: var(--ok); opacity: 0; }
 .st-act .st-rep__st .ic { width: calc(14 * var(--u)); height: calc(14 * var(--u)); stroke-width: 2.2; }
+/* v.017's compare in iOS's pink (removed) and cyan (added), not the promo's CMY (story-scene.js IOS) */
+.pm--bw.st-act { --magenta: #FF2D55; --cyan: #32ADE6; }
 .st-pmchip.pm--bw { position: absolute; width: 0; height: 0; clip-path: none; }
 .st-pmdim .bw-dim { opacity: 1; }
 
-/* the callout chain's tags: drafting labels, HP blue on paper */
-.st-tag { height: 20px; line-height: 18px; padding: 0 6px; border: 1px solid var(--st-hp); background: #fff; color: var(--st-hp);
+/* the callout chain's tags: HP blue on paper, a capsule, as iOS rounds */
+.st-tag { height: 20px; line-height: 18px; padding: 0 8px; border: 1px solid var(--st-hp); border-radius: 10px; background: #fff; color: var(--st-hp);
           font-size: 11px; font-weight: 500; letter-spacing: .01em; }
 
 /* chips riding the world: glass, as in the promo */

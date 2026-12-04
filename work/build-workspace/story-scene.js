@@ -18,7 +18,8 @@
  * against those 8.57 mm, snapped to ISO 5455's scales.
  *
  * Colour says one thing each: grey is paper as it was, amber a drawing
- * that changed after it was printed, HP blue live.
+ * that changed after it was printed, HP blue live. The map's pins and the
+ * product's marks take iOS's system colours.
  */
 window.BWScene = (function () {
   'use strict';
@@ -518,15 +519,19 @@ window.BWScene = (function () {
       g.strokeRect(b[2] + .25, b[3] + .25, sw - .5, sh - .5);
       if (b[4]) revMark(g, b[2], b[3], k * b[10], b[4]);
     });
-    g.fillStyle = C.rev; g.fill(pRev);
+    g.fillStyle = IOS.orange; g.fill(pRev);   /* too small for its mark: the warning's triangle alone */
     this.pins(st, t, sx, sy, k);
     if (st.deps) this.deps(st.deps, sx, sy, k);
     /* the callout chain: where the camera goes next, drawn on before it moves */
     (st.callouts || []).forEach(function (o) {
       if (!(o.p > 0)) return;
-      var X = sx(o.x), Y = sy(o.y), Wd = o.w * k, Hd = o.h * k, L = 2 * (Wd + Hd);
+      /* rounded as iOS rounds: concentric with what it frames (its radius is
+         that shape's plus the gap), drawn on from its tag's corner */
+      var bx = boxAt(o, k), X = sx(bx[0]), Y = sy(bx[1]), Wd = bx[2] * k, Hd = bx[3] * k, r = Math.min(bx[4] * k, Wd / 2, Hd / 2), L = 2 * (Wd + Hd) - (8 - 2 * Math.PI) * r;
       g.save(); g.strokeStyle = C.hp; g.lineWidth = 1.25; g.setLineDash([L * Math.min(1, o.p), L + 2]);
-      g.beginPath(); g.moveTo(X, Y); g.lineTo(X + Wd, Y); g.lineTo(X + Wd, Y + Hd); g.lineTo(X, Y + Hd); g.closePath(); g.stroke(); g.restore();
+      g.beginPath(); g.moveTo(X, Y + r); g.arcTo(X, Y, X + r, Y, r); g.lineTo(X + Wd - r, Y); g.arcTo(X + Wd, Y, X + Wd, Y + r, r);
+      g.lineTo(X + Wd, Y + Hd - r); g.arcTo(X + Wd, Y + Hd, X + Wd - r, Y + Hd, r); g.lineTo(X + r, Y + Hd); g.arcTo(X, Y + Hd, X, Y + Hd - r, r);
+      g.closePath(); g.stroke(); g.restore();
     });
     /* the vectorize divider, crossing a set */
     sweeps.forEach(function (w) { g.fillStyle = C.hp; g.fillRect(w[0] - 1, w[1], 2, w[2] - w[1]); });
@@ -538,20 +543,34 @@ window.BWScene = (function () {
       });
     }
   };
-  /* the revision delta in the title strip: a triangle, the drawing set's
-     own sign that a sheet has moved on */
+  /* a callout box round a shape { x, y, w, h, ri, pad } (world units, at k):
+     [x, y, w, h, radius], world. Its gap is pad, but never more than 6 CSS px,
+     so up close it stays a selection rather than a margin; its corners are
+     concentric with the shape's */
+  function boxAt(o, k) { var p = Math.min(o.pad, 6 / k); return [o.x - p, o.y - p, o.w + 2 * p, o.h + 2 * p, (o.ri || 0) + p]; }
+  /* the revision delta in the title strip: iOS's warning,
+     exclamationmark.triangle.fill (a round-cornered triangle, the mark
+     knocked out of it in paper white), once it's big enough to read */
   function revMark(g, x, y, k, f) {
     var s = Math.max(5, Math.min(14, 90 * k)) * (f == null ? 1 : f), cx = x + (STRIP_X + 200) * k, cy = y + 200 * k;
-    g.fillStyle = C.rev;
-    g.beginPath(); g.moveTo(cx, cy - s * .58); g.lineTo(cx + s * .55, cy + s * .42); g.lineTo(cx - s * .55, cy + s * .42); g.closePath(); g.fill();
+    warn(g, cx, cy, s * 1.15);
+  }
+  function warn(g, cx, cy, s) {   /* s: the triangle's width */
+    var h = s * .88, t = [cx, cy - h * .52], R = [cx + s / 2, cy + h * .48], L = [cx - s / 2, cy + h * .48], r = s * .13;
+    g.fillStyle = IOS.orange; g.beginPath(); g.moveTo(cx, R[1]);
+    g.arcTo(R[0], R[1], t[0], t[1], r); g.arcTo(t[0], t[1], L[0], L[1], r); g.arcTo(L[0], L[1], R[0], R[1], r); g.closePath(); g.fill();
+    if (s < 9) return;
+    g.strokeStyle = '#FFFFFF'; g.fillStyle = '#FFFFFF'; g.lineCap = 'round'; g.lineWidth = s * .105;
+    g.beginPath(); g.moveTo(cx, cy - h * .16); g.lineTo(cx, cy + h * .14); g.stroke();
+    g.beginPath(); g.arc(cx, cy + h * .31, s * .062, 0, 6.2832); g.fill();
   }
   /* --- every site: a city map, the sites going up in it pinned ------------
      Apple Maps' calm in the story's neutrals: white streets, soft blocks with
      their buildings round a courtyard (as the camera nears), pale parks, a
      river, one diagonal avenue. A block per cell of the world; T1's is its
      plot, and other sites' blocks are plots too, each behind a dashed
-     hoarding with a pin. The pins are the only colour: ink, amber once their
-     drawings have moved on from the prints, HP blue once live. */
+     hoarding with a pin. The pins are the only colour, iOS's own: a yellow
+     dot for a site going up, a red Maps pin for ours, a green check once live. */
   var MAPC = { street: '#FAFAFB', land: '#ECEDF1', bldg: '#E1E2E8', edge: 'rgba(22, 20, 29, .06)', park: '#E2E9E1',
                water: '#D9E2ED', bank: 'rgba(60, 90, 140, .14)', plot: '#EEECE6', fence: 'rgba(22, 20, 29, .28)' };
   var MAJ = 1300, MIN = 650, CELL0 = { x: -2000, y: -2000 };   /* half street widths; the cell grid's origin (T1's cell centred on its set) */
@@ -564,7 +583,7 @@ window.BWScene = (function () {
     for (var j = -7; j <= 7; j++) for (var i = -8; i <= 8; i++) {
       if ((i === 0 && j === 0) || water(i, j)) continue;
       for (var q = 0; q < 4; q++) {
-        if (park(i, j, q) || hash(i * 2 + (q & 1), j * 2 + (q >> 1), 23) >= .2) continue;
+        if (park(i, j, q) || hash(i * 2 + (q & 1), j * 2 + (q >> 1), 23) >= .38) continue;
         var c = cellRect(i, j), bw = c[2] / 2, bh = c[3] / 2;
         out.push({ x: c[0] + (q & 1) * bw + bw / 2, y: c[1] + (q >> 1) * bh + bh / 2, i: i, j: j, q: q });
       }
@@ -572,7 +591,8 @@ window.BWScene = (function () {
     out.forEach(function (p, n) { p.d = Math.hypot(p.x - SET.w / 2, p.y - SET.h / 2); p.h = hash(n, 5, 41); });
     return out;
   })();
-  function isPlot(i, j, q) { return PINS.some(function (p) { return p.i === i && p.j === j && (p.q === q || p.t1); }); }
+  var PLOTS = {}; PINS.forEach(function (p) { PLOTS[p.i + ',' + p.j + ',' + p.q] = 1; });
+  function isPlot(i, j, q) { return PLOTS[i + ',' + j + ',' + q] === 1; }
   function rr(g, x, y, w, h, r) { if (g.roundRect) { g.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); } else g.rect(x, y, w, h); }
   Renderer.prototype.map = function (sx, sy, k, x0, y0, x1, y1, t) {
     var g = this.g, W = this.W, H = this.H;
@@ -640,40 +660,59 @@ window.BWScene = (function () {
     g.restore();
   };
   /* the opening, on its own clock (t, ms from when the drawing is ready): the
-     city spreads out from the site; the pins drop in, nearest first; then
-     three sites' drawings change, one after another (the last T1's): the
-     pin turns amber and its badge settles on */
-  var INTRO = { reveal: 900, drop0: 450, dropSpread: 750, dropDur: 360, rev: [1650, 2200, 2750], revDur: 700 };
-  INTRO.end = INTRO.rev[2] + INTRO.revDur;
-  INTRO.revPins = (function () {   /* the two sites nearest T1, then T1 */
-    var o = PINS.slice(1).sort(function (a, b) { return a.d - b.d; });
-    return [PINS.indexOf(o[0]), PINS.indexOf(o[1]), 0];
-  })();
+     city spreads out from the site; the sites going up all over it appear as
+     yellow dots, nearest first; then T1's own pin drops in, as a pin drops in
+     Maps. The scroll then takes the camera down to it (frame 2). */
+  var INTRO = { reveal: 900, dot0: 350, dotSpread: 1000, dotJit: 260, dotDur: 320, t1: 1750, t1Dur: 480 };
+  INTRO.end = INTRO.t1 + INTRO.t1Dur;
+  /* iOS's system colours: a site going up is a yellow dot, ours a red Maps
+     pin, and a site gone live a green check; v.017's compare, pink removed
+     and cyan added */
+  var IOS = { yellow: '#FFCC00', orange: '#FF9500', green: '#34C759', red: '#FF3B30', pink: '#FF2D55', cyan: '#32ADE6', cyanA: 'rgba(50, 173, 230, .55)' };
   function ease(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
+  function tick(g, r, w) {   /* checkmark.circle.fill's check, in a circle of radius r about the origin */
+    g.strokeStyle = '#FFFFFF'; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(-r * .42, r * .02); g.lineTo(-r * .1, r * .34); g.lineTo(r * .46, -r * .3); g.stroke();
+  }
+  function shadow(g, blur, y, a) { g.shadowColor = 'rgba(22, 20, 29, ' + a + ')'; g.shadowBlur = blur; g.shadowOffsetY = y; }
   Renderer.prototype.pins = function (st, t, sx, sy, k) {
-    var g = this.g, r = 11, un = st.unfold || 0, dmax = Math.hypot(this.W, this.H) / 2 / k;
-    g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
-    PINS.forEach(function (p, n) {
+    var g = this.g, un = st.unfold || 0, dmax = Math.hypot(this.W, this.H) / 2 / k, band = PITCH.x * .5;
+    var RD = 6.5, RT = 10, PR = 14, PH = 25;   /* the dot, the check, the pin's head and its height */
+    g.save();
+    PINS.forEach(function (p) {
       var x = sx(p.x), y = sy(p.y);
-      if (x < -30 || y < -30 || x > this.W + 30 || y > this.H + 30) return;
-      var sc = p.t1 ? 1 - ease(un / .3) : 1;                                  /* T1's gives way to its drawings */
-      var drop = t === Infinity ? 1 : ease((t - INTRO.drop0 - Math.min(1, p.d / dmax) * INTRO.dropSpread) / INTRO.dropDur);
-      if (!(sc > 0) || !(drop > 0)) return;
-      var ri = INTRO.revPins.indexOf(n), u = ri >= 0 ? t - INTRO.rev[ri] : -1;
-      var revised = ri >= 0 ? (t === Infinity ? 1 : ease((u - 60) / 340)) : grow(st.rev, p.h);   /* the badge settles in */
-      var live = p.t1 ? (st.ours === 'live' && st.sweep === Infinity) || p.d <= st.wave : p.d <= st.wave;
-      var col = live ? C.hp : revised > 0 ? C.rev : C.ink;
-      var yo = (1 - drop) * -14;
-      g.save(); g.translate(x, y + yo); g.scale(sc, sc);
-      g.shadowColor = 'rgba(22, 20, 29, .22)'; g.shadowBlur = 6; g.shadowOffsetY = 2;
-      g.fillStyle = col; g.beginPath(); g.arc(0, 0, r, 0, 6.2832); g.fill();
-      g.shadowColor = 'transparent';
-      g.strokeStyle = '#FFFFFF'; g.lineWidth = 1.5; g.stroke();
-      g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(0, 0, r * .34, 0, 6.2832); g.fill();   /* a quiet dot: the colour says it */
-      if (revised > 0 && !live) {   /* the badge: the drawing set's own sign that something moved on */
-        var z = 6.5 * revised;
-        g.fillStyle = C.rev; g.strokeStyle = '#FFFFFF'; g.lineWidth = 1.2;
-        g.beginPath(); g.moveTo(r * .78, -r * .78 - z * .58); g.lineTo(r * .78 + z * .55, -r * .78 + z * .42); g.lineTo(r * .78 - z * .55, -r * .78 + z * .42); g.closePath(); g.stroke(); g.fill();
+      if (x < -40 || y < -40 || x > this.W + 40 || y > this.H + PH + 40) return;
+      if (p.t1) {   /* ours: a Maps pin, its point on the plot; it gives way to its drawings */
+        var sc = 1 - ease(un / .3), a = t === Infinity ? 1 : Math.max(0, Math.min(1, (t - INTRO.t1) / INTRO.t1Dur));
+        if (!(sc > 0) || !(a > 0)) return;
+        var live = (st.ours === 'live' && st.sweep === Infinity) || p.d <= st.wave, fall = 1 - ease(a), th = Math.acos(PR / PH);
+        g.save(); g.translate(x, y); g.scale(sc, sc);
+        g.fillStyle = 'rgba(22, 20, 29, ' + (.24 * a) + ')'; g.beginPath(); g.ellipse(0, 0, 4.5, 1.8, 0, 0, 6.2832); g.fill();   /* where it touches down */
+        g.translate(0, -34 * fall); g.globalAlpha = Math.min(1, a * 4);
+        shadow(g, 8, 3, .26);
+        g.beginPath(); g.moveTo(0, 0); g.arc(0, -PH, PR, Math.PI / 2 - th, Math.PI / 2 + th, true); g.closePath();
+        g.fillStyle = live ? IOS.green : IOS.red; g.fill();
+        g.shadowColor = 'transparent'; g.strokeStyle = '#FFFFFF'; g.lineWidth = 1.5; g.lineJoin = 'round'; g.stroke();
+        g.translate(0, -PH);
+        if (live) tick(g, PR * .78, 2.2);
+        else { g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(0, 0, 4.6, 0, 6.2832); g.fill(); }
+        g.restore();
+        return;
+      }
+      var d = t === Infinity ? 1 : ease((t - INTRO.dot0 - Math.min(1, p.d / dmax) * INTRO.dotSpread - p.h * INTRO.dotJit) / INTRO.dotDur);
+      var f = Math.max(0, Math.min(1, (st.wave - p.d) / band));   /* the wave passing: a check grows over the dot */
+      if (!(d > 0)) return;
+      g.save(); g.translate(x, y);
+      if (f < 1) {
+        g.save(); g.scale(d, d); shadow(g, 4, 1, .2);
+        g.fillStyle = IOS.yellow; g.beginPath(); g.arc(0, 0, RD, 0, 6.2832); g.fill();
+        g.shadowColor = 'transparent'; g.strokeStyle = '#FFFFFF'; g.lineWidth = 1.5; g.stroke(); g.restore();
+      }
+      if (f > 0) {
+        var z = ease(f); g.scale(z, z); shadow(g, 5, 1.5, .22);
+        g.fillStyle = IOS.green; g.beginPath(); g.arc(0, 0, RT, 0, 6.2832); g.fill();
+        g.shadowColor = 'transparent'; g.strokeStyle = '#FFFFFF'; g.lineWidth = 1.5; g.stroke();
+        tick(g, RT, 1.9);
       }
       g.restore();
     }, this);
@@ -795,11 +834,11 @@ window.BWScene = (function () {
     g.save(); g.beginPath(); g.rect(cut, -100, PLAN.w + 200, PLAN.h + 200); g.clip(); duct(g, false); clash(g, m.clash); g.restore();
     if (cut > 0) {
       g.save(); g.beginPath(); g.rect(-100, -100, cut + 100, PLAN.h + 200); g.clip(); duct(g, true);
-      if (m.cmpOn > 0) {   /* what v.017 removed (magenta) and added (cyan), page.css .bw-cmp */
+      if (m.cmpOn > 0) {   /* what v.017 removed (pink) and added (cyan), iOS's (story.css overrides page.css's CMY) */
         g.globalAlpha = m.cmpOn; g.lineCap = 'butt';
-        g.strokeStyle = '#FE6AFF'; g.lineWidth = 7; g.setLineDash([18, 12]);
+        g.strokeStyle = IOS.pink; g.lineWidth = 7; g.setLineDash([18, 12]);
         g.beginPath(); g.moveTo(DUCT.x0, DUCT.y); g.lineTo(DUCT17.x, DUCT.y); g.stroke(); g.setLineDash([]);
-        g.strokeStyle = '#00D3FF'; g.lineWidth = 18;
+        g.strokeStyle = IOS.cyan; g.lineWidth = 18;
         g.beginPath(); g.moveTo(DUCT17.x, DUCT17.y); g.lineTo(DUCT17.x, DUCT.y); g.stroke();
         g.globalAlpha = 1;
       }
@@ -938,11 +977,11 @@ window.BWScene = (function () {
       g.save(); g.beginPath(); g.rect(cut, -100, PLAN.w + 200, PLAN.h + 200); g.clip(); ductDetail(g, s, false, ink.paper); g.restore();
       if (cut > 0) {
         g.save(); g.beginPath(); g.rect(-100, -100, cut + 100, PLAN.h + 200); g.clip(); ductDetail(g, s, true, ink.paper);
-        if (m.cmpOn > 0) {   /* v.017 against v.016: removed in magenta, added in cyan */
+        if (m.cmpOn > 0) {   /* v.017 against v.016: removed in pink, added in cyan */
           g.globalAlpha = m.cmpOn; g.lineCap = 'butt';
-          g.strokeStyle = '#FE6AFF'; g.lineWidth = 2 / s; g.setLineDash([8 / s, 5 / s]);
+          g.strokeStyle = IOS.pink; g.lineWidth = 2 / s; g.setLineDash([8 / s, 5 / s]);
           g.beginPath(); g.moveTo(DUCT.x0, DUCT.y); g.lineTo(DUCT17.x, DUCT.y); g.stroke(); g.setLineDash([]);
-          g.strokeStyle = 'rgba(0, 211, 255, .55)'; g.lineWidth = DUCT_W;
+          g.strokeStyle = IOS.cyanA; g.lineWidth = DUCT_W;
           g.beginPath(); g.moveTo(DUCT17.x, DUCT17.y + 80); g.lineTo(DUCT17.x, DUCT.y); g.stroke();
           g.globalAlpha = 1;
         }
@@ -988,7 +1027,7 @@ window.BWScene = (function () {
   /* what changed, marked the way iOS selects: a rounded outline drawn on in
      HP blue (no scallops); once a fix is in, a round green check settles on
      its corner. In plan px on our sheet; screen-constant weights. */
-  var OK = '#15803D';
+  var OK = IOS.green;
   function selection(g, x, y, w, h, s, p) {   /* settles in about its centre, never half-drawn */
     var r = Math.min(10 / s, w / 4, h / 4), f = ease(p), z = 1.06 - .06 * f;
     g.save(); g.globalAlpha *= Math.min(1, p * 4);
@@ -1035,7 +1074,7 @@ window.BWScene = (function () {
     OURS_XY: OURS_XY, L2_XY: L2_XY, onOurs: onOurs, onL2: onL2,
     ratio: ratio, kAt: kAt, isoScale: isoScale, group: group, bar: bar,
     framings: framings, between: between, LW: LW, load: load, whenReady: function (f) { if (ready) f(); else onReady.push(f); },
-    Renderer: Renderer, C: C, INTRO: INTRO, DEPS: DEPS, drawSheet: drawSheet, STRIP_X: STRIP_X,
+    Renderer: Renderer, C: C, INTRO: INTRO, boxAt: boxAt, DEPS: DEPS, drawSheet: drawSheet, STRIP_X: STRIP_X,
     drawQR: function (cv, color) { var g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); qr(g, 0, 0, cv.width, color); }
   };
 })();
