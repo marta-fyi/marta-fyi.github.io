@@ -196,16 +196,21 @@ html.st-on .st-plain img { display: none; }   /* never fetched by the story */
 .st-close { position: relative; z-index: 1; padding-top: 12vh; }
 html.st-plain-on .st-close { padding-top: 4vh; }
 .st-close .body { margin-top: 0; }
-/* About this project: the details and the closing text, folded behind one
-   control set as the footer sets its items (a word, then its glyph); the plus
-   turns to a close as it opens */
-.st-about > summary { display: inline-flex; align-items: center; gap: .4rem; font-size: .8125rem; cursor: pointer; list-style: none; }
+/* Read more and View live: two options in a row, set as the footer sets its
+   items (a word, then its glyph) and underlined as the site's links are, the
+   word as clickable as the glyph. Read more opens About this project below
+   them (a summary-only <details>; :has shows the body), its plus turning to a close */
+.st-more { display: flex; flex-wrap: wrap; align-items: center; column-gap: 2.5rem; max-width: var(--col); font-size: .8125rem; }
+.st-about > summary { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; list-style: none;
+                      text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; transition: text-decoration-color .3s ease; }
 .st-about > summary::-webkit-details-marker { display: none; }
-.st-about > summary:hover, .st-about > summary:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.st-about > summary:hover { text-decoration-color: rgba(28, 28, 30, .35); }
 .st-about .plus-glyph { transition: transform .3s cubic-bezier(.65, 0, .35, 1); }
 .st-about[open] .plus-glyph { transform: rotate(45deg); }
 @media (prefers-reduced-motion: reduce) { .st-about .plus-glyph { transition: none; } }
-.st-about > * { max-width: var(--col); }   /* the prose column, as .study .body > p */
-.study .body .st-about > p.live { margin: 1.5rem 0 2rem; }   /* beats .study .body p:not(.pm *) */
-.st-about .live a { display: inline-flex; align-items: center; gap: .4rem; }
+.study .body .st-more > p.live { margin: 0; font-size: inherit; }   /* beats .study .live and .study .body p:not(.pm *) */
+.st-more .live a { display: inline-flex; align-items: center; gap: .4rem; }
+.st-about__body { flex-basis: 100%; display: none; margin-top: 2.5rem; font-size: 1rem; }
+.st-more:has(> .st-about[open]) > .st-about__body { display: block; }
+@supports not selector(:has(*)) { .st-about__body { display: block; } }
 .st-close .body h2:first-child { margin-top: 0; }
