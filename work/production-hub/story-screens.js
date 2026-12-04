@@ -134,8 +134,9 @@ window.PHScreens = (function () {
     h += '<div class="ph-a ph-railw" style="' + at(0, 0, 72, 1012) + '">' + div('ph-rail', 0, 102, 71, 910);
     h += div('ph-new', 19, 122, 40, 40, icIn('plus', 26));
     h += div('ph-rule', 10, 181, 61, 1) + div('ph-rule', 10, 402, 61, 1);
+    /* the rail's items; in the hub each team has one (RAIL), which can be selected and carry a badge */
     [['home', 212], ['search', 264], ['notes', 318], ['bell', 371], ['list', 432], ['hex', 485], ['devices', 538], ['roll', 590], ['people', 643], ['chart', 697]]
-      .forEach(function (r) { h += ic(r[0], 39, r[1], 24); });
+      .forEach(function (r) { h += '<span class="ph-a ph-ri ph-ri--' + r[0] + '" style="' + at(17, r[1] - 22, 44, 44) + '">' + icIn(r[0], 24) + '<b class="ph-ri__b"></b></span>'; });
     h += '</div>';
     if (view) h += views(view);
     if (right) h += right;
@@ -553,7 +554,8 @@ window.PHScreens = (function () {
   }
 
   var BUILD = [accounts, prepress, production, operations, shipping, owner];
-  var APPS = ['Quotes', 'Files', 'Scheduler', 'Tasks', 'Shipments', 'Reports'];   /* what each team's app was, before (placeholders) */
+  var APPS = ['Quotes', 'Files', 'Scheduler', 'Tasks', 'Shipments', 'Reports'];
+  var RAIL = ['notes', 'hex', 'devices', 'people', 'list', 'chart'];   /* each team's rail item, in the hub */   /* what each team's app was, before (placeholders) */
   /* where Printer 2 stopping touches each screen: the rows it changes */
   var TOUCH = [[[1046, 805], [1046, 848]], [[1500, 898]], [[1322, 714], [1322, 871]], [[1112, 276], [1112, 483]], [[1000, 614], [1000, 686]], [[250, 360]]];
   function build(i) {
@@ -563,5 +565,5 @@ window.PHScreens = (function () {
       TOUCH[i].map(function (q) { return '<i class="ph-a ph-udot" style="left:' + q[0] + 'px;top:' + q[1] + 'px"></i>'; }).join('');
     return s;
   }
-  return { build: build, TEAMS: TEAMS, APPS: APPS, ty: ty, hm: hm, COL: COL, OURS: OURS, NOW: NOW };
+  return { build: build, TEAMS: TEAMS, APPS: APPS, RAIL: RAIL, ty: ty, hm: hm, COL: COL, OURS: OURS, NOW: NOW };
 })();
