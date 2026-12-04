@@ -572,6 +572,48 @@ window.PHScreens = (function () {
     PANE = false;
     return s;
   }
+  /* the old PrintOS: one press's status, print and nothing else (the story's opening, in Safari) */
+  var HPW = '<svg class="ph-a ph-hp ph-hp--w" viewBox="0 0 100 100" style="' + at(28, 14, 36, 36) + '" aria-hidden="true"><g transform="matrix(1.25,0,0,-1.25,-67.822513,702.43127)"><g transform="matrix(1.5180439,0,0,1.5180439,-28.149474,-249.71011)"><g transform="translate(106.93201,508.32201)"><path d="m 0,0 c 0,14.524 -11.773,26.297 -26.297,26.297 -0.396,0 -0.79,-0.01 -1.182,-0.028 l -5.379,-14.784 4.685,0 c 2.787,0 4.289,-2.146 3.335,-4.767 l -6.635,-18.234 -5.571,10e-4 7.12,19.544 -4.189,0 -7.12,-19.544 -5.573,0 8.372,23 10e-4,0 5.036,13.841 C -44.471,22.228 -52.594,12.063 -52.594,0 c 0,-12.421 8.613,-22.83 20.192,-25.583 l 4.88,13.411 0.004,0 8.609,23.657 10.261,0 c 2.79,0 4.291,-2.146 3.337,-4.767 l -5.83,-16.015 c -0.444,-1.22 -1.869,-2.218 -3.167,-2.218 l -7.396,0 -5.374,-14.77 c 0.259,-0.007 0.52,-0.012 0.781,-0.012 C -11.773,-26.297 0,-14.523 0,0"/></g><g transform="translate(96.546997,516.36501)"><path d="m 0,0 -4.187,0 -5.864,-16.089 4.187,0 L 0,0"/></g></g></g></svg>';
+  var INKS = [['C', 12, '#4AA8E8', 1], ['M', 64, '#D62C8C'], ['Y', 71, '#F2DC3A'], ['K', 38, '#CFCFD2'], ['Lc', 55, '#8FD0F0'], ['Lm', 49, '#E79BC0'], ['OP', 80, '#E9E9EB']];
+  function buildOld() {
+    var s = document.createElement('section');
+    s.className = 'ph-scr ph-old';
+    var h = div('ph-old__top', 0, 0, 1600, 64) + HPW + t('ph-old__brand', 76, 32, 21, 'PrintOS');
+    ['Presses', 'Jobs', 'Supplies', 'Reports'].forEach(function (n, k) { h += t('ph-old__nav' + (k ? '' : ' is-on'), 232 + k * 116, 32, 15, n); });
+    h += div('ph-old__press', 1300, 16, 180, 32, 'Printer 2 &nbsp;▾') + div('ph-old__me', 1504, 14, 36, 36, 'MP');
+    h += div('ph-old__sub', 0, 64, 1600, 72) + t('ph-old__h', 32, 100, 24, 'HP Latex 800W — Printer 2') + t('ph-old__v', 372, 101, 16, 'Front End v3.12');
+    h += div('ph-old__badge', 1322, 84, 160, 34, 'PRINTING') + t('ph-old__clock', 1500, 101, 17, '10:21:07');
+    /* current job, and the media */
+    var j = t('ph-old__ttl', 28, 36, 20, 'Current job') + div('ph-old__hr', 28, 60, 672, 1);
+    [['File', 'Brownie_Autumn_v3.pdf'], ['Copy', '3 of 10'], ['Size', '400 x 300 mm'], ['Customer', 'n/a', 1], ['Job ID', 'n/a', 1], ['Mode', 'Outdoor 6 pass']].forEach(function (r, n) {
+      j += t('ph-old__k', 28, 92 + n * 38, 17, r[0]) + t('ph-old__val' + (r[2] ? ' ph-old__na' : ''), 228, 92 + n * 38, 17, r[1]);
+    });
+    j += t('ph-old__k', 28, 332, 17, 'Progress') + tr('ph-old__val', 700, 332, 17, '37%', 728) + div('ph-old__bar', 28, 352, 672, 28, '<i style="width:37%"></i>');
+    j += t('ph-old__k', 28, 404, 17, 'Time left') + tr('ph-old__val', 700, 404, 17, '00:25:20', 728);
+    j += t('ph-old__ttl', 28, 460, 20, 'Media') + div('ph-old__hr', 28, 484, 672, 1);
+    [['Loaded', 'Generic Self-Adhesive Vinyl'], ['Width', '1,6 m'], ['Remaining', '41% (62 m)'], ['Printheads', 'OK (6/6)']].forEach(function (r, n) {
+      j += t('ph-old__k', 28, 516 + n * 38, 17, r[0]) + t('ph-old__val', 228, 516 + n * 38, 17, r[1]);
+    });
+    h += div('ph-old__pan', 32, 160, 728, 704, j);
+    /* ink supplies */
+    var k = t('ph-old__ttl', 28, 36, 20, 'Ink supplies') + div('ph-old__hr', 28, 60, 720, 1);
+    INKS.forEach(function (c, n) {
+      var x = 44 + n * 102;
+      k += div('ph-old__ink', x, 84, 64, 260, '<i style="height:' + c[1] + '%;background:' + c[2] + '"></i>');
+      k += t('ph-old__pct' + (c[3] ? ' ph-old__low' : ''), x - 18, 368, 17, c[1] + '%', 'width:100px;text-align:center') + t('ph-old__k', x - 18, 398, 17, c[0], 'width:100px;text-align:center');
+    });
+    h += div('ph-old__pan', 784, 160, 784, 440, k);
+    var m = t('ph-old__ttl', 28, 36, 20, 'Messages') + div('ph-old__hr', 28, 60, 728, 1);
+    [['10:18', 'Ink low: Cyan cartridge (12%)', 1], ['10:02', 'Copy 2 of 10 finished'], ['09:41', 'Maintenance due in 120 m²'], ['09:15', 'Job Brownie_Autumn_v3.pdf started']].forEach(function (r, n) {
+      m += t('ph-old__k', 28, 94 + n * 38, 17, r[0]) + t('ph-old__val' + (r[2] ? ' ph-old__low' : ''), 112, 94 + n * 38, 17, r[1]);
+    });
+    h += div('ph-old__pan', 784, 624, 784, 240, m);
+    h += div('ph-old__foot', 0, 888, 1600, 124);
+    ['Pause', 'Cancel job', 'Load media', 'Replace ink'].forEach(function (b, n) { h += div('ph-old__btn', 32 + n * 176, 912, 160, 44, b); });
+    h += tr('ph-old__k', 1568, 934, 17, 'Queue: 4 files');
+    s.innerHTML = h;
+    return s;
+  }
   /* the hub's one top bar and rail, over its panes */
   function buildShell() {
     var s = document.createElement('section');
@@ -579,5 +621,5 @@ window.PHScreens = (function () {
     s.innerHTML = chrome();
     return s;
   }
-  return { build: build, buildShell: buildShell, TEAMS: TEAMS, APPS: APPS, RAIL: RAIL, ty: ty, hm: hm, COL: COL, OURS: OURS, NOW: NOW };
+  return { build: build, buildShell: buildShell, buildOld: buildOld, TEAMS: TEAMS, APPS: APPS, RAIL: RAIL, ty: ty, hm: hm, COL: COL, OURS: OURS, NOW: NOW };
 })();
