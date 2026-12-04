@@ -196,15 +196,16 @@ html.st-on .st-plain img { display: none; }   /* never fetched by the story */
 .st-close { position: relative; z-index: 1; padding-top: 12vh; }
 html.st-plain-on .st-close { padding-top: 4vh; }
 .st-close .body { margin-top: 0; }
-/* Read more and View live: two options in a row, set as the footer sets its
-   items (a word, then its glyph) and underlined as the site's links are, the
+/* Read more and View live: two options in a row, set and behaving as the
+   footer's items (a word, then its glyph; the rule only on approach), the
    word as clickable as the glyph. Read more opens About this project below
    them (a summary-only <details>; :has shows the body), its plus turning to a close */
 .st-more { display: flex; flex-wrap: wrap; align-items: center; column-gap: 2.5rem; max-width: var(--col); font-size: .8125rem; }
-.st-about > summary { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; list-style: none;
-                      text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; transition: text-decoration-color .3s ease; }
+.st-about > summary { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; list-style: none; }
 .st-about > summary::-webkit-details-marker { display: none; }
-.st-about > summary:hover { text-decoration-color: rgba(28, 28, 30, .35); }
+.st-more .live a { text-decoration: none; }
+.st-about > summary:hover, .st-about > summary:focus-visible,
+.st-more .live a:hover, .st-more .live a:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
 .st-about .plus-glyph { transition: transform .3s cubic-bezier(.65, 0, .35, 1); }
 .st-about[open] .plus-glyph { transform: rotate(45deg); }
 @media (prefers-reduced-motion: reduce) { .st-about .plus-glyph { transition: none; } }
