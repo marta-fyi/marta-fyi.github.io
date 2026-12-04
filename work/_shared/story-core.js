@@ -17,7 +17,7 @@
  *     camAt(b, F), stateAt(b, F, ctx),
  *     overlays: [{ cls, html, at(cam), ax, dy?(cam), vis(b) }],
  *     hosts: '<div class=…>',                        frame hosts inside the view, before the caption
- *     caption: { html, update(cam, b, F, clocks, dir) },
+ *     caption?: { html, update(cam, b, F, clocks, dir) },   optional
  *     build(els), layout(G, els), seek(b) -> clocks, destroy(),
  *     marks: 'zones' | 'print'                       the stage's border: a drawing sheet's zones, or a print's marks
  *   })
@@ -208,7 +208,7 @@ window.StoryCore = (function () {
           '</div></div></div>' +
           '<div class="st-v"><canvas class="st-cv"></canvas><div class="st-ov"></div>' +
             (cfg.hosts || '') +
-            '<div class="st-tb">' + cfg.caption.html + '</div>' +
+            (cfg.caption ? '<div class="st-tb">' + cfg.caption.html + '</div>' : '') +
           '</div>' +
         '</div>';
       var st = runEl.firstChild;
@@ -374,9 +374,9 @@ window.StoryCore = (function () {
         e.style.opacity = v >= .999 ? '' : v.toFixed(3);
         e.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) ' + tx + ' scale(' + (.94 + .06 * v).toFixed(3) + ')';
       });
-      /* the caption card */
+      /* the caption card, if the story has one */
       var dir = cam.k >= lastK ? 1 : -1; lastK = cam.k;
-      cfg.caption.update(cam, b, F, clocks, dir);
+      if (cfg.caption) cfg.caption.update(cam, b, F, clocks, dir);
       /* words */
       narrate(b);
       /* the coda: the stage speeds up to page speed, then the page takes over */

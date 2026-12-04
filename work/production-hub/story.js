@@ -12,6 +12,12 @@
  *   What it adds up to 10 every team  A change in one place reaches every job it touches.
  *                   11  every shop    Each job carries its whole story.
  *
+ * The order is at the centre: one card, #39208's record, in front of
+ * everything, that stays and keeps updating -- its state and its history --
+ * while the camera moves through the team screens behind it. Each beat
+ * shows one change to the order and at most one of the product's surfaces
+ * beside it; the screens only say where we are.
+ *
  * The narration tells what the product lets each team do; never what its
  * designer did (that's in Read more), and no numbers. The engine is
  * work/_shared/story-core.js; the world is story-scene.js.
@@ -21,7 +27,6 @@
 
   var SC = window.PHScene, CORE = window.StoryCore;
   if (!document.querySelector('.st-run') || !SC || !CORE) return;
-  var roll = CORE.roll;
 
   /* --- beats ------------------------------------------------------------ */
   /* tell: the beat's sentence, told as the scroll reaches it; act: which of the
@@ -46,7 +51,8 @@
   function at(b) { var i = Math.min(Math.floor(b), NB - 1); return { id: BEATS[i].id, u: b >= NB ? 1 : b - i }; }
 
   /* --- the camera and the world's state ---------------------------------- */
-  var GLIDE = window.PromoEngine ? window.PromoEngine.bez(.45, 0, .15, 1, 'glide') : function (x) { return x; };
+  var E = window.PromoEngine, PR = window.Promo, P = PR && PR.parts;
+  var GLIDE = E ? E.bez(.45, 0, .15, 1, 'glide') : function (x) { return x; };
   var between = CORE.between, seg = CORE.seg, clamp = CORE.clamp;
   function u(b, id) { return b - BI[id]; }
   var TEAM0 = BI.accounts;   /* beats accounts..owner are the teams, in order */
@@ -59,39 +65,33 @@
       case 'pieces': return F.split;
       case 'accounts': return between(F.split, F.team[0], GLIDE(seg(x, 0, .35)));   /* they close up; down to Accounts */
       case 'one': return between(F.team[5], F.shop, GLIDE(seg(x, 0, .35)));   /* back out to the shop */
-      case 'every': return between(F.shop, F.field, GLIDE(seg(x, .05, .6)));   /* and to every shop */
+      case 'every': return F.shop;
     }
     return between(F.team[k - 1], F.team[k], GLIDE(seg(x, 0, .3)));   /* team to team */
   }
-  var SPLIT = 0;   /* the plane's split now: the tags follow their screens */
+  var SPLIT = 0, INTRO_T = Infinity;   /* the plane's split now (the tags follow their screens); the opening's clock */
   function stateAt(b, F, ctx) {
-    var a = at(b), x = a.u, k = BI[a.id] - TEAM0, t = ctx.introT, n;
+    var a = at(b), x = a.u, t = ctx.introT, n;
     var split = a.id === 'apps' ? seg(x, .15, .65) : a.id === 'pieces' ? 1 : a.id === 'accounts' ? 1 - seg(x, 0, .22) : 0;
-    var mark = [0, 0, 0, 0, 0, 0], wave = [0, 0, 0, 0, 0, 0], stop = 0, field = 0;
-    if (a.id === 'shop') { var m = t === Infinity ? 1 : Math.max(0, Math.min(1, (t - 1900) / 400)); for (n = 0; n < 6; n++) mark[n] = m; }
-    else if (a.id === 'apps' || a.id === 'pieces') { for (n = 0; n < 6; n++) mark[n] = 1; }
-    else if (k >= 0 && k < 6) {   /* team by team: only the team in view has the order selected */
-      for (n = 0; n < 6; n++) mark[n] = n === k ? (k === 0 ? 1 : seg(x, .2, .4)) : n === k - 1 ? 1 - seg(x, 0, .15) : 0;
-      if (k === 0) for (n = 1; n < 6; n++) mark[n] = 1 - seg(x, 0, .2);
-    }
-    else if (a.id === 'one' || a.id === 'every') {
-      /* a printer stops: its later jobs move to the next printer, and the change
-         reaches every order it touches, screen by screen out from Production */
+    /* Production: #39208's slots light, its runs land in them, and the now line runs on until both are done */
+    var kp = BI.production, landed = b < kp ? 0 : a.id === 'production' ? seg(x, .41, .45) : 1;
+    var lit = a.id === 'production' ? seg(x, .2, .3) * (1 - landed) : 0;
+    var now = b < kp ? 9.5 : a.id === 'production' ? 9.5 + 2.05 * seg(x, .45, .88) : 11.55;
+    /* the owner: Thursday's free Printer 2 slot, offered, fills */
+    var offered = b < BI.owner ? 0 : a.id === 'owner' ? seg(x, .66, .72) : 1;
+    /* a printer stops: its later jobs move to the next printer, and the change
+       reaches every screen, out from Production */
+    var stop = 0, wave = [0, 0, 0, 0, 0, 0];
+    if (a.id === 'one' || a.id === 'every') {
       stop = a.id === 'every' ? 1 : seg(x, .3, .75);
       var order = [2, 1, 3, 0, 4, 5];
       for (n = 0; n < 6; n++) wave[order[n]] = a.id === 'every' ? 1 : seg(x, .55 + n * .05, .66 + n * .05);
-      if (a.id === 'one') mark[5] = 1 - seg(x, 0, .15);
-      field = a.id === 'every' ? seg(x, .1, .7) : 0;
     }
-    /* Production: #39208's slots light, its print and its cut land in them, and the now line runs on until both are done */
-    var kp = BI.production, landed = b < kp ? 0 : a.id === 'production' ? seg(x, .3, .45) : 1;
-    var lit = a.id === 'production' ? seg(x, .2, .3) : 0;
-    var now = b < kp ? 9.5 : a.id === 'production' ? 9.5 + 2.05 * seg(x, .45, .88) : 11.55;
-    SPLIT = split;
-    return { introT: t, split: split, mark: mark, stop: stop, wave: wave, field: field, landed: landed, lit: lit, now: now };
+    SPLIT = split; INTRO_T = t;
+    return { introT: t, split: split, landed: landed, lit: lit, now: now, offered: offered, stop: stop, wave: wave };
   }
 
-  /* --- the tags riding the screens: the teams, or the apps they were --------- */
+  /* --- the tags riding the screens: the teams, the apps they were, the team in view */
   function tag(i, label, vis) {
     return { cls: 'st-tag', html: label, ax: 'tl', vis: vis,
              at: function () { var p = SC.screenXY(i, SPLIT); return [p[0], p[1]]; } };
@@ -103,8 +103,6 @@
       if (a.id === 'shop') return seg(b, .1, .3);
       if (a.id === 'apps') return 1 - seg(x, .05, .25);
       if (k >= 0 && k < 6) return i === k ? seg(x, k ? .25 : .3, k ? .4 : .45) * (1 - seg(x, .92, 1)) : 0;
-      if (a.id === 'one') return seg(x, .3, .45);
-      if (a.id === 'every') return 1 - seg(x, .05, .2);
       return 0;
     }));
   });
@@ -118,183 +116,183 @@
     }));
   });
 
-  /* --- the teams' moments: the product's own cards (page.js), on one engine
-     frame over the view, set in the story's face. Its clock is the scroll's:
-     ten units a team beat (Accounts 0-10 ... Owner 50-60); each team's cards
-     come after the camera arrives and leave before it moves on */
-  var E = window.PromoEngine, PR = window.Promo, P = PR && PR.parts;
-  var TT = 10, D_IN = E ? E.D_IN : .45, EXIT = E && E.EXIT, TRAVEL = E && E.TRAVEL, LIN = E && E.LIN;
+  /* --- the order, in front: one engine frame over the view, its clock the
+     scroll's (ten units a beat: shop 0-10, apps 10-20 ... every 100-110) --- */
+  var BT = 10, DW = 860, OW = 300, L = 21, PW = 150, SW = 380, JW = 300, JH = 86;
+  var D_IN = E ? E.D_IN : .45, EXIT = E && E.EXIT, TRAVEL = E && E.TRAVEL, LIN = E && E.LIN;
   var SETTLE = E ? E.bez(.34, 1.45, .64, 1, 'settle') : null;
-  function teamT(b) { var a = at(b), k = BI[a.id] - TEAM0; return k < 0 || k > 5 ? null : k * TT + a.u * TT; }
+  var ANSWERS = ['Accepted', '—', 'Unscheduled', 'Unassigned', 'Ordered'];   /* each app's own answer about #39208 */
+  /* when the order reaches each state (page.js STATES), on the story's clock */
+  var ST = [0, 36.5, 44.0, 54.5, 57.1, 58.7, 65.3, 73.5];
+  var FULL = 103.4;   /* the ending: the record opens to the whole story */
+  var CH = 14 + 62 + 12 + 3 * L + 14;   /* the card with three lines of history; with all eight, 5 * L taller */
   var AG = null;
-  /* the band under the team's screen, above the caption card, in design px of
-     an 860-wide frame (the product's cards at about 70% of the promo's size) */
-  var DW = 860;
-  function teamGeo(G) {
-    var Vw = G.V[2], Vh = G.V[3], du = Vw / DW, F = G.F.team[0], p = SC.screenXY(0, 0);
-    var bot = ((p[1] + SC.SCR.h - F.cy) * F.k + Vh / 2) / du;
-    return { du: du, H: Vh / du, y: bot + 16, cap: (Vh - 12 - 128) / du };
+  function toDp(F, wx, wy) { var g = GG; return [((wx - F.cx) * F.k + g.V[2] / 2) / AG.du, ((wy - F.cy) * F.k + g.V[3] / 2) / AG.du]; }
+  var GG = null;
+  /* where everything goes, in design px of a DW-wide frame over the view */
+  function storyGeo(G) {
+    GG = G;
+    var Vw = G.V[2], Vh = G.V[3], du = Vw / DW, H = Vh / du, F = G.F, p0 = SC.screenXY(0, 0);
+    AG = { du: du, H: H };
+    var bandTop = ((p0[1] + SC.SCR.h - F.team[0].cy) * F.team[0].k + Vh / 2) / du + 12;
+    var side = H - (bandTop + CH + 16) < 330;   /* short band: the surface beside the card, not under it */
+    AG.C = [DW / 2 - OW / 2, H / 2 - CH / 2];
+    AG.B = side ? [DW / 2 - (OW + 16 + SW) / 2, bandTop] : [DW / 2 - OW / 2, bandTop];
+    AG.S = side ? [AG.B[0] + OW + 16, bandTop] : [DW / 2 - SW / 2, bandTop + CH + 16];
+    AG.A = [26, 26];
+    AG.side = side;
+    /* the pieces: one on each app, as the plane has come apart */
+    AG.pieces = [0, 1, 2, 3, 4].map(function (i) {
+      var q = SC.screenXY(i, 1), d = toDp(F.split, q[0] + SC.SCR.w / 2, q[1] + SC.SCR.h * .62);
+      return [d[0] - PW / 2, d[1] - 26];
+    });
+    /* the runs: at rest under (or beside) the card, then in their free slots on Production's calendar */
+    AG.runs = side ? [[AG.S[0] + (SW - JW) / 2, bandTop], [AG.S[0] + (SW - JW) / 2, bandTop + JH + 12]]
+                   : [[DW / 2 - JW - 8, AG.S[1]], [DW / 2 + 8, AG.S[1]]];
+    var p2 = SC.screenXY(2, 0);
+    AG.slots = SC.JOBS.filter(function (j) { return j[4] === 'a39208'; }).map(function (j) {
+      var x = p2[0] + SC.COLX[j[0]] + 4, y = p2[1] + j[1], w = SC.COLW[j[0]] - 8, a = toDp(F.team[2], x, y), b = toDp(F.team[2], x + w, y + j[2]);
+      return [a[0], a[1], b[0] - a[0], b[1] - a[1]];
+    });
+    return AG;
   }
-  var P_TEAM = {
-    cls: 'ph-team', stages: [], captions: [], stageW: { d: DW, m: DW },
-    description: 'Order #39208, team by team: Accounts (the files, the quote accepted and paid), Pre-press (approved; split into its print and its cut), Production (printed on Printer 2, cut on Cutter 1), Operations (the courier called, the task marked done), Shipping (picked up; the client told, with a tracker), and the owner (the week, and a free slot offered as rush slots).',
+  function orderHTML() {
+    var ic = P.ic, hist = PR.HISTORY.concat([['17:56', 'Shipped']]);
+    return '<div class="ph-ord" data-a="ord" style="' + E.at(AG.C[0], AG.C[1], OW) + '">' +
+      '<i class="ph-ord__bg" data-a="ordbg"><b></b></i>' +
+      '<div class="ph-ord__top"><img src="/assets/promo/art-39208.webp" alt=""><div class="ph-ord__b">' +
+        '<p class="ph-ord__id num">#39208</p><p class="ph-ord__c">Brownie · Banner × 10</p>' +
+        '<span class="stack ph-ord__st">' + PR.STATES.map(function (s, i) { return '<span class="ph-ord__pill" data-a="st' + i + '">' + s + '</span>'; }).join('') + '</span>' +
+      '</div></div>' +
+      '<div class="ph-ord__win" data-a="hwin">' + hist.map(function (h, i) {
+        return '<p data-a="sh' + i + '">' + ic('check') + '<span class="num">' + h[0] + '</span>' + h[1] + '</p>';
+      }).join('') + '</div></div>';
+  }
+  function piecesHTML() {
+    return ANSWERS.map(function (a, i) {
+      return '<div class="ph-pc" data-a="pc' + i + '" style="' + E.at(AG.C[0] + OW / 2 - PW / 2, AG.C[1] + CH / 2 - 26, PW) + '"><b></b>' +
+        '<span class="num">#39208</span><span class="ph-pc__a"><span data-a="pa' + i + '">' + a + '</span></span></div>';
+    }).join('');
+  }
+  /* the owner's one row: a free slot, and the slide that sells it (page.css's own .own__ins and .slide) */
+  function insightHTML(x, y) {
+    var ic = P.ic;
+    return '<div class="c ph-ins" data-a="ins" style="' + E.at(x, y, SW) + '"><div class="own__ins">' +
+      '<div class="own__it"><p>Printer 2 is free Thursday</p><p class="mail__to"><span class="num">14:00–17:00</span> · Fits 4 banner orders</p></div>' +
+      '<div class="slide slide--tint own__slide" data-a="oslide"><span class="knob" data-a="oknob">' + ic('check') + '<span class="knob--ok" data-a="oknobok">' + ic('check') + '</span></span>' +
+      '<span class="slide__l" data-a="oslabel">Offer rush slots<span class="slide__chev">' + ic('chev') + ic('chev') + ic('chev') + '</span></span>' +
+      '<span class="slide__done" data-a="osdone">Offered</span></div></div></div>';
+  }
+  var P_STORY = {
+    cls: 'ph-story', stages: [], captions: [], stageW: { d: DW, m: DW },
+    description: 'Order #39208, a Brownie banner, at the centre: in the problem it is in pieces, one in each app, each with its own answer; then it is one record that every team updates -- accepted with its quote paid, queued, split into its print and cut, scheduled into free slots, printed, ready to ship, the courier notified, shipped with the client told -- while the owner sells a free slot; at the end its record holds its whole story.',
     rail: function () { return ''; },
     markup: function () {
-      var Y = AG.y, L = 30, R = 450, W = 380;
+      var S = AG.S;
       return { float: '', stage:
-        P.uploadCard(L, Y, W, false) + P.dropPill() + P.orderCard(R, Y, W, false) + P.quoteCard(L, Y, W, false) +
-        P.toast('t1', 250, Y + 8, 360, 'req', 'Approve #39208 for production', 'Sent by Account Manager') +
-        P.job({ x: L, y: Y + 110, w: W, h: 86, order: '39208', id: '#39208-01', nm: 'Print · Printer 2', a: 'j1' }) +
-        P.job({ x: R, y: Y + 110, w: W, h: 86, order: '39208', id: '#39208-02', nm: 'Cutting · Cutter 1', a: 'j2' }) +
-        P.toast('t3', L, Y + 14, 360, 'ok', '#39208-01 printed', 'Ready for cutting on Cutter 1') +
-        P.toast('t4', R - 60, Y + 104, 360, 'ok', '#39208-02 cut', 'Ready to pack and ship') +
-        P.doneCard(L, Y, W) + P.taskMenu(R, Y, W) + P.courierCard(R, Y, W) +
-        P.shipmentCard(L, Y, W, false) + P.mailCard(R, Y, W, false) +
-        P.ownerCard(240, Y, W, false) + P.toast('t5', 250, Y, 360, 'req', 'New rush order #39241', 'Thu 14:00 · Printer 2') };
+        P.quoteCard(S[0], S[1], SW, false) +
+        P.job({ x: AG.runs[0][0], y: AG.runs[0][1], w: JW, h: JH, order: '39208', id: '#39208-01', nm: 'Print · Printer 2', a: 'j1' }) +
+        P.job({ x: AG.runs[1][0], y: AG.runs[1][1], w: JW, h: JH, order: '39208', id: '#39208-02', nm: 'Cutting · Cutter 1', a: 'j2' }) +
+        P.taskMenu(S[0], S[1], SW) + P.mailCard(S[0], S[1], SW, false) + insightHTML(S[0], S[1]) +
+        piecesHTML() + orderHTML() };
     },
     choreography: function (q, rect) {
-      var T = [];
+      var T = [], i, k;
       function tr(n, keys) { var el = q(n); if (el) T.push(new E.Track(el, keys)); }
-      /* a card's life: in (a short rise), held, out; hidden outside it */
-      function life(t0, t1) { return [[0, { o: 0, y: 12 }], [t0, { o: 0, y: 12 }], [t0 + D_IN, { o: 1, y: 0 }], [t1, { o: 1, y: 0 }], [t1 + .3, { o: 0, y: -8 }, EXIT]]; }
-      function on(t0) { return [[0, { o: 0 }], [t0, { o: 0 }], [t0 + .2, { o: 1 }]]; }
-      function off(t0) { return [[0, { o: 1 }], [t0, { o: 1 }], [t0 + .2, { o: 0 }]]; }
-      function pop(t0) { return [[0, { o: 0, s: .8 }], [t0, { o: 0, s: .8 }], [t0 + D_IN, { o: 1, s: 1 }, SETTLE]]; }
-      function rise(t0) { return [[0, { o: 0, x: 8 }], [t0, { o: 0, x: 8 }], [t0 + D_IN, { o: 1, x: 0 }]]; }
-      function grow(n, from, t0, axis) { var a = {}, b = {}; a[axis] = from; b[axis] = .99999; tr(n, [[0, { o: 0 }], [t0, ext({ o: 0 }, a)], [t0 + .15, { o: 1 }], [t0 + .1, a], [t0 + .7, b, TRAVEL]]); }
-      function ext(a, b) { for (var k in b) a[k] = b[k]; return a; }
-      /* the right column clears the caption card: its cards sit on the card's top and rise over the screen */
-      ['order', 'menu', 'cour', 'mail'].forEach(function (n) { var el = q(n); el.style.top = E.U(AG.cap - 14 - rect(el).h); });
-      /* the left column stays inside the view on short screens */
-      ['up', 'quote', 'done', 'track'].forEach(function (n) { var el = q(n), r = rect(el); if (r.y + r.h > AG.H - 14) el.style.top = E.U(AG.H - 14 - r.h); });
-      /* Accounts (0-10): the file in, the order's details, the quote accepted and paid */
-      tr('up', life(2.6, 5.1));
-      var dropi = rect(q('dropi')), pill = q('pill'), pw = rect(pill).w, pAt = [dropi.x + dropi.w / 2 - pw / 2, dropi.y + dropi.h / 2 - 15];
-      pill.style.left = E.U(pAt[0]); pill.style.top = E.U(pAt[1]);
-      var from = { x: 30, y: AG.cap - pAt[1] };
-      tr('pill', [[0, { o: 0, x: from.x, y: from.y }], [3.0, { o: 0, x: from.x, y: from.y }], [3.1, { o: 1 }, LIN], [3.8, { x: 0, y: 0 }, TRAVEL], [3.85, { o: 1, s: 1 }], [4.0, { o: 0, s: .92 }, EXIT]]);
-      tr('drophl', [[0, { o: 0 }], [3.5, { o: 0 }], [3.65, { o: 1 }], [3.8, { o: 1 }], [4.1, { o: 0 }]]);
-      tr('dropi', [[0, { o: 1 }], [3.5, { o: 1 }], [3.65, { o: 0 }], [3.8, { o: 0 }], [4.1, { o: 1 }]]);
-      tr('frowup', on(3.85));
-      tr('pfill', [[0, { sx: 0 }], [3.85, { sx: 0 }], [4.6, { sx: .99999 }, TRAVEL]]);
-      tr('pcheck', rise(4.6));
-      tr('order', life(4.2, 9.3));
-      tr('queued', [[0, { o: 0 }]]);
-      tr('quote', life(5.4, 9.2));
-      for (var i = 0; i < 4; i++) tr('ql' + i, rise(5.6 + i * .08));
-      tr('qt', rise(5.9));
-      tr('sent', [[0, { o: 1, y: 0 }], [6.6, { o: 1, y: 0 }], [6.8, { o: 0, y: -10 }, EXIT]]);
-      tr('accepted', [[0, { o: 0, y: 10 }], [6.6, { o: 0, y: 10 }], [6.8, { o: 1, y: 0 }]]);
-      tr('cardon', on(6.9));
-      tr('qby', rise(7.0));
-      /* Pre-press (10-20): asked to approve it; approved, it splits into its print and its cut */
-      tr('t1', life(12.6, 15.0));
-      var j1 = rect(q('j1')), j2 = rect(q('j2')), mid = (j1.x + j2.x) / 2;
-      tr('j1', [[0, { o: 0, x: mid - j1.x }], [15.3, { o: 0, x: mid - j1.x }], [15.45, { o: 1 }, LIN], [16.1, { x: 0 }, TRAVEL], [19.2, { o: 1, x: 0 }], [19.5, { o: 0 }, EXIT]]);
-      tr('j2', [[0, { o: 0, x: mid - j2.x }], [15.3, { o: 0, x: mid - j2.x }], [15.45, { o: 1 }, LIN], [16.1, { x: 0 }, TRAVEL], [19.2, { o: 1, x: 0 }], [19.5, { o: 0 }, EXIT]]);
-      /* Production (20-30): the world lands them and runs the clock; the product says when each is done */
-      tr('t3', life(27.2, 29.5));
-      tr('t4', life(28.8, 29.5));
-      /* Operations (30-40): Task actions from the job's dots, Notify courier, the request sent, marked done */
-      tr('done', life(32.6, 39.3));
-      var mr = rect(q('menu')), dots = rect(q('dots'));
-      q('menu').style.transformOrigin = E.U(dots.x + dots.w / 2 - mr.x) + ' ' + E.U(dots.y + dots.h / 2 - mr.y);
-      tr('menu', [[0, { o: 0, s: .96 }], [33.5, { o: 0, s: .96 }], [33.75, { o: 1, s: 1 }], [35.0, { o: 1, s: 1 }], [35.2, { o: 0, s: .98 }, EXIT]]);
-      tr('courhl', on(34.2));
-      tr('cour', life(35.3, 39.3));
-      tr('csent', pop(36.0));
-      var travel = rect(q('slide')).w - 12 - 44;
-      tr('knob', [[0, { x: 0 }], [36.8, { x: 0 }], [37.5, { x: travel }, TRAVEL]]);
-      tr('slabel', [[0, { o: 1 }], [36.9, { o: 1 }], [37.2, { o: 0 }, LIN]]);
-      tr('knobok', on(37.5));
-      tr('sdone', [[0, { o: 0, x: -8 }], [37.5, { o: 0, x: -8 }], [37.5 + D_IN, { o: 1, x: 0 }]]);
-      /* Shipping (40-50): Seur has it; the client's own email, its tracker catching up */
-      tr('track', life(42.6, 49.3));
-      tr('shp', pop(43.2));
-      for (i = 0; i < 3; i++) tr('ur' + i, rise(43.4 + i * .06));
-      tr('mail', life(44.6, 49.3));
-      tr('auto', pop(45.2));
-      tr('mfill', [[0, { sx: 0 }], [45.6, { sx: 0 }], [46.1, { sx: 1 / 3 }, TRAVEL], [46.4, { sx: 1 / 3 }], [46.9, { sx: 2 / 3 }, TRAVEL]]);
-      [45.5, 46.1, 46.9].forEach(function (t0, k) { tr('mn' + k, on(t0)); });
-      tr('mbtn', [[0, { o: 0, y: 6 }], [47.4, { o: 0, y: 6 }], [47.4 + D_IN, { o: 1, y: 0 }]]);
-      /* the owner (50-60): the week grows by the order; Thursday's free slot, offered, fills; a rush order arrives */
-      var own = q('own'), oh = rect(own).h; own.style.top = E.U(AG.cap - 14 - oh);   /* up against the caption, over the screen if it must */
-      q('t5').style.top = E.U(AG.cap - 14 - oh - rect(q('t5')).h - 12);
-      tr('own', life(52.6, 59.4));
-      grow('oh1', .9, 53.3, 'sx'); grow('oh2', .9, 53.5, 'sx'); grow('ohc', .96, 54.0, 'sy');
-      tr('ogap', [[0, { o: 0 }], [54.8, { o: 0 }], [55.05, { o: 1 }], [57.4, { o: 1 }], [57.6, { o: 0 }, EXIT]]);
-      tr('oins', [[0, { o: 0, y: 12 }], [55.2, { o: 0, y: 12 }], [55.2 + D_IN, { o: 1, y: 0 }]]);
+      function life(t0, t1) { return [[-1, { o: 0, y: 12 }], [t0, { o: 0, y: 12 }], [t0 + D_IN, { o: 1, y: 0 }], [t1, { o: 1, y: 0 }], [t1 + .3, { o: 0, y: -8 }, EXIT]]; }
+      function on(t0) { return [[-1, { o: 0 }], [t0, { o: 0 }], [t0 + .2, { o: 1 }]]; }
+      function pop(t0) { return [[-1, { o: 0, s: .8 }], [t0, { o: 0, s: .8 }], [t0 + D_IN, { o: 1, s: 1 }, SETTLE]]; }
+      function rise(t0) { return [[-1, { o: 0, x: 8 }], [t0, { o: 0, x: 8 }], [t0 + D_IN, { o: 1, x: 0 }]]; }
+      var C = AG.C, B = AG.B, A = AG.A, dB = [B[0] - C[0], B[1] - C[1]], dA = [A[0] - C[0], A[1] - C[1]];
+      /* the order: it lands as the opening ends, breaks into the apps' pieces,
+         comes back together at Accounts and stays, steps aside for the change,
+         and comes back to the centre to open its whole story */
+      /* every key holds all four: a key without x would ease x from the last one that had it */
+      function ok(o, x, y, sc) { return { o: o, x: x, y: y, s: sc }; }
+      tr('ord', [[-1, ok(0, 0, 24, 1)], [0, ok(1, 0, 0, 1), TRAVEL],
+                 [11.5, ok(1, 0, 0, 1)], [12.1, ok(0, 0, 0, .94), EXIT],
+                 [32.3, ok(0, dB[0], dB[1], .96)], [32.9, ok(1, dB[0], dB[1], 1), TRAVEL],
+                 [92.0, ok(1, dB[0], dB[1], 1)], [93.6, ok(1, dA[0], dA[1], .78), TRAVEL],
+                 [101.0, ok(1, dA[0], dA[1], .78)], [103.0, ok(1, 0, 0, 1), TRAVEL]]);
+      /* its state, rolling; its history, the newest on top, the older stepping down */
+      PR.STATES.forEach(function (s, k) {
+        var keys = k === 0 ? [[-1, { o: 1, y: 0 }]] : [[-1, { o: 0, y: 8 }], [ST[k], { o: 0, y: 8 }], [ST[k] + .3, { o: 1, y: 0 }, TRAVEL]];
+        if (k < ST.length - 1) keys.push([ST[k + 1], { o: 1, y: 0 }], [ST[k + 1] + .25, { o: 0, y: -8 }, EXIT]);
+        tr('st' + k, keys);
+      });
+      var APPEAR = ST.slice(1).concat([FULL]);   /* line k appears when state k is past; the last (Shipped) with the whole story */
+      APPEAR.forEach(function (a, k) {
+        var h = [[-1, { o: 0, y: -8 }], [a, { o: 0, y: -8 }], [a + .3, { o: 1, y: 0 }, TRAVEL]];
+        for (var j = k + 1; j < APPEAR.length; j++) h.push([APPEAR[j], { y: (j - k - 1) * L }], [APPEAR[j] + .35, { y: (j - k) * L }, TRAVEL]);
+        tr('sh' + k, h);
+      });
+      /* the pieces: out of the card onto their apps; each app's own answer; back together */
+      for (i = 0; i < 5; i++) {
+        var p0 = [AG.C[0] + OW / 2 - PW / 2, AG.C[1] + CH / 2 - 26], d = [AG.pieces[i][0] - p0[0], AG.pieces[i][1] - p0[1]];
+        var back = [B[0] + OW / 2 - PW / 2 - p0[0], B[1] + CH / 2 - 26 - p0[1]];
+        tr('pc' + i, [[-1, { o: 0, x: 0, y: 0, s: .9 }], [11.6, { o: 0, x: 0, y: 0, s: .9 }], [11.9, { o: 1, s: 1 }, LIN],
+                      [12.0 + i * .12, { x: 0, y: 0 }], [16.4, { x: d[0], y: d[1] }, TRAVEL],
+                      [30.1 + i * .06, { o: 1, x: d[0], y: d[1], s: 1 }], [32.6, { x: back[0], y: back[1] }, TRAVEL], [32.9, { o: 0, s: .9 }, EXIT]]);
+        tr('pa' + i, [[-1, { o: 0, y: 12 }], [22.0 + i * .45, { o: 0, y: 12 }], [22.0 + i * .45 + .35, { o: 1, y: 0 }, TRAVEL]]);
+      }
+      /* Accounts: the quote, accepted and paid */
+      tr('quote', life(33.6, 39.3));
+      for (i = 0; i < 4; i++) tr('ql' + i, rise(33.8 + i * .08));
+      tr('qt', rise(34.1));
+      tr('sent', [[-1, { o: 1, y: 0 }], [36.0, { o: 1, y: 0 }], [36.2, { o: 0, y: -10 }, EXIT]]);
+      tr('accepted', [[-1, { o: 0, y: 10 }], [36.0, { o: 0, y: 10 }], [36.2, { o: 1, y: 0 }]]);
+      tr('cardon', on(36.3));
+      tr('qby', rise(36.4));
+      /* Pre-press approves (Queued); the runs peel out of the order; in Production they fly up into their free slots */
+      var cc = [B[0] + OW / 2, B[1] + CH / 2];
+      [['j1', 0], ['j2', 1]].forEach(function (r) {
+        var at0 = AG.runs[r[1]], sl = AG.slots[r[1]], s1 = sl[2] / JW;
+        var from = [cc[0] - JW / 2 - at0[0], cc[1] - JH / 2 - at0[1]];
+        tr(r[0], [[-1, { o: 0, x: from[0], y: from[1], s: .9 }], [45.2, { o: 0, x: from[0], y: from[1], s: .9 }], [45.4, { o: 1 }, LIN], [45.9, { x: 0, y: 0, s: 1 }, TRAVEL],
+                  [53.0 + r[1] * .15, { o: 1, x: 0, y: 0, s: 1 }], [54.2 + r[1] * .15, { x: sl[0] - at0[0], y: sl[1] - at0[1], s: s1 }, TRAVEL],
+                  [54.25 + r[1] * .15, { o: 1 }], [54.5 + r[1] * .15, { o: 0 }, LIN]]);
+        q(r[0]).style.transformOrigin = '0 0';
+      });
+      /* Operations: Task actions, Notify courier tapped */
+      tr('menu', life(63.0, 66.2));   /* it leaves just after the order says Courier notified */
+      tr('courhl', on(64.4));
+      /* Shipping: the client's own email, its tracker catching up */
+      tr('mail', life(74.4, 79.3));
+      tr('auto', pop(75.0));
+      tr('mfill', [[-1, { sx: 0 }], [75.4, { sx: 0 }], [75.9, { sx: 1 / 3 }, TRAVEL], [76.2, { sx: 1 / 3 }], [76.7, { sx: 2 / 3 }, TRAVEL]]);
+      [75.3, 75.9, 76.7].forEach(function (t0, n) { tr('mn' + n, on(t0)); });
+      tr('mbtn', [[-1, { o: 0, y: 6 }], [77.2, { o: 0, y: 6 }], [77.2 + D_IN, { o: 1, y: 0 }]]);
+      /* the owner: Thursday's free slot, slid to Offered */
+      tr('ins', life(83.4, 89.3));
       var otravel = rect(q('oslide')).w - 12 - 44;
-      tr('oknob', [[0, { x: 0 }], [56.2, { x: 0 }], [56.9, { x: otravel }, TRAVEL]]);
-      tr('oslabel', [[0, { o: 1 }], [56.3, { o: 1 }], [56.6, { o: 0 }, LIN]]);
-      tr('oknobok', on(56.9));
-      tr('osdone', [[0, { o: 0, x: -8 }], [56.9, { o: 0, x: -8 }], [56.9 + D_IN, { o: 1, x: 0 }]]);
-      grow('ohg', .6, 57.2, 'sx');
-      tr('t5', life(58.0, 59.4));
+      tr('oknob', [[-1, { x: 0 }], [85.8, { x: 0 }], [86.5, { x: otravel }, TRAVEL]]);
+      tr('oslabel', [[-1, { o: 1 }], [85.9, { o: 1 }], [86.2, { o: 0 }, LIN]]);
+      tr('oknobok', on(86.5));
+      tr('osdone', [[-1, { o: 0, x: -8 }], [86.5, { o: 0, x: -8 }], [86.5 + D_IN, { o: 1, x: 0 }]]);
       return { tracks: T, switches: [0] };
+    },
+    /* the record's height: three lines of history, opening to all eight at the end */
+    onSeek: function (t, q) {
+      var f = seg(t, FULL - .2, FULL + 2.2), n = 3 + 5 * (f * f * (3 - 2 * f));
+      var w = q('hwin'), bg = q('ordbg'), hw = E.U(n * L), bh = E.U(14 + 62 + 12 + n * L + 14);
+      if (w.style.height !== hw) w.style.height = hw;
+      if (bg.style.height !== bh) bg.style.height = bh;
     }
   };
-  var tf = null;
+  var sf = null, els = null;
   function frames(G, e) {
     if (!P) return;
-    AG = teamGeo(G);
-    e.tf.innerHTML = ''; CORE.place(e.tf, [0, 0, G.V[2], G.V[3]]); e.tf.style.setProperty('--ah', AG.H.toFixed(2));
-    tf = E.create(P_TEAM, false); e.tf.appendChild(tf.el); tf.init();
+    storyGeo(G);
+    e.sf.innerHTML = ''; CORE.place(e.sf, [0, 0, G.V[2], G.V[3]]); e.sf.style.setProperty('--ah', AG.H.toFixed(2));
+    sf = E.create(P_STORY, false); e.sf.appendChild(sf.el); sf.init();
   }
+  /* the frame's clock: the scroll's, except while the opening plays, when the order lands as it ends */
   function seek(b) {
-    var t = teamT(b);
-    if (tf) { CORE.show(els.tf, t != null); if (t != null) tf.seek(t); }
+    if (!sf) return null;
+    var t = INTRO_T === Infinity ? BT * b : -1 + clamp((INTRO_T - 1500) / 800);
+    CORE.show(els.sf, true);
+    sf.seek(t);
     return { t: t };
-  }
-
-  /* --- the caption card: the order, in the product's own view of it -------
-     Not a drawing's title block: #39208 as Production Hub shows an order, a
-     timeline of its teams.
-     Its progress is the scroll's: in the problem act the line is in pieces,
-     one per app, and each app gives its own answer; then the pieces close up
-     and the order moves team by team; at the end it's live. */
-  var STAGES = [['Accounts', '08:31', 'Accepted'], ['Pre-press', '09:02', 'Scheduled'], ['Production', '10:45', 'Printed'],
-                ['Operations', '14:05', 'Courier notified'], ['Shipping', '17:56', 'Shipped']];
-  var ANSWERS = ['Accepted', '—', 'Unscheduled', 'Unassigned', 'Ordered'];   /* each app's own answer about #39208 */
-  /* the order's progress: nodes done (0..5), continuous; join: the pieces closed up (0..1); answers: each app's answer showing */
-  function progress(b) {
-    var a = at(b), k = BI[a.id] - BI.accounts;
-    var pos = k < 0 ? 0 : k < STAGES.length ? k + seg(a.u, .25, .75) : STAGES.length;
-    var join = a.id === 'shop' ? 1 : a.id === 'apps' ? 1 - seg(a.u, .2, .6) : a.id === 'pieces' ? 0 : a.id === 'accounts' ? seg(a.u, 0, .22) : 1;
-    var ans = a.id === 'pieces' ? seg(a.u, .15, .45) : a.id === 'accounts' ? 1 - seg(a.u, 0, .12) : 0;
-    var state = k < 0 ? (a.id === 'pieces' ? '—' : 'New order') : pos >= 1 ? STAGES[Math.min(STAGES.length, Math.floor(pos)) - 1][2] : 'New order';
-    if (a.id === 'every' && a.u > .5) state = 'Live';
-    return { pos: pos, join: join, ans: ans, state: state };
-  }
-  function head() {
-    return '<div class="ph-cap__h"><span class="ph-cap__o"><i></i>#39208 · Brownie</span>' +
-      '<span class="ph-cap__p"><span class="st-roll" data-roll="state"></span></span></div>';
-  }
-  function timelineHTML() {
-    var h = '<div class="ph-cap ph-tl">' + head() + '<div class="ph-tl__track">', k;
-    for (k = 0; k < STAGES.length - 1; k++) h += '<span class="ph-tl__s" style="left:' + (k * 25) + '%"><i></i></span>';
-    for (k = 0; k < STAGES.length; k++) h += '<span class="ph-tl__n" style="left:' + (k * 25) + '%"><b></b></span>';
-    h += '</div><div class="ph-tl__labels">';
-    for (k = 0; k < STAGES.length; k++)
-      h += '<span class="ph-tl__l ph-tl__l--' + (k ? k < STAGES.length - 1 ? 'm' : 'r' : 'l') + '" style="left:' + (k * 25) + '%"><em>' + STAGES[k][0] + '</em>' +
-           '<span class="ph-tl__sub"><u>' + STAGES[k][1] + '</u><s>' + ANSWERS[k] + '</s></span></span>';
-    return h + '</div></div>';
-  }
-  var CAPTION = timelineHTML();
-  var T = null, els = null, lastI = 0;
-  function caption(cam, b) {
-    var a = at(b), i = BI[a.id], dir = i >= lastI ? 1 : -1; lastI = i;
-    var P = progress(b), n = STAGES.length;
-    roll(T.state, P.state, dir);
-    T.cap.classList.toggle('is-live', P.state === 'Live');
-    T.cap.style.setProperty('--join', P.join.toFixed(3));
-    T.cap.style.setProperty('--ans', P.ans.toFixed(3));
-    T.segs.forEach(function (e, k) { e.style.setProperty('--f', clamp(P.pos - 1 - k).toFixed(3)); });
-    T.nodes.forEach(function (e, k) {
-      e.classList.toggle('is-done', P.pos >= k + 1);
-      e.classList.toggle('is-now', P.pos > k && P.pos < k + 1 && P.join >= 1);
-    });
-    T.labels.forEach(function (e, k) { e.classList.toggle('is-done', P.pos >= k + 1); });
   }
 
   CORE.run({
@@ -302,18 +300,11 @@
     world: { Renderer: SC.Renderer, whenReady: SC.whenReady, load: SC.load },
     intro: { end: 2400 },
     geometry: geometry, camAt: camAt, stateAt: stateAt, overlays: OVS,
-    hosts: '<div class="ph-tf"></div>',
-    caption: { html: CAPTION, update: caption },
-    build: function (e) {
-      els = e;
-      var q = function (s) { return e.stage.querySelector(s); };
-      var all = function (s) { return Array.prototype.slice.call(e.stage.querySelectorAll(s)); };
-      e.tf = q('.ph-tf');
-      T = { cap: q('.ph-cap'), state: q('[data-roll="state"]'), segs: all('.ph-tl__s'), nodes: all('.ph-tl__n'), labels: all('.ph-tl__l') };
-    },
+    hosts: '<div class="ph-sf"></div>',
+    build: function (e) { els = e; e.sf = e.stage.querySelector('.ph-sf'); },
     layout: function (g, e) { els = e; frames(g, e); },
     seek: seek,
-    destroy: function () { els = null; tf = null; },
+    destroy: function () { els = null; sf = null; },
     marks: 'print'
   });
 })();

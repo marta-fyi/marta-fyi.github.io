@@ -6,12 +6,14 @@
  * screens (~/Desktop/prodhub visuals/prodhub/*.png, 1600 x 1012 here): the
  * same top bar, rail and views, then the team's own content as skeleton
  * (bars for text, the real art and stations where the camera comes close).
- * Around it, at the end, every other shop's plane.
+ * The order itself is in front, not in here (story.js): these are the
+ * screens behind it.
  *
  * State (story.js stateAt): introT, the opening's clock; split, the plane
- * coming apart into separate apps (0..1); mark[i], #39208's piece on screen
- * i selected; stop, Printer 2 stopping and its jobs moving to Printer 3;
- * wave, the change reaching the affected orders on every screen.
+ * coming apart into separate apps (0..1); landed / lit / now, #39208's runs
+ * landing in Production's free slots and the clock running on; offered,
+ * Thursday's free Printer 2 slot sold; stop, Printer 2 stopping and its
+ * jobs moving to Printer 3; wave, the change reaching every screen.
  *
  * A pure function of (camera, state); world units are the screens' own px.
  */
@@ -37,24 +39,19 @@ window.PHScene = (function () {
     var w = COLS * SCR.w + (COLS - 1) * gx, h = ROWS * SCR.h + (ROWS - 1) * gy;
     return [PLANE.w / 2 - w / 2 + c * (SCR.w + gx), PLANE.h / 2 - h / 2 + r * (SCR.h + gy)];
   }
-  /* #39208's piece on each screen, in the screen's own px */
-  var PIECE = [[600, 200, 470, 380], [940, 120, 640, 870], [[761, 472, 279, 98], [1354, 570, 212, 73]], [100, 255, 355, 330], [100, 395, 840, 74], [190, 470, 150, 300]];   /* production: its print and its cut (JOBS) */
 
   function fit(x, y, w, h, Vw, Vh, m) { return window.StoryCore.fit(x, y, w, h, Vw, Vh, m); }
   function framings(Vw, Vh) {
     var F = {};
-    var CAP = 150;   /* the caption card's height: the plane sits in the view above it */
-    function above(f) { f.cy += CAP / 2 / f.k; return f; }
-    F.shop = above(fit(0, 0, PLANE.w, PLANE.h, Vw, Vh - CAP, .06));
+    F.shop = fit(0, 0, PLANE.w, PLANE.h, Vw, Vh, .06);
     var a = screenXY(0, 1), z = screenXY(COLS * ROWS - 1, 1);
-    F.split = above(fit(a[0], a[1], z[0] + SCR.w - a[0], z[1] + SCR.h - a[1], Vw, Vh - CAP, .04));
+    F.split = fit(a[0], a[1], z[0] + SCR.w - a[0], z[1] + SCR.h - a[1], Vw, Vh, .04);
     /* a team: its screen across the view, in the upper part, room below for its moment */
     var k = Vw * .94 / SCR.w;
     F.team = TEAMS.map(function (t, i) {
       var p = screenXY(i, 0);
       return { cx: p[0] + SCR.w / 2, cy: p[1] + SCR.h / 2 + (Vh * .5 - Vh * .3) / k, k: k };
     });
-    F.field = { cx: PLANE.w / 2, cy: PLANE.h / 2, k: F.shop.k / 8 };
     return F;
   }
 
@@ -277,7 +274,10 @@ window.PHScene = (function () {
       for (var d = 0; d < 5; d++) {
         var x = 220 + d * 112, h = 140 * cap[s][d] / 100;
         box(g, x, 570 + s * 180 - h, 70, h, 6, s === 1 && d === 3 ? '#C9CEFA' : '#B4BBF6');
-        if (s === 1 && d === 3) box(g, x, 570 + s * 180 - 140, 70, 140 - h, 6, 'rgba(71, 89, 245, .08)');
+        if (s === 1 && d === 3) {   /* Thursday's free slot: tinted; offered as rush slots, it fills */
+          box(g, x, 570 + s * 180 - 140, 70, 140 - h, 6, 'rgba(71, 89, 245, .08)');
+          var of = ease(st.offered || 0); if (of > 0) box(g, x, 570 + s * 180 - h - (140 - h) * .92 * of, 70, (140 - h) * .92 * of, 6, C.indigo);
+        }
       }
     }
     card(g, 836, 340, 720, 400);
@@ -290,43 +290,18 @@ window.PHScene = (function () {
   var CONTENT = [accounts, prepress, production, operations, shipping, owner];
 
   /* --- the renderer --------------------------------------------------------- */
-  function Renderer(cv) { this.cv = cv; this.g = cv.getContext('2d'); this.W = 0; this.H = 0; this.dpr = 1; this.sprites = {}; }
+  function Renderer(cv) { this.cv = cv; this.g = cv.getContext('2d'); this.W = 0; this.H = 0; this.dpr = 1; }
   Renderer.prototype.size = function (w, h, dpr) {
     this.W = w; this.H = h; this.dpr = dpr;
     this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
   };
-  /* a whole shop, joined, drawn once small: every other shop in the field */
-  Renderer.prototype.sprite = function (px) {
-    var tier = px < 160 ? 160 : 420;
-    if (this.sprites[tier]) return this.sprites[tier];
-    var c = document.createElement('canvas'), s = tier / PLANE.w;
-    c.width = tier; c.height = Math.ceil(PLANE.h * s);
-    var g = c.getContext('2d');
-    for (var i = 0; i < 6; i++) { var p = screenXY(i, 0); g.setTransform(s, 0, 0, s, p[0] * s, p[1] * s); chrome(g, i, 0); CONTENT[i](g, { bars: 1 }); }
-    this.sprites[tier] = c;
-    return c;
-  };
   Renderer.prototype.draw = function (cam, st) {
-    var g = this.g, W = this.W, H = this.H, k = cam.k, dpr = this.dpr, self = this;
+    var g = this.g, W = this.W, H = this.H, k = cam.k, dpr = this.dpr;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.fillStyle = C.ground; g.fillRect(0, 0, W, H);
     function sx(x) { return (x - cam.cx) * k + W / 2; }
     function sy(y) { return (y - cam.cy) * k + H / 2; }
     var t = st.introT == null ? Infinity : st.introT;
-    /* every other shop: the same plane, on a pitch, once the camera is far enough out */
-    if (PLANE.w * k < 900) {
-      var PX = PLANE.w * 1.9, PY = PLANE.h * 1.75, x0 = cam.cx - W / 2 / k, x1 = cam.cx + W / 2 / k, y0 = cam.cy - H / 2 / k, y1 = cam.cy + H / 2 / k;
-      var spr = this.sprite(PLANE.w * k * dpr), a = (st.field == null ? 1 : st.field);
-      for (var j = Math.floor(y0 / PY) - 1; j <= Math.ceil(y1 / PY); j++) for (var i = Math.floor(x0 / PX) - 1; i <= Math.ceil(x1 / PX); i++) {
-        if (i === 0 && j === 0) continue;
-        if (hash(i, j) < .12) continue;
-        var e = ease((a * 2.2) - Math.hypot(i, j) * .22);   /* they open out from ours */
-        if (!(e > 0)) continue;
-        var jx = (hash(i + 7, j) - .5) * PLANE.w * .5, jy = (hash(i, j + 7) - .5) * PLANE.h * .45, z = .55 + .45 * e;
-        var cx = sx(i * PX + jx + PLANE.w / 2), cy = sy(j * PY + jy + PLANE.h / 2), w = PLANE.w * k * z, h = PLANE.h * k * z;
-        g.drawImage(spr, cx - w / 2, cy - h / 2, w, h);
-      }
-    }
     for (var n = 0; n < 6; n++) {
       var p = screenXY(n, st.split), rise = t === Infinity ? 1 : ease((t - n * 90) / 520);
       if (!(rise > 0)) continue;
@@ -341,20 +316,8 @@ window.PHScene = (function () {
       g.lineWidth = 1 / k;
       chrome(g, n, st.split || 0);
       g.save(); rr(g, 72, 102, SCR.w - 72, SCR.h - 102, 0); g.clip();
-      CONTENT[n](g, { bars: t === Infinity ? 1 : (t - 650) / 900, stop: st.stop || 0, landed: st.landed, lit: st.lit, now: st.now });
+      CONTENT[n](g, { bars: t === Infinity ? 1 : (t - 650) / 900, stop: st.stop || 0, landed: st.landed, lit: st.lit, now: st.now, offered: st.offered });
       g.restore();
-      /* #39208's piece, selected as iOS selects: a rounded outline, a breath of tint */
-      var m = st.mark ? st.mark[n] : 0;
-      if (m > 0) {
-        (n === 2 ? PIECE[2] : [PIECE[n]]).forEach(function (q) {
-          var z = 1.04 - .04 * ease(m);
-          g.save(); g.globalAlpha *= Math.min(1, m * 3);
-          g.translate(q[0] + q[2] / 2, q[1] + q[3] / 2); g.scale(z, z); g.translate(-(q[0] + q[2] / 2), -(q[1] + q[3] / 2));
-          rr(g, q[0] - 8, q[1] - 8, q[2] + 16, q[3] + 16, 16); g.fillStyle = C.sel; g.fill();
-          g.strokeStyle = C.indigo; g.lineWidth = 2 / k; g.stroke();
-          g.restore();
-        });
-      }
       /* the change reaching this screen: a quiet indigo dot on each order it touches */
       var wv = st.wave ? st.wave[n] : 0;
       if (wv > 0) TOUCH[n].forEach(function (q) { dot(g, q[0], q[1], Math.min((2 + 2.5 * ease(wv)) / k, 52 * ease(wv)), C.indigo); });   /* about 4.5 px, smaller once far out */
@@ -365,5 +328,5 @@ window.PHScene = (function () {
   var TOUCH = [[[530, 520], [530, 925]], [[1550, 260]], [[1318, 600], [1318, 732]], [[438, 278], [810, 278], [1182, 548]], [[930, 470], [930, 614]], [[595, 610]]];
 
   return { Renderer: Renderer, framings: framings, load: load, whenReady: whenReady, screenXY: screenXY,
-           PLANE: PLANE, SCR: SCR, TEAMS: TEAMS, APPS: APPS, C: C };
+           PLANE: PLANE, SCR: SCR, TEAMS: TEAMS, APPS: APPS, C: C, JOBS: JOBS, COLX: COLX, COLW: COLW };
 })();

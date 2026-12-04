@@ -1,57 +1,55 @@
 /* HP PrintOS Production Hub -- the scroll story's own pieces (story.js,
- * story-scene.js); the stage, narrator, caption card and closing section are
+ * story-scene.js); the stage, narrator and closing section are
  * work/_shared/story-core.css.
  *
- * The stage is a print: a sheet with crop marks and a colour bar, the shop
- * inside it. Colour from the product (page.css): indigo for what's acted on,
- * mint for done and for #39208's own bar, an order's bar colour its identity,
- * never its status.
+ * The stage is a print: a sheet with crop marks and a colour bar, the shop's
+ * screens inside it, and in front of them the order. Colour from the product
+ * (page.css): indigo for what's acted on, mint for done and for #39208's own
+ * bar -- an order's bar colour is its identity, never its status.
  */
 
 .st { --st-ground: #E6E7EF; --st-hp: #4759F5; }   /* the tags in the product's indigo */
 
-/* --- the caption card: #39208 as the product shows an order (story.js) --- */
-.ph-cap { padding: 11px 14px 12px; font-size: 13px; color: var(--st-ink); }
-.ph-cap__h { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 22px; }
-.ph-cap__o { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; }
-.ph-cap__o i { width: 3px; height: 14px; border-radius: 2px; background: #4EF5AB; }   /* #39208's own colour, as on its card */
-.ph-cap__p { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 11px; background: #F0F0F5;
-             transition: background-color .4s, color .4s; }
-.ph-cap__p .st-roll { width: 98px; font-size: 12px; text-align: center; }
-.ph-cap.is-live .ph-cap__p { background: #DDFBEB; color: #156341; }
-
-/* a timeline: a node a team, the line in pieces until they close up, filling as the order moves on */
-.ph-tl__track { position: relative; height: 14px; margin: 14px 5px 0; }
-.ph-tl__s { position: absolute; top: 6px; width: 25%; height: 2px; }
-.ph-tl__s::before { content: ''; position: absolute; inset: 0; border-radius: 1px; background: #E2E3EC; transform: scaleX(calc(.34 + .66 * var(--join, 1))); }
-.ph-tl__s i { position: absolute; inset: 0; background: #4759F5; transform-origin: 0 50%; transform: scaleX(var(--f, 0)); }
-.ph-tl__n { position: absolute; top: 2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #fff;
-            box-shadow: inset 0 0 0 1.5px #C9CBD8; transition: background-color .3s, box-shadow .3s; }
-.ph-tl__n.is-now { box-shadow: inset 0 0 0 2px #4759F5; }
-.ph-tl__n.is-done { background: #4759F5; box-shadow: inset 0 0 0 2px #4759F5; }
-.ph-tl__labels { position: relative; height: 28px; margin: 5px 5px 0; }
-.ph-tl__l { position: absolute; top: 0; display: flex; flex-direction: column; gap: 2px; font-size: 10px; line-height: 12px; color: rgba(60, 60, 67, .6); white-space: nowrap; }
-.ph-tl__l em { font-style: normal; transition: color .3s; }
-.ph-tl__l.is-done em { color: var(--st-ink); }
-.ph-tl__l--l { margin-left: -5px; }
-.ph-tl__l--m { transform: translateX(-50%); align-items: center; }
-.ph-tl__l--r { transform: translateX(-100%); margin-left: 5px; align-items: flex-end; }
-.ph-tl__sub { position: relative; display: block; width: 100%; height: 12px; clip-path: inset(0 -60px); }   /* clipped only top and bottom: an answer may be wider than its team's name */
-.ph-tl__sub u, .ph-tl__sub s { position: absolute; top: 0; text-decoration: none; font-variant-numeric: tabular-nums; }
-.ph-tl__l--l .ph-tl__sub u, .ph-tl__l--l .ph-tl__sub s { left: 0; }
-.ph-tl__l--m .ph-tl__sub u, .ph-tl__l--m .ph-tl__sub s { left: 50%; margin-left: -50%; width: 100%; text-align: center; }
-.ph-tl__l--r .ph-tl__sub u, .ph-tl__l--r .ph-tl__sub s { right: 0; }
-.ph-tl__sub u { transform: translateY(calc(var(--ans, 0) * -100%)); }
-.ph-tl__l:not(.is-done) .ph-tl__sub u { visibility: hidden; }
-.ph-tl__sub s { color: var(--st-ink); transform: translateY(calc((1 - var(--ans, 0)) * 100%)); }
-
-/* --- the teams' moments: page.js's cards on one engine frame over the view (story.js P_TEAM) --- */
-.ph-tf { position: absolute; container-type: inline-size; visibility: hidden; }
-.st-v .pm.ph-team { --u: calc(100cqw / 860); height: calc(var(--ah) * var(--u)); clip-path: none; background: none;
-                    font-family: 'Archivo', system-ui, -apple-system, sans-serif; letter-spacing: 0; }
-.ph-team .slot { display: none; }   /* the promo's token docks here; the story's order is the caption's timeline */
-.st-v .ph-team .pm__stage { height: calc(var(--ah) * var(--u)); }
-/* the product's cards, set as the story's cards: iOS's, a soft lift, no lavender glow */
-.ph-team .c { border-radius: calc(14 * var(--u));
+/* --- the order and its surfaces: one engine frame over the view (story.js P_STORY) --- */
+.ph-sf { position: absolute; container-type: inline-size; visibility: hidden; pointer-events: none; }
+.st-v .pm.ph-story { --u: calc(100cqw / 860); height: calc(var(--ah) * var(--u)); clip-path: none; background: none;
+                     font-family: 'Archivo', system-ui, -apple-system, sans-serif; letter-spacing: 0; }
+.st-v .ph-story .pm__stage { left: 0; top: 0; width: 100%; height: calc(var(--ah) * var(--u)); border-radius: 0; background: none; box-shadow: none; overflow: visible; }   /* the promo's stage sits under its rail; the story's fills the view */
+.ph-story .slot { display: none; }   /* the promo's token docked here; the story's order is in front */
+/* the product's cards, as the story's cards: iOS's, a soft lift */
+.ph-story .c, .ph-story .job { border-radius: calc(14 * var(--u));
   box-shadow: 0 calc(8 * var(--u)) calc(24 * var(--u)) calc(-8 * var(--u)) rgba(22, 20, 29, .2), 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(22, 20, 29, .06), 0 0 0 calc(.5 * var(--u)) rgba(22, 20, 29, .08); }
 
+/* the order: the promo's token, at the story's size -- its art, its id and client,
+   its state rolling in the pill, its history stepping down under it */
+.ph-story .ph-ord { position: absolute; z-index: 30; transform-origin: 0 0; padding: calc(14 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u)) calc(24 * var(--u)); }
+.ph-ord__bg { position: absolute; left: 0; top: 0; right: 0; height: calc(165 * var(--u)); z-index: -1; border-radius: calc(16 * var(--u)); background: #fff;
+  box-shadow: 0 calc(12 * var(--u)) calc(32 * var(--u)) calc(-10 * var(--u)) rgba(22, 20, 29, .26), 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(22, 20, 29, .06), 0 0 0 calc(.5 * var(--u)) rgba(22, 20, 29, .08); }
+.ph-ord__bg b { position: absolute; left: calc(10 * var(--u)); top: calc(14 * var(--u)); bottom: calc(14 * var(--u)); width: calc(4 * var(--u)); border-radius: calc(2 * var(--u)); background: var(--o-39208); }
+.ph-ord__top { position: relative; display: flex; align-items: flex-start; gap: calc(12 * var(--u)); height: calc(62 * var(--u)); }
+.ph-ord__top img { flex: none; width: calc(46 * var(--u)); height: calc(62 * var(--u)); object-fit: cover; border-radius: calc(7 * var(--u)); }
+.ph-ord__b { min-width: 0; }
+.ph-story .ph-ord__id { font-size: calc(16 * var(--u)); line-height: calc(20 * var(--u)); font-weight: 500; color: var(--navy); }
+.ph-story .ph-ord__c { font-size: calc(12.5 * var(--u)); line-height: calc(16 * var(--u)); color: var(--grey); }
+.ph-ord__st { margin-top: calc(4 * var(--u)); overflow: hidden; justify-items: start; }
+.ph-ord__pill { display: inline-flex; align-items: center; height: calc(22 * var(--u)); padding: 0 calc(9 * var(--u)); border-radius: calc(11 * var(--u));
+                background: var(--tint); color: var(--indigo); font-size: calc(12 * var(--u)); white-space: nowrap; }
+.ph-ord__win { position: relative; height: calc(63 * var(--u)); margin-top: calc(12 * var(--u)); overflow: hidden; }
+.ph-story .ph-ord__win p { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: calc(6 * var(--u)); white-space: nowrap;
+                           font-size: calc(12.5 * var(--u)); line-height: calc(21 * var(--u)); color: var(--grey); }
+.ph-ord__win .ic { width: calc(12 * var(--u)); height: calc(12 * var(--u)); stroke-width: 2.2; color: var(--mint-ink); }
+.ph-ord__win .num { min-width: calc(38 * var(--u)); color: var(--navy); }
+
+/* a piece of the order, as one app keeps it: the id, and that app's answer */
+.ph-story .ph-pc { position: absolute; z-index: 25; display: grid; grid-template-columns: auto 1fr; column-gap: calc(8 * var(--u)); align-content: center;
+  height: calc(52 * var(--u)); padding: 0 calc(12 * var(--u)) 0 calc(10 * var(--u)); border-radius: calc(12 * var(--u)); background: #fff;
+  box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) calc(-6 * var(--u)) rgba(22, 20, 29, .22), 0 0 0 calc(.5 * var(--u)) rgba(22, 20, 29, .08); }
+.ph-pc b { grid-row: 1 / 3; align-self: center; width: calc(3 * var(--u)); height: calc(30 * var(--u)); border-radius: calc(2 * var(--u)); background: var(--o-39208); }
+.ph-pc .num { font-size: calc(13 * var(--u)); line-height: calc(17 * var(--u)); font-weight: 500; color: var(--navy); }
+.ph-pc__a { display: block; height: calc(16 * var(--u)); overflow: hidden; font-size: calc(12 * var(--u)); line-height: calc(16 * var(--u)); color: var(--grey); white-space: nowrap; }
+.ph-pc__a span { display: block; }
+
+/* the owner's one row: the free slot, and the slide that sells it */
+.ph-story .ph-ins { padding: calc(16 * var(--u)) calc(18 * var(--u)); }
+.ph-ins .own__ins { flex-direction: column; align-items: stretch; gap: calc(12 * var(--u)); margin: 0; padding: 0; border: 0; }
+.ph-ins .own__slide { width: auto; }
