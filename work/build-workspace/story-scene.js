@@ -445,59 +445,51 @@ window.BWScene = (function () {
   Renderer.prototype.draw = function (cam, st) {
     var g = this.g, W = this.W, H = this.H, k = cam.k;
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    g.fillStyle = C.ground; g.fillRect(0, 0, W, H);
     var x0 = cam.cx - W / 2 / k, y0 = cam.cy - H / 2 / k, x1 = cam.cx + W / 2 / k, y1 = cam.cy + H / 2 / k;
     function sx(x) { return (x - cam.cx) * k + W / 2; }
     function sy(y) { return (y - cam.cy) * k + H / 2; }
-    var i0 = Math.floor(x0 / PITCH.x) - 1, i1 = Math.ceil(x1 / PITCH.x) + 1;
-    var j0 = Math.floor(y0 / PITCH.y) - 1, j1 = Math.ceil(y1 / PITCH.y) + 1;
+    var t = st.introT == null ? Infinity : st.introT;
+    /* every site is a map: the city, then the sites going up in it, pinned */
+    this.map(sx, sy, k, x0, y0, x1, y1, t);
     var sw = SHEET.w * k, sh = SHEET.h * k;
     var pPrint = new Path2D(), pLive = new Path2D(), pStripP = new Path2D(), pStripL = new Path2D(), pRev = new Path2D();
     var blocksP = new Path2D(), blocksL = new Path2D();
-    var big = [], loops = [], sweeps = [], drafts = [];
-    var t = st.introT == null ? Infinity : st.introT, drafting = t < INTRO.draftEnd;
-    var revd = INTRO.rev.filter(function (T0) { return t >= T0 + INTRO.revDur; }).length;   /* the opening's revisions done */
+    var big = [], loops = [], sweeps = [];
     var stripW = Math.max(.6, (SHEET.w - STRIP_X) * k * .08);
-    for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) {
-      var s = setAt(i, j);
-      if (!s || s.x > x1 || s.y > y1 || s.x + s.w < x0 || s.y + s.h < y0) continue;
-      var dist = Math.hypot(s.x + s.w / 2 - SET.w / 2, s.y + s.h / 2 - SET.h / 2);
-      if (drafting) drafts.push(s);
-      var sweep = sweepOf(s, st), setLive = !s.ours && (dist <= st.wave || sweep === Infinity);
+    /* Site T1's drawings: only once the camera is down at the site, unfolding
+       from its pin onto the plot (st.unfold), each sheet from the centre out */
+    var s = OUR_SET, un = st.unfold || 0;
+    if (un > 0) {
+      var ccx = sx(SET.w / 2), ccy = sy(SET.h / 2), dmax = Math.hypot(SET.w, SET.h) / 2;
+      var sweep = sweepOf(s, st);
       if (sweep > s.x - 600 && sweep < s.x + s.w + 600) sweeps.push([sx(sweep), sy(s.y - 300), sy(s.y + s.h + 300)]);
-      if (sw < 1.4) {   /* a whole set below a pixel a sheet: one block */
-        (setLive ? blocksL : blocksP).rect(sx(s.x), sy(s.y), s.w * k, s.h * k);
-        continue;
-      }
-      var oursLive = s.ours && sweep === Infinity && st.ours === 'live';   /* the whole site current: at a distance, one set among the live */
-      if (sw < 10 && (!s.ours || oursLive)) {   /* small: the set's sprite, then what changed on it */
-        g.drawImage(setSprite(s, setLive || oursLive), sx(s.x), sy(s.y), s.w * k, s.h * k);
-        if (!setLive && !oursLive && st.rev > 0) for (var ri = 0; ri < s.n; ri++) {
-          var gr = grow(st.rev, hash(s.i * 131 + ri, s.j * 7 + 3, 9));
-          if (!(gr > 0)) continue;
-          var rxy = sheetXY(s, ri % s.cols, Math.floor(ri / s.cols)), rq = triQ(sw) * gr;
-          tri(pRev, sx(rxy[0]) + sw - rq * .55, sy(rxy[1]) + rq * .5, rq);
-        }
-        continue;
-      }
       for (var idx = 0; idx < s.n; idx++) {
         var c = idx % s.cols, r = Math.floor(idx / s.cols), xy = sheetXY(s, c, r);
         if (xy[0] > x1 || xy[1] > y1 || xy[0] + SHEET.w < x0 || xy[1] + SHEET.h < y0) continue;
-        var kind = kindOf(s, idx), live = setLive || xy[0] + SHEET.w / 2 < sweep, rx = sx(xy[0]), ry = sy(xy[1]);
-        if (s.ours) live = kind === 'ours' ? st.ours === 'live' : xy[0] + SHEET.w / 2 < sweep;
-        var di = s.ours && st.deps ? DEPS.indexOf(idx) : -1, wipe = 0;   /* a sheet the moved wall is on: current in its turn */
-        if (di >= 0 && !live) { wipe = st.deps[di].live; if (wipe >= 1) { live = true; wipe = 0; } }
-        /* its revision mark, 0..1: the opening's three sheets once revised, the rest as the field's revisions grow */
-        var fi = s.ours ? INTRO.idx.indexOf(idx) : -1;
-        var changed = live ? 0 : fi >= 0 ? (revd > fi ? 1 : 0) : grow(st.rev, hash(s.i * 131 + idx, s.j * 7 + 3, 9));
-        if (sw < 6) {
-          (live ? pLive : pPrint).rect(rx, ry, sw, sh);
-          if (sw >= 3.5) (live ? pStripL : pStripP).rect(rx + STRIP_X * k, ry + sh * .08, stripW, sh * .84);
-          if (changed) { var q = triQ(sw) * changed; tri(pRev, rx + sw - q * .55, ry + q * .5, q); }
-        } else {
-          big.push([kind, live, rx, ry, changed, s.ours && (kind === 'ours' || kind === 'l2'), xy, s, idx, wipe]);
+        var dd = Math.hypot(xy[0] + SHEET.w / 2 - SET.w / 2, xy[1] + SHEET.h / 2 - SET.h / 2) / dmax;
+        var e = un >= 1 ? 1 : ease((un - dd * .45) / .55);
+        if (!(e > 0)) continue;
+        var kind = kindOf(s, idx), rx = ccx + (sx(xy[0]) - ccx) * e, ry = ccy + (sy(xy[1]) - ccy) * e;
+        var live = kind === 'ours' ? st.ours === 'live' : xy[0] + SHEET.w / 2 < sweep;
+        /* turning current (frame 10): the moved wall's sheets in turn, from where the wall sits on each; then the rest, a wave out from C3.1 */
+        var di = st.deps ? DEPS.indexOf(idx) : -1, wipe = 0, org = null;
+        if (!live && di >= 0) { wipe = st.deps[di].live; org = depSpot(kind); }
+        else if (!live && st.spread != null && kind !== 'ours') {
+          var oc = OURS_XY[0] + SHEET.w / 2, oy = OURS_XY[1] + SHEET.h / 2;
+          var dist = Math.hypot((xy[0] + SHEET.w / 2 - oc) / SHEET.w, (xy[1] + SHEET.h / 2 - oy) / SHEET.h);
+          wipe = Math.max(0, Math.min(1, (st.spread * 6.2 - dist) / 1.4));
+          org = [Math.max(0, Math.min(SHEET.w, oc - xy[0])), Math.max(0, Math.min(SHEET.h, oy - xy[1]))];   /* the edge nearest C3.1 */
         }
-        if (!live && sw >= 30 && sw <= 180 && st.marker && hash(s.i + idx, s.j, 13) < .16) loops.push([rx, ry]);   /* pen on paper: a site's sheets, not a sheet up close */
+        if (wipe >= 1) { live = true; wipe = 0; }
+        /* its revision mark: C3.1's always, the rest as the field's revisions grow */
+        var changed = live ? 0 : kind === 'ours' ? 1 : grow(st.rev, hash(s.i * 131 + idx, s.j * 7 + 3, 9));
+        if (sw * e < 6) {
+          (live ? pLive : pPrint).rect(rx, ry, sw * e, sh * e);
+          if (changed) { var q = triQ(sw * e) * changed; tri(pRev, rx + sw * e - q * .55, ry + q * .5, q); }
+        } else {
+          big.push([kind, live, rx, ry, changed, kind === 'ours' || kind === 'l2', xy, s, idx, wipe, e, org]);
+        }
+        if (!live && e >= 1 && sw >= 30 && sw <= 180 && st.marker && hash(s.i + idx, s.j, 13) < .16) loops.push([rx, ry]);   /* pen on paper: a site's sheets, not a sheet up close */
       }
     }
     g.fillStyle = C.small; g.globalAlpha = .82; g.fill(blocksP); g.fillStyle = C.smallLive; g.fill(blocksL); g.globalAlpha = 1;
@@ -509,24 +501,25 @@ window.BWScene = (function () {
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     var self = this;
     big.forEach(function (b) {
-      var full = b[5] && sw >= 260;
+      var sw = SHEET.w * k * b[10], sh = SHEET.h * k * b[10], full = b[5] && sw >= 260 && b[10] >= 1;
       if (full) self.full(b[0], b[2], b[3], k, st, b[1]);
       else {
         var dw = sw * self.dpr, wi = dw > 320 ? 2 : dw > 128 ? 1 : 0;
         g.drawImage(sprite(b[0], b[1], wi), b[2], b[3], sw, sh);
-        if (b[9] > 0) {   /* turning current: the live sheet wiped in behind the story's thin HP-blue divider */
-          var wx = sw * b[9];
-          g.save(); g.beginPath(); g.rect(b[2], b[3], wx, sh); g.clip(); g.drawImage(sprite(b[0], true, wi), b[2], b[3], sw, sh); g.restore();
-          g.fillStyle = C.hp; g.fillRect(b[2] + wx - .75, b[3] - 2, 1.5, sh + 4);
+        if (b[9] > 0) {   /* turning current: the live sheet revealed outward from its origin */
+          var ox = b[2] + b[11][0] * k * b[10], oy = b[3] + b[11][1] * k * b[10];
+          g.save(); g.beginPath(); g.rect(b[2], b[3], sw, sh); g.clip();
+          g.beginPath(); g.arc(ox, oy, ease(b[9]) * Math.hypot(sw, sh), 0, 6.2832); g.clip();
+          g.drawImage(sprite(b[0], true, wi), b[2], b[3], sw, sh); g.restore();
         }
       }
       /* the paper's edge, thin; live sheets edged in HP blue */
       g.strokeStyle = b[1] ? 'rgba(2, 74, 216, .45)' : 'rgba(22, 20, 29, .22)'; g.lineWidth = LW.thin;
       g.strokeRect(b[2] + .25, b[3] + .25, sw - .5, sh - .5);
-      if (b[4]) revMark(g, b[2], b[3], k, b[4]);
+      if (b[4]) revMark(g, b[2], b[3], k * b[10], b[4]);
     });
     g.fillStyle = C.rev; g.fill(pRev);
-    if (t < INTRO.end) this.intro(t, drafts, sx, sy, k);
+    this.pins(st, t, sx, sy, k);
     if (st.deps) this.deps(st.deps, sx, sy, k);
     /* the callout chain: where the camera goes next, drawn on before it moves */
     (st.callouts || []).forEach(function (o) {
@@ -552,45 +545,141 @@ window.BWScene = (function () {
     g.fillStyle = C.rev;
     g.beginPath(); g.moveTo(cx, cy - s * .58); g.lineTo(cx + s * .55, cy + s * .42); g.lineTo(cx - s * .55, cy + s * .42); g.closePath(); g.fill();
   }
-  /* the opening, on its own clock (t, ms from when the drawing is ready):
-     every set in view drafts itself in from the site outward, each sheet's
-     edge traced, then its linework laid down left to right as a pen would;
-     then three of the site's sheets are revised one after another, each a
-     revision cloud scalloping round the sheet that folds into its triangle */
-  var INTRO = { idx: [20, 36, 27], d0: 120, spread: 760, col: 28, dur: 440, rev: [1450, 2100, 2750], revDur: 760, rollAt: 320 };
-  INTRO.draftEnd = INTRO.d0 + INTRO.spread + 8 * INTRO.col + INTRO.dur;
-  INTRO.end = INTRO.rev[2] + INTRO.revDur;
-  function ease(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
-  Renderer.prototype.intro = function (t, drafts, sx, sy, k) {
-    var g = this.g, sw = SHEET.w * k, sh = SHEET.h * k, dmax = Math.hypot(this.W, this.H) / 2 / k, L = 2 * (sw + sh);
-    if (t < INTRO.draftEnd) {
-      g.save(); g.strokeStyle = 'rgba(22, 20, 29, .3)'; g.lineWidth = LW.thin;
-      drafts.forEach(function (s) {
-        var t0 = INTRO.d0 + Math.min(1, Math.hypot(s.x + s.w / 2 - SET.w / 2, s.y + s.h / 2 - SET.h / 2) / dmax) * INTRO.spread;
-        for (var idx = 0; idx < s.n; idx++) {
-          var c = idx % s.cols, p = (t - t0 - c * INTRO.col) / INTRO.dur;
-          if (p >= 1) continue;
-          var xy = sheetXY(s, c, Math.floor(idx / s.cols)), x = sx(xy[0]), y = sy(xy[1]);
-          var pb = Math.max(0, Math.min(1, p / .45)), pl = ease((p - .3) / .7);
-          g.fillStyle = C.ground; g.fillRect(x + sw * pl - .5, y - 1, sw * (1 - pl) + 1.5, sh + 2);   /* not yet laid down */
-          if (pb > 0) { g.setLineDash([L * pb, L + 1]); g.strokeRect(x + .25, y + .25, sw - .5, sh - .5); }   /* the edge, traced */
-        }
-      });
-      g.restore();
-    }
-    INTRO.rev.forEach(function (T0, i) {
-      var u = t - T0; if (u < 0 || u >= INTRO.revDur) return;
-      var idx = INTRO.idx[i], xy = sheetXY(OUR_SET, idx % OUR_SET.cols, Math.floor(idx / OUR_SET.cols)), x = sx(xy[0]), y = sy(xy[1]);
-      var ax = x + (STRIP_X + 200) * k, ay = y + 200 * k, pad = 3, drawn = ease(u / 380), fold = ease((u - 460) / 300);
-      if (fold < 1) {
-        g.save(); g.strokeStyle = C.rev; g.lineWidth = 1.25; g.lineCap = 'round';
-        g.translate(ax, ay); g.scale(1 - fold, 1 - fold); g.translate(-ax, -ay);
-        cloud(g, x - pad, y - pad, sw + 2 * pad, sh + 2 * pad, 2.4, drawn);
-        g.restore();
+  /* --- every site: a city map, the sites going up in it pinned ------------
+     Apple Maps' calm in the story's neutrals: white streets, soft blocks with
+     their buildings round a courtyard (as the camera nears), pale parks, a
+     river, one diagonal avenue. A block per cell of the world; T1's is its
+     plot, and other sites' blocks are plots too, each behind a dashed
+     hoarding with a pin. The pins are the only colour: ink, amber once their
+     drawings have moved on from the prints, HP blue once live. */
+  var MAPC = { street: '#FAFAFB', land: '#ECEDF1', bldg: '#E1E2E8', edge: 'rgba(22, 20, 29, .06)', park: '#E2E9E1',
+               water: '#D9E2ED', bank: 'rgba(60, 90, 140, .14)', plot: '#EEECE6', fence: 'rgba(22, 20, 29, .28)' };
+  var MAJ = 1300, MIN = 650, CELL0 = { x: -2000, y: -2000 };   /* half street widths; the cell grid's origin (T1's cell centred on its set) */
+  function cellRect(i, j) { return [CELL0.x + i * PITCH.x, CELL0.y + j * PITCH.y, PITCH.x, PITCH.y]; }
+  function water(i, j) { return j === -3 || (j === -4 && (i + 9) % 3 === 0); }   /* the river, north of the site */
+  function park(i, j, q) { return !(i === 0 && j === 0) && hash(i * 2 + (q & 1), j * 2 + (q >> 1), 31) < .1; }
+  /* the sites: T1, and a block here and there (deterministic) */
+  var PINS = (function () {
+    var out = [{ x: SET.w / 2, y: SET.h / 2, t1: true, i: 0, j: 0, q: -1 }];
+    for (var j = -7; j <= 7; j++) for (var i = -8; i <= 8; i++) {
+      if ((i === 0 && j === 0) || water(i, j)) continue;
+      for (var q = 0; q < 4; q++) {
+        if (park(i, j, q) || hash(i * 2 + (q & 1), j * 2 + (q >> 1), 23) >= .2) continue;
+        var c = cellRect(i, j), bw = c[2] / 2, bh = c[3] / 2;
+        out.push({ x: c[0] + (q & 1) * bw + bw / 2, y: c[1] + (q >> 1) * bh + bh / 2, i: i, j: j, q: q });
       }
-      if (fold > 0) revMark(g, x, y, k, fold);
-    });
+    }
+    out.forEach(function (p, n) { p.d = Math.hypot(p.x - SET.w / 2, p.y - SET.h / 2); p.h = hash(n, 5, 41); });
+    return out;
+  })();
+  function isPlot(i, j, q) { return PINS.some(function (p) { return p.i === i && p.j === j && (p.q === q || p.t1); }); }
+  function rr(g, x, y, w, h, r) { if (g.roundRect) { g.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); } else g.rect(x, y, w, h); }
+  Renderer.prototype.map = function (sx, sy, k, x0, y0, x1, y1, t) {
+    var g = this.g, W = this.W, H = this.H;
+    g.fillStyle = MAPC.street; g.fillRect(0, 0, W, H);
+    g.save();
+    if (t < INTRO.reveal) {   /* the opening: the city spreads out from the site */
+      var R = ease(t / INTRO.reveal) * Math.hypot(W, H);
+      g.beginPath(); g.arc(sx(SET.w / 2), sy(SET.h / 2), R, 0, 6.2832); g.clip();
+    }
+    var i0 = Math.floor((x0 - CELL0.x) / PITCH.x) - 1, i1 = Math.ceil((x1 - CELL0.x) / PITCH.x), j0 = Math.floor((y0 - CELL0.y) / PITCH.y) - 1, j1 = Math.ceil((y1 - CELL0.y) / PITCH.y);
+    var near = PITCH.x * k > 220, pLand = new Path2D(), pPark = new Path2D(), pPlot = new Path2D(), pBldg = new Path2D(), pYard = new Path2D(), pFence = new Path2D();
+    /* up close a block is thousands of px across: every shape is cut to the
+       view (plus a margin that keeps the cut edges and corners off-screen) */
+    var M0 = -60, MW = W + 60, MH = H + 60;
+    function cut(x, y, w, h) {
+      var a = Math.max(x, M0), b = Math.max(y, M0), c = Math.min(x + w, MW), d = Math.min(y + h, MH);
+      return c > a && d > b ? [a, b, c - a, d - b] : null;
+    }
+    function block(path, x, y, w, h, r) { var q = cut(x, y, w, h); if (q) rr(path, q[0], q[1], q[2], q[3], r); }
+    function fence(x, y, w, h) {   /* a dashed hoarding, only where its edge crosses the view */
+      if (x > W || y > H || x + w < 0 || y + h < 0 || (x < 0 && y < 0 && x + w > W && y + h > H)) return;
+      var q = cut(x, y, w, h); if (q) pFence.rect(q[0], q[1], q[2], q[3]);
+    }
+    for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) {
+      if (water(i, j)) continue;
+      var c = cellRect(i, j), bx = sx(c[0]), by = sy(c[1]), cw = c[2] * k, ch = c[3] * k;
+      if (i === 0 && j === 0) {   /* T1's plot: the whole block */
+        var m = MAJ * k; block(pPlot, bx + m, by + m, cw - 2 * m, ch - 2 * m, 900 * k);
+        fence(bx + m + 500 * k, by + m + 500 * k, cw - 2 * m - 1000 * k, ch - 2 * m - 1000 * k);
+        continue;
+      }
+      for (var q = 0; q < 4; q++) {   /* four blocks to a cell, minor streets between them */
+        var qx = bx + (q & 1) * cw / 2 + ((q & 1) ? MIN : MAJ) * k, qy = by + (q >> 1) * ch / 2 + ((q >> 1) ? MIN : MAJ) * k;
+        var qw = cw / 2 - (MAJ + MIN) * k, qh = ch / 2 - (MAJ + MIN) * k, rad = 700 * k;
+        if (park(i, j, q)) { block(pPark, qx, qy, qw, qh, rad); continue; }
+        if (isPlot(i, j, q)) { block(pPlot, qx, qy, qw, qh, rad); fence(qx + 400 * k, qy + 400 * k, qw - 800 * k, qh - 800 * k); continue; }
+        block(pLand, qx, qy, qw, qh, rad);
+        if (near) {   /* close enough: buildings round a courtyard */
+          var d = Math.min(qw, qh) * .26;
+          block(pBldg, qx, qy, qw, qh, rad); var yq = cut(qx + d, qy + d, qw - 2 * d, qh - 2 * d); if (yq) pYard.rect(yq[0], yq[1], yq[2], yq[3]);
+        }
+      }
+    }
+    g.fillStyle = MAPC.land; g.fill(pLand);
+    if (near) { g.fillStyle = MAPC.bldg; g.fill(pBldg); g.fillStyle = MAPC.land; g.fill(pYard); }
+    g.fillStyle = MAPC.park; g.fill(pPark);
+    g.fillStyle = MAPC.plot; g.fill(pPlot);
+    g.strokeStyle = MAPC.edge; g.lineWidth = .75; g.stroke(pLand); g.stroke(pPlot);
+    g.strokeStyle = MAPC.fence; g.lineWidth = .9; g.setLineDash([3, 3]); g.stroke(pFence); g.setLineDash([]);
+    /* the river: a band across the city, north of the site (only when it's in view) */
+    var ry = sy(CELL0.y - 3 * PITCH.y), rh = PITCH.y * k;
+    if (ry < H + 40 && ry + rh > -40) {
+    g.beginPath();
+    for (var xx = -40; xx <= W + 40; xx += 20) { var yy = ry + rh * (.18 + .12 * Math.sin((xx / k + cellRect(0, 0)[0]) / 52000)); if (xx === -40) g.moveTo(xx, yy); else g.lineTo(xx, yy); }
+    for (xx = W + 40; xx >= -40; xx -= 20) g.lineTo(xx, ry + rh * (.82 + .1 * Math.sin((xx / k) / 47000 + 1.3)));
+    g.closePath(); g.fillStyle = MAPC.water; g.fill(); g.strokeStyle = MAPC.bank; g.lineWidth = 1; g.stroke();
+    }
+    /* one diagonal avenue, clear of the site (only when it crosses the view) */
+    var a0 = [sx(-6 * PITCH.x), sy(5.6 * PITCH.y)], a1 = [sx(7 * PITCH.x), sy(-2.6 * PITCH.y)];
+    var ax = a1[0] - a0[0], ay = a1[1] - a0[1], al = Math.hypot(ax, ay), off = Math.abs(ax * (H / 2 - a0[1]) - ay * (W / 2 - a0[0])) / al;
+    if (off < 1300 * k + Math.hypot(W, H) / 2) {
+      g.lineCap = 'butt'; g.strokeStyle = MAPC.edge; g.lineWidth = 2600 * k + 1.5; g.beginPath(); g.moveTo(a0[0], a0[1]); g.lineTo(a1[0], a1[1]); g.stroke();
+      g.strokeStyle = MAPC.street; g.lineWidth = 2600 * k; g.stroke();
+    }
+    g.restore();
   };
+  /* the opening, on its own clock (t, ms from when the drawing is ready): the
+     city spreads out from the site; the pins drop in, nearest first; then
+     three sites' drawings change, one after another (the last T1's): the
+     pin turns amber and its badge settles on */
+  var INTRO = { reveal: 900, drop0: 450, dropSpread: 750, dropDur: 360, rev: [1650, 2200, 2750], revDur: 700 };
+  INTRO.end = INTRO.rev[2] + INTRO.revDur;
+  INTRO.revPins = (function () {   /* the two sites nearest T1, then T1 */
+    var o = PINS.slice(1).sort(function (a, b) { return a.d - b.d; });
+    return [PINS.indexOf(o[0]), PINS.indexOf(o[1]), 0];
+  })();
+  function ease(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
+  Renderer.prototype.pins = function (st, t, sx, sy, k) {
+    var g = this.g, r = 11, un = st.unfold || 0, dmax = Math.hypot(this.W, this.H) / 2 / k;
+    g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+    PINS.forEach(function (p, n) {
+      var x = sx(p.x), y = sy(p.y);
+      if (x < -30 || y < -30 || x > this.W + 30 || y > this.H + 30) return;
+      var sc = p.t1 ? 1 - ease(un / .3) : 1;                                  /* T1's gives way to its drawings */
+      var drop = t === Infinity ? 1 : ease((t - INTRO.drop0 - Math.min(1, p.d / dmax) * INTRO.dropSpread) / INTRO.dropDur);
+      if (!(sc > 0) || !(drop > 0)) return;
+      var ri = INTRO.revPins.indexOf(n), u = ri >= 0 ? t - INTRO.rev[ri] : -1;
+      var revised = ri >= 0 ? (t === Infinity ? 1 : ease((u - 60) / 340)) : grow(st.rev, p.h);   /* the badge settles in */
+      var live = p.t1 ? (st.ours === 'live' && st.sweep === Infinity) || p.d <= st.wave : p.d <= st.wave;
+      var col = live ? C.hp : revised > 0 ? C.rev : C.ink;
+      var yo = (1 - drop) * -14;
+      g.save(); g.translate(x, y + yo); g.scale(sc, sc);
+      g.shadowColor = 'rgba(22, 20, 29, .22)'; g.shadowBlur = 6; g.shadowOffsetY = 2;
+      g.fillStyle = col; g.beginPath(); g.arc(0, 0, r, 0, 6.2832); g.fill();
+      g.shadowColor = 'transparent';
+      g.strokeStyle = '#FFFFFF'; g.lineWidth = 1.5; g.stroke();
+      g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(0, 0, r * .34, 0, 6.2832); g.fill();   /* a quiet dot: the colour says it */
+      if (revised > 0 && !live) {   /* the badge: the drawing set's own sign that something moved on */
+        var z = 6.5 * revised;
+        g.fillStyle = C.rev; g.strokeStyle = '#FFFFFF'; g.lineWidth = 1.2;
+        g.beginPath(); g.moveTo(r * .78, -r * .78 - z * .58); g.lineTo(r * .78 + z * .55, -r * .78 + z * .42); g.lineTo(r * .78 - z * .55, -r * .78 + z * .42); g.closePath(); g.stroke(); g.fill();
+      }
+      g.restore();
+    }, this);
+    g.restore();
+  };
+
   /* frame 10, the multiplier: the moved wall is on more sheets than C3.1.
      From the wall on C3.1 a thin HP-blue leader runs to where the same wall
      sits on each of them (the ceiling plan above, Level 2, two sections,
@@ -604,24 +693,15 @@ window.BWScene = (function () {
     if (kind === 'det') return [PLAN_AT.x + 590, PLAN_AT.y + 400];
     return [PLAN_AT.x + x, PLAN_AT.y + y];
   }
-  Renderer.prototype.deps = function (deps, sx, sy, k) {
-    var g = this.g, home = sheetXY(OUR_SET, OURS[0], OURS[1]), h = depSpot('ours'), hx = sx(home[0] + h[0]), hy = sy(home[1] + h[1]);
-    g.save(); g.strokeStyle = C.hp; g.fillStyle = C.hp; g.lineCap = 'round';
+  Renderer.prototype.deps = function (deps, sx, sy, k) {   /* a small HP-blue dot where the wall sits: on C3.1, and on each sheet as it turns */
+    var g = this.g, h = depSpot('ours');
+    g.save(); g.fillStyle = C.hp;
+    g.beginPath(); g.arc(sx(OURS_XY[0] + h[0]), sy(OURS_XY[1] + h[1]), 2.4, 0, 6.2832); g.fill();
     deps.forEach(function (d, i) {
-      var idx = DEPS[i], kind = OUR_KINDS[idx], xy = sheetXY(OUR_SET, idx % OUR_SET.cols, Math.floor(idx / OUR_SET.cols)), sp = depSpot(kind);
-      var tx = sx(xy[0] + sp[0]), ty = sy(xy[1] + sp[1]);
-      if (d.lead > 0) {
-        g.lineWidth = 1.1; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + (tx - hx) * d.lead, hy + (ty - hy) * d.lead); g.stroke();
-        if (d.lead >= 1) { g.beginPath(); g.arc(tx, ty, 2, 0, 6.2832); g.fill(); }
-      }
-      if (d.cloud > 0 && d.fold < 1) {
-        var cw = 640 * k, ch = 520 * k, f = 1 - d.fold;
-        g.save(); g.translate(tx, ty); g.scale(f, f); g.lineWidth = 1.2;
-        cloud(g, -cw / 2, -ch / 2, cw, ch, Math.max(1.8, cw / 14), d.cloud);
-        g.restore();
-      }
+      if (!(d.live > 0)) return;
+      var idx = DEPS[i], xy = sheetXY(OUR_SET, idx % OUR_SET.cols, Math.floor(idx / OUR_SET.cols)), sp = depSpot(OUR_KINDS[idx]);
+      g.beginPath(); g.arc(sx(xy[0] + sp[0]), sy(xy[1] + sp[1]), 2.2 * ease(d.live / .3), 0, 6.2832); g.fill();
     });
-    if (deps.some(function (d) { return d.lead > 0; })) { g.beginPath(); g.arc(hx, hy, 2.4, 0, 6.2832); g.fill(); }
     g.restore();
   };
   /* a sheet drawn whole into a canvas (frames 5 and 7: the print in hand).
@@ -638,7 +718,7 @@ window.BWScene = (function () {
       g.fillStyle = C.paperLive; g.fillRect(WALL.x0 - 16, WALL.y0, 32, WALL.y1 - WALL.y0);
       g.fillStyle = C.deep; g.fillRect(WALL.x1 - 6, WALL.y0, 12, WALL.y1 - WALL.y0);
       g.strokeStyle = C.hp; g.lineWidth = Math.max(3, 1.2 / s); g.lineCap = 'round';
-      cloud(g, WALL.x0 - 70, 470, WALL.x1 - WALL.x0 + 140, 360, 26, 1);
+      selection(g, WALL.x0 - 70, 470, WALL.x1 - WALL.x0 + 140, 360, s, 1);
       g.restore();
     }
     furniture(g, live, s, kind, opts && opts.rev);
@@ -905,12 +985,33 @@ window.BWScene = (function () {
     g.strokeStyle = C.hp; g.lineWidth = 1.25 / s;
     g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); g.stroke();
   }
-  /* revision clouds round what changed, in plan px on our sheet */
+  /* what changed, marked the way iOS selects: a rounded outline drawn on in
+     HP blue (no scallops); once a fix is in, a round green check settles on
+     its corner. In plan px on our sheet; screen-constant weights. */
+  var OK = '#15803D';
+  function selection(g, x, y, w, h, s, p) {   /* settles in about its centre, never half-drawn */
+    var r = Math.min(10 / s, w / 4, h / 4), f = ease(p), z = 1.06 - .06 * f;
+    g.save(); g.globalAlpha *= Math.min(1, p * 4);
+    g.translate(x + w / 2, y + h / 2); g.scale(z, z); g.translate(-(x + w / 2), -(y + h / 2));
+    g.fillStyle = 'rgba(2, 74, 216, .05)'; g.strokeStyle = C.hp; g.lineWidth = 1.5 / s;
+    g.beginPath(); rr(g, x, y, w, h, r); g.fill(); g.stroke(); g.restore();
+  }
+  function check(g, cx, cy, s, f) {   /* checkmark.circle.fill, settling in (f 0..1, no bounce) */
+    var r = 9 / s * (.6 + .4 * f);
+    g.save(); g.globalAlpha *= Math.min(1, f * 3);
+    g.fillStyle = OK; g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); g.fill();
+    g.strokeStyle = '#FFFFFF'; g.lineWidth = 1.5 / s; g.stroke();
+    g.lineWidth = 1.7 / s; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath();
+    g.moveTo(cx - r * .42, cy + r * .02); g.lineTo(cx - r * .1, cy + r * .34); g.lineTo(cx + r * .46, cy - r * .3); g.stroke();
+    g.restore();
+  }
   function clouds(g, st, s) {
     (st.clouds || []).forEach(function (c) {
       if (!(c.p > 0)) return;
-      g.save(); g.translate(PLAN_AT.x, PLAN_AT.y); g.strokeStyle = c.color || C.rev; g.lineWidth = 1.25 / s; g.lineCap = 'round';
-      cloud(g, c.x, c.y, c.w, c.h, 9 / s, c.p); g.restore();
+      g.save(); g.translate(PLAN_AT.x, PLAN_AT.y);
+      selection(g, c.x, c.y, c.w, c.h, s, c.p);
+      if (c.check && c.p > .7) check(g, c.x + c.w, c.y, s, ease((c.p - .7) / .3));
+      g.restore();
     });
   }
   /* the 600 mm between the print's wall and the source's, as a drawing

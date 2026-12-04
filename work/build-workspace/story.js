@@ -164,7 +164,8 @@
   function stateAt(b, F) {
     var W = SC.WALL, PW = SC.PLAN.w;
     /* rev: the field's revisions, none at the top, accumulating as the reader scrolls frame 1 */
-    var st = { rev: seg(b, .04, .9), introT: introT, sweep: null, wave: -1, ours: 'print', div: 1, callout: 0, dim: 0,
+    /* unfold: Site T1's drawings laid out on its plot as the camera comes down to it, folded back into its pin as it leaves */
+    var st = { rev: seg(b, .04, .9), introT: introT, unfold: b < BI.site ? 0 : b < BI.market ? GLIDE(seg(u(b, 'site'), .22, .7)) : 1 - GLIDE(seg(u(b, 'market'), .04, .42)), sweep: null, wave: -1, ours: 'print', div: 1, callout: 0, dim: 0,
                marker: true, wallX: W.x1, marks: null };
     /* 3: the print on the left of a divider, the source on its right */
     if (b >= BI.sheet + .5) { st.ours = 'split'; st.div = 1 - (1 - DIV / PW) * GLIDE(seg(b, BI.sheet + .5, BI.sheet + .85)); }
@@ -201,12 +202,14 @@
     }
     /* 10: the moved wall's sheets, then one sweep: every sheet on site current */
     var uu = u(b, 'siteUp');
-    if (uu >= 0) st.sweep = uu >= 1 ? Infinity : -600 + (SC.SET.w + 1200) * GLIDE(seg(uu, .7, .92));
-    /* the multiplier: the moved wall reaches every sheet it's on, one after another, before the rest follow */
-    if (uu >= .38 && uu < 1) st.deps = SC.DEPS.map(function (idx, i) {
-      var a = .4 + i * .045, back = GLIDE(seg(uu, .86, .95));
-      return { lead: GLIDE(seg(uu, a, a + .07)) * (1 - back), cloud: GLIDE(seg(uu, a + .06, a + .12)), live: GLIDE(seg(uu, a + .1, a + .16)), fold: back };
-    });
+    if (uu >= 1) st.sweep = Infinity;   /* after frame 10: the whole site current */
+    /* the multiplier, quietly: the sheets the moved wall is on turn current one
+       after another, each from where the wall sits on it; then the rest of the
+       site, in one soft wave out from C3.1 */
+    if (uu >= .36 && uu < 1) {
+      st.deps = SC.DEPS.map(function (idx, i) { var a = .4 + i * .035; return { live: GLIDE(seg(uu, a, a + .11)) }; });
+      st.spread = GLIDE(seg(uu, .64, .93));
+    }
     /* 11: blue spreads through the amber from the site out, past the edge of
        frame 1's view, until no amber is left; then the field holds, live */
     var um = u(b, 'market');
@@ -215,9 +218,8 @@
     var cs = calls(b);
     st.callouts = [{ x: BOX.site[0], y: BOX.site[1], w: BOX.site[2], h: BOX.site[3], p: cs.site },
                    { x: BOX.sheet[0], y: BOX.sheet[1], w: BOX.sheet[2], h: BOX.sheet[3], p: cs.sheet }];
-    /* revision clouds round each change: the moved wall, then the rerouted duct */
-    st.clouds = [{ x: W.x0 - 34, y: 520, w: W.x1 - W.x0 + 68, h: 300, p: ur >= 0 && u(b, 'pinned') < .12 ? GLIDE(seg(ur, .5, .66)) : 0, color: SC.C.hp },
-                 { x: 1035, y: 705, w: 290, h: 155, p: uf >= 0 && uu < .1 ? GLIDE(seg(uf, .34, .5)) : 0, color: SC.C.hp }];
+    /* no revision clouds: the moved wall carries its +600 mm and its ghost, the duct's fix note 1's check */
+    st.clouds = [];
     return st;
   }
   var BOX = { site: [-900, -900, SC.SET.w + 1800, SC.SET.h + 1800],
@@ -229,11 +231,7 @@
   }
   /* the drawing's revision, as its title block would carry it */
   function revAt(b) {
-    if (b < BI.sheet) {   /* the opening: no drawing yet, then the set's revisions roll in */
-      var I = SC.INTRO;
-      if (introT < I.draftEnd) return '\u2014';
-      return 'v.0' + (12 + I.rev.filter(function (T0) { return introT >= T0 + I.rollAt; }).length);
-    }
+    if (b < BI.sheet) return '\u2014';   /* every site, one site: no one drawing yet */
     if (b < BI.record + .6) return 'v.015';   /* v.016 is saved as the history takes it */
     if (b < BI.fix + .32) return 'v.016';
     if (b < BI.siteUp) return 'v.017';
