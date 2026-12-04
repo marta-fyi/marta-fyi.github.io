@@ -61,7 +61,7 @@
     { id: 'pinned', w: 1.6, act: 1, tell: 'When the duct then clashes with the new wall, the crew pins a photo and a task right where it is, and pen notes on paper are scanned back onto the drawing.', hold: [.1, .92] },
     { id: 'fix', w: 1.6, act: 1, tell: 'The fix comes back as the next version of the same drawing, and Friday’s report is written from it, not from memory.', hold: [.08, .92] },
     { id: 'siteUp', w: 1.4, act: 2, tell: 'That wall sits on more than one sheet, so the ceiling plan, the floor above, two sections and the details update with it, then the rest, until every sheet on site is current.', hold: [.35, .92] },
-    { id: 'market', w: 1.5, act: 2, tell: 'HP has printed and scanned for construction teams for more than 30 years. Now every print is a way in, and pilots with general contractors made it a new business.', hold: [.45, .97] },
+    { id: 'market', w: 1.5, act: 2, tell: 'HP has printed and scanned for construction teams for more than 30 years. Now every print is a way back in the platform.', hold: [.45, .97] },
   ];
   var BI = {}; BEATS.forEach(function (bt, i) { BI[bt.id] = i; });
   var NB = BEATS.length;
