@@ -32,6 +32,9 @@ html.st-plain-on .st-run { display: none; }
 /* a print's border instead (marks: 'print'): crop marks at the trim's corners,
    a colour bar on the right edge */
 .st-stage--print .st-frame { border: 0; }
+/* no border at all (marks: 'none'): the world full bleed */
+.st-stage--bare .st-frame { display: none; }
+.st-stage--bare .st-v { outline: 0; }
 .st-crop { position: absolute; background: rgba(22, 20, 29, .4); }
 .st-patch { position: absolute; }
 .st-patch--c { background: #00AEEF; } .st-patch--m { background: #EC008C; } .st-patch--y { background: #FFF200; } .st-patch--k { background: #231F20; }
@@ -145,3 +148,22 @@ html.st-plain-on .st-close { padding-top: 4vh; }
 .st-more:has(> .st-about[open]) > .st-about__body { display: block; }
 @supports not selector(:has(*)) { .st-about__body { display: block; } }
 .st-close .body h2:first-child { margin-top: 0; }
+
+/* --- the narrator as one floating card (narrator: 'card') ----------------- */
+/* a sentence at a time: the beat being said in the card, a small label over
+   it; the one before leaves upward as it arrives. The card is as tall as its
+   sentence and moves to the beat's corner (story-core.js cardPlace) */
+.st-words--card { position: absolute; left: 0; top: 0; z-index: 6; width: 380px; padding: 16px 20px 18px; background: #fff; border-radius: 16px;
+  box-shadow: 0 12px 32px -10px rgba(22, 20, 29, .26), 0 1px 3px rgba(22, 20, 29, .06), 0 0 0 .5px rgba(22, 20, 29, .08);
+  transition: transform 600ms cubic-bezier(.2, 0, 0, 1); }
+.st-words--card .st-col { position: relative; font-size: 1rem; line-height: 1.5; transition: height 360ms cubic-bezier(.2, 0, 0, 1); }
+.st-words--card .st-beat { position: absolute; left: 0; right: 0; top: 0; opacity: 0; transform: translateY(10px);
+  transition: opacity 260ms cubic-bezier(.2, 0, 0, 1), transform 360ms cubic-bezier(.2, 0, 0, 1); }
+.st-words--card .st-beat.is-on { opacity: 1; transform: none; }
+.st-words--card .st-beat.is-past { opacity: 0; transform: translateY(-14px); }
+.st-lab { margin: 0 0 6px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--st-grey); }
+.st-lab .st-w { display: inline-flex; align-items: center; gap: .32em; }
+.st-lab .st-hp { width: 1.15em; height: 1.15em; color: var(--st-ink); }
+.st-say { margin: 0; font-weight: 400; color: var(--st-ink); text-wrap: pretty; }
+.st-words--card.is-snap, .st-words--card.is-still { transition: none; }
+

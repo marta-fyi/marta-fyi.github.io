@@ -19,7 +19,9 @@
  *     hosts: '<div class=…>',                        frame hosts inside the view, before the caption
  *     caption?: { html, update(cam, b, F, clocks, dir) },   optional
  *     build(els), layout(G, els), seek(b) -> clocks, destroy(),
- *     marks: 'zones' | 'print'                       the stage's border: a drawing sheet's zones, or a print's marks
+ *     marks: 'zones' | 'print' | 'none',             the stage's border: a drawing sheet's zones, a print's marks, or none (full bleed)
+ *     narrator: 'column' | 'card', card(k)           the words beside the world, or in one floating card, a sentence at a time
+ *                                                    (card(k): its corner for beat k, 'bl' 'br' 'tl' 'tr')
  *   })
  *
  * Modes: the story (desktop), or the plain read (reduced motion, phones for
@@ -80,7 +82,7 @@ window.StoryCore = (function () {
     if (!runEl) return;
     var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     var Q = new URLSearchParams(location.search);
-    var world = cfg.world, overlays = cfg.overlays || [];
+    var world = cfg.world, overlays = cfg.overlays || [], CARD = cfg.narrator === 'card';
 
     /* --- beats ------------------------------------------------------------ */
     var BEATS = cfg.beats;
@@ -189,6 +191,12 @@ window.StoryCore = (function () {
     /* the story: one paragraph per act, each beat a span continuing the line
        where the last one ended; the kick arrives with the first word */
     function tellHTML() {
+      if (CARD) return BEATS.map(function (bt, k) {   /* a card: each beat its own block, a label over its sentence */
+        var a = spoken(bt.tell, PACE, 0, rng(k + 7));
+        SAY[k] = a.last + 220;
+        return '<div class="st-beat"><p class="st-lab"><span class="st-w" style="--d:0ms">' + (k ? bt.label || '' : bt.kick || bt.label || '') + '</span></p>' +
+          '<p class="st-say">' + a.html + '</p></div>';
+      }).join('');
       var acts = [];
       BEATS.forEach(function (bt, k) {
         var a = spoken(bt.tell, PACE, 0, rng(k + 7));
@@ -201,11 +209,10 @@ window.StoryCore = (function () {
 
     function build() {
       runEl.innerHTML =
-        '<div class="st-stage' + (cfg.marks === 'print' ? ' st-stage--print' : '') + '">' +
+        '<div class="st-stage' + (cfg.marks === 'print' ? ' st-stage--print' : cfg.marks === 'none' ? ' st-stage--bare' : '') + '">' +
           '<div class="st-frame"></div><div class="st-zones"></div>' +
-          '<div class="st-words"><div class="st-win"><div class="st-col">' +
-            tellHTML() +
-          '</div></div></div>' +
+          (CARD ? '<div class="st-words st-words--card"><div class="st-col">' + tellHTML() + '</div></div>'
+                : '<div class="st-words"><div class="st-win"><div class="st-col">' + tellHTML() + '</div></div></div>') +
           '<div class="st-v"><canvas class="st-cv"></canvas><div class="st-ov"></div>' +
             (cfg.hosts || '') +
             (cfg.caption ? '<div class="st-tb">' + cfg.caption.html + '</div>' : '') +
@@ -240,6 +247,7 @@ window.StoryCore = (function () {
     /* the story starts just under the window's soft top edge and grows down; the
        column slides up only as far as the latest beat's last line needs to clear the floor */
     function scroll() {
+      if (CARD) { cardPlace(); return; }
       var c = Math.max(cur, 0), H = G.frame[3];
       var y = Math.min(START * H, FLOOR * H - BOT[c]);
       els.col.style.transform = 'translate3d(0,' + Math.round(y) + 'px,0)';
@@ -258,13 +266,21 @@ window.StoryCore = (function () {
       });
     }
     function snap() { els.words.classList.add('is-snap'); soon(); }
+    /* the card: as tall as the beat being said, in that beat's corner (it moves there) */
+    var CH = [], CPAD = [0, 0], CW = 0, CI = 24;
+    function cardPlace() {
+      var c = Math.max(cur, 0), h = CH[c] || 0, a = cfg.card ? cfg.card(c) : 'bl';
+      var x = a.charAt(1) === 'r' ? G.W - CI - CW : CI, y = a.charAt(0) === 'b' ? G.SH - CI - h - CPAD[0] - CPAD[1] : CI;
+      els.col.style.height = px(h);
+      els.words.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';
+    }
     function speak(k, jump) {
       var prev = cur, now = performance.now(), lead = prev < 0 ? FIRST : LEAD;
       cur = k;
       if (jump) snap();
       els.slots.forEach(function (s, j) {
         var on = j <= k, was = s.classList.contains('is-on'), fast = j < k && (!was || speaking(s, j, now));
-        (j ? [s] : [s, els.kick]).forEach(function (e) {   /* the kick goes with the first beat */
+        (j || !els.kick ? [s] : [s, els.kick]).forEach(function (e) {   /* the kick goes with the first beat */
           if (fast) { e.classList.add('is-now'); soon(); }   /* passed over, or still arriving when the next starts: said at once */
           if (j === k && !was) {
             e.classList.toggle('is-again', !!said[k]);   /* said before: back in one move, not word by word */
@@ -297,13 +313,19 @@ window.StoryCore = (function () {
       close.style.marginTop = px(-CODA_TRAVEL * G.SH);
       place(els.frame, G.frame);
       place(els.v, G.V);
-      if (cfg.marks === 'print') printMarks(); else zones();
+      if (cfg.marks === 'print') printMarks(); else if (cfg.marks === 'none') els.zones.innerHTML = ''; else zones();
+      if (CARD) {   /* the card: every beat's block laid out from the start, so each one's height is known */
+        var cs = getComputedStyle(els.words);
+        CPAD = [parseFloat(cs.paddingTop) || 0, parseFloat(cs.paddingBottom) || 0]; CW = els.words.offsetWidth;
+        CH = els.slots.map(function (s) { return s.offsetHeight; });
+      } else {
       /* words: the window is the frame's height; the whole reply is laid out from
          the start (its words there but unseen), so every paragraph's place is
          known before it's said and nothing reflows as it arrives */
       place(els.words, [G.wx, G.frame[1], G.wordsW, G.frame[3]]);
       var top = els.col.getBoundingClientRect().top;
       BOT = els.slots.map(function (s) { var r = s.getClientRects(); return r[r.length - 1].bottom - top; });
+      }
       els.words.classList.add('is-still'); soon();   /* a resize: the column lands where it now belongs; words keep arriving */
       scroll();
       var dpr = Math.min(2, window.devicePixelRatio || 1);
