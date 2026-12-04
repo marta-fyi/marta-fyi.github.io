@@ -1,0 +1,561 @@
+/* HP PrintOS Production Hub -- the six team screens, rebuilt in HTML for the
+ * scroll story (story-scene.js puts them in the world).
+ *
+ * Every position, size and colour is read from the real screens, at the
+ * 1600 x 1012 scale of ~/Desktop/prodhub visuals/prodhub/*.png (4323 px wide,
+ * / 2.702) -- accounts, prepress, production, operations -- and, for the two
+ * screens the PNGs don't have, from Marta's deck ~/Desktop/PH.pdf: the list
+ * (p.15) with the tracking (p.7) for Shipping, the goals and data (p.17) for
+ * the Owner, the task actions and the slide control (p.16). Those two are set
+ * in the PNGs' own palette, so the six read as one product.
+ *
+ * The order the story follows is #39208, Brownie's banner (Brownie_Autumn,
+ * the bulb): the mock's other cards called #39208 or Brownie_Autumn are
+ * renamed, so it appears only where the story puts it.
+ *
+ * PHScreens.build(i) -> a 1600 x 1012 <section class="ph-scr">, i in TEAMS
+ * order. Story states are classes on the section (story.css, ph-ui).
+ */
+window.PHScreens = (function () {
+  'use strict';
+
+  var U = '/assets/story-ph/ui/';
+  var TEAMS = ['accounts', 'prepress', 'production', 'operations', 'shipping', 'owner'];
+
+  /* --- little builders -------------------------------------------------- */
+  function px(v) { return v == null ? '' : v + 'px'; }
+  function at(x, y, w, h) {
+    return 'left:' + px(x) + ';top:' + px(y) + ';' + (w != null ? 'width:' + px(w) + ';' : '') + (h != null ? 'height:' + px(h) + ';' : '');
+  }
+  function div(cls, x, y, w, h, inner, more) {
+    return '<div class="ph-a ' + cls + '" style="' + at(x, y, w, h) + (more || '') + '">' + (inner || '') + '</div>';
+  }
+  /* a line of text whose middle sits at cy (line box 1.25 em) */
+  function t(cls, x, cy, size, text, more) {
+    var lh = Math.round(size * 1.25);
+    return '<span class="ph-t ' + cls + '" style="left:' + px(x) + ';top:' + px(cy - lh / 2) + ';font-size:' + px(size) + ';line-height:' + px(lh) + ';' + (more || '') + '">' + text + '</span>';
+  }
+  /* right-aligned: x is the right edge */
+  function tr(cls, x, cy, size, text, W) {
+    var lh = Math.round(size * 1.25);
+    return '<span class="ph-t ' + cls + '" style="right:' + px((W || 1600) - x) + ';top:' + px(cy - lh / 2) + ';font-size:' + px(size) + ';line-height:' + px(lh) + '">' + text + '</span>';
+  }
+  function img(src, x, y, w, h, cls, more) {
+    return '<img class="ph-a ph-im ' + (cls || '') + '" src="' + src + '" alt="" style="' + at(x, y, w, h) + (more || '') + '" decoding="async">';
+  }
+  /* an icon, centred on (cx, cy), drawn at s px from a 24 px grid */
+  function ic(name, cx, cy, s, cls) {
+    s = s || 24;
+    return '<svg class="ph-a ph-ic ' + (cls || '') + '" viewBox="0 0 24 24" style="' + at(cx - s / 2, cy - s / 2, s, s) + '" aria-hidden="true">' + ICON[name] + '</svg>';
+  }
+  function icIn(name, s, cls) { return '<svg class="ph-ic ph-ic--in ' + (cls || '') + '" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" aria-hidden="true">' + ICON[name] + '</svg>'; }
+
+  /* line icons on a 24 grid, 1.5 stroke (ph-ic); f = filled */
+  var ICON = {
+    menu: '<path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6.8V12l3.2 2.6"/>',
+    up: '<path d="M12 21V3.5M5.5 10L12 3.5 18.5 10"/>',
+    chat: '<path d="M2.8 6.2h11.6v7.6H8.6l-3 2.6v-2.6H2.8z"/><path d="M16.6 9.4h4.6v7.8h-2.4v2.4l-2.6-2.4h-6.6v-1.6"/>',
+    help: '<circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.4a2.8 2.8 0 1 1 3.9 2.6c-.7.3-1.2.9-1.2 1.7v.8"/><path d="M12 17.2v.3"/>',
+    plus: '<path d="M12 3.5v17M3.5 12h17"/>',
+    home: '<path d="M3.5 11.2L12 3.8l8.5 7.4"/><path d="M5.8 9.4v10.8h4.4v-5.6a1.8 1.8 0 0 1 3.6 0v5.6h4.4V9.4"/>',
+    search: '<circle cx="10.4" cy="10.4" r="6.6"/><path d="M15.2 15.2l5.6 5.6"/>',
+    notes: '<rect x="6.2" y="3" width="13.6" height="18" rx="1.6"/><path d="M4 7.2h4.2M4 12h4.2M4 16.8h4.2M10.6 7.6h6.2M10.6 10.8h6.2M10.6 14h6.2M10.6 17.2h4"/>',
+    bell: '<path d="M6.2 16.6v-5.4a5.8 5.8 0 0 1 11.6 0v5.4l1.8 2.2H4.4z"/><path d="M10 21a2.1 2.1 0 0 0 4 0"/><circle cx="12" cy="3.6" r=".9" class="f"/>',
+    list: '<rect x="5" y="2.8" width="14" height="18.4" rx="1.6"/><path d="M10.2 7.6h6M10.2 12h6M10.2 16.4h6"/><circle cx="7.9" cy="7.6" r=".9" class="f"/><circle cx="7.9" cy="12" r=".9" class="f"/><circle cx="7.9" cy="16.4" r=".9" class="f"/>',
+    hex: '<path d="M12 3.2l3.1 1.8v3.6L12 10.4 8.9 8.6V5zM7.6 11.2l3.1 1.8v3.6l-3.1 1.8-3.1-1.8V13zM16.4 11.2l3.1 1.8v3.6l-3.1 1.8-3.1-1.8V13z"/><circle cx="12" cy="6.8" r=".8" class="f"/><circle cx="7.6" cy="14.8" r=".8" class="f"/><circle cx="16.4" cy="14.8" r=".8" class="f"/>',
+    devices: '<rect x="2.6" y="3.6" width="13" height="9.4" rx="1"/><path d="M2.6 6.4h13M5 15.6h3.2"/><path d="M10.6 11.4h8.6a2 2 0 0 1 2 2v4.4h-2.4M10.6 17.8H8.4v-4.4a2 2 0 0 1 2-2"/><path d="M12 9.2h6.6v2.2M10.8 15.6h8.4v5.4h-8.4z"/>',
+    roll: '<circle cx="12" cy="11" r="8.4"/><circle cx="12" cy="11" r="3.6"/><path d="M3.8 19.6H12"/>',
+    people: '<circle cx="9" cy="8.4" r="3.6"/><path d="M2.8 20c0-3.6 2.8-6.4 6.2-6.4s6.2 2.8 6.2 6.4"/><circle cx="16.8" cy="6.6" r="2.7"/><path d="M15.4 12.2c3.2 0 5.8 2.4 5.8 5.8"/>',
+    chart: '<path d="M2.5 20.5h19M5.6 20.5v-6M9.2 20.5v-8M12.8 20.5v-6M16.4 20.5v-9.5M4 13.2l5.2-4 3.6 2.8L20.4 4.6M17 4.4h3.6V8"/>',
+    overview: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+    listv: '<rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M3.5 7.8h17M3.5 12h17M3.5 16.2h17"/>',
+    board: '<rect x="2.5" y="4.5" width="19" height="15" rx="1"/><path d="M2.5 8.6h19M2.5 12.4h19M2.5 16.2h19M8.8 4.5v15M15.2 4.5v15"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="1.2"/><path d="M3.5 9.6h17M8 3v4M16 3v4"/>',
+    gant: '<path d="M12 6.6c-1.2-.9-3.4-1.2-5.2-.2C4 7.8 3 10.6 3.4 13.6c.5 3.6 3.1 5.8 5.8 5.8 1.2 0 2.1-.4 2.8-.9.7.5 1.6.9 2.8.9 2.7 0 5.3-2.2 5.8-5.8.4-3-.6-5.8-3.4-7.2-1.8-1-4-.7-5.2.2z"/><path d="M12 6.6c0-1.6.6-2.8 1.8-3.4"/><path d="M8 11.4l1.4-1.2 1.2 1.2zM13.4 11.4l1.2-1.2 1.4 1.2z" class="f"/><path d="M7.6 14.4c1.2 1.6 2.8 2.2 4.4 2.2s3.2-.6 4.4-2.2l-1.2.4-.8.8-.8-.6-.8.6-.8-.6-.8.6-.8-.8z" class="f"/>',
+    star: '<path d="M12 3.4l2.6 5.5 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6-4.5-4.1 6-.7z" class="f"/>',
+    kebab: '<circle cx="12" cy="4.6" r="1.9" class="f"/><circle cx="12" cy="12" r="1.9" class="f"/><circle cx="12" cy="19.4" r="1.9" class="f"/>',
+    dots: '<circle cx="4.6" cy="12" r="1.7" class="f"/><circle cx="12" cy="12" r="1.7" class="f"/><circle cx="19.4" cy="12" r="1.7" class="f"/>',
+    checkc: '<circle cx="12" cy="12" r="10.6"/><path d="M7.4 12.4l3.1 3 6.2-6.4"/>',
+    play: '<circle cx="12" cy="12" r="10.6"/><path d="M9.8 7.8l6 4.2-6 4.2z"/>',
+    timer: '<circle cx="12" cy="13.6" r="7.6"/><path d="M12 6V3.6M9.6 3.2h4.8M18 7.4l1.4-1.4"/><path d="M12 13.6V8.4a5.2 5.2 0 1 1-5.2 5.2z" class="f"/>',
+    comment: '<path d="M3.5 4.5h17v11.6h-9.6l-4.6 3.6v-3.6H3.5z"/>',
+    subtask: '<path d="M5 3.5v14.6h9.4M5 10.6h9.4"/><circle cx="17" cy="10.6" r="1.8" class="f"/><circle cx="17" cy="18.1" r="1.8" class="f"/>',
+    pencil: '<path d="M15.4 4.6l4 4L8.6 19.4 3.6 20.4l1-5z M13.2 6.8l4 4"/>',
+    down: '<path d="M4.6 8.6L12 16l7.4-7.4"/>',
+    upc: '<path d="M4.6 15.4L12 8l7.4 7.4"/>',
+    left: '<path d="M14.6 6.4L9 12l5.6 5.6"/>',
+    right: '<path d="M9.4 6.4L15 12l-5.6 5.6"/>',
+    zoom: '<circle cx="10.2" cy="10.2" r="7"/><path d="M15.2 15.2l5.8 5.8M10.2 6.8v6.8M6.8 10.2h6.8"/>',
+    sort: '<path d="M7.6 20V4M3.6 8l4-4 4 4M16.4 4v16M12.4 16l4 4 4-4"/>',
+    calsm: '<rect x="3.5" y="5" width="17" height="15.5" rx="1.2"/><path d="M3.5 9.6h17M8 3v4M16 3v4"/>',
+    peoplesm: '<circle cx="9" cy="8.4" r="3.6"/><path d="M2.8 20c0-3.6 2.8-6.4 6.2-6.4s6.2 2.8 6.2 6.4"/><circle cx="17" cy="7" r="2.6"/><path d="M15.6 12.4c3 0 5.6 2.4 5.6 5.6"/>',
+    clip: '<path d="M16.4 7.4v8.8a4.4 4.4 0 0 1-8.8 0V6.6a2.9 2.9 0 0 1 5.8 0v9.2a1.4 1.4 0 0 1-2.8 0V7.4"/>',
+    warn: '<path d="M12 3.2L22 20.4H2z" class="f"/><path d="M12 9.6v5.2M12 17.2v.4" class="w"/>',
+    pin: '<path d="M12 21.2s6.8-6.2 6.8-11.6a6.8 6.8 0 0 0-13.6 0C5.2 15 12 21.2 12 21.2z"/><circle cx="12" cy="9.6" r="2.4"/>',
+    check: '<path d="M5.6 12.6l4.2 4.2 8.6-9"/>',
+    pause: '<path d="M9.4 7.6v8.8M14.6 7.6v8.8"/>',
+    rocket: '<path d="M14.4 4.2c2.4-1 4.6-1 5.6-.4.6 1 .6 3.2-.4 5.6-1.2 2.8-3.8 5.4-7 7.2l-3.4-3.4c1.8-3.2 4.4-5.8 7.2-7z"/><circle cx="15.4" cy="8.6" r="1.6"/><path d="M9.2 13.2l-3.4-.6 2.6-3 3.2.2M10.8 14.8l.6 3.4 3-2.6-.2-3.2M6.6 16.2l-2.8 2.8M8 17.6l-1.8 1.8"/>',
+    gauge: '<circle cx="12" cy="12" r="9"/><path d="M12 12l4.2-3.4M12 3v2.4M3 12h2.4M18.6 12H21"/>',
+    drop: '<path d="M12 3.4s6.4 6.8 6.4 11a6.4 6.4 0 0 1-12.8 0c0-4.2 6.4-11 6.4-11z"/>',
+    trophy: '<path d="M7.6 3.8h8.8v5a4.4 4.4 0 0 1-8.8 0zM12 13.2v3.6M8.4 20.2h7.2M9.6 16.8h4.8v3.4H9.6zM7.6 5.6H4.4c0 2.6 1.4 4 3.4 4.2M16.4 5.6h3.2c0 2.6-1.4 4-3.4 4.2"/>',
+    arrowup: '<path d="M12 18.4V5.6M6.8 10.8L12 5.6l5.2 5.2"/>',
+    close: '<path d="M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>',
+    assign: '<circle cx="10" cy="8" r="3.8"/><path d="M3.6 20c0-3.8 2.8-6.6 6.4-6.6 1.2 0 2.2.3 3.2.8"/><circle cx="17.2" cy="17.2" r="3.8"/><path d="M17.2 15.4v3.6M15.4 17.2H19"/>',
+    remind: '<path d="M4.4 19.6h15.2M15.6 4.8l3.6 3.6-9.4 9.4H6.2v-3.6z"/>',
+    due: '<rect x="3.5" y="5" width="17" height="15.5" rx="1.2"/><path d="M3.5 9.6h17M8 3v4M16 3v4"/><circle cx="16" cy="16" r="3" class="f-bg"/><path d="M16 14.6V16l1 .8"/>',
+    truck: '<path d="M2.8 6.2h11.4v10.6H2.8zM14.2 9.6h3.8l3.2 3.6v3.6h-7"/><circle cx="6.8" cy="17.6" r="1.9" class="f-bg"/><circle cx="17.4" cy="17.6" r="1.9" class="f-bg"/>',
+    chevs: '<path d="M4.4 7.4L9 12l-4.6 4.6M10.2 7.4l4.6 4.6-4.6 4.6M16 7.4l4.6 4.6-4.6 4.6"/>'
+  };
+
+  /* --- the shell: top bar, rail, views ------------------------------------ */
+  var VIEWS = [['overview', 'Overview', 113, 136], ['listv', 'List', 243, 265], ['board', 'Board', 330, 353], ['cal', 'Calendar', 436, 459], ['gant', 'Gant', 565, 588]];
+  function views(view) {
+    var h = div('ph-views', 88, 119, 548, 49);
+    VIEWS.forEach(function (v) {
+      var on = v[0] === view;
+      h += ic(v[0], v[2], 143.5, 22, on ? '' : 'ph-ic--ink2') + t('ph-view' + (on ? ' is-on' : ''), v[3], 143.5, 16, v[1]);
+    });
+    return h;
+  }
+  function shell(view, right) {
+    var h = '';
+    /* top bar */
+    h += div('ph-bar', 0, 0, 1600, 101);
+    h += div('ph-menu', 21, 37, 36, 36, icIn('menu', 22));
+    h += '<svg class="ph-a ph-hp" viewBox="0 0 100 100" style="' + at(83, 35, 40, 40) + '" aria-hidden="true"><g transform="matrix(1.25,0,0,-1.25,-67.822513,702.43127)"><g transform="matrix(1.5180439,0,0,1.5180439,-28.149474,-249.71011)"><g transform="translate(106.93201,508.32201)"><path d="m 0,0 c 0,14.524 -11.773,26.297 -26.297,26.297 -0.396,0 -0.79,-0.01 -1.182,-0.028 l -5.379,-14.784 4.685,0 c 2.787,0 4.289,-2.146 3.335,-4.767 l -6.635,-18.234 -5.571,10e-4 7.12,19.544 -4.189,0 -7.12,-19.544 -5.573,0 8.372,23 10e-4,0 5.036,13.841 C -44.471,22.228 -52.594,12.063 -52.594,0 c 0,-12.421 8.613,-22.83 20.192,-25.583 l 4.88,13.411 0.004,0 8.609,23.657 10.261,0 c 2.79,0 4.291,-2.146 3.337,-4.767 l -5.83,-16.015 c -0.444,-1.22 -1.869,-2.218 -3.167,-2.218 l -7.396,0 -5.374,-14.77 c 0.259,-0.007 0.52,-0.012 0.781,-0.012 C -11.773,-26.297 0,-14.523 0,0"/></g><g transform="translate(96.546997,516.36501)"><path d="m 0,0 -4.187,0 -5.864,-16.089 4.187,0 L 0,0"/></g></g></g></svg>';
+    h += ic('clock', 483, 56, 26, 'ph-ic--ink2');
+    h += div('ph-search', 515, 36, 615, 39, '<span>How we can help you?&nbsp; Do you need info about <em>customers?</em></span>');
+    h += ic('up', 1110, 55, 24, 'ph-ic--mute');
+    h += ic('chat', 1429, 56, 28, 'ph-ic--ink2') + div('ph-badge', 1430, 38, 18, 18, '12');
+    h += ic('help', 1481, 56, 26, 'ph-ic--ink2');
+    h += img(U + 'top-av.webp', 1520, 38, 36, 36, 'ph-av');
+    /* rail */
+    h += div('ph-rail', 0, 102, 71, 910);
+    h += div('ph-new', 19, 122, 40, 40, icIn('plus', 26));
+    h += div('ph-rule', 10, 181, 61, 1) + div('ph-rule', 10, 402, 61, 1);
+    [['home', 212], ['search', 264], ['notes', 318], ['bell', 371], ['list', 432], ['hex', 485], ['devices', 538], ['roll', 590], ['people', 643], ['chart', 697]]
+      .forEach(function (r) { h += ic(r[0], 39, r[1], 24); });
+    if (view) h += views(view);
+    if (right) h += right;
+    return h;
+  }
+  function outlineBtn(x, w, label) { return div('ph-obtn', x, 125, w, 40, label); }
+
+  /* --- shared pieces ----------------------------------------------------- */
+  function pill(cls, x, y, w, h, label) { return div('ph-pill ' + cls, x, y, w, h, label); }
+  function card(cls, x, y, w, h, inner) { return div('ph-card ' + (cls || ''), x, y, w, h, inner); }
+
+  /* ======================================================================= */
+  /* Accounts: Overview -- the clients, my tasks, the month, printing, messages */
+  var CLIENTS = [
+    { cls: 'ph-cl--brownie', logo: null, name: 'Brownie', who: 'Laia Ferrer', st: ['ph-pill--quote', 'Quote sent'], pr: ['ph-pill--high', 'High'],
+      done: '0', of: '4', fill: 0, tags: ['Banner', 'Lamination'], av: 'pp-people', due: 'DUE DATE: 19 NOV' },
+    { logo: 'ac-miro', name: 'Fundació Miró', who: 'Georgina Montmeló', st: ['ph-pill--on', 'Ongoing'], pr: ['ph-pill--high', 'High'],
+      done: '25', of: '50', fill: 233, tags: ['Banner', 'Lamination'], av: 'ac-av1', due: 'DUE DATE: 20 JUNE' },
+    { logo: 'ac-circuit', name: 'Circuit de Catalunya', who: 'Jordi Arràs', st: ['ph-pill--done', 'Done'], pr: ['ph-pill--med', 'Medium'],
+      done: '20', of: '30', fill: 300, tags: ['Printing', 'Packaging'], av: 'ac-av2', due: 'DUE DATE: 15 JULY' }
+  ];
+  function clientCard(c) {
+    var h = '';
+    h += c.logo ? img(U + c.logo + '.webp', 25, 24, 53, 53, 'ph-logo') : div('ph-logo ph-logo--b', 25, 24, 53, 53, 'B');
+    h += t('ph-ink ph-m', 95, 41, 18, c.name) + t('ph-mute', 95, 66, 14, c.who);
+    h += div('ph-star', 377, 32, 36, 36, icIn('star', 21));
+    h += ic('kebab', 444, 50, 22, 'ph-ic--mute2');
+    h += '<div class="ph-a ph-cl__st" style="' + at(24, 104, null, 30) + '"><span class="ph-pill ' + c.st[0] + '">' + c.st[1] + '</span><span class="ph-pill ph-pill--acc">Accepted</span></div>';
+    h += '<span class="ph-a ph-pill ph-pill--paid" style="' + at(null, 104, null, 30) + 'right:' + px(472 - 400) + '">' + icIn('check', 14) + 'Paid</span>';
+    h += pill(c.pr[0], c.pr[1] === 'High' ? 410 : 389, 104, c.pr[1] === 'High' ? 55 : 76, 30, c.pr[1]);
+    h += '<span class="ph-t ph-mute2" style="' + at(24, 152, null, 20) + 'font-size:16px;line-height:20px">Task Done&nbsp;<b class="ph-colon">:</b>&nbsp;<span class="ph-black">' + c.done + '</span>/' + c.of + '</span>';
+    h += div('ph-prog', 24, 190, 440, 7, '<i style="width:' + px(c.fill) + '"></i>');
+    h += '<div class="ph-a ph-row" style="' + at(25, 214, null, 30) + '">' + c.tags.map(function (g) { return '<span class="ph-pill ph-pill--tag">' + g + '</span>'; }).join('') + '</div>';
+    h += c.av === 'pp-people' ? img(U + 'pp-people.webp', 25, 262, 61, 32) : img(U + c.av + '.webp', 25, 262, 147, 36);
+    h += '<div class="ph-a ph-row" style="' + at(25, 312, null, 32) + '"><span class="ph-pill ph-pill--due">' + c.due + '</span></div>';
+    return h;
+  }
+  var TASKS = [['01', 'Poster Paradise Press - Bezoya', ''], ['02', 'Decal Dynasty Graphics', 'cs'], ['03', 'CardCraft Creations', 's'],
+               ['04', 'Magnet Magic Imaging - Circuit Catalunya', 'done'], ['05', 'Bookworm Bindery - Bezoya', 'done'], ['06', 'Packaging Prestige Pans &amp; Co.', '']];
+  var QUEUED = [['Banc Sabadell Posters', '13m 0s'], ['Bezoya Banners', '32m 0s'], ['Condis Banners', '18m 0s'], ['Pans &amp; Co Stickers', '16m 0s']];
+  var MSGS = [['ac-m1', 'Josep Gutierres - Condis', 'Hi Angelina! How are you?'], ['ac-m2', 'Herman Weiss', 'Do you need that design?'],
+              ['ac-m3', 'Jerome Bell', 'What is the price of hourly...'], ['ac-m4', 'Arlene McCoy', 'Awesome!!']];
+  function accounts() {
+    var h = shell('overview', outlineBtn(1366, 190, 'Customize dashboard'));
+    /* the clients' column: Brownie's card waits above the first (story: it arrives) */
+    h += '<div class="ph-a ph-clients" style="' + at(88, 186, 472, 826) + '">';
+    CLIENTS.forEach(function (c, n) { h += '<div class="ph-card ph-cl ' + (c.cls || '') + '">' + clientCard(c) + '</div>'; });
+    h += '</div>';
+    /* my tasks */
+    var m = '';
+    m += t('ph-black ph-m', 16, 38, 18, 'My Tasks') + t('ph-faint', 97, 38, 15, '(05)');
+    m += ic('plus', 440, 38, 26, 'ph-ic--mute2');
+    TASKS.forEach(function (r, n) {
+      var cy = [86, 139, 191, 241, 290, 340][n], done = r[2] === 'done';
+      if (n) m += div('ph-hr', 0, cy - 28 + (n === 1 ? 0 : 0), 472, 1);
+      m += t('ph-mute2', 16, cy, 15, r[0]);
+      m += t(done ? 'ph-struck' : 'ph-ink', n ? 52 : 50, cy, 18, r[1]);
+      if (r[2] === 'cs') m += t('ph-mute2', 317, cy, 16, '3') + ic('comment', 346, cy, 19, 'ph-ic--mute2') + t('ph-mute2', 366, cy, 16, '5') + ic('subtask', 395, cy, 19, 'ph-ic--mute2');
+      if (r[2] === 's') m += t('ph-mute2', 317, cy, 16, '5') + ic('subtask', 346, cy, 19, 'ph-ic--mute2');
+      m += done ? div('ph-okc', 428, cy - 12, 24, 24, icIn('check', 15)) : ic('checkc', 440, cy, 26, 'ph-ic--ink');
+    });
+    m += div('ph-hr', 0, 364, 472, 1);
+    h += card('', 586, 186, 472, 381, m);
+    /* printing, queued */
+    var p = '';
+    p += t('ph-black ph-m', 28, 22, 18, 'Printing') + ic('play', 415, 21, 24, 'ph-ic--ink2');
+    p += div('ph-run', 4, 43, 463, 54, '<b></b>') + ic('timer', 34, 70, 20, 'ph-ic--blue') + t('ph-black', 53, 70, 13, 'FundMiro Banners');
+    p += tr('ph-black ph-sb', 976 - 586, 70, 16, '25m 20s', 472) + div('ph-pause', 401, 58, 24, 24, icIn('pause', 16)) + ic('kebab', 441, 70, 18, 'ph-ic--mute2');
+    p += t('ph-black ph-m', 28, 120, 18, 'Queued') + ic('play', 415, 119, 24, 'ph-ic--ink2');
+    QUEUED.forEach(function (q, n) {
+      var cy = 162 + n * 43;
+      p += div('ph-hr', 4, cy - 22, 463, 1) + ic('timer', 30, cy, 18, 'ph-ic--mute2') + t('ph-mute2', 48, cy, 13, q[0]);
+      p += tr('ph-mute2', 979 - 586, cy, 13, q[1], 472) + ic('play', 415, cy, 24, 'ph-ic--ink2') + ic('kebab', 441, cy, 18, 'ph-ic--mute2');
+    });
+    h += card('', 586, 600, 472, 312, p);
+    /* the month */
+    var c = '';
+    c += t('ph-black', 24, 38, 21, 'Jan 2021');
+    c += div('ph-nav', 392, 27, 22, 22, icIn('left', 16)) + div('ph-nav', 429, 27, 22, 22, icIn('right', 16));
+    var DX = [46, 109, 172, 236, 299, 362, 425];
+    ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].forEach(function (d, n) { c += t('ph-black ph-m ph-c', DX[n] - 30, 87, 12, d, 'width:60px'); });
+    var day = 26;
+    for (var r = 0; r < 6; r++) for (var n = 0; n < 7; n++) {
+      var out = r === 0 && n < 6 || r === 5 && n > 1, lab = out ? (r === 0 ? day : day) : day;
+      var cy = 124 + r * 38, cx = DX[n];
+      if (r === 1 && n === 3) c += div('ph-mday', cx - 15, cy - 15, 30, 30);
+      c += t('ph-c ' + (r === 1 && n === 3 ? 'ph-white' : out ? 'ph-out' : 'ph-mute2'), cx - 20, cy, 13, (lab < 10 ? '0' : '') + lab, 'width:40px');
+      if (r === 1 && n === 1) c += div('ph-dot', cx - 2.5, cy + 9.5, 5, 5, '', 'background:#FD7B38');
+      if (r === 3 && n === 3) c += div('ph-dot', cx - 8.5, cy + 9.5, 5, 5, '', 'background:#FBBC04') + div('ph-dot', cx + 1.5, cy + 9.5, 5, 5, '', 'background:#007AFF');
+      day++; if (r === 0 && n === 5) day = 1; if (day > 31) day = 1;
+    }
+    h += card('', 1084, 186, 472, 347, c);
+    /* messages */
+    var g = t('ph-black', 24, 43, 18, 'Message');
+    MSGS.forEach(function (s, n) {
+      var cy = 100 + n * 66;
+      g += img(U + s[0] + '.webp', 24, cy - 24, 48, 48) + t('ph-black ph-m', 88, cy - 7, 17, s[1]) + t('ph-mute2', 88, cy + 15, 12, s[2]);
+    });
+    h += card('', 1084, 566, 472, 347, g);
+    return h;
+  }
+
+  /* ======================================================================= */
+  /* Production: the calendar -- RIP, three printers, a cutter; now 11:24 */
+  var T0 = 256, PXH = 98.46;                    /* 07:30 sits at y 256, 98.46 px an hour */
+  function ty(hh) { return T0 + (hh - 7.5) * PXH; }
+  var NOW = 11.4;
+  var COL = { p1: [462, 746], p2: [757, 1041], p3: [1050, 1336], c1: [1348, 1562] };
+  /* [column, top, bottom, bar colour, art, lines, done(grey), layout] -- lines: [id, name, file] */
+  var NEP = 'NEPTUNE_Vinyl_345x543';
+  var JOBS = [
+    ['p1', 348, 393, '#FFC107', 'pr-j1', ['#83920', 'Casa_Racan'], 'half'],
+    ['p1h', 318, 415, '#919BF9', 'pr-j2', ['#83920', 'Racan V.12'], 'narrow'],
+    ['p1', 433, 583, '#D3FB66', 'pr-j3', ['#41207', 'Akatsuki Asuma Mogato', NEP], 'done'],
+    ['p1', 590, 713, '#95F9CD', 'pr-j4', ['#52310', 'Mecano', NEP]],
+    ['p1', 780, 890, '#FFA9FF', 'pr-j5', ['#241561', 'Akatsuki Asuma Mogato', NEP]],
+    ['p2', 318, 395, '#83F8C4', 'pr-j6', ['#618716', 'Europeana Mar Rana', NEP], 'done right'],
+    ['p2', 700, 840, '#FFA9FF', 'pr-j8', ['#241561', 'Akatsuki Asuma Mogato', NEP], 'right two', 'later'],
+    ['p2', 857, 945, '#E2BBFB', 'pr-r0', ['#12819', 'MecanoTwins', NEP], 'right', 'later'],
+    ['p3', 318, 415, '#FFA9FF', 'pr-j10', ['#241561', 'Akatsuki Asuma Mogato', NEP], 'done'],
+    ['p3', 425, 535, '#FFE6FF', 'pr-j11', ['#241561', 'Akatsuki Asuma Mogato', NEP], 'done'],
+    ['p3', 578, 690, '#D3FB66', 'pr-j15', ['#61530', 'Akatsuki Asuma Mogato', NEP]],
+    ['c1', 318, 357, '#919BF9', 'pr-j14', ['#83920', 'Casa_Racan'], 'done short'],
+    ['c1', 365, 455, '#D3FB66', 'pr-j15', ['#24116', 'Akatsuki Asuma', 'Mogato'], 'done'],
+    ['c1', 725, 800, '#95F9CD', 'pr-j4', ['#52310', 'Mecano']]
+  ];
+  /* #39208: the print on Printer 2 09:45-10:45, the cut on Cutter 1 10:45-11:30 */
+  var OURS = [['p2', 9.75, 10.75, 'print'], ['c1', 10.75, 11.5, 'cut']];
+  var RIP = [['Casa_Racan', '#83920', 'pr-j1'], ['MecanoTwins', '#12819', 'pr-r0'], ['Elephantman sticked', '#90990', 'pr-r1'], ['MicMoussAy_2', '#98192', 'pr-r2'],
+             ['SheetFaolch_Pr', '#28374', 'pr-r3'], ['CacktusKlan', '#98274', 'pr-r4'], ['TheFifthOfTheVulture', '#98331', 'pr-r5'], ['MiroBeatMondrian', '#98410', 'pr-r6'],
+             ['FindingTremo', '#87281', 'pr-r7'], ['RickyMorti_3.9', '#33450', 'pr-r8'], ['MoriartyWins', '#77892', 'pr-r9'], ['SherlochkHoles', '#74821', 'pr-r10'], ['SheFunk', '#83733', 'pr-r11']];
+  function job(j) {
+    var c = COL[j[0] === 'p1h' ? 'p1' : j[0]], x = c[0], w = c[1] - c[0], y = j[1], hgt = j[2] - j[1], lay = j[6] || '', L = j[5];
+    if (lay.indexOf('half') >= 0) w = 138;
+    if (j[0] === 'p1h') { x = 607; w = 139; }
+    var cls = 'ph-job' + (lay.indexOf('done') >= 0 ? ' is-past' : '') + (j[7] === 'later' ? ' ph-job--later' : '');
+    var h = '<b style="background:' + j[3] + '"></b>';
+    var aw = lay.indexOf('half') >= 0 || lay.indexOf('narrow') >= 0 ? 40 : 55, ah = Math.min(hgt, lay.indexOf('half') >= 0 ? 38 : hgt);
+    h += img(U + j[4] + '.webp', 8, lay.indexOf('half') >= 0 ? 3 : 0, aw, ah, 'ph-job__art');
+    var tx0 = aw + 16;
+    if (lay.indexOf('right') >= 0) {          /* name first, the id at the right */
+      if (lay.indexOf('two') >= 0) { h += t('ph-black', tx0, 18, 14, 'Akatsuki Asuma') + t('ph-black', tx0, 36, 14, 'Mogato') + t('ph-mute', tx0, 57, 14, L[2]); }
+      else { h += t('ph-black', tx0, 16, 14, L[1]) + t('ph-mute', tx0, 36, 14, L[2]); }
+      h += '<span class="ph-t ph-mute" style="right:10px;top:' + px(16 - 9) + ';font-size:14px;line-height:18px">' + L[0] + '</span>';
+    } else if (lay.indexOf('half') >= 0 || lay.indexOf('narrow') >= 0 || lay.indexOf('short') >= 0) {
+      h += t('ph-mute', tx0, lay.indexOf('short') >= 0 ? 7 : 13, 14, L[0]) + t('ph-black ph-ell', tx0, lay.indexOf('short') >= 0 ? 27 : 33, 14, L[1], 'max-width:' + px(w - tx0 - 6));
+    } else {
+      var tight = L[2] === 'Mogato';   /* a name over two lines sits tighter (the cutter's card) */
+      h += t('ph-mute', tx0, tight ? 15 : 17, 14, L[0]) + t('ph-black', tx0, tight ? 34 : 37, 14, L[1]) + (L[2] ? t(tight ? 'ph-black' : 'ph-mute', tx0, tight ? 52 : 57, 14, L[2]) : '');
+    }
+    if (hgt > 60 && lay.indexOf('half') < 0) h += img(U + 'pr-av.webp', tx0 - 2, Math.min(hgt - 26, lay.indexOf('narrow') >= 0 ? 74 : lay.indexOf('right') >= 0 && lay.indexOf('two') < 0 ? 52 : 125), 41, 18);
+    return div(cls, x, y, w, hgt, h);
+  }
+  function ourJob(o) {
+    var c = COL[o[0]], x = c[0], w = c[1] - c[0], y = ty(o[1]), hgt = ty(o[2]) - y, h = '';
+    h += '<b></b>' + img(U + 'pr-j9.webp', 8, 0, 55, Math.min(hgt, 100), 'ph-job__art');
+    h += t('ph-mute', 71, 17, 14, '#39208') + t('ph-black', 71, 37, 14, 'Brownie_Autumn');
+    h += o[3] === 'print' ? t('ph-mute', 71, 57, 14, 'Generic_Vinyl_400x300') : '';
+    h += img(U + 'pp-people.webp', 69, hgt - 26, 34, 18);
+    h += '<i class="ph-job__ok">' + icIn('check', 14) + '</i>';
+    return '<div class="ph-a ph-slot ph-slot--' + o[3] + '" style="' + at(x, y, w, hgt) + '"></div>' + div('ph-job ph-job--ours ph-job--' + o[3], x, y, w, hgt, h);
+  }
+  function calendar() {
+    var h = '';
+    /* the timeline's own toolbar */
+    h += div('ph-views', 715, 119, 855, 49);
+    h += div('ph-today', 719, 124, 68, 39, 'Today', 'border-radius:6px');
+    h += t('ph-faint', 809, 143.5, 16, 'Tomorrow') + t('ph-faint', 914, 143.5, 16, 'Week') + t('ph-faint', 988, 143.5, 16, 'Month');
+    h += ic('zoom', 1236, 143, 22, 'ph-ic--ink') + t('ph-faint', 1258, 143.5, 16, 'Zoom');
+    h += ic('sort', 1343, 143, 22, 'ph-ic--ink') + t('ph-faint', 1365, 143.5, 16, 'Sort');
+    h += ic('pencil', 1440, 143, 22, 'ph-ic--ink') + t('ph-faint', 1462, 143.5, 16, 'Edit Timeline');
+    /* the bands, the clock */
+    [411, 629, 846].forEach(function (y) { h += div('ph-band', 455, y, 1111, 108); });
+    h += div('ph-axis', 97, 194, 50, 783, ic('upc', 25, 21, 22, 'ph-ic--faint') + div('ph-hr', 0, 42, 50, 1) + ic('down', 25, 762, 22, 'ph-ic--faint'));
+    for (var k = 0; k < 14; k++) h += t('ph-faint ph-c', 97, T0 + k * PXH / 2, 13, (k < 5 ? '0' : '') + Math.floor(7.5 + k / 2) + ':' + ((k % 2) ? '00' : '30'), 'width:50px');
+    /* the RIP queue (under the stations' sticky row) */
+    RIP.forEach(function (r, n) {
+      var y = 304 + n * 52.7;
+      h += div('ph-rip', 168, y, 284, 46, '<b></b>' + img(U + r[2] + '.webp', 6, 3, 42, 40) + t('ph-black', 55, 14, 13, r[0]) + t('ph-light', 55, 33, 13, r[1]));
+    });
+    JOBS.forEach(function (j) { h += job(j); });
+    OURS.forEach(function (o) { h += ourJob(o); });
+    /* the stations, sticky over the queue */
+    h += div('ph-grp ph-grp--rip', 162, 194, 293, 124, t('ph-black', 9, 17, 13, 'RIP'));
+    h += div('ph-grp ph-grp--pr', 461, 194, 877, 124, t('ph-black', 9, 17, 13, 'Printers'));
+    h += div('ph-grp ph-grp--cut', 1344, 194, 256, 124, t('ph-black', 9, 17, 13, 'Cutters'));
+    [[166, 286, 'pr-rip', 'RIP E.T.', 'RichMint Potosí', 136], [465, 285, 'pr-printer', 'Printer 1', 'HP Latex 800W', 115], [758, 285, 'pr-printer', 'Printer 2', 'HP Latex 800W', 115],
+     [1050, 285, 'pr-printer', 'Printer 3', 'HP Latex 800W', 115], [1348, 252, 'pr-cutter', 'Cutter 1', 'Latex 64 Plus', 110]].forEach(function (s, n) {
+      var w = s[1], iw = s[5], tx0 = iw + 13;
+      var inner = n === 0 ? img(U + s[2] + '.webp', 5, 2, iw, 83) : div('ph-st__im', 5, 4, iw, 81, img(U + s[2] + '.webp', 0, n === 4 ? 4 : 10, iw, n === 4 ? 75 : 61, '', 'object-fit:contain'));
+      inner += t('ph-ink', tx0, 14, 15, s[3]) + t('ph-mute', tx0, 34, 13, s[4]);
+      inner += div('ph-hr ph-hr--st', tx0 - 4, 47, w - tx0, 1);
+      inner += ic('pencil', n === 4 ? 217 : w - 62, 67, 22, 'ph-ic--link') + (n === 4 ? '' : ic('down', w - 23, 67, 22, 'ph-ic--link'));
+      inner += '<i class="ph-st__stop"></i>';
+      h += div('ph-st' + (n === 2 ? ' ph-st--p2' : ''), s[0], 226, w, 91, inner);
+    });
+    h += div('ph-sticky', 150, 317, 1450, 4);
+    /* now */
+    h += div('ph-now', 146, ty(NOW) - 1, 1420, 2) + div('ph-nowp', 98, ty(NOW) - 11, 48, 22, '11:24');
+    return h;
+  }
+  function production() { return shell('cal') + '<div class="ph-calw">' + calendar() + '</div>'; }
+
+  /* ======================================================================= */
+  /* Pre-press: the approval request, over the calendar */
+  var INFO = [['Client', 'Brownie', 'Order ID', '#39208'], ['Delivery', '19 Nov 2023', 'Job type', 'Banner'], ['Priority', 'High', 'Size', '400 x 300 mm'], ['Quantity', '10', 'Quality', 'High']];
+  function prepress() {
+    var h = shell(null);
+    h += '<div class="ph-a ph-blur"><div class="ph-blur__in">' + views('cal') + calendar() + '</div></div>';
+    var p = '';
+    p += t('ph-ink ph-m', 26, 45, 26, 'Approval request');
+    p += '<div class="ph-a ph-ap__st" style="' + at(null, 33, null, 25) + 'right:28px"><span class="ph-pill ph-pill--q">Queued</span><span class="ph-pill ph-pill--ok">Approved</span></div>';
+    p += div('ph-btn ph-ap__go', 446, 140 - 112 + 2, 98, 30, 'Approve', 'left:auto;right:108px');
+    var o = t('ph-ink', 18, 34, 20, 'Order Info');
+    INFO.forEach(function (r, n) { var cy = 71 + n * 26.6; o += t('ph-ink2', 18, cy, 15, r[0]) + t('ph-mute', 95, cy, 15, r[1]) + t('ph-ink2', 290, cy, 15, r[2]) + t('ph-mute', 367, cy, 15, r[3]); });
+    p += card('ph-card--r12', 26, 90, 606, 179, o);
+    var f = div('ph-file__bar', 10, 10, 9, 190) + img(U + 'pp-bulb.webp', 25, 9, 147, 183);
+    [['File name', 'Brownie_Autumn'], ['Print mode', '600dpi-6P-Bidi-&amp;=ips-INK100'], ['Substrate', 'Generic Self-Adhesive Vinyl']].forEach(function (r, n) {
+      var cy = [29, 66, 102][n]; f += t('ph-ink2', 190, cy, 15, r[0]) + t('ph-mute', 287, cy, 15, r[1]);
+    });
+    f += t('ph-ink2', 190, 142, 15, 'Assigned People') + img(U + 'pp-people.webp', 327, 126, 61, 32);
+    var cx = 190; [['Print', 47], ['Lamination', 85], ['Cutting', 64], ['Packaging', 81]].forEach(function (c) { f += pill('ph-pill--proc', cx, 175, c[1], 24, c[0]); cx += c[1] + 9; });
+    p += card('ph-card--r12', 26, 296, 606, 209, f);
+    var r = t('ph-ink', 13, 23, 15, 'Related tasks') + t('ph-faint ph-rel__none', 13, 68, 14, 'Tasks appear here once the order is approved.') + '<div class="ph-a ph-rel" style="' + at(13, 46, 580, null) + '">';
+    [['#39208-01', 'Print - Brownie_Autumn'], ['#39208-02', 'Cutting - Brownie_Autumn']].forEach(function (k) {
+      r += '<div class="ph-rel__row"><b></b><span class="ph-ink">' + k[0] + '</span><span class="ph-mute">' + k[1] + '</span></div>';
+    });
+    r += '</div>';
+    p += card('ph-card--r12 ph-relc', 26, 533, 606, 157, r);
+    var s = t('ph-ink', 13, 24, 15, 'Assigned stations');
+    s += div('ph-stn', 13, 48, 580, 47, div('ph-stn__im', 6, 6, 54, 34, img(U + 'pp-station.webp', 0, 0, 54, 34)) + t('ph-ink', 73, 23, 13, 'HP Latex 800W') + ic('warn', 557, 23, 22, 'ph-ic--warn'));
+    s += div('ph-stn', 13, 107, 580, 47, div('ph-stn__im', 6, 6, 54, 34, img(U + 'pr-cutter.webp', 0, 0, 54, 34, '', 'object-fit:contain')) + t('ph-ink', 73, 23, 13, 'Latex 64 Plus'));
+    p += card('ph-card--r12', 26, 715, 606, 200, s);
+    h += div('ph-panel', 932, 112, 668, 900, p);
+    return h;
+  }
+
+  /* ======================================================================= */
+  /* Operations: the board -- on going, completed, upcoming, paused */
+  var BOARD = [
+    ['On Going', '#3C79D6', 'ph-col--on', [
+      { cls: 'ph-bc--ours', title: 'Autumn Banners - Brownie', desc: 'Ten banners on self-adhesive vinyl, laminated and cut to size.', tags: ['Banner', 'Lamination', '!High'], date: 'November 19, 2023', who: 'Brownie', prog: 90, av: ['pp-people', 61, 32], clip: 1 },
+      { title: 'Banner Bliss Fundació Miró', desc: 'Transforming ideas into impressive banners and large-format prints for a bold visual impact.', tags: ['Banner', 'Lamination', '!High'], date: 'September 28, 2023', who: 'Fundació Miró', prog: 90, av: ['op-av0', 44, 26], clip: 1 },
+      { title: 'CardCraft Creations - Circuit Catalunya', desc: 'Makers of professional and memorable business cards and greeting cards.', tags: ['Card', 'Cutter', '~Low'], date: 'September 28, 2023', who: 'Circuit de Catalunya', prog: 30, av: ['op-av1', 44, 26], clip: 3 },
+      { title: 'Chupa-Chups - Design', desc: 'Expressing personality through vibrant window graphics and custom decals.', tags: ['Window', 'Decals', '~Low'], date: 'September 29, 2023', who: 'Chupa Chups', prog: 60, av: ['op-av0', 44, 26], clip: 2 }]],
+    ['Completed', '#55DD4A', 'ph-col--done', [
+      { cls: 'ph-bc--ours ph-bc--moved', title: 'Autumn Banners - Brownie', desc: 'Ten banners on self-adhesive vinyl, laminated and cut to size.', tags: ['Banner', 'Lamination', '!High'], date: 'November 19, 2023', who: 'Brownie', av: ['pp-people', 61, 32], clip: 1 },
+      { title: 'Poster Paradise Press', desc: 'Elevate your space with high-quality posters and wall art prints that captivate.', tags: ['Graphic Design'], date: 'September 26, 2023', who: 'Bezoya', av: ['op-av2', 57, 26], clip: 3 },
+      { title: 'Decal Dynasty Graphics', tags: ['Memory', 'Stapled'], date: 'September 26, 2023', who: 'Condis', av: ['op-av3', 57, 26], clip: 2 },
+      { title: 'Packaging Prestige Pans &amp; Co.', tags: ['UI Design', 'Website'], date: 'September 26, 2023', who: 'Pans &amp; Co.', av: ['op-av4', 57, 26], clip: 2 }]],
+    ['Upcoming', '#FF63BB', 'ph-col--up', [
+      { title: 'Invitation Impressions Inks', tags: ['UI Design', 'Mobile App', '~Low'], who: 'Fundació Miró', av: ['op-av5', 73, 26], clip: 1 },
+      { title: 'Photo Finale Print Labs', tags: ['UI Design', 'Mobile App', '~Low'], who: 'Correos', av: ['op-av6', 73, 26], clip: 2 },
+      { title: 'Bookworm Bindery', tags: ['UI Design', 'Mobile App', '~Low'], who: 'Bezoya', av: ['op-av7', 73, 26], clip: 2 },
+      { title: 'Magnet Magic Imaging', tags: ['UI Design', 'Mobile App', '~Low'], who: 'Circuit de Catalunya', av: ['op-av6', 73, 26], clip: 1 }]],
+    ['Paused', null, 'ph-col--pause', [
+      { title: 'Canvas Carnival Prints', tags: ['UI Design', 'Mobile App', '+Medium'], date: 'September 25, 2023', who: 'Pans &amp; Co.', prog: 30, av: ['op-av8', 73, 26], clip: 1 },
+      { title: 'Poster Revival Press', tags: ['UI Design', 'Mobile App', '+Medium'], date: 'September 25, 2023', who: 'Correos', prog: 30, av: ['op-av9', 73, 26], clip: 2 }]]
+  ];
+  function boardCard(c) {
+    var h = '<div class="ph-bc ' + (c.cls || '') + '">';
+    h += '<div class="ph-bc__h"><span class="ph-bc__t">' + c.title + '</span>' + icIn('dots', 22, 'ph-ic--ink2 ph-bc__k') + '</div>';
+    if (c.desc) h += '<p class="ph-bc__d">' + c.desc + '</p>';
+    h += '<div class="ph-bc__tags">' + c.tags.map(function (g) {
+      var k = g[0] === '!' ? ' ph-pill--high' : g[0] === '~' ? ' ph-pill--low' : g[0] === '+' ? ' ph-pill--med' : ' ph-pill--tag';
+      return '<span class="ph-pill' + k + '">' + g.replace(/^[!~+]/, '') + '</span>';
+    }).join('') + '</div>';
+    if (c.date) h += '<div class="ph-bc__m">' + icIn('calsm', 17, 'ph-ic--ink2') + c.date + '</div>';
+    h += '<div class="ph-bc__m">' + icIn('peoplesm', 17, 'ph-ic--ink2') + c.who + '</div>';
+    if (c.prog != null) h += '<div class="ph-bc__p"><span class="ph-prog"><i style="width:' + c.prog + '%"></i></span><span>' + c.prog + '%</span></div>';
+    h += '<div class="ph-bc__f"><img class="ph-im" src="' + U + c.av[0] + '.webp" alt="" style="width:' + px(c.av[1]) + ';height:' + px(c.av[2]) + '"><span>' + icIn('clip', 17, 'ph-ic--mute') + c.clip + '</span></div>';
+    return h + '</div>';
+  }
+  var ACTIONS = [['assign', 'Assign', 'Add or remove assignees'], ['remind', 'Reminder notification', 'Add when to receive a notification before a reminder is due'],
+                 ['due', 'Due date', 'Type any date or time for a deadline'], ['truck', 'Notify courier', 'Tell the courier it’s ready to pick up']];
+  function operations() {
+    var h = shell('board', outlineBtn(1439, 118, 'Add column'));
+    BOARD.forEach(function (col, n) {
+      var x = 88 + n * 372, inner = '';
+      inner += '<div class="ph-col__h">' + (col[1] ? '<i style="background:' + col[1] + '"></i>' : '<i class="ph-col__pz">' + icIn('pause', 12) + '</i>') +
+               '<span class="ph-col__t">' + col[0] + '</span><span class="ph-col__n">' + [['4', '5'], ['2', '3'], ['3'], ['2']][n].map(function (v) { return '<b>' + v + '</b>'; }).join('') + '</span></div>';
+      inner += '<div class="ph-col__cards">' + col[3].map(boardCard).join('') + '</div>';
+      h += div('ph-col ' + col[2], x, 186, 352, n === 3 ? 588 : 900, inner);
+    });
+    /* task actions, from the ⋯ of #39208's card (story) */
+    var m = '<div class="ph-ta__h"><span>Task actions</span>' + icIn('close', 20, 'ph-ic--ink2') + '</div>';
+    ACTIONS.forEach(function (a) { m += '<div class="ph-ta__i' + (a[0] === 'truck' ? ' ph-ta__i--go' : '') + '"><i>' + icIn(a[0], 20, 'ph-ic--blue') + '</i><b>' + a[1] + '</b><span>' + a[2] + '</span></div>'; });
+    h += div('ph-ta', 330, 300, 316, null, m);
+    return h;
+  }
+
+  /* ======================================================================= */
+  /* Shipping: the orders' list, and one order's tracking */
+  var ORDERS = [
+    ['ac-miro', 'Fundació Miró', '#39184', '~Low', 'Banner', '16/11/2023', 'ph-pill--on', 'Ongoing'],
+    ['sh-pans', 'Pans &amp; Co.', '#39191', '!High', 'Banner', '16/11/2023', 'ph-pill--on', 'Ongoing'],
+    [null, 'Brownie', '#39208', '!High', 'Banner', '17/11/2023', 'ph-pill--printed', 'Printed', 'ours'],
+    ['ac-circuit', 'Circuit de Catalunya', '#39163', '!High', 'Banner', '17/11/2023', 'ph-pill--done', 'Shipped'],
+    ['sh-liceu', 'Liceu', '#39187', '~Low', 'Poster', '17/11/2023', 'ph-pill--done', 'Shipped'],
+    ['sh-bezoya', 'Bezoya', '#39153', '~Low', 'Poster', '18/11/2023', 'ph-pill--printed', 'Printed'],
+    ['sh-condis', 'Condis', '#39164', '!High', 'Stickers', '18/11/2023', 'ph-pill--q', 'Ordered'],
+    ['sh-correos', 'Correos', '#39124', '!High', 'Poster', '19/11/2023', 'ph-pill--q', 'Ordered'],
+    ['ac-miro', 'Fundació Miró', '#39213', '~Low', 'Poster', '20/11/2023', 'ph-pill--q', 'Ordered'],
+    ['sh-pans', 'Pans &amp; Co.', '#39220', '+Medium', 'Stickers', '20/11/2023', 'ph-pill--q', 'Ordered']
+  ];
+  function shipping() {
+    var h = shell('listv');
+    var l = '<div class="ph-lh"><span></span><span>Client</span><span>Order ID</span><span>Priority</span><span>Type</span><span>Delivery</span><span>Status</span><span></span></div>';
+    ORDERS.forEach(function (o) {
+      var pk = o[3][0] === '!' ? 'ph-pill--high' : o[3][0] === '~' ? 'ph-pill--low' : 'ph-pill--med';
+      l += '<div class="ph-lr' + (o[8] ? ' ph-lr--ours' : '') + '"><span class="ph-box"></span>' +
+           '<span class="ph-lr__c">' + (o[0] === 'sh-correos' ? '<span class="ph-logo ph-logo--correos"><img src="' + U + o[0] + '.webp" alt=""></span>' : o[0] ? '<img class="ph-im" src="' + U + o[0] + '.webp" alt="">' : '<span class="ph-logo ph-logo--b ph-logo--s">B</span>') + o[1] + '</span>' +
+           '<span class="ph-ink">' + o[2] + '</span><span><span class="ph-pill ' + pk + '">' + o[3].slice(1) + '</span></span>' +
+           '<span>' + o[4] + '</span><span>' + o[5] + '</span>' +
+           '<span class="ph-lr__st">' + (o[8] ? '<span class="ph-pill ' + o[6] + '">' + o[7] + '</span><span class="ph-pill ph-pill--done">Shipped</span>' : '<span class="ph-pill ' + o[6] + '">' + o[7] + '</span>') + '</span>' +
+           icIn('kebab', 18, 'ph-ic--mute2') + '</div>';
+    });
+    h += div('ph-list', 88, 186, 970, 800, l);
+    /* the tracking: the selected order's */
+    var k = '';
+    k += t('ph-mute', 24, 34, 13, 'Order') + t('ph-black', 24, 58, 21, '#39208') + t('ph-mute2', 24, 84, 14, 'Brownie · Banner · 400 x 300 mm');
+    k += div('ph-hr', 0, 110, 472, 1);
+    k += ic('pin', 36, 141, 22, 'ph-ic--blue') + t('ph-black ph-m', 56, 141, 15, 'Tracking');
+    k += div('ph-trk', 24, 178, 424, 6, '<i></i><span class="ph-trk__k">' + icIn('check', 10) + '</span>');
+    [['Ordered', '13/11/2023', '12:23', 0], ['Printed', '17/11/2023', '10:45', 1], ['Shipped', '17/11/2023', '17:56', 2]].forEach(function (s, n) {
+      var x = [24, 182, 340][n];
+      k += '<div class="ph-a ph-trk__s ph-trk__s--' + n + '" style="' + at(x, 198, 108, 60) + '"><b>' + s[0] + '</b><span>' + s[1] + '</span><span>' + s[2] + '</span></div>';
+    });
+    k += t('ph-black ph-m', 24, 290, 14, 'Updates:');
+    k += t('ph-mute ph-up', 24, 318, 11, 'DATE') + t('ph-mute ph-up', 200, 318, 11, 'LOCATION') + t('ph-mute ph-up', 360, 318, 11, 'STATUS');
+    k += '<div class="ph-a ph-upd" style="' + at(24, 332, 424, null) + '">' +
+         '<div class="ph-upd__r ph-upd__r--new"><span>17/11/2023 · 17:56</span><span>Sant Cugat, ES</span><span>Picked up</span></div>' +
+         '<div class="ph-upd__r"><span>17/11/2023 · 10:45</span><span>Sant Cugat, ES</span><span>Printed</span></div>' +
+         '<div class="ph-upd__r"><span>13/11/2023 · 12:23</span><span>Barcelona, ES</span><span>Ordered</span></div></div>';
+    h += card('ph-trkc', 1084, 186, 472, 520, k);
+    /* the courier */
+    var c = t('ph-black ph-m', 24, 34, 15, 'Courier') + ic('truck', 448, 34, 22, 'ph-ic--ink2');
+    c += t('ph-ink', 24, 70, 14, 'Pick-up') + t('ph-mute', 160, 70, 14, '17/11/2023 · 17:30 – 18:30');
+    c += t('ph-ink', 24, 98, 14, 'From') + t('ph-mute', 160, 98, 14, 'Sant Cugat, ES');
+    c += t('ph-ink', 24, 126, 14, 'To') + t('ph-mute', 160, 126, 14, 'Brownie · Barcelona, ES');
+    h += card('', 1084, 730, 472, 162, c);
+    return h;
+  }
+
+  /* ======================================================================= */
+  /* The owner: the week, the goals, the data */
+  var WEEK = ['Mon 13', 'Tue 14', 'Wed 15', 'Thu 16', 'Fri 17'];
+  /* each station's days: [start, end] booked spans on an 8:00-18:00 day, as fractions */
+  var LOAD = [
+    ['Printer 1', 'pr-printer', [[[0, .55], [.6, 1]], [[0, 1]], [[0, .4], [.45, .95]], [[0, .7], [.75, 1]], [[0, .9]]]],
+    ['Printer 2', 'pr-printer', [[[0, .5], [.55, 1]], [[0, .85]], [[0, 1]], [[0, .45], [.85, 1]], [[0, .6], [.65, 1]]]],   /* Thursday 12:30-16:30 free */
+    ['Printer 3', 'pr-printer', [[[0, .8]], [[0, .45], [.5, 1]], [[0, .9]], [[0, 1]], [[0, .7]]]],
+    ['Cutter 1', 'pr-cutter', [[[.1, .7]], [[0, .6], [.7, 1]], [[0, .8]], [[.05, .9]], [[0, .5], [.55, .9]]]]
+  ];
+  function owner() {
+    var h = shell('overview', outlineBtn(1366, 190, 'Customize dashboard'));
+    /* the week */
+    var w = t('ph-black ph-m', 24, 38, 18, 'This week') + t('ph-faint', 120, 38, 15, '13 – 17 Nov');
+    WEEK.forEach(function (d, n) { w += t('ph-black ph-m ph-c', 170 + n * 152, 80, 12, d.toUpperCase(), 'width:140px'); });
+    LOAD.forEach(function (s, r) {
+      var cy = 120 + r * 54;
+      w += div('ph-wk__im', 24, cy - 17, 54, 34, img(U + s[1] + '.webp', 0, 0, 54, 34, '', 'object-fit:contain')) + t('ph-ink', 88, cy, 14, s[0]);
+      s[2].forEach(function (spans, d) {
+        var x = 170 + d * 152, cell = '';
+        spans.forEach(function (p) { cell += '<i style="left:' + (p[0] * 100) + '%;width:' + ((p[1] - p[0]) * 100) + '%"></i>'; });
+        if (r === 1 && d === 3) cell += '<i class="ph-wk__free" style="left:45%;width:40%"></i>';
+        w += div('ph-wk' + (r === 1 && d === 3 ? ' ph-wk--free' : ''), x, cy - 14, 140, 28, cell);
+      });
+      if (r < 3) w += div('ph-hr', 24, cy + 27, 922, 1);
+    });
+    w += '<div class="ph-a ph-slide" style="' + at(606, 318, 340, 48) + '"><span class="ph-slide__k">' + icIn('check', 18) + '</span><span class="ph-slide__l">Offer rush slots</span><span class="ph-slide__d">Offered</span>' + icIn('chevs', 22, 'ph-slide__c') + '</div>';
+    w += t('ph-mute ph-wk__note', 24, 342, 14, 'Thursday · Printer 2 · 12:30 – 16:30 free');
+    h += card('', 88, 186, 970, 381, w);
+    /* the status ring */
+    var s = ic('gauge', 36, 38, 20, 'ph-ic--blue') + t('ph-black ph-m', 56, 38, 15, 'Status') + ic('kebab', 448, 38, 18, 'ph-ic--mute2');
+    s += '<svg class="ph-a ph-ring" viewBox="0 0 200 200" style="' + at(136, 92, 200, 200) + '"><circle cx="100" cy="100" r="88" class="ph-ring__t"/><circle cx="100" cy="100" r="88" class="ph-ring__v" style="stroke-dasharray:' + (2 * Math.PI * 88 * .75).toFixed(1) + ' 999"/></svg>';
+    s += '<span class="ph-t ph-ring__n" style="' + at(136, 160, 200, null) + '">75<sup>%</sup></span>';
+    s += t('ph-mute ph-c', 136, 322, 14, 'of this week’s capacity booked', 'width:200px');
+    h += card('', 1084, 186, 472, 381, s);
+    /* goals */
+    var g = div('ph-goal__ic', 24, 24, 32, 32, icIn('rocket', 18, 'ph-ic--blue')) + t('ph-mute', 68, 30, 11, 'Goals') + t('ph-black ph-m', 68, 48, 15, 'Setup training protocols for the team');
+    g += t('ph-ink', 24, 92, 14, 'This goal is on track') + div('ph-btn ph-btn--s', 386, 80, 62, 24, 'Update');
+    g += div('ph-prog ph-prog--ok', 24, 116, 424, 8, '<i style="width:70%"></i>') + t('ph-mute', 24, 140, 12, '70% complete');
+    g += '<span class="ph-t ph-mute" style="right:24px;top:132px;font-size:12px;line-height:16px">0/3</span>';
+    g += t('ph-black ph-m', 24, 180, 14, 'Sub-goals') + ic('plus', 98, 180, 16, 'ph-ic--ink2');
+    [['Improve operation margins by 30%', 80, 'ok', 'On track', 'op-av0'], ['Reduce ink waste by 40%', 20, 'risk', 'At risk', 'ow-av2'], ['Develop brand strategy', 55, 'ok', 'On track', 'ow-av1']].forEach(function (r, n) {
+      var cy = 218 + n * 46;
+      g += div('ph-hr', 24, cy - 23, 424, 1) + t('ph-ink', 24, cy, 13, r[0]) + div('ph-prog ph-prog--' + r[2] + ' ph-prog--s', 250, cy - 3, 60, 6, '<i style="width:' + r[1] + '%"></i>');
+      g += t('ph-mute', 318, cy, 12, r[1] + '%') + pill('ph-pill--' + r[2] + ' ph-pill--dot', 356, cy - 11, 70, 22, '<i></i>' + r[3]);
+      g += img(U + r[4] + '.webp', 430, cy - 9, r[4] === 'op-av0' ? 31 : 29, 18, '', 'object-fit:cover;object-position:left');
+    });
+    h += card('', 88, 600, 472, 360, g);
+    /* ink */
+    var k = ic('drop', 36, 38, 20, 'ph-ic--blue') + t('ph-black ph-m', 56, 38, 15, 'Ink consumption') + div('ph-sel', 352, 22, 96, 32, 'Weekly' + icIn('down', 14, 'ph-ic--ink2'));
+    ['1.0%', '0.7%', '0.4%'].forEach(function (v, n) { k += t('ph-mute', 24, 100 + n * 72, 12, v); k += div('ph-hr ph-hr--d', 64, 100 + n * 72, 384, 1); });
+    var pts = [[86, 120], [150, 128], [214, 108], [278, 96], [342, 116], [406, 104]], lo = [[86, 190], [150, 182], [214, 198], [278, 188], [342, 176], [406, 186]];
+    k += '<svg class="ph-a ph-inkc" viewBox="0 0 472 312" style="' + at(0, 0, 472, 312) + '"><path class="ph-inkc__a" d="M' + pts.map(function (p) { return p.join(' '); }).join(' L') + ' L' + lo.slice().reverse().map(function (p) { return p.join(' '); }).join(' L') + 'Z"/>' +
+         pts.concat(lo).map(function (p) { return '<path class="ph-inkc__d" d="M' + (p[0] - 13) + ' ' + p[1] + 'h26"/>'; }).join('') + '</svg>';
+    ['13 nov', '14 nov', '15 nov', '16 nov', '17 nov', '18 nov'].forEach(function (d, n) { k += t('ph-mute ph-c', pts[n][0] - 30, 272, 12, d, 'width:60px'); });
+    h += card('', 586, 600, 472, 312, k);
+    /* print jobs */
+    var j = ic('trophy', 36, 36, 20, 'ph-ic--blue') + t('ph-black ph-m', 56, 36, 15, 'Print jobs') + ic('kebab', 448, 36, 18, 'ph-ic--mute2');
+    j += t('ph-black', 24, 90, 34, '4.729') + div('ph-upb', 360, 78, 24, 24, icIn('arrowup', 14)) + t('ph-ink ph-m', 392, 90, 14, '20%');
+    h += card('', 1084, 600, 472, 130, j);
+    /* the printers */
+    var d = t('ph-black ph-m', 24, 32, 15, 'Stations');
+    [['Printer 1', 'pr-printer', 'Printing'], ['Printer 2', 'pr-printer', 'Printing'], ['Printer 3', 'pr-printer', 'Idle']].forEach(function (r, n) {
+      var cy = 74 + n * 46;
+      d += div('ph-wk__im', 24, cy - 17, 54, 34, img(U + r[1] + '.webp', 0, 0, 54, 34, '', 'object-fit:contain')) + t('ph-ink', 90, cy, 14, r[0]);
+      d += '<span class="ph-t ph-dev' + (n === 1 ? ' ph-dev--p2' : '') + (r[2] === 'Idle' ? ' is-idle' : '') + '" style="right:24px;top:' + px(cy - 9) + ';font-size:13px;line-height:18px"><i></i>' + r[2] + '</span>';
+    });
+    h += card('', 1084, 754, 472, 206, d);
+    return h;
+  }
+
+  var BUILD = [accounts, prepress, production, operations, shipping, owner];
+  function build(i) {
+    var s = document.createElement('section');
+    s.className = 'ph-scr ph-scr--' + TEAMS[i];
+    s.innerHTML = BUILD[i]();
+    return s;
+  }
+  return { build: build, TEAMS: TEAMS, ty: ty, COL: COL, OURS: OURS, NOW: NOW };
+})();
