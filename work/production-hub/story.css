@@ -8,7 +8,39 @@
  * never its status.
  */
 
-.st { --st-ground: #E6E7EF; }
+.st { --st-ground: #E6E7EF; --st-hp: #4759F5; }   /* the tags in the product's indigo */
 
-/* the caption's Order column: as wide as an order number */
-.st-tb__c--order { flex: none; width: 104px; }
+/* --- the caption card: #39208 as the product shows an order (story.js) --- */
+.ph-cap { padding: 11px 14px 12px; font-size: 13px; color: var(--st-ink); }
+.ph-cap__h { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 22px; }
+.ph-cap__o { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; }
+.ph-cap__o i { width: 3px; height: 14px; border-radius: 2px; background: #4EF5AB; }   /* #39208's own colour, as on its card */
+.ph-cap__p { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 11px; background: #F0F0F5;
+             transition: background-color .4s, color .4s; }
+.ph-cap__p .st-roll { width: 98px; font-size: 12px; text-align: center; }
+.ph-cap.is-live .ph-cap__p { background: #DDFBEB; color: #156341; }
+
+/* a timeline: a node a team, the line in pieces until they close up, filling as the order moves on */
+.ph-tl__track { position: relative; height: 14px; margin: 14px 5px 0; }
+.ph-tl__s { position: absolute; top: 6px; width: 25%; height: 2px; }
+.ph-tl__s::before { content: ''; position: absolute; inset: 0; border-radius: 1px; background: #E2E3EC; transform: scaleX(calc(.34 + .66 * var(--join, 1))); }
+.ph-tl__s i { position: absolute; inset: 0; background: #4759F5; transform-origin: 0 50%; transform: scaleX(var(--f, 0)); }
+.ph-tl__n { position: absolute; top: 2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #fff;
+            box-shadow: inset 0 0 0 1.5px #C9CBD8; transition: background-color .3s, box-shadow .3s; }
+.ph-tl__n.is-now { box-shadow: inset 0 0 0 2px #4759F5; }
+.ph-tl__n.is-done { background: #4759F5; box-shadow: inset 0 0 0 2px #4759F5; }
+.ph-tl__labels { position: relative; height: 28px; margin: 5px 5px 0; }
+.ph-tl__l { position: absolute; top: 0; display: flex; flex-direction: column; gap: 2px; font-size: 10px; line-height: 12px; color: rgba(60, 60, 67, .6); white-space: nowrap; }
+.ph-tl__l em { font-style: normal; transition: color .3s; }
+.ph-tl__l.is-done em { color: var(--st-ink); }
+.ph-tl__l--l { margin-left: -5px; }
+.ph-tl__l--m { transform: translateX(-50%); align-items: center; }
+.ph-tl__l--r { transform: translateX(-100%); margin-left: 5px; align-items: flex-end; }
+.ph-tl__sub { position: relative; display: block; width: 100%; height: 12px; clip-path: inset(0 -60px); }   /* clipped only top and bottom: an answer may be wider than its team's name */
+.ph-tl__sub u, .ph-tl__sub s { position: absolute; top: 0; text-decoration: none; font-variant-numeric: tabular-nums; }
+.ph-tl__l--l .ph-tl__sub u, .ph-tl__l--l .ph-tl__sub s { left: 0; }
+.ph-tl__l--m .ph-tl__sub u, .ph-tl__l--m .ph-tl__sub s { left: 50%; margin-left: -50%; width: 100%; text-align: center; }
+.ph-tl__l--r .ph-tl__sub u, .ph-tl__l--r .ph-tl__sub s { right: 0; }
+.ph-tl__sub u { transform: translateY(calc(var(--ans, 0) * -100%)); }
+.ph-tl__l:not(.is-done) .ph-tl__sub u { visibility: hidden; }
+.ph-tl__sub s { color: var(--st-ink); transform: translateY(calc((1 - var(--ans, 0)) * 100%)); }
