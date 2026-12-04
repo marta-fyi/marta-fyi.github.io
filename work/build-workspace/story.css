@@ -155,7 +155,11 @@ html.st-plain-on .st-run { display: none; }
                   mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); }
 .st-col { position: absolute; left: 0; right: 0; top: 0; font-size: 1rem; line-height: 1.5;
           transition: transform 360ms cubic-bezier(.2, 0, 0, 1); }
-.st-kick { margin: 0 0 18px; font-size: 15px; font-weight: 500; color: var(--st-hp); letter-spacing: -.005em; }
+.st-kick { margin: 0 0 18px; font-size: 15px; font-weight: 500; color: var(--st-ink); letter-spacing: -.005em; }
+/* the product's name: HP's mark, in ink, then the name (the kick, and the plain read's h1) */
+.st-kick .st-w { display: inline-flex; align-items: center; gap: .32em; }
+.st-name { display: flex; align-items: center; gap: .32em; }
+.st-hp { flex: none; width: 1.15em; height: 1.15em; }
 .st-p { margin: 0; font-weight: 400; color: var(--st-ink); text-wrap: pretty; }
 .st-p + .st-p { margin-top: 1rem; }
 .st-beat { transition: color 360ms cubic-bezier(.2, 0, 0, 1); }
@@ -188,7 +192,20 @@ html.st-on .st-plain img { display: none; }   /* never fetched by the story */
 .st-plain__list p { max-width: 34rem; margin: 0; font-size: 1rem; line-height: 1.5; font-weight: 400; text-wrap: pretty; }   /* the story's sentences, as the closing text */
 
 /* --- the closing text ---------------------------------------------------- */
-.st-close { padding-top: 12vh; }
+/* above the run, which it overlaps by the coda's travel: the run's box would take its clicks */
+.st-close { position: relative; z-index: 1; padding-top: 12vh; }
 html.st-plain-on .st-close { padding-top: 4vh; }
 .st-close .body { margin-top: 0; }
+/* About this project: the details and the closing text, folded behind one
+   control set as the footer sets its items (a word, then its glyph); the plus
+   turns to a close as it opens */
+.st-about > summary { display: inline-flex; align-items: center; gap: .4rem; font-size: .8125rem; cursor: pointer; list-style: none; }
+.st-about > summary::-webkit-details-marker { display: none; }
+.st-about > summary:hover, .st-about > summary:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.st-about .plus-glyph { transition: transform .3s cubic-bezier(.65, 0, .35, 1); }
+.st-about[open] .plus-glyph { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .st-about .plus-glyph { transition: none; } }
+.st-about > * { max-width: var(--col); }   /* the prose column, as .study .body > p */
+.study .body .st-about > p.live { margin: 1.5rem 0 2rem; }   /* beats .study .body p:not(.pm *) */
+.st-about .live a { display: inline-flex; align-items: center; gap: .4rem; }
 .st-close .body h2:first-child { margin-top: 0; }

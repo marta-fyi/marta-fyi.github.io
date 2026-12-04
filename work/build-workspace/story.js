@@ -45,11 +45,13 @@
   var SETTLE = E.bez(.34, 1.4, .64, 1, 'settle');
 
   /* --- beats ------------------------------------------------------------ */
+  /* HP's mark, in ink, before the product's name (index.html's plain h1 carries the same) */
+  var HP_MARK = '<svg class="st-hp" viewBox="0 0 100 100" fill="currentColor" role="img" aria-label="HP"><g transform="matrix(1.25,0,0,-1.25,-67.822513,702.43127)"><g transform="matrix(1.5180439,0,0,1.5180439,-28.149474,-249.71011)"><g transform="translate(106.93201,508.32201)"><path d="m 0,0 c 0,14.524 -11.773,26.297 -26.297,26.297 -0.396,0 -0.79,-0.01 -1.182,-0.028 l -5.379,-14.784 4.685,0 c 2.787,0 4.289,-2.146 3.335,-4.767 l -6.635,-18.234 -5.571,10e-4 7.12,19.544 -4.189,0 -7.12,-19.544 -5.573,0 8.372,23 10e-4,0 5.036,13.841 C -44.471,22.228 -52.594,12.063 -52.594,0 c 0,-12.421 8.613,-22.83 20.192,-25.583 l 4.88,13.411 0.004,0 8.609,23.657 10.261,0 c 2.79,0 4.291,-2.146 3.337,-4.767 l -5.83,-16.015 c -0.444,-1.22 -1.869,-2.218 -3.167,-2.218 l -7.396,0 -5.374,-14.77 c 0.259,-0.007 0.52,-0.012 0.781,-0.012 C -11.773,-26.297 0,-14.523 0,0"/></g><g transform="translate(96.546997,516.36501)"><path d="m 0,0 -4.187,0 -5.864,-16.089 4.187,0 L 0,0"/></g></g></g></svg>';
   /* tell: the beat's sentence, told as the scroll reaches it; act: which of the
      story's three paragraphs it continues (the problem, what we built, why it
      matters). hold: where in its beat the camera rests. */
   var BEATS = [
-    { id: 'field', w: 1.1, kick: 'HP Build Workspace', act: 0, tell: 'Every building is drawn before it’s built, and the drawings keep changing until the end.', hold: [0, .6] },
+    { id: 'field', w: 1.1, kick: HP_MARK + 'Build Workspace', act: 0, tell: 'Every building is drawn before it’s built, and the drawings keep changing until the end.', hold: [0, .6] },
     { id: 'site', w: 1.3, act: 0, tell: 'On site, though, the work runs on paper, because crews trust the print in their hands more than any tablet.', hold: [.5, .9] },
     { id: 'sheet', w: 1.3, act: 0, tell: 'The trouble starts when the drawing changes and the print doesn’t: nothing on the paper says it’s out of date.', hold: [.5, .92] },
     { id: 'wall', w: 1.4, act: 0, tell: 'One version behind, a wall goes up 600 mm from where it should be, and nobody notices until it’s built.', hold: [.55, .95] },
