@@ -21,77 +21,112 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&display=swap" rel="stylesheet">
+<!-- the story or the plain read, decided before first paint (story-core.js keeps it up to date; PLAIN_Q there is the same query) -->
+<script>(function () { var d = document.documentElement, m = window.matchMedia;
+  var plain = /[?&]stage=plain/.test(location.search) || !window.CanvasRenderingContext2D ||
+    m('(prefers-reduced-motion: reduce)').matches || m('(max-width: 767px), (orientation: portrait) and (max-width: 1023px)').matches;
+  d.classList.add(plain ? 'st-plain-on' : 'st-on'); })();</script>
 <link rel="stylesheet" href="/style.css?v=276c92d9">
 <link rel="stylesheet" href="/work/_shared/promo.css?v=28f14634">
 <script src="/work/_shared/promo.js?v=6e3dfa96" defer></script>
 <link rel="stylesheet" href="/work/production-hub/page.css?v=d81bd92d">
 <script src="/work/production-hub/page.js?v=ad83c95b" defer></script>
+<link rel="stylesheet" href="/work/_shared/story-core.css?v=2cb3a78c">
+<link rel="stylesheet" href="/work/production-hub/story.css?v=16a6fc0b">
+<script src="/work/production-hub/story-scene.js?v=18ef8874" defer></script>
+<script src="/work/_shared/story-core.js?v=cc5b965e" defer></script>
+<script src="/work/production-hub/story.js?v=c216c9ae" defer></script>
 </head>
 <body>
   <a class="home" href="/" aria-label="Home">
     <img class="spinner" src="/assets/spinner.png" alt="">
   </a>
 
-  <main class="study">
-    <h1>HP PrintOS Production Hub</h1>
-    <p class="live"><a href="https://www.hp.com/us-en/printers/large-format/printos.html" target="_blank" rel="noopener noreferrer">View live</a></p>
-    <div class="body">
-      <div class="pmr">
-      <div class="pmr__lead">
-      <h2>Overview</h2>
+  <main class="st">
+    <a class="st-skip" href="#details">Skip to the details</a>
 
-      <p>HP PrintOS is the software large print companies use to run their
-      production. Over the years it had grown into separate apps, and each one kept
-      its own piece of every order.</p>
+    <!-- the scroll story: the problem, team by team, what it adds up to, in eleven frames (story.js) -->
+    <div class="st-run" aria-hidden="true"></div>
 
-      <p>I rebuilt it around the order. Now one job carries its whole story, from the
-      first request to the final delivery, and every team works from the same
-      place.</p>
+    <!-- the same story as a plain read: for reduced motion, phones for now, and screen readers -->
+    <div class="st-plain">
+      <h1 class="st-name"><svg class="st-hp" viewBox="0 0 100 100" fill="currentColor" role="img" aria-label="HP"><g transform="matrix(1.25,0,0,-1.25,-67.822513,702.43127)"><g transform="matrix(1.5180439,0,0,1.5180439,-28.149474,-249.71011)"><g transform="translate(106.93201,508.32201)"><path d="m 0,0 c 0,14.524 -11.773,26.297 -26.297,26.297 -0.396,0 -0.79,-0.01 -1.182,-0.028 l -5.379,-14.784 4.685,0 c 2.787,0 4.289,-2.146 3.335,-4.767 l -6.635,-18.234 -5.571,10e-4 7.12,19.544 -4.189,0 -7.12,-19.544 -5.573,0 8.372,23 10e-4,0 5.036,13.841 C -44.471,22.228 -52.594,12.063 -52.594,0 c 0,-12.421 8.613,-22.83 20.192,-25.583 l 4.88,13.411 0.004,0 8.609,23.657 10.261,0 c 2.79,0 4.291,-2.146 3.337,-4.767 l -5.83,-16.015 c -0.444,-1.22 -1.869,-2.218 -3.167,-2.218 l -7.396,0 -5.374,-14.77 c 0.259,-0.007 0.52,-0.012 0.781,-0.012 C -11.773,-26.297 0,-14.523 0,0"/></g><g transform="translate(96.546997,516.36501)"><path d="m 0,0 -4.187,0 -5.864,-16.089 4.187,0 L 0,0"/></g></g></g></svg>PrintOS Production Hub</h1>
+      <ol class="st-plain__list">
+        <li><img src="/assets/story-ph/01-the-shop.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Every order in a print shop passes from team to team, from the first quote to the van at the door.</p></li>
+        <li><img src="/assets/story-ph/02-the-apps.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Over the years PrintOS had grown into separate apps, one for each team, and each kept its own piece of every order.</p></li>
+        <li><img src="/assets/story-ph/03-the-pieces.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>So the same order had a different answer in every app, and nobody could see the whole job.</p></li>
+        <li><img src="/assets/story-ph/04-accounts.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Now the order is the platform: a client uploads the files, accepts the quote and pays, and accounts see the whole order as it happens.</p></li>
+        <li><img src="/assets/story-ph/05-prepress.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Pre-press approves it for production, and the order splits into the print and the cut it needs.</p></li>
+        <li><img src="/assets/story-ph/06-production.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Production sees both land in the free slots of the schedule, the print on one printer and the cut right after it.</p></li>
+        <li><img src="/assets/story-ph/07-operations.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Operations call the courier from the same order and mark their task done.</p></li>
+        <li><img src="/assets/story-ph/08-shipping.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>When the courier picks it up, the client is told automatically, with a link to follow it.</p></li>
+        <li><img src="/assets/story-ph/09-owner.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>And the owner sees the week as it is: where the machines are busy, where there&rsquo;s room, and which slot to sell next.</p></li>
+        <li><img src="/assets/story-ph/10-every-team.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>Every team now works from the same order, so a change made in one place reaches every job it touches.</p></li>
+        <li><img src="/assets/story-ph/11-every-shop.webp" width="1100" height="1361" alt="" loading="lazy" decoding="async"><p>From the first request to the final delivery, each job carries its whole story, and the automation lives in the workflow itself.</p></li>
+      </ol>
+    </div>
 
-      <dl class="details">
-        <dt>Role</dt>
-        <dd>Product Design Lead</dd>
-        <dt>Focus</dt>
-        <dd>Platform model and end-to-end workflow</dd>
-        <dt>Timeline</dt>
-        <dd>2024</dd>
-        <dt>Team</dt>
-        <dd>LF Solutions Design Team</dd>
-        <dt>Status</dt>
-        <dd>Live</dd>
-      </dl>
-      </div>
+    <div class="study st-close" id="details">
+      <div class="body">
+        <div class="st-more">
+          <details class="st-about">
+            <summary aria-controls="about">Read more
+              <svg class="glyph plus-glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
+            </summary>
+          </details>
+          <p class="live"><a href="https://www.hp.com/us-en/printers/large-format/printos.html" target="_blank" rel="noopener noreferrer">View live
+            <svg class="glyph arrow-glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></p>
+          <div class="st-about__body" id="about" role="region" aria-label="About this project">
+            <dl class="details">
+              <dt>Role</dt>
+              <dd>Product Design Lead</dd>
+              <dt>Focus</dt>
+              <dd>Platform model and end-to-end workflow</dd>
+              <dt>Timeline</dt>
+              <dd>2024</dd>
+              <dt>Team</dt>
+              <dd>LF Solutions Design Team</dd>
+              <dt>Status</dt>
+              <dd>Live</dd>
+            </dl>
 
-      <aside class="pmr__vis" aria-label="One order, #39208, through four teams, and what the owner sees"></aside>
-      <div class="pmr__prose">
-      <p>The issue wasn&rsquo;t inconsistent UI; it was a fragmented product
-      architecture. Rather than redesigning screens, I led a shift to an order-centric
-      platform: one shared data model that connected existing services without a
-      costly, full-scale migration.</p>
+            <p>HP PrintOS is the software large print companies use to run their
+              production. Over the years it had grown into separate apps, and each one kept
+              its own piece of every order.</p>
 
-      <p>I shaped the model around the complexity of real production workflows, from
-      simple print jobs to global campaigns involving hundreds of items across multiple
-      production runs. I defined how orders, items, and runs relate, and designed
-      workflows that accommodate incomplete briefs, approvals, scheduling, reprints, and
-      partial deliveries. Each stage has clear ownership, prerequisites, and rules,
-      making the system flexible enough for real-world operations while keeping changes
-      controlled and traceable.</p>
+            <p>I rebuilt it around the order. Now one job carries its whole story, from the
+              first request to the final delivery, and every team works from the same
+              place.</p>
 
-      <p>The result was a live production platform where teams share a consistent view
-      of every job, disruptions propagate across affected orders, and automation is
-      built directly into the workflow. The key design decision was treating the
-      underlying model and workflow as the product, not the interface alone.</p>
+            <p>The issue wasn&rsquo;t inconsistent UI; it was a fragmented product
+              architecture. Rather than redesigning screens, I led a shift to an order-centric
+              platform: one shared data model that connected existing services without a
+              costly, full-scale migration.</p>
 
-      <p>That meant asking each app team to give up the data model they owned. Rather
-      than argue it in principle, I mapped one real order from a large customer across
-      every app and showed it to the team leads side by side: six versions of the same
-      job, none of them complete. After that the question changed from whether to
-      share a model to who would move first, and we agreed a sequence app by app.</p>
+            <p>I shaped the model around the complexity of real production workflows, from
+              simple print jobs to global campaigns involving hundreds of items across multiple
+              production runs. I defined how orders, items, and runs relate, and designed
+              workflows that accommodate incomplete briefs, approvals, scheduling, reprints, and
+              partial deliveries. Each stage has clear ownership, prerequisites, and rules,
+              making the system flexible enough for real-world operations while keeping changes
+              controlled and traceable.</p>
 
-      <p>It finished the consolidation I had started as a senior designer: more than
-      10 applications, used by 36,000 companies, on one platform. Component reuse
-      went up by 40% and update cycles got 25% shorter.</p>
-      </div>
+            <p>The result was a live production platform where teams share a consistent view
+              of every job, disruptions propagate across affected orders, and automation is
+              built directly into the workflow. The key design decision was treating the
+              underlying model and workflow as the product, not the interface alone.</p>
+
+            <p>That meant asking each app team to give up the data model they owned. Rather
+              than argue it in principle, I mapped one real order from a large customer across
+              every app and showed it to the team leads side by side: six versions of the same
+              job, none of them complete. After that the question changed from whether to
+              share a model to who would move first, and we agreed a sequence app by app.</p>
+
+            <p>It finished the consolidation I had started as a senior designer: more than
+              10 applications, used by 36,000 companies, on one platform. Component reuse
+              went up by 40% and update cycles got 25% shorter.</p>
+          </div>
+        </div>
       </div>
     </div>
   </main>

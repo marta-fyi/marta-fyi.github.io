@@ -201,7 +201,7 @@ window.StoryCore = (function () {
 
     function build() {
       runEl.innerHTML =
-        '<div class="st-stage">' +
+        '<div class="st-stage' + (cfg.marks === 'print' ? ' st-stage--print' : '') + '">' +
           '<div class="st-frame"></div><div class="st-zones"></div>' +
           '<div class="st-words"><div class="st-win"><div class="st-col">' +
             tellHTML() +
@@ -340,20 +340,19 @@ window.StoryCore = (function () {
       }
       els.zones.innerHTML = h;
     }
-    /* a print's border: crop marks at the corners of the trim, in the band
-       between the trim and the inner line, and a colour bar on the right edge */
+    /* a print's border instead: no trim line, crop marks in the band at the
+       view's corners (on the lines its edges would cut along, stopping short of
+       it as crop marks do), and a colour bar in the band on the right */
     function printMarks() {
-      var f = G.frame, M = G.M, h = '', L = 12;
+      var V = G.V, M = G.M, h = '', L = 11, O = 4;
       [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(function (c) {
-        var x = f[0] + c[0] * f[2], y = f[1] + c[1] * f[3], sx = c[0] ? 1 : -1, sy = c[1] ? 1 : -1;
-        var ix = x - sx * M, iy = y - sy * M;   /* the inner line's corner */
-        /* the mark's two strokes stop short of the corner, as crop marks do */
-        h += '<i class="st-crop" style="left:' + px(sx > 0 ? x + 3 : x - 3 - L) + ';top:' + px(iy) + ';width:' + px(L) + ';height:1px"></i>' +
-             '<i class="st-crop" style="left:' + px(ix) + ';top:' + px(sy > 0 ? y + 3 : y - 3 - L) + ';width:1px;height:' + px(L) + '"></i>';
+        var x = V[0] + c[0] * V[2], y = V[1] + c[1] * V[3], sx = c[0] ? 1 : -1, sy = c[1] ? 1 : -1;
+        h += '<i class="st-crop" style="left:' + px(sx > 0 ? x + O : x - O - L) + ';top:' + px(y) + ';width:' + px(L) + ';height:1px"></i>' +
+             '<i class="st-crop" style="left:' + px(x) + ';top:' + px(sy > 0 ? y + O : y - O - L) + ';width:1px;height:' + px(L) + '"></i>';
       });
-      var bh = 8, bw = 8, by = f[1] + f[3] / 2 - 2 * bw, bx = f[0] + f[2] - M / 2 - bh / 2;
+      var p = 7, bx = V[0] + V[2] + (M - p) / 2, by = V[1] + V[3] / 2 - 2 * p;
       ['c', 'm', 'y', 'k'].forEach(function (k, i) {
-        h += '<i class="st-patch st-patch--' + k + '" style="left:' + px(bx) + ';top:' + px(by + i * bw) + ';width:' + px(bh) + ';height:' + px(bw) + '"></i>';
+        h += '<i class="st-patch st-patch--' + k + '" style="left:' + px(bx) + ';top:' + px(by + i * p) + ';width:' + px(p) + ';height:' + px(p) + '"></i>';
       });
       els.zones.innerHTML = h;
     }

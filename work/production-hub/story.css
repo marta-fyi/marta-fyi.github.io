@@ -1,0 +1,14 @@
+/* HP PrintOS Production Hub -- the scroll story's own pieces (story.js,
+ * story-scene.js); the stage, narrator, caption card and closing section are
+ * work/_shared/story-core.css.
+ *
+ * The stage is a print: a sheet with crop marks and a colour bar, the shop
+ * inside it. Colour from the product (page.css): indigo for what's acted on,
+ * mint for done and for #39208's own bar, an order's bar colour its identity,
+ * never its status.
+ */
+
+.st { --st-ground: #E6E7EF; }
+
+/* the caption's Order column: as wide as an order number */
+.st-tb__c--order { flex: none; width: 104px; }
