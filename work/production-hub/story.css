@@ -1,58 +1,21 @@
 /* HP PrintOS Production Hub -- the scroll story's own pieces (story.js,
- * story-scene.js); the stage, narrator and closing section are
- * work/_shared/story-core.css.
+ * story-scene.js, story-screens.js); the stage, the narration card and the
+ * closing section are work/_shared/story-core.css.
  *
- * The stage is a print: a sheet with crop marks and a colour bar, the shop's
- * screens inside it, and in front of them the order. Colour from the product
- * (page.css): indigo for what's acted on, mint for done and for #39208's own
- * bar -- an order's bar colour is its identity, never its status.
+ * Full bleed: the world is the team screens, rebuilt in HTML, on one plane;
+ * the camera moves it. Each screen's story states are classes on it (below,
+ * after the screens), each change a short move as the product would make it.
  */
 
 .st { --st-ground: #E6E7EF; --st-hp: #4759F5; }   /* the tags in the product's indigo */
 
-/* --- the order and its surfaces: one engine frame over the view (story.js P_STORY) --- */
-.ph-sf { position: absolute; container-type: inline-size; visibility: hidden; pointer-events: none; }
-.st-v .pm.ph-story { --u: calc(100cqw / 860); height: calc(var(--ah) * var(--u)); clip-path: none; background: none;
-                     font-family: 'Archivo', system-ui, -apple-system, sans-serif; letter-spacing: 0; }
-.st-v .ph-story .pm__stage { left: 0; top: 0; width: 100%; height: calc(var(--ah) * var(--u)); border-radius: 0; background: none; box-shadow: none; overflow: visible; }   /* the promo's stage sits under its rail; the story's fills the view */
-.ph-story .slot { display: none; }   /* the promo's token docked here; the story's order is in front */
-/* the product's cards, as the story's cards: iOS's, a soft lift */
-.ph-story .c, .ph-story .job { border-radius: calc(14 * var(--u));
-  box-shadow: 0 calc(8 * var(--u)) calc(24 * var(--u)) calc(-8 * var(--u)) rgba(22, 20, 29, .2), 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(22, 20, 29, .06), 0 0 0 calc(.5 * var(--u)) rgba(22, 20, 29, .08); }
-
-/* the order: the promo's token, at the story's size -- its art, its id and client,
-   its state rolling in the pill, its history stepping down under it */
-.ph-story .ph-ord { position: absolute; z-index: 30; transform-origin: 0 0; padding: calc(14 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u)) calc(24 * var(--u)); }
-.ph-ord__bg { position: absolute; left: 0; top: 0; right: 0; height: calc(165 * var(--u)); z-index: -1; border-radius: calc(16 * var(--u)); background: #fff;
-  box-shadow: 0 calc(12 * var(--u)) calc(32 * var(--u)) calc(-10 * var(--u)) rgba(22, 20, 29, .26), 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(22, 20, 29, .06), 0 0 0 calc(.5 * var(--u)) rgba(22, 20, 29, .08); }
-.ph-ord__bg b { position: absolute; left: calc(10 * var(--u)); top: calc(14 * var(--u)); bottom: calc(14 * var(--u)); width: calc(4 * var(--u)); border-radius: calc(2 * var(--u)); background: var(--o-39208); }
-.ph-ord__top { position: relative; display: flex; align-items: flex-start; gap: calc(12 * var(--u)); height: calc(62 * var(--u)); }
-.ph-ord__top img { flex: none; width: calc(46 * var(--u)); height: calc(62 * var(--u)); object-fit: cover; border-radius: calc(7 * var(--u)); }
-.ph-ord__b { min-width: 0; }
-.ph-story .ph-ord__id { font-size: calc(16 * var(--u)); line-height: calc(20 * var(--u)); font-weight: 500; color: var(--navy); }
-.ph-story .ph-ord__c { font-size: calc(12.5 * var(--u)); line-height: calc(16 * var(--u)); color: var(--grey); }
-.ph-ord__st { margin-top: calc(4 * var(--u)); overflow: hidden; justify-items: start; }
-.ph-ord__pill { display: inline-flex; align-items: center; height: calc(22 * var(--u)); padding: 0 calc(9 * var(--u)); border-radius: calc(11 * var(--u));
-                background: var(--tint); color: var(--indigo); font-size: calc(12 * var(--u)); white-space: nowrap; }
-.ph-ord__win { position: relative; height: calc(63 * var(--u)); margin-top: calc(12 * var(--u)); overflow: hidden; }
-.ph-story .ph-ord__win p { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: calc(6 * var(--u)); white-space: nowrap;
-                           font-size: calc(12.5 * var(--u)); line-height: calc(21 * var(--u)); color: var(--grey); }
-.ph-ord__win .ic { width: calc(12 * var(--u)); height: calc(12 * var(--u)); stroke-width: 2.2; color: var(--mint-ink); }
-.ph-ord__win .num { min-width: calc(38 * var(--u)); color: var(--navy); }
-
-/* a piece of the order, as one app keeps it: the id, and that app's answer */
-.ph-story .ph-pc { position: absolute; z-index: 25; display: grid; grid-template-columns: auto 1fr; column-gap: calc(8 * var(--u)); align-content: center;
-  height: calc(52 * var(--u)); padding: 0 calc(12 * var(--u)) 0 calc(10 * var(--u)); border-radius: calc(12 * var(--u)); background: #fff;
-  box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) calc(-6 * var(--u)) rgba(22, 20, 29, .22), 0 0 0 calc(.5 * var(--u)) rgba(22, 20, 29, .08); }
-.ph-pc b { grid-row: 1 / 3; align-self: center; width: calc(3 * var(--u)); height: calc(30 * var(--u)); border-radius: calc(2 * var(--u)); background: var(--o-39208); }
-.ph-pc .num { font-size: calc(13 * var(--u)); line-height: calc(17 * var(--u)); font-weight: 500; color: var(--navy); }
-.ph-pc__a { display: block; height: calc(16 * var(--u)); overflow: hidden; font-size: calc(12 * var(--u)); line-height: calc(16 * var(--u)); color: var(--grey); white-space: nowrap; }
-.ph-pc__a span { display: block; }
-
-/* the owner's one row: the free slot, and the slide that sells it */
-.ph-story .ph-ins { padding: calc(16 * var(--u)) calc(18 * var(--u)); }
-.ph-ins .own__ins { flex-direction: column; align-items: stretch; gap: calc(12 * var(--u)); margin: 0; padding: 0; border: 0; }
-.ph-ins .own__slide { width: auto; }
+/* --- the world: the plane of screens, moved by the camera (story-scene.js) --- */
+.ph-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; --uk: 1; }
+.ph-wr { position: absolute; left: 0; top: 0; width: 1600px; height: 1012px; overflow: hidden; transform-origin: 0 0; background: #FAFAFA;
+         box-shadow: 0 calc(6px * var(--uk)) calc(24px * var(--uk)) rgba(22, 20, 29, .10), 0 0 0 calc(.5px * var(--uk)) rgba(22, 20, 29, .06); }
+/* each app's answer about #39208 (the problem): a tag in ink */
+.st-tag.ph-ans { border-color: rgba(22, 20, 29, .18); color: var(--st-ink); font-weight: 400; }
+.st-tag.ph-ans b { font-weight: 500; }
 
 /* === the screens (story-screens.js) ========================================
    1600 x 1012 design px each, every value read from the real screens (the
@@ -119,15 +82,12 @@
 /* Accounts */
 .ph-clients { display: flex; flex-direction: column; gap: 34px; }
 .ph-cl { position: relative; flex: none; height: 370px; }
-.ph-cl--brownie { display: none; }
 .ph-logo { border-radius: 4px; }
 .ph-logo--b { display: grid; place-items: center; background: #6B4330; color: #fff; font-size: 26px; font-weight: 500; }
 .ph-logo--s { position: static; flex: none; width: 32px; height: 32px; font-size: 16px; }
 .ph-star { display: grid; place-items: center; border: 1.5px solid #E8E8E8; border-radius: 50%; }
 .ph-star .ph-ic { color: #FFA800; }
-.ph-cl__st { display: grid; }
-.ph-cl__st > * { grid-area: 1 / 1; height: 30px; }
-.ph-cl__st > :not(:first-child), .ph-pill--paid { visibility: hidden; }
+.ph-cl__st > * { height: 30px; }
 .ph-colon { font-weight: 500; }
 .ph-struck { color: #7A7A7A; text-decoration: line-through; text-decoration-thickness: 1px; }
 .ph-okc { display: grid; place-items: center; border-radius: 50%; background: var(--ok); }
@@ -150,15 +110,13 @@
 .ph-job > b { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; }
 .ph-job--ours > b { background: var(--ours); }
 .ph-ell { overflow: hidden; text-overflow: ellipsis; }
-.ph-job__ok { position: absolute; right: 10px; top: 10px; display: none; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ok); }
+.ph-job__ok { position: absolute; right: 10px; top: 10px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ok); }
 .ph-job__ok .ph-ic { color: #fff; stroke-width: 2.4; }
 .ph-slot { border: 1.5px dashed #B9BDC4; border-radius: 6px; }
-.ph-job--ours { display: none; }
 .ph-grp { border-radius: 6px 6px 0 0; }
 .ph-grp--rip { background: #EDE7E9; } .ph-grp--pr { background: #E9E9ED; } .ph-grp--cut { background: #E7ECE6; }
 .ph-st { border-radius: 4px; background: #fff; }
 .ph-st__im { overflow: hidden; border-radius: 2px; background: #F5F5F5; }
-.ph-st__stop { display: none; }
 .ph-sticky { background: linear-gradient(rgba(0, 0, 0, .09), rgba(0, 0, 0, 0)); }
 .ph-now { background: var(--blue); }
 .ph-nowp { display: grid; place-items: center; border-radius: 4px; background: var(--blue); color: #fff; font-size: 13px; }
@@ -167,9 +125,7 @@
 .ph-blur { left: 72px; top: 102px; right: 0; bottom: 0; overflow: hidden; }
 .ph-blur__in { position: absolute; left: -72px; top: -102px; width: 1600px; height: 1012px; filter: blur(5px); opacity: .6; }
 .ph-panel { border-radius: 12px 0 0 0; background: #fff; box-shadow: -6px 0 24px rgba(0, 0, 0, .07); }
-.ph-ap__st { display: grid; }
-.ph-ap__st > * { grid-area: 1 / 1; justify-self: end; height: 25px; }
-.ph-ap__st > :last-child { visibility: hidden; }
+.ph-ap__st { justify-items: end; } .ph-ap__st > * { height: 25px; }
 .ph-file__bar { border-radius: 4px; background: var(--ours); }
 .ph-rel { display: flex; flex-direction: column; gap: 9px; }
 .ph-rel__row { position: relative; display: flex; align-items: center; gap: 12px; height: 44px; padding-left: 27px; border-radius: 8px; background: #fff;
@@ -188,7 +144,6 @@
 .ph-col__t { margin-right: 12px; color: var(--navy); } .ph-col__n { color: var(--ink2); }
 .ph-col__cards { display: flex; flex-direction: column; gap: 22px; }
 .ph-bc { position: relative; padding: 17px 17px 16px; border: 1px solid #DDDDDD; border-radius: 8px; background: #fff; }
-.ph-bc--ours { display: none; }
 .ph-bc__h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .ph-bc__t { font-size: 16px; line-height: 22px; color: var(--navy); }
 .ph-bc__k { margin-top: 0; }
@@ -200,7 +155,7 @@
 .ph-bc__p .ph-prog { flex: 1; height: 6px; }
 .ph-bc__f { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 13px; border-top: 1px solid #E2E2E2; }
 .ph-bc__f > span { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink2); }
-.ph-ta { display: none; padding: 20px 20px 10px; border-radius: 16px; background: #fff; box-shadow: 0 16px 40px rgba(0, 0, 0, .14), 0 0 0 1px rgba(0, 0, 0, .04); }
+.ph-ta { padding: 20px 20px 10px; border-radius: 16px; background: #fff; box-shadow: 0 16px 40px rgba(0, 0, 0, .14), 0 0 0 1px rgba(0, 0, 0, .04); }
 .ph-ta__h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 18px; font-weight: 500; }
 .ph-ta__i { display: grid; grid-template-columns: 36px 1fr; column-gap: 14px; align-items: center; padding: 8px 0; }
 .ph-ta__i i { grid-row: 1 / 3; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: var(--tint); }
@@ -215,8 +170,6 @@
 .ph-lr__c { display: flex; align-items: center; gap: 12px; color: var(--ink); }
 .ph-lr__c img { width: 32px; height: 32px; border-radius: 4px; object-fit: contain; }
 .ph-lr .ph-pill { height: 24px; padding: 0 10px; border-radius: 12px; font-size: 13px; }
-.ph-lr__st { display: grid; } .ph-lr__st > * { grid-area: 1 / 1; justify-self: start; }
-.ph-lr__st > :nth-child(2) { visibility: hidden; }
 .ph-trk { border-radius: 3px; background: #F0F0F0; }
 .ph-trk > i { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; border-radius: 3px; background: var(--blue); }
 .ph-trk__k { position: absolute; left: calc(50% - 8px); top: -5px; display: grid; place-items: center; width: 16px; height: 16px; border: 1.5px solid var(--blue); border-radius: 50%; background: #fff; }
@@ -227,7 +180,6 @@
 .ph-up { letter-spacing: .04em; }
 .ph-upd { display: flex; flex-direction: column; }
 .ph-upd__r { display: grid; grid-template-columns: 176px 160px 1fr; align-items: center; height: 42px; border-bottom: 1px solid var(--hr); font-size: 13px; color: var(--ink2); }
-.ph-upd__r--new { display: none; }
 
 /* the owner */
 .ph-wk { overflow: hidden; border-radius: 4px; background: #F0F0F0; }
@@ -238,8 +190,7 @@
 .ph-slide { display: flex; align-items: center; padding: 4px; border-radius: 24px; background: var(--tint2); }
 .ph-slide__k { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--link); }
 .ph-slide__k .ph-ic { color: #fff; stroke-width: 2; }
-.ph-slide__l, .ph-slide__d { margin-left: 14px; color: var(--navy); font-size: 15px; font-weight: 500; }
-.ph-slide__d { display: none; }
+.ph-slide__r { margin-left: 14px; color: var(--navy); font-size: 15px; font-weight: 500; }
 .ph-slide__c { margin: 0 12px 0 auto; color: #7CC6E8; }
 .ph-ring circle { fill: none; stroke-width: 12; }
 .ph-ring__t { stroke: #F0F0F0; } .ph-ring__v { stroke: var(--blue); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 100px 100px; }
@@ -256,41 +207,122 @@
 .ph-row { display: flex; gap: 9px; } .ph-row > .ph-pill { height: 100%; }
 .ph-pill--due { padding: 0 13px; }
 
-/* --- the screens' story states (classes on .ph-scr; story-scene.js sets them) --- */
+/* --- the screens' story states (classes on .ph-scr; story-scene.js sets them from story.js) ---
+   Each change is a short move, as the product would make it; scrolled back,
+   it moves back. A ring is the order, selected: 2.4 screen px at any zoom. */
+.ph-scr { --ring: calc(2.4px * var(--uk, 1)); --move: 560ms cubic-bezier(.2, 0, 0, 1); }
 .ph-logo--correos { display: grid; place-items: center; background: #F0C832; }
 .ph-logo--correos img { width: 30px; height: auto; }
-.ph-col__n { display: inline-grid; } .ph-col__n b { grid-area: 1 / 1; font-weight: 400; } .ph-col__n b + b { visibility: hidden; }
-.ph-rel__row { display: none; }
-/* Accounts: Brownie arrives first; selected; the quote accepted, then paid */
-.ph-scr--accounts.is-brownie .ph-cl--brownie { display: block; box-shadow: 0 0 0 2px var(--blue), 0 1px 5px rgba(0, 0, 0, .09); }
-.is-accepted .ph-cl--brownie .ph-cl__st > :first-child { visibility: hidden; } .is-accepted .ph-cl--brownie .ph-cl__st > :last-child { visibility: visible; }
-.is-paid .ph-cl--brownie .ph-pill--paid { visibility: visible; }
-/* Pre-press: approved; the order splits into its tasks */
-.is-approved .ph-ap__st > :first-child { visibility: hidden; } .is-approved .ph-ap__st > :last-child { visibility: visible; }
-.is-approved .ph-ap__go { visibility: hidden; }
-.is-split .ph-rel__row { display: flex; } .is-split .ph-rel__none { visibility: hidden; }
-/* Production: the free slots light; the runs land; done as the clock passes */
+/* a roll: two labels in one place; the second rolls up over the first */
+.ph-roll { display: inline-grid; overflow: hidden; vertical-align: top; }
+.ph-roll > * { grid-area: 1 / 1; justify-self: start; transition: transform 420ms cubic-bezier(.65, 0, .35, 1); }
+.ph-lr__st { justify-self: start; }
+.ph-ap__st > * { justify-self: end; }
+.ph-roll > :nth-child(2) { transform: translateY(110%); }
+.ph-col__n b { font-weight: 400; }
+/* the problem: separate apps -- each its own name, no shared search, no shared rail */
+.ph-appw { overflow: hidden; pointer-events: none; }
+.ph-railw, .ph-srchw, .ph-appname { transition: transform var(--move); }
+.ph-appname { color: var(--ink); font-weight: 500; transform: translateY(70px); }
+.is-app .ph-railw { transform: translateX(-72px); }
+.is-app .ph-srchw { transform: translateY(-101px); }
+.is-app .ph-appname { transform: none; }
+
+/* Accounts: Brownie arrives first in the column (from above, the others making
+   room); selected; the quote accepted (the pill rolls); Paid slides in */
+.ph-clw { overflow: hidden; }
+.ph-clients { transform: translateY(-404px); transition: transform 700ms cubic-bezier(.2, 0, 0, 1); }
+.is-brownie .ph-clients { transform: none; }
+.ph-cl { transition: box-shadow 300ms; }
+.is-sel .ph-cl--brownie, .is-all .ph-cl--brownie { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 5px rgba(0, 0, 0, .09); }
+.is-accepted .ph-cl--brownie .ph-cl__st > :first-child { transform: translateY(-110%); }
+.is-accepted .ph-cl--brownie .ph-cl__st > :nth-child(2) { transform: none; }
+.ph-pill--paid { clip-path: inset(0 0 0 100% round 3px); transform: translateX(8px); transition: clip-path 420ms cubic-bezier(.2, 0, 0, 1), transform 420ms cubic-bezier(.2, 0, 0, 1); }
+.is-paid .ph-cl--brownie .ph-pill--paid { clip-path: inset(0 round 3px); transform: none; }
+
+/* Pre-press: Approve tapped; Queued rolls to Approved; the order's tasks drop in */
+.ph-ap__go { transition: transform 140ms, background-color 140ms, opacity 200ms; }
+.is-tap .ph-ap__go { transform: scale(.94); background: var(--navy); }
+.is-approved .ph-ap__go { transform: scale(.94); opacity: 0; }
+.is-approved .ph-ap__st > :first-child { transform: translateY(-110%); }
+.is-approved .ph-ap__st > :nth-child(2) { transform: none; }
+.ph-rel__row { clip-path: inset(0 0 100% 0 round 8px); transform: translateY(-10px); transition: clip-path 420ms cubic-bezier(.2, 0, 0, 1), transform 420ms cubic-bezier(.2, 0, 0, 1); }
+.ph-rel__row + .ph-rel__row { transition-delay: 160ms; }
+.is-split .ph-rel__row { clip-path: inset(-4px round 8px); transform: none; }
+.ph-rel__none { transition: transform 300ms cubic-bezier(.65, 0, .35, 1); }
+.ph-relc { overflow: hidden; }
+.is-split .ph-rel__none { transform: translateY(90px); }
+.is-all .ph-oi { box-shadow: 0 0 0 var(--ring) var(--blue), 0 2px 6px rgba(0, 0, 0, .05); }
+
+/* Production: the free slots light; the runs land in them (down into the slot);
+   the clock runs on (story-scene.js): a job turns grey once it's done; ours get their check */
+.ph-slot { transition: border-color 300ms, background-color 300ms; }
 .is-lit .ph-slot { border-color: var(--blue); background: var(--tint); }
-.is-landed .ph-job--ours { display: block; } .is-landed .ph-slot { visibility: hidden; }
-.is-done .ph-job--ours { background: #E8E8E8; box-shadow: none; } .is-done .ph-job__ok { display: grid; }
-/* Operations: #39208's card first in On Going, selected; its actions; then Completed */
-.is-ours .ph-col--on .ph-bc--ours { display: block; border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
-.is-ours .ph-col--on .ph-col__n b:first-child { visibility: hidden; } .is-ours .ph-col--on .ph-col__n b + b { visibility: visible; }
-.is-menu .ph-ta { display: block; }
-.is-menu .ph-ta__i--go { margin: 0 -10px; padding: 8px 10px; border-radius: 8px; background: var(--tint); }
-.is-moved .ph-col--on .ph-bc--ours { display: none; }
-.is-moved .ph-col--on .ph-col__n b:first-child { visibility: visible; } .is-moved .ph-col--on .ph-col__n b + b { visibility: hidden; }
-.is-moved .ph-col--done .ph-bc--moved { display: block; border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
-.is-moved .ph-col--done .ph-col__n b:first-child { visibility: hidden; } .is-moved .ph-col--done .ph-col__n b + b { visibility: visible; }
-/* Shipping: #39208's row is the selected one; shipped */
-.ph-lr--ours { box-shadow: 0 0 0 2px var(--blue), 0 1px 5px rgba(0, 0, 0, .08); }
-.is-shipped .ph-lr--ours .ph-lr__st > :first-child { visibility: hidden; } .is-shipped .ph-lr--ours .ph-lr__st > :nth-child(2) { visibility: visible; }
+.ph-job { transition: background-color 400ms, box-shadow 300ms, transform 700ms cubic-bezier(.65, 0, .35, 1); }
+.ph-job--ours { clip-path: inset(0 0 100% 0 round 6px); transform: translateY(-14px); transition: clip-path 460ms cubic-bezier(.2, 0, 0, 1), transform 460ms cubic-bezier(.2, 0, 0, 1), background-color 400ms, box-shadow 300ms; }
+.ph-job--cut { transition-delay: 200ms; }
+.is-landed .ph-job--ours { clip-path: inset(-6px round 6px); transform: none; }
+.is-landed .ph-slot { border-color: transparent; background: none; }
+.is-sel .ph-job--ours, .is-all .ph-job--ours { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 4px rgba(0, 0, 0, .07); }
+.ph-job__ok { transform: scale(0); transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
+.ph-job--ours.is-past .ph-job__ok { transform: none; }
+/* Printer 2 stops: a red Stopped on its station; its later jobs move to Printer 3 */
+.ph-st__stop { position: absolute; right: 8px; top: 7px; display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: 10px;
+               background: #FFE5E3; color: #B3261E; font-size: 12px; transform: scale(0); transform-origin: right center; transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
+.ph-st__stop i { width: 7px; height: 7px; border-radius: 50%; background: #FF3B30; }
+.is-stop .ph-st__stop { transform: none; }
+.is-stop .ph-job--later { transform: translateX(293px); transition-delay: 300ms; }
+
+/* Operations: #39208's card first in On Going (its count with it), selected; its
+   actions open from its ⋯; Notify courier tapped; the card slides to Completed,
+   On Going closing up behind it and Completed making room */
+.ph-bc--ours { display: none; position: relative; z-index: 2; transition: transform 700ms cubic-bezier(.65, 0, .35, 1), margin 700ms cubic-bezier(.65, 0, .35, 1), box-shadow 300ms; }
+.is-ours .ph-bc--ours { display: block; }
+.is-sel .ph-bc--ours, .is-all .ph-bc--ours { border-color: var(--blue); box-shadow: 0 0 0 calc(var(--ring) - 1px) var(--blue); }
+.is-ours .ph-col--on .ph-col__n > :first-child { transform: translateY(-110%); } .is-ours .ph-col--on .ph-col__n > :nth-child(2) { transform: none; }
+.ph-bc__gap { display: block; height: 0; margin-bottom: -22px; transition: height 700ms cubic-bezier(.65, 0, .35, 1); }
+.is-moved .ph-bc--ours { transform: translateX(372px); margin-bottom: calc(-1 * var(--oh) - 22px); }
+.is-moved .ph-bc__gap { height: var(--oh); }
+.is-moved .ph-col--on .ph-col__n > :first-child { transform: none; } .is-moved .ph-col--on .ph-col__n > :nth-child(2) { transform: translateY(110%); }
+.is-moved .ph-col--done .ph-col__n > :first-child { transform: translateY(-110%); } .is-moved .ph-col--done .ph-col__n > :nth-child(2) { transform: none; }
+.ph-col { z-index: 1; } .ph-col--on { z-index: 2; }
+.ph-ta { z-index: 5; clip-path: inset(0 0 100% 100% round 16px); transition: clip-path 360ms cubic-bezier(.2, 0, 0, 1); }
+.is-menu .ph-ta { clip-path: inset(-40px round 16px); }
+.ph-ta__i--go { margin: 0 -10px; padding: 8px 10px; border-radius: 8px; transition: background-color 160ms; }
+.is-tapnc .ph-ta__i--go { background: var(--tint); }
+
+/* Shipping: its row selected; Printed rolls to Shipped; the tracking catches up; Picked up arrives on top */
+.ph-lr { transition: box-shadow 300ms; }
+.is-sel .ph-lr--ours, .is-all .ph-lr--ours { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 5px rgba(0, 0, 0, .08); }
+.is-shipped .ph-lr--ours .ph-lr__st > :first-child { transform: translateY(-110%); } .is-shipped .ph-lr--ours .ph-lr__st > :nth-child(2) { transform: none; }
+.ph-trk > i, .ph-trk__k { transition: width 700ms cubic-bezier(.65, 0, .35, 1), left 700ms cubic-bezier(.65, 0, .35, 1); }
 .is-shipped .ph-trk > i { width: 100%; } .is-shipped .ph-trk__k { left: calc(100% - 8px); }
-.is-shipped .ph-upd__r--new { display: grid; }
-/* the owner: Thursday's free slot; offered; filled */
-.ph-wk__free, .ph-wk__note, .ph-slide { visibility: hidden; }
-.is-free .ph-wk__free, .is-free .ph-wk__note, .is-free .ph-slide { visibility: visible; }
-.is-offered .ph-slide__k { margin-left: calc(100% - 48px); } .is-offered .ph-slide__l, .is-offered .ph-slide__c { display: none; }
-.is-offered .ph-slide__d { display: block; position: absolute; left: 24px; }
-.ph-slide { position: absolute; }
+.ph-upd__r--new { height: 0; overflow: hidden; border-bottom-color: transparent; transition: height 420ms cubic-bezier(.2, 0, 0, 1) 500ms, border-color 420ms 500ms; }
+.is-shipped .ph-upd__r--new { height: 42px; border-bottom-color: var(--hr); }
+
+/* the owner: Thursday's free Printer 2 slot opens in the week, with the slide to
+   sell it; the knob slides, Offered rolls in; the slot fills */
+.ph-wk { overflow: visible; }
+.ph-wk > .ph-wk__free { transform: scaleX(0); transform-origin: left center; transition: transform 460ms cubic-bezier(.2, 0, 0, 1), background-color 400ms, border-color 400ms; }
+.is-free .ph-wk > .ph-wk__free { transform: none; }
+.ph-wk__note { clip-path: inset(0 0 100% 0); transform: translateY(8px); transition: clip-path 420ms cubic-bezier(.2, 0, 0, 1) 200ms, transform 420ms cubic-bezier(.2, 0, 0, 1) 200ms; }
+.ph-slide { clip-path: inset(0 0 100% 0 round 24px); transform: translateY(8px); transition: clip-path 420ms cubic-bezier(.2, 0, 0, 1) 200ms, transform 420ms cubic-bezier(.2, 0, 0, 1) 200ms; }
+.is-free .ph-wk__note { clip-path: inset(-4px); transform: none; }
+.is-free .ph-slide { clip-path: inset(0 round 24px); transform: none; }
+.ph-slide__k { position: relative; z-index: 1; transition: transform 520ms cubic-bezier(.65, 0, .35, 1); }
+.ph-slide__c { transition: opacity 200ms; }
+.is-offered .ph-slide__k { transform: translateX(292px); }
+.is-offered .ph-slide__c { opacity: 0; }
+.is-offered .ph-slide__r > :first-child { transform: translateY(-110%); } .is-offered .ph-slide__r > :nth-child(2) { transform: none; }
 .is-filled .ph-wk > .ph-wk__free { border-style: solid; border-color: transparent; background: #7CC6E8; }
+.ph-wk__ours { transition: box-shadow 300ms, background-color 300ms; }
+.is-all .ph-wk > .ph-wk__ours { z-index: 1; box-shadow: 0 0 0 var(--ring) var(--blue); background: var(--blue); }
+.ph-dev .ph-roll > :nth-child(2) { color: #B3261E; }
+.ph-dev i { transition: background-color 300ms; }
+.is-stop .ph-dev--p2 i { background: #FF3B30; }
+.is-stop .ph-dev--p2 .ph-roll > :first-child { transform: translateY(-110%); } .is-stop .ph-dev--p2 .ph-roll > :nth-child(2) { transform: none; }
+
+/* every team: a dot on each row the change touches, out from Production */
+.ph-udot { z-index: 6; width: calc(9px * var(--uk, 1)); height: calc(9px * var(--uk, 1)); border-radius: 50%; background: var(--st-hp, #4759F5);
+           box-shadow: 0 0 0 calc(2px * var(--uk, 1)) #fff; transform: translate(-50%, -50%) scale(0); transition: transform 320ms cubic-bezier(.34, 1.45, .64, 1); }
+.is-wave .ph-udot { transform: translate(-50%, -50%) scale(1); }

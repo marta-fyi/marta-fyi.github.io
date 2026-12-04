@@ -125,6 +125,7 @@ window.StoryCore = (function () {
     var TRIG = HOLDS.map(function (h, k) { return k ? (HOLDS[k - 1][1] + h[0]) / 2 : -Infinity; });
     var HYS = .03;                 /* beats: how far back past a trigger before the beat before is the latest again */
     var FIRST = 300, LEAD = 400;   /* ms before a beat's first word: on load; otherwise (covers the column's 360 ms slide) */
+    var CARD_MOVE = 640;           /* ...and when the card changes corner (its move is 600 ms, story-core.css) */
     var PACE = 30;                 /* ms a word, give or take a fifth */
     var START = .16, FLOOR = .86;  /* of the window: where the story starts; how low its newest line may reach */
     var SAY = [];                  /* per beat, ms from its first word to its last word in */
@@ -271,11 +272,13 @@ window.StoryCore = (function () {
     function cardPlace() {
       var c = Math.max(cur, 0), h = CH[c] || 0, a = cfg.card ? cfg.card(c) : 'bl';
       var x = a.charAt(1) === 'r' ? G.W - CI - CW : CI, y = a.charAt(0) === 'b' ? G.SH - CI - h - CPAD[0] - CPAD[1] : CI;
+      if (cur < 0) y = G.SH + 24;   /* before it has anything to say, it waits under the stage's bottom edge, and rises with its first sentence */
       els.col.style.height = px(h);
       els.words.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';
     }
     function speak(k, jump) {
       var prev = cur, now = performance.now(), lead = prev < 0 ? FIRST : LEAD;
+      if (CARD && (prev < 0 || cfg.card && cfg.card(prev) !== cfg.card(k))) lead = CARD_MOVE;   /* the card reaches its corner first */
       cur = k;
       if (jump) snap();
       els.slots.forEach(function (s, j) {
@@ -292,6 +295,7 @@ window.StoryCore = (function () {
         if (j === k && !was) s.setAttribute('data-t0', String(now + lead));
         if (on) said[j] = true;
       });
+      if (CARD && prev < 0 && !jump) { els.words.classList.remove('is-still'); void els.words.offsetWidth; }   /* its first rise moves, even right after a layout */
       scroll();
     }
     function narrate(b) {
