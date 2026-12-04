@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&display=swap" rel="stylesheet">
-<!-- the story or the plain read, decided before first paint (story.js keeps it up to date) -->
+<!-- the story or the plain read, decided before first paint (story-core.js keeps it up to date; PLAIN_Q there is the same query) -->
 <script>(function () { var d = document.documentElement, m = window.matchMedia;
   var plain = /[?&]stage=plain/.test(location.search) || !window.CanvasRenderingContext2D ||
     m('(prefers-reduced-motion: reduce)').matches || m('(max-width: 767px), (orientation: portrait) and (max-width: 1023px)').matches;
@@ -31,11 +31,13 @@
 <script src="/work/_shared/promo.js?v=6e3dfa96" defer></script>
 <link rel="stylesheet" href="/work/build-workspace/page.css?v=2ac9cf9e">
 <script src="/work/build-workspace/page.js?v=08707066" defer></script>
-<link rel="stylesheet" href="/work/build-workspace/story.css?v=5fe2c060">
+<link rel="stylesheet" href="/work/_shared/story-core.css?v=88132df7">
+<link rel="stylesheet" href="/work/build-workspace/story.css?v=fa5ef19b">
 <script src="/work/build-workspace/story-trace.js?v=9fa6dfdf" defer></script>
 <script src="/work/build-workspace/story-plan.js?v=7cdc6c6e" defer></script>
 <script src="/work/build-workspace/story-scene.js?v=4df2a87c" defer></script>
-<script src="/work/build-workspace/story.js?v=070abb39" defer></script>
+<script src="/work/_shared/story-core.js?v=9bed0457" defer></script>
+<script src="/work/build-workspace/story.js?v=b548a78d" defer></script>
 </head>
 <body>
   <a class="home" href="/" aria-label="Home">

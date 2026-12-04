@@ -12,41 +12,30 @@
  *   Why it matters  10  one site     Paper is still everywhere.   (one sweep: every sheet current)
  *   (back up)       11  every site   A new business for HP.       (blue spreading through the amber)
  *
- * Frames 10 and 11 answer frames 2 and 1 at the same scales. Copy rules:
- * present tense, no "we", the headline a statement and the grey line why
- * it matters. Day and time live in the caption box (When), not on a chip.
+ * Frames 10 and 11 answer frames 2 and 1 at the same scales. Day and time
+ * live in the caption box (When), not on a chip.
  *
- * The scaffold is miro.design's (portfolio-manifesto-v3.tsx in the
- * miro26-fall clone), ported to plain JS: beats with weights, one tall run
- * with a sticky stage, the words said beside it by a narrator, and a coda
- * that speeds the stage up to page speed before it lets go into the closing
- * text. The world is drawn by story-scene.js; the print and phone, and the
- * act's cards, are frames on the shared promo engine (page.js's builders,
- * set in Archivo), scrubbed by scroll.
- *
- * Modes: the story (desktop), or the plain read (reduced motion, phones for
- * now, ?stage=plain, no canvas): the decision is made before first paint by
- * the inline script in index.html and kept current here.
+ * The engine (beats and weights, the sticky stage, the narrator, the caption
+ * card, the coda, the plain read) is work/_shared/story-core.js; this file is
+ * the story: its camera and state per beat, the overlays riding the drawing,
+ * the caption's rows, and the print and the act's cards, frames on the shared
+ * promo engine (page.js's builders, set in Archivo), scrubbed by scroll. The
+ * world is drawn by story-scene.js.
  */
 (function () {
   'use strict';
 
-  var SC = window.BWScene, E = window.PromoEngine, PR = window.Promo;
-  var root = document.documentElement;
-  var run = document.querySelector('.st-run'), close = document.querySelector('.st-close'), home = document.querySelector('.home');
-  if (!run || !SC || !E || !PR) return;
+  var SC = window.BWScene, E = window.PromoEngine, PR = window.Promo, CORE = window.StoryCore;
+  if (!document.querySelector('.st-run') || !SC || !E || !PR || !CORE) return;
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var Q = new URLSearchParams(location.search);
 
-  function clamp(v, a, b) { return Math.min(b == null ? 1 : b, Math.max(a == null ? 0 : a, v)); }
-  function seg(x, a, b) { return clamp((x - a) / (b - a)); }
-  function lerp(a, b, t) { return a + (b - a) * t; }
+  var clamp = CORE.clamp, seg = CORE.seg, lerp = CORE.lerp, px = CORE.px, place = CORE.place, show = CORE.show, roll = CORE.roll;
   var GLIDE = E.bez(.45, 0, .15, 1, 'glide'), TRAVEL = E.TRAVEL, ENTER = E.ENTER, EXIT = E.EXIT, LIN = E.LIN, D_IN = E.D_IN;
   var SETTLE = E.bez(.34, 1.4, .64, 1, 'settle');
 
   /* --- beats ------------------------------------------------------------ */
-  /* HP's mark, in ink, before the product's name (index.html's plain h1 carries the same) */
-  var HP_MARK = '<svg class="st-hp" viewBox="0 0 100 100" fill="currentColor" role="img" aria-label="HP"><g transform="matrix(1.25,0,0,-1.25,-67.822513,702.43127)"><g transform="matrix(1.5180439,0,0,1.5180439,-28.149474,-249.71011)"><g transform="translate(106.93201,508.32201)"><path d="m 0,0 c 0,14.524 -11.773,26.297 -26.297,26.297 -0.396,0 -0.79,-0.01 -1.182,-0.028 l -5.379,-14.784 4.685,0 c 2.787,0 4.289,-2.146 3.335,-4.767 l -6.635,-18.234 -5.571,10e-4 7.12,19.544 -4.189,0 -7.12,-19.544 -5.573,0 8.372,23 10e-4,0 5.036,13.841 C -44.471,22.228 -52.594,12.063 -52.594,0 c 0,-12.421 8.613,-22.83 20.192,-25.583 l 4.88,13.411 0.004,0 8.609,23.657 10.261,0 c 2.79,0 4.291,-2.146 3.337,-4.767 l -5.83,-16.015 c -0.444,-1.22 -1.869,-2.218 -3.167,-2.218 l -7.396,0 -5.374,-14.77 c 0.259,-0.007 0.52,-0.012 0.781,-0.012 C -11.773,-26.297 0,-14.523 0,0"/></g><g transform="translate(96.546997,516.36501)"><path d="m 0,0 -4.187,0 -5.864,-16.089 4.187,0 L 0,0"/></g></g></g></svg>';
+  var HP_MARK = CORE.HP_MARK;
   /* tell: the beat's sentence, told as the scroll reaches it; act: which of the
      story's three paragraphs it continues (the problem, what we built, why it
      matters). hold: where in its beat the camera rests. */
@@ -65,67 +54,6 @@
   ];
   var BI = {}; BEATS.forEach(function (bt, i) { BI[bt.id] = i; });
   var NB = BEATS.length;
-  var SIGN_W = .15, CODA_W = .45, CODA_RAMP = .7, SCREENS_PER_BEAT = 1.1;
-  var WEIGHTS = BEATS.map(function (bt) { return bt.w; }).concat([SIGN_W, CODA_W]);
-  var W_ALL = WEIGHTS.reduce(function (a, w) { return a + w; }, 0);
-  var SCREENS_PER_WEIGHT = SCREENS_PER_BEAT - 1 / W_ALL;
-  var CODA_AT = NB + 1;
-  var CODA_TRAVEL = (CODA_RAMP / 2 + (1 - CODA_RAMP)) * CODA_W * SCREENS_PER_WEIGHT;   /* in stage heights */
-  function bAt(p) {
-    var pos = p * W_ALL;
-    for (var i = 0; i < WEIGHTS.length; i++) {
-      if (pos <= WEIGHTS[i] || i === WEIGHTS.length - 1) return i + Math.min(1, pos / WEIGHTS[i]);
-      pos -= WEIGHTS[i];
-    }
-    return WEIGHTS.length;
-  }
-  function pAt(b) {
-    var i = Math.min(WEIGHTS.length - 1, Math.floor(b)), before = 0;
-    for (var j = 0; j < i; j++) before += WEIGHTS[j];
-    return (before + (b - i) * WEIGHTS[i]) / W_ALL;
-  }
-  /* distance travelled accelerating from rest to page speed over len, then cruising */
-  function rampDist(x, len) { return x <= 0 ? 0 : x < len ? x * x / (2 * len) : len / 2 + (x - len); }
-
-  /* --- the narrator ------------------------------------------------------ */
-  /* The story is told beside the drawing, as the scroll reaches each beat
-     (halfway from the last beat's hold to its own): a sentence a beat, in the
-     closing text's size, each one continuing the line where the last ended,
-     a new paragraph only where the story turns. It arrives on its own clock,
-     a word or two at a time, about reading pace, longer after a comma or a
-     full stop; each word fades up into place. The text grows down the
-     column; once the next sentence wouldn't fit, the column slides up just
-     enough before its first word, and the oldest lines leave under the top
-     edge. What's been said turns grey. Scrolled back to, a sentence is
-     already there: it never streams backwards or twice. */
-  var HOLDS = BEATS.map(function (bt, i) { return [i + bt.hold[0], i + bt.hold[1]]; });
-  var TRIG = HOLDS.map(function (h, k) { return k ? (HOLDS[k - 1][1] + h[0]) / 2 : -Infinity; });
-  var HYS = .03;                 /* beats: how far back past a trigger before the beat before is the latest again */
-  var FIRST = 300, LEAD = 400;   /* ms before a beat's first word: on load; otherwise (covers the column's 360 ms slide) */
-  var PACE = 30;                 /* ms a word, give or take a fifth */
-  var START = .16, FLOOR = .86;  /* of the window: where the story starts; how low its newest line may reach */
-  var SAY = [];                  /* per beat, ms from its first word to its last word in */
-  function rng(seed) {           /* seeded, so every load (and screenshot) speaks with the same rhythm */
-    return function () {
-      seed = (seed + 0x6D2B79F5) | 0;
-      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-  /* a line as words, each with its moment: about base ms apart, give or take a
-     fifth, 100 more after a comma, 250 after a full stop */
-  function spoken(text, base, t, rnd) {
-    var last = t;
-    var html = text.split(' ').map(function (w) {
-      last = t;
-      t += base * (.8 + .4 * rnd());
-      if (/,$/.test(w)) t += 100;
-      if (/[.?!:]$/.test(w)) t += 250;
-      return '<span class="st-w" style="--d:' + Math.round(last) + 'ms">' + w + '</span>';
-    }).join(' ');
-    return { html: html, t: t, last: last };
-  }
   function at(b) { var i = Math.min(Math.floor(b), NB - 1); return { id: BEATS[i].id, u: b >= NB ? 1 : b - i }; }
   function u(b, id) { return b - BI[id]; }   /* where b is within beat id (may be < 0 or > 1) */
 
@@ -149,25 +77,12 @@
   }
 
   /* --- the world's state ------------------------------------------------- */
-  /* the opening's clock: ms since the drawing was ready; Infinity once it has
-     played, or when the page opens anywhere but the top (story-scene.js INTRO) */
-  var introT = 0, introT0 = 0;
-  function introStart() {
-    if (B > .25) { introT = Infinity; return; }
-    introT0 = performance.now(); introT = 0;
-    (function tick() {
-      if (!els || introT === Infinity) return;
-      introT = performance.now() - introT0;
-      if (introT >= SC.INTRO.end || B > .6) introT = Infinity;   /* scrolled well on: the opening completes */
-      lastB = -1; frame();
-      if (introT !== Infinity) requestAnimationFrame(tick);
-    })();
-  }
-  function stateAt(b, F) {
+  /* introT: the opening's clock (story-core.js), ms since the drawing was ready; Infinity once played */
+  function stateAt(b, F, ctx) {
     var W = SC.WALL, PW = SC.PLAN.w;
     /* rev: the field's revisions, none at the top, accumulating as the reader scrolls frame 1 */
     /* unfold: Site T1's drawings laid out on its plot as the camera comes down to it, folded back into its pin as it leaves */
-    var st = { rev: seg(b, .04, .9), introT: introT, unfold: b < BI.site ? 0 : b < BI.market ? GLIDE(seg(u(b, 'site'), .22, .7)) : 1 - GLIDE(seg(u(b, 'market'), .04, .42)), sweep: null, wave: -1, ours: 'print', div: 1, callout: 0, dim: 0,
+    var st = { rev: seg(b, .04, .9), introT: ctx.introT, unfold: b < BI.site ? 0 : b < BI.market ? GLIDE(seg(u(b, 'site'), .22, .7)) : 1 - GLIDE(seg(u(b, 'market'), .04, .42)), sweep: null, wave: -1, ours: 'print', div: 1, callout: 0, dim: 0,
                marker: true, wallX: W.x1, marks: null };
     /* 3: the print on the left of a divider, the source on its right */
     if (b >= BI.sheet + .5) { st.ours = 'split'; st.div = 1 - (1 - DIV / PW) * GLIDE(seg(b, BI.sheet + .5, BI.sheet + .85)); }
@@ -269,7 +184,8 @@
     { cls: 'st-chip st-chip--live', html: '<i></i>Latest<span>v.016</span>', at: function () { return SC.onOurs(DIV, 40); },
       ax: 'right', vis: function (b) { return seg(b, BI.sheet + .82, BI.sheet + .94) * (1 - seg(b, BI.wall + .08, BI.wall + .14)); } },
     /* the promo's own +600 mm (page.js dimTag), the same size at every scale */
-    { cls: 'pm--bw st-pmchip st-pmdim', html: '<span class="bw-dim"><span>+600 mm</span></span>', at: function () { return SC.onOurs(DIV, SC.DIM_Y); }, ax: 'tag',
+    { cls: 'pm--bw st-pmchip st-pmdim', html: '<span class="bw-dim"><span>+600 mm</span></span>', at: function () { return SC.onOurs(DIV, SC.DIM_Y); }, ax: 'tag', dy: function (cam) { return -Math.min(55 * cam.k, 30); },   /* = the promo's DIM.tag at the sheet's framing, close to the line at 1:10 */
+     
       vis: function (b) {   /* the product's tag: Act 2 only (the drawing's own dimension carries frame 4) */
         var v = 0;
         if (u(b, 'record') >= 0) v = seg(u(b, 'record'), .58, .66);
@@ -531,29 +447,18 @@
     return 19.6 + .4 * seg(uu, 0, .06);
   }
 
-  /* --- the stage -------------------------------------------------------- */
-  var G = null, R = null, els = null, raf = 0, lastB = -1, built = false, xf = null, af = null, mf = null;
-  var ZONES_X = 8, ZONES_Y = 6;
+  /* --- the stage (story-core.js lays it out; these are its BW parts) ------- */
+  var G = null, els = null, xf = null, af = null, mf = null, T = null;
 
-  function plainMode() {
-    var m = window.matchMedia;
-    return /[?&]stage=plain/.test(location.search) || !window.CanvasRenderingContext2D ||
-      m('(prefers-reduced-motion: reduce)').matches || m('(max-width: 767px), (orientation: portrait) and (max-width: 1023px)').matches;
-  }
-
-  function geometry() {
-    var W = document.documentElement.clientWidth, H = Math.max(640, window.innerHeight);
-    /* the words share their left edge with the text (.study: 1280 wide, centred) */
-    var gut = Math.round(W * .05), wx = Math.round(Math.max(0, (W - 1280) / 2) + gut), wordsW = Math.round(Math.min(W * .34, 500)), M = 18;
-    var fx = wx + wordsW + 64, fy = Math.round(Math.max(24, H * .05)), fw = W - fx - gut, fh = H - 2 * fy;
-    var V = [fx + M, fy + M, fw - 2 * M, fh - 2 * M], Vw = V[2], Vh = V[3];
+  /* the layout's framings, and the print and phone's frame */
+  function geometry(g) {
+    var Vw = g.V[2], Vh = g.V[3];
     var F = SC.framings(Vw, Vh);
     F.field = { cx: SC.SET.w / 2, cy: SC.SET.h / 2, k: SC.kAt(FIELD_R) };
     F.field0 = { cx: F.field.cx, cy: F.field.cy, k: F.field.k / 1.3 };
     F.waveMax = Math.hypot(Vw, Vh) / 2 / F.field.k + Math.hypot(SC.PITCH.x, SC.PITCH.y);   /* every set frame 1's view touches */
-    /* the print and phone's frame */
     var xs = Math.min(Vw, Vh) * .94, xu = xs / 600, xl = (Vw - xs) / 2, xt = (Vh - xs) / 2;
-    return { W: W, SH: H, gut: gut, wx: wx, wordsW: wordsW, M: M, frame: [fx, fy, fw, fh], V: V, F: F, xf: { u: xu, l: xl, t: xt } };
+    g.F = F; g.xf = { u: xu, l: xl, t: xt };
   }
   /* the act's card layout, design px of a 600-wide frame over V */
   function actGeo() {
@@ -577,61 +482,6 @@
     };
   }
 
-  function px(n) { return Math.round(n) + 'px'; }
-  function place(el, r) { el.style.left = px(r[0]); el.style.top = px(r[1]); el.style.width = px(r[2]); el.style.height = px(r[3]); }
-
-  /* the story: three paragraphs, one per act, each beat a span continuing
-     the line where the last one ended; the kick arrives with the first word */
-  function tellHTML() {
-    var acts = [];
-    BEATS.forEach(function (bt, k) {
-      var a = spoken(bt.tell, PACE, 0, rng(k + 7));
-      SAY[k] = a.last + 220;
-      (acts[bt.act] = acts[bt.act] || []).push('<span class="st-beat">' + a.html + '</span>');
-    });
-    return '<p class="st-kick"><span class="st-w" style="--d:0ms">' + BEATS[0].kick + '</span></p>' +
-      acts.map(function (a) { return '<p class="st-p">' + a.join(' ') + '</p>'; }).join('');
-  }
-
-  function build() {
-    run.innerHTML =
-      '<div class="st-stage">' +
-        '<div class="st-frame"></div><div class="st-zones"></div>' +
-        '<div class="st-words"><div class="st-win"><div class="st-col">' +
-          tellHTML() +
-        '</div></div></div>' +
-        '<div class="st-v"><canvas class="st-cv"></canvas><div class="st-ov"></div>' +
-          '<div class="st-mf"></div><div class="st-af"></div><div class="st-xf"></div>' +
-          '<div class="st-tb">' +
-            '<div class="st-tb__row"><div class="st-tb__c"><span class="st-tb__k">Focus</span><span class="st-roll" data-roll="title"></span></div></div>' +
-            '<div class="st-tb__row"><div class="st-tb__c"><span class="st-tb__k">Scale</span><span class="st-tb__v"><span class="st-roll" data-roll="scale"></span><span class="st-bar"><i></i><b></b></span></span></div>' +
-              '<div class="st-tb__c st-tb__c--rev"><span class="st-tb__k">Rev</span><span class="st-roll" data-roll="rev"></span></div></div>' +
-            '<div class="st-tb__row st-tb__r--x"><div class="st-tb__c"><span class="st-tb__k" data-x="k"></span><span class="st-roll" data-roll="x"></span></div></div>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
-    var st = run.firstChild;
-    els = {
-      stage: st, frame: st.querySelector('.st-frame'), zones: st.querySelector('.st-zones'),
-      words: st.querySelector('.st-words'), win: st.querySelector('.st-win'), col: st.querySelector('.st-col'),
-      slots: Array.prototype.slice.call(st.querySelectorAll('.st-beat')), kick: st.querySelector('.st-kick'),
-      v: st.querySelector('.st-v'), cv: st.querySelector('.st-cv'), ov: st.querySelector('.st-ov'),
-      mf: st.querySelector('.st-mf'), af: st.querySelector('.st-af'), xf: st.querySelector('.st-xf'), tb: st.querySelector('.st-tb'),
-      title: st.querySelector('[data-roll="title"]'), scale: st.querySelector('[data-roll="scale"]'), rev: st.querySelector('[data-roll="rev"]'),
-      xk: st.querySelector('[data-x="k"]'), xv: st.querySelector('[data-roll="x"]'),
-      barI: st.querySelector('.st-bar i'), barB: st.querySelector('.st-bar b')
-    };
-    els.ovs = OVS.map(function (o) {
-      var e = document.createElement('div'); e.className = 'st-o ' + o.cls; e.innerHTML = o.html; els.ov.appendChild(e); return e;
-    });
-    R = new SC.Renderer(els.cv);
-    built = true;
-    layout();
-    SC.whenReady(function () { drawn = true; lastB = -1; frame(); introStart(); });
-  }
-
-  function destroy() { run.innerHTML = ''; run.style.height = ''; close.style.marginTop = ''; built = false; els = null; R = null; xf = af = mf = null; cur = -1; said = []; drawn = false; }
-
   /* the two engine frames are rebuilt with the layout: their size is the layout's */
   function frames() {
     var X = G.xf;
@@ -650,129 +500,6 @@
     els.ovs.forEach(function (e) { if (e.classList.contains('pm--bw')) e.style.setProperty('--u', AG.du + 'px'); });
   }
 
-  /* the narrator's state: the latest beat, which have been said, where each one's last line ends */
-  var cur = -1, said = [], BOT = [], snapNext = false, unsnap = 0, drawn = false;   /* drawn: it speaks once the drawing is there */
-  function speaking(s, j, now) { return s.classList.contains('is-on') && +s.getAttribute('data-t0') + SAY[j] > now; }
-  /* the story starts just under the window's soft top edge and grows down; the
-     column slides up only as far as the latest beat's last line needs to clear the floor */
-  function scroll() {
-    var c = Math.max(cur, 0), H = G.frame[3];
-    var y = Math.min(START * H, FLOOR * H - BOT[c]);
-    els.col.style.transform = 'translate3d(0,' + Math.round(y) + 'px,0)';
-  }
-  /* is-snap (all the words) and is-now (one message): no transitions until two
-     frames from now, so a jump (goTo, a resize) or a message passed over lands
-     at once, and later changes move again */
-  function soon() {
-    if (unsnap) cancelAnimationFrame(unsnap);
-    unsnap = requestAnimationFrame(function () {
-      unsnap = requestAnimationFrame(function () {
-        unsnap = 0; if (!els) return;
-        els.words.classList.remove('is-snap', 'is-still');
-        Array.prototype.forEach.call(els.words.querySelectorAll('.is-now'), function (s) { s.classList.remove('is-now'); });
-      });
-    });
-  }
-  function snap() { els.words.classList.add('is-snap'); soon(); }
-  function speak(k, jump) {
-    var prev = cur, now = performance.now(), lead = prev < 0 ? FIRST : LEAD;
-    cur = k;
-    if (jump) snap();
-    els.slots.forEach(function (s, j) {
-      var on = j <= k, was = s.classList.contains('is-on'), fast = j < k && (!was || speaking(s, j, now));
-      (j ? [s] : [s, els.kick]).forEach(function (e) {   /* the kick goes with the first beat */
-        if (fast) { e.classList.add('is-now'); soon(); }   /* passed over, or still arriving when the next starts: said at once */
-        if (j === k && !was) {
-          e.classList.toggle('is-again', !!said[k]);   /* said before: back in one move, not word by word */
-          e.style.setProperty('--lead', lead + 'ms');
-        }
-        e.classList.toggle('is-past', j < k);
-        e.classList.toggle('is-on', on);
-      });
-      if (j === k && !was) s.setAttribute('data-t0', String(now + lead));
-      if (on) said[j] = true;
-    });
-    scroll();
-  }
-  function narrate(b) {
-    if (!drawn) return;
-    var t = 0, jump = snapNext;
-    snapNext = false;
-    for (var k = 1; k < TRIG.length; k++) if (b >= TRIG[k]) t = k;
-    if (cur > 0 && t === cur - 1 && b >= TRIG[cur] - HYS) t = cur;
-    if (t !== cur) speak(t, jump);
-    else if (jump) snap();
-  }
-
-  var runTop = 0, runH = 0;
-  function layout() {
-    G = geometry();
-    var st = els.stage;
-    st.style.height = px(G.SH);
-    run.style.height = px(W_ALL * SCREENS_PER_BEAT * G.SH);
-    close.style.marginTop = px(-CODA_TRAVEL * G.SH);
-    place(els.frame, G.frame);
-    place(els.v, G.V);
-    zones();
-    /* words: the window is the frame's height; the whole reply is laid out from
-       the start (its words there but unseen), so every paragraph's place is
-       known before it's said and nothing reflows as it arrives */
-    place(els.words, [G.wx, G.frame[1], G.wordsW, G.frame[3]]);
-    var top = els.col.getBoundingClientRect().top;
-    BOT = els.slots.map(function (s) { var r = s.getClientRects(); return r[r.length - 1].bottom - top; });
-    els.words.classList.add('is-still'); soon();   /* a resize: the column lands where it now belongs; words keep arriving */
-    scroll();
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
-    R.size(G.V[2], G.V[3], dpr);
-    frames();
-    var r = run.getBoundingClientRect();
-    runTop = r.top + window.scrollY; runH = r.height;
-    lastB = -1;
-  }
-
-  function zones() {
-    var f = G.frame, M = G.M, h = '', i, x, y;
-    for (i = 0; i < ZONES_X; i++) {
-      x = f[0] + M + (i + .5) * (f[2] - 2 * M) / ZONES_X;
-      h += '<span class="st-zone" style="left:' + px(x) + ';top:' + px(f[1] + M / 2) + '">' + (i + 1) + '</span>' +
-           '<span class="st-zone" style="left:' + px(x) + ';top:' + px(f[1] + f[3] - M / 2) + '">' + (i + 1) + '</span>';
-      if (i) {
-        x = f[0] + M + i * (f[2] - 2 * M) / ZONES_X;
-        h += '<i class="st-tick" style="left:' + px(x) + ';top:' + px(f[1]) + ';width:1px;height:' + px(M) + '"></i>' +
-             '<i class="st-tick" style="left:' + px(x) + ';top:' + px(f[1] + f[3] - M) + ';width:1px;height:' + px(M) + '"></i>';
-      }
-    }
-    for (i = 0; i < ZONES_Y; i++) {
-      y = f[1] + M + (i + .5) * (f[3] - 2 * M) / ZONES_Y;
-      var L = String.fromCharCode(65 + i);
-      h += '<span class="st-zone" style="left:' + px(f[0] + M / 2) + ';top:' + px(y) + '">' + L + '</span>' +
-           '<span class="st-zone" style="left:' + px(f[0] + f[2] - M / 2) + ';top:' + px(y) + '">' + L + '</span>';
-      if (i) {
-        y = f[1] + M + i * (f[3] - 2 * M) / ZONES_Y;
-        h += '<i class="st-tick" style="left:' + px(f[0]) + ';top:' + px(y) + ';width:' + px(M) + ';height:1px"></i>' +
-             '<i class="st-tick" style="left:' + px(f[0] + f[2] - M) + ';top:' + px(y) + ';width:' + px(M) + ';height:1px"></i>';
-      }
-    }
-    els.zones.innerHTML = h;
-  }
-
-  /* a label that rolls to its new text (up when zooming in, down when out) */
-  function roll(el, txt, dir) {
-    if (el.getAttribute('data-t') === txt) return;
-    el.setAttribute('data-t', txt);
-    var spans = el.children;
-    while (spans.length > 1) el.removeChild(spans[0]);
-    var old = spans[0], n = document.createElement('span');
-    n.textContent = txt;
-    if (!old) { el.appendChild(n); return; }
-    n.style.transition = 'none'; n.style.transform = 'translateY(' + (100 * dir) + '%)';
-    el.appendChild(n);
-    void n.offsetWidth;
-    n.style.transition = ''; n.style.transform = '';
-    old.style.transform = 'translateY(' + (-100 * dir) + '%)';
-    setTimeout(function () { if (old.parentNode === el) el.removeChild(old); }, 520);
-  }
-
   function levelName(k, F) {
     if (k < Math.sqrt(F.field.k * F.set.k)) return 'Every site';
     if (k < Math.sqrt(F.set.k * F.sheet.k)) return 'One site';
@@ -780,12 +507,9 @@
     if (k < Math.sqrt(F.close.k * F.wall.k)) return 'Level 1 · West wall';   /* about 1:50, Act 2's view */
     return 'Detail 1 · West wall';
   }
-  function show(el, on) { var v = on ? 'visible' : 'hidden'; if (el.style.visibility !== v) el.style.visibility = v; }
 
-  var lastK = 0;
-  function render(b) {
-    var F = G.F, cam = camAt(b, F), st = stateAt(b, F), Vw = G.V[2], Vh = G.V[3];
-    /* the frames first: seeking reads their layout */
+  /* the engine frames, seeked before the drawing (seeking reads their layout); their clocks feed the caption */
+  function seek(b) {
     var te = expT(b), ta = actT(b), tm = monT(b);
     show(els.xf, te != null && te > .15 && te < 7.95 && !(te > 2.42 && te < 2.68));
     if (te != null) xf.seek(te);
@@ -793,98 +517,43 @@
     if (tm != null) mf.seek(tm);
     show(els.af, ta != null);
     if (ta != null) af.seek(ta);
-    R.draw(cam, st);
-    /* overlays */
-    OVS.forEach(function (o, n) {
-      var e = els.ovs[n], v = o.vis(b);
-      if (v <= 0) { show(e, false); return; }
-      var w = o.at(cam), x = (w[0] - cam.cx) * cam.k + Vw / 2, y = (w[1] - cam.cy) * cam.k + Vh / 2;
-      var tx = o.ax === 'left' ? 'translate(-100%,-50%) translateX(-12px)' : o.ax === 'right' ? 'translate(0,-50%) translateX(12px)' : o.ax === 'tl' ? 'translate(0,-100%) translateY(-6px)' : '';
-      if (o.ax === 'tag') y -= Math.min(55 * cam.k, 30);   /* = the promo's DIM.tag at the sheet's framing, close to the line at 1:10 */
-      show(e, true);
-      e.style.opacity = v >= .999 ? '' : v.toFixed(3);
-      e.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) ' + tx + ' scale(' + (.94 + .06 * v).toFixed(3) + ')';
-    });
-    /* the caption box: the drawing at this scale, the scale, and when */
-    var dir = cam.k >= lastK ? 1 : -1; lastK = cam.k;
-    roll(els.title, levelName(cam.k, F), dir);
-    roll(els.scale, '1:' + SC.group(SC.isoScale(cam.k)), dir);
-    roll(els.rev, revAt(b), 1);
+    return { ta: ta };
+  }
+
+  /* the caption box: the drawing at this scale, the scale, and when */
+  var CAPTION = '<div class="st-tb__row"><div class="st-tb__c"><span class="st-tb__k">Focus</span><span class="st-roll" data-roll="title"></span></div></div>' +
+    '<div class="st-tb__row"><div class="st-tb__c"><span class="st-tb__k">Scale</span><span class="st-tb__v"><span class="st-roll" data-roll="scale"></span><span class="st-bar"><i></i><b></b></span></span></div>' +
+      '<div class="st-tb__c st-tb__c--rev"><span class="st-tb__k">Rev</span><span class="st-roll" data-roll="rev"></span></div></div>' +
+    '<div class="st-tb__row st-tb__r--x"><div class="st-tb__c"><span class="st-tb__k" data-x="k"></span><span class="st-roll" data-roll="x"></span></div></div>';
+  function caption(cam, b, F, clocks, dir) {
+    roll(T.title, levelName(cam.k, F), dir);
+    roll(T.scale, '1:' + SC.group(SC.isoScale(cam.k)), dir);
+    roll(T.rev, revAt(b), 1);
     var bar = SC.bar(cam.k, 56);
-    els.barI.style.width = px(bar.px);
-    if (els.barB.textContent !== bar.label) els.barB.textContent = bar.label;
-    var xr = extraRow(b, ta == null ? 0 : ta);
+    T.barI.style.width = px(bar.px);
+    if (T.barB.textContent !== bar.label) T.barB.textContent = bar.label;
+    var ta = clocks.ta, xr = extraRow(b, ta == null ? 0 : ta);
     els.tb.classList.toggle('st-tb--x', !!xr);
-    if (xr) { if (els.xk.textContent !== xr[0]) els.xk.textContent = xr[0]; roll(els.xv, xr[1], 1); }
-    /* words */
-    narrate(b);
-    /* the coda: the stage speeds up to page speed, then the page takes over */
-    var codaY = b > CODA_AT ? -rampDist(b - CODA_AT, CODA_RAMP) * CODA_W * SCREENS_PER_WEIGHT * G.SH : 0;
-    els.stage.style.transform = codaY ? 'translate3d(0,' + codaY.toFixed(1) + 'px,0)' : '';
+    if (xr) { if (T.xk.textContent !== xr[0]) T.xk.textContent = xr[0]; roll(T.xv, xr[1], 1); }
   }
 
-  var B = 0;
-  function frame() {
-    raf = 0;
-    if (!built) return;
-    var p = clamp((window.scrollY - runTop) / Math.max(1, runH - G.SH));
-    B = bAt(p);
-    if (Math.abs(B - lastB) < 1e-5) return;
-    lastB = B;
-    render(B);
-  }
-  function onScroll() { if (!raf) raf = requestAnimationFrame(frame); }
-  function go(b) { snapNext = true; introT = Infinity; window.scrollTo(0, runTop + pAt(b) * (runH - G.SH)); lastB = -1; frame(); }   /* a jump: the words land at once */
-  /* --- mode, resize, the mascot ----------------------------------------- */
-  function setMode() {
-    var plain = plainMode();
-    root.classList.toggle('st-plain-on', plain);
-    root.classList.toggle('st-on', !plain);
-    if (!plain && !built) build();
-    else if (plain && built) destroy();
-  }
-  var rz = 0, lastW = 0, lastH = 0;
-  function onResize() {
-    if (rz) return;
-    rz = requestAnimationFrame(function () {
-      rz = 0;
-      var was = built, b = B;
-      setMode();
-      if (!built) return;
-      if (was) {
-        if (document.documentElement.clientWidth === lastW && window.innerHeight === lastH) return;
-        var inside = window.scrollY >= runTop && window.scrollY <= runTop + runH;
-        layout();
-        if (inside) window.scrollTo(0, runTop + pAt(b) * (runH - G.SH));
-      }
-      lastW = document.documentElement.clientWidth; lastH = window.innerHeight;
-      lastB = -1; frame();
-    });
-  }
-
-  SC.load('/assets/promo-bw/plan.webp');
-  setMode();
-  lastW = document.documentElement.clientWidth; lastH = window.innerHeight;
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onResize);
-  ['(prefers-reduced-motion: reduce)', '(max-width: 767px), (orientation: portrait) and (max-width: 1023px)'].forEach(function (q) {
-    var m = window.matchMedia(q);
-    if (m.addEventListener) m.addEventListener('change', onResize);
+  CORE.run({
+    beats: BEATS,
+    world: { Renderer: SC.Renderer, whenReady: SC.whenReady, load: function () { SC.load('/assets/promo-bw/plan.webp'); } },
+    intro: { end: SC.INTRO.end },
+    geometry: geometry, camAt: camAt, stateAt: stateAt, overlays: OVS,
+    hosts: '<div class="st-mf"></div><div class="st-af"></div><div class="st-xf"></div>',
+    caption: { html: CAPTION, update: caption },
+    build: function (e) {
+      els = e;
+      var q = function (s) { return e.stage.querySelector(s); };
+      e.mf = q('.st-mf'); e.af = q('.st-af'); e.xf = q('.st-xf');
+      T = { title: q('[data-roll="title"]'), scale: q('[data-roll="scale"]'), rev: q('[data-roll="rev"]'),
+            xk: q('[data-x="k"]'), xv: q('[data-roll="x"]'), barI: q('.st-bar i'), barB: q('.st-bar b') };
+    },
+    layout: function (g, e) { G = g; els = e; frames(); },   /* the engine frames are rebuilt with the layout: their size is the layout's */
+    seek: seek,
+    destroy: function () { els = null; xf = af = mf = null; },
+    marks: 'zones'
   });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (built) { layout(); frame(); } });
-  /* the mascot steps aside while the story is pinned, and comes back with the closing text */
-  if (home && window.IntersectionObserver) {
-    new IntersectionObserver(function (es) { home.classList.toggle('st-home-on', es[0].isIntersecting); }).observe(close);
-  }
-  if (built) frame();
-
-  /* dev only: drive the story from the console or Playwright */
-  if (LOCAL) {
-    window.__story = {
-      beats: BEATS, BI: BI, weights: WEIGHTS, bAt: bAt, pAt: pAt,
-      b: function () { return B; }, goTo: go,
-      cam: function () { return camAt(B, G.F); }, geo: function () { return G; }, ready: function () { return built && !!R; }
-    };
-    if (Q.get('b') != null) SC.whenReady(function () { go(+Q.get('b')); });
-  }
 })();
