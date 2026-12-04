@@ -559,15 +559,14 @@ window.PHScreens = (function () {
   }
 
   var BUILD = [accounts, prepress, production, operations, shipping, owner];
-  var APPS = ['Quotes', 'Files', 'Scheduler', 'Tasks', 'Shipments', 'Reports'];
-  var RAIL = ['notes', 'hex', 'devices', 'people', 'list', 'chart'];   /* each team's rail item, in the hub */   /* what each team's app was, before (placeholders) */
+  var RAIL = ['notes', 'hex', 'devices', 'people', 'list', 'chart'];   /* each team's rail item, in the hub */
   /* where Printer 2 stopping touches each screen: the rows it changes */
   var TOUCH = [[[1046, 805], [1046, 848]], [[1500, 898]], [[1322, 714], [1322, 871]], [[1112, 276], [1112, 483]], [[1000, 614], [1000, 686]], [[250, 360]]];
   function build(i, mode) {
     var s = document.createElement('section');
     PANE = mode === 'pane';
     s.className = 'ph-scr ph-scr--' + TEAMS[i] + (PANE ? ' ph-pane' : '');
-    s.innerHTML = BUILD[i]() + (PANE ? '' : '<div class="ph-a ph-appw" style="left:0;top:0;width:1600px;height:101px"><span class="ph-t ph-appname" style="left:140px;top:41px;font-size:22px;line-height:28px">' + APPS[i] + '</span></div>') +
+    s.innerHTML = BUILD[i]() +
       TOUCH[i].map(function (q) { return '<i class="ph-a ph-udot" style="left:' + q[0] + 'px;top:' + q[1] + 'px"></i>'; }).join('');
     PANE = false;
     return s;
@@ -621,5 +620,5 @@ window.PHScreens = (function () {
     s.innerHTML = chrome();
     return s;
   }
-  return { build: build, buildShell: buildShell, buildOld: buildOld, TEAMS: TEAMS, APPS: APPS, RAIL: RAIL, ty: ty, hm: hm, COL: COL, OURS: OURS, NOW: NOW };
+  return { build: build, buildShell: buildShell, buildOld: buildOld, TEAMS: TEAMS, RAIL: RAIL, ty: ty, hm: hm, COL: COL, OURS: OURS, NOW: NOW };
 })();

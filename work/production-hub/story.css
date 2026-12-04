@@ -10,10 +10,10 @@
 .st { --st-ground: #E6E7EF; --st-hp: #4759F5; }   /* the tags in the product's indigo */
 
 /* --- the page in the window (story-scene.js): the app tabs, or the hub's one shell over its panes --- */
-.st .st-v { z-index: 4; border-radius: 0 0 10px 10px; background: #FAFAFA; }
+.st .st-v { z-index: 4; border-radius: 0 0 10px 10px; background: #FAFAFA; transform-origin: 0 -52px; }   /* moved with its window (story-browser.js place): about the window's corner */
 .ph-world { position: absolute; left: 0; top: 0; width: 1600px; height: 1012px; transform-origin: 0 0; --uk: 1; }
-.ph-tl, .ph-hl { position: absolute; left: 0; top: 0; width: 1600px; height: 1012px; }
-.ph-tl > .ph-scr, .ph-strip > .ph-scr { position: absolute; left: 0; top: 0; }
+.ph-ol, .ph-hl { position: absolute; left: 0; top: 0; width: 1600px; height: 1012px; }
+.ph-ol > .ph-scr, .ph-strip > .ph-scr { position: absolute; left: 0; top: 0; }
 .ph-strip { position: absolute; left: 0; top: 0; }
 .ph-scr.ph-shell { position: absolute; left: 0; top: 0; z-index: 2; background: none; pointer-events: none; }
 .ph-pane { background: #FAFAFA; }
@@ -225,13 +225,6 @@
 .ph-ap__st > * { justify-self: end; }
 .ph-roll > :nth-child(2) { transform: translateY(110%); }
 .ph-col__n b { font-weight: 400; }
-/* the problem: separate apps -- each its own name, no shared search, no shared rail */
-.ph-appw { overflow: hidden; pointer-events: none; }
-.ph-railw, .ph-srchw, .ph-appname { transition: transform var(--move); }
-.ph-appname { color: var(--ink); font-weight: 500; transform: translateY(70px); }
-.is-app .ph-railw { transform: translateX(-72px); }
-.is-app .ph-srchw { transform: translateY(-101px); }
-.is-app .ph-appname { transform: none; }
 
 /* Accounts: Brownie's card first in the column, selected; the quote accepted (the pill rolls); Paid slides in */
 .ph-clw { overflow: hidden; }
@@ -355,18 +348,9 @@
 .b-url { font-size: 13px; color: #1D1D1F; white-space: nowrap; }
 .b-reload { position: absolute; right: 8px; top: 7px; width: 16px; height: 16px; }
 .b-load { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #0A84FF; transform-origin: 0 50%; transform: scaleX(0); opacity: 0; }
-.b-tabs { position: absolute; z-index: 5; height: 28px; overflow: hidden; pointer-events: none; background: #E3E3E3; box-shadow: inset 0 -.5px 0 rgba(0, 0, 0, .16), inset 0 .5px 0 rgba(0, 0, 0, .08); }
-.b-tab { position: absolute; left: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px;
-         background: #E3E3E3; color: #6F6F73; font-size: 12px; box-shadow: inset -.5px 0 0 rgba(0, 0, 0, .14); transition: background-color 120ms; }
-.b-tab.is-on { z-index: 2; background: #F0F0F0; color: #1D1D1F; box-shadow: inset -.5px 0 0 rgba(0, 0, 0, .14), inset .5px 0 0 rgba(0, 0, 0, .14); }
-.b-tab.is-lead { z-index: 3; }
-.b-tab.is-press { background: #D4D4D6; }
-.b-tab.is-on.is-press { background: #E4E4E6; }
-.b-fav { flex: none; display: grid; width: 14px; height: 14px; color: #1D1D1F; }
-.b-fav .st-hp { width: 14px; height: 14px; }
-.b-tab:not(.is-on) .b-fav { opacity: .75; }
-.b-title { display: inline-grid; min-width: 0; height: 16px; overflow: hidden; line-height: 16px; }
-.b-title > span { grid-area: 1 / 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; transition: transform 450ms cubic-bezier(.65, 0, .35, 1); }
+.b-win { transform-origin: 0 0; }
+.b-win.is-idle .b-lights i { background: #DCDCDE; }
+.b-win.is-idle .b-url { color: #8A8A8F; }
 
 /* the rail's items: in the hub, the team in view is selected (a tint behind a blue icon); a badge when it's been told of a change */
 .ph-ri { display: grid; place-items: center; border-radius: 9px; transition: background-color 200ms; }
