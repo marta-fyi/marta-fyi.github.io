@@ -10,14 +10,16 @@
  *                    8  shipping      Shipped; the client can follow it.
  *                    9  owner         The week as it is: a free slot, sold.
  *   What it adds up to 10 every team  A change in one place reaches every job it touches.
- *                   11  every shop    Each job carries its whole story.
+ *                   11  every job     Each job carries its whole story.
  *
- * Full bleed: the real screens (story-screens.js, in story-scene.js's world)
- * fill the view, one team at a time; the camera pulls out to the whole shop
- * for the problem and the ending. There is no order card: each screen shows
- * the order -- its card, its slot, its row -- selected where the camera is.
+ * All of it in one Safari window that never moves (story-browser.js); only
+ * the page in it does (story-scene.js). The problem is tabs: an app per team,
+ * swapped one after another to find the order, each with its own answer in
+ * its tab's title. The solution is one tab, one app: its rail stays put and
+ * the work area slides from team to team, the order selected where it is.
  * One change to the order a beat. The narration is one floating card, a
- * sentence at a time, in a corner each beat picks to keep the action clear.
+ * sentence at a time, in a corner of the window each beat picks to keep the
+ * action clear.
  *
  * The narration tells what the product lets each team do; never what its
  * designer did (that's in Read more), and no numbers. The engine is
@@ -26,32 +28,29 @@
 (function () {
   'use strict';
 
-  var SC = window.PHScene, CORE = window.StoryCore;
-  if (!document.querySelector('.st-run') || !SC || !CORE || !window.PHScreens) return;
+  var SC = window.PHScene, CORE = window.StoryCore, BR = window.PHBrowser, S = window.PHScreens;
+  if (!document.querySelector('.st-run') || !SC || !CORE || !BR || !S) return;
 
   /* --- beats ------------------------------------------------------------ */
   /* tell: the beat's sentence, said as the scroll reaches it; label: the small
-     line over it; corner: where the card sits (bl, br, tl, tr). hold: where in
-     its beat the camera rests. index.html's plain read captions its stills
-     with the same sentences. */
+     line over it; corner: where the card sits in the window (bl, br, tl, tr).
+     hold: where in its beat the page rests. index.html's plain read captions
+     its stills with the same sentences. */
   var BEATS = [
     { id: 'shop', w: 1.1, kick: CORE.HP_MARK + 'PrintOS Production Hub', corner: 'bl', tell: 'Every order in a print shop passes from team to team, from the first quote to the van at the door.', hold: [0, .6] },
-    { id: 'apps', w: 1.3, label: 'The problem', corner: 'bl', tell: 'Over the years PrintOS had grown into separate apps, one for each team, and each kept its own piece of every order.', hold: [.5, .9] },
-    { id: 'pieces', w: 1.3, label: 'The problem', corner: 'bl', tell: 'So the same order had a different answer in every app, and nobody could see the whole job.', hold: [.5, .92] },
-    { id: 'accounts', w: 1.3, label: 'Accounts', corner: 'br', tell: 'Now the order is the platform: a client uploads the files, accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.12, .9] },
+    { id: 'apps', w: 1.3, label: 'The problem', corner: 'bl', tell: 'Over the years PrintOS had grown into separate apps, one for each team, and each kept its own piece of every order.', hold: [.1, .9] },
+    { id: 'pieces', w: 1.3, label: 'The problem', corner: 'bl', tell: 'So the same order had a different answer in every app, and nobody could see the whole job.', hold: [.1, .92] },
+    { id: 'accounts', w: 1.3, label: 'Accounts', corner: 'br', tell: 'Now the order is the platform: a client uploads the files, accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.1, .9] },
     { id: 'prepress', w: 1.3, label: 'Pre-press', corner: 'bl', tell: 'Pre-press approves it for production, and the order splits into the print and the cut it needs.', hold: [.1, .9] },
     { id: 'production', w: 1.4, label: 'Production', corner: 'bl', tell: 'Production sees both land in the free slots of the schedule, the print on one printer and the cut right after it.', hold: [.1, .9] },
     { id: 'operations', w: 1.2, label: 'Operations', corner: 'br', tell: 'Operations call the courier from the same order and mark their task done.', hold: [.1, .9] },
     { id: 'shipping', w: 1.2, label: 'Shipping', corner: 'bl', tell: 'When the courier picks it up, the client is told automatically, with a link to follow it.', hold: [.1, .9] },
     { id: 'owner', w: 1.4, label: 'Owner', corner: 'bl', tell: 'And the owner sees the week as it is: where the machines are busy, where there’s room, and which slot to sell next.', hold: [.1, .92] },
-    { id: 'one', w: 1.4, label: 'Every team', corner: 'bl', tell: 'Every team now works from the same order, so a change made in one place reaches every job it touches.', hold: [.35, .92] },
-    { id: 'every', w: 1.5, label: 'Every job', corner: 'bl', tell: 'From the first request to the final delivery, each job carries its whole story, and the automation lives in the workflow itself.', hold: [.45, .97] }
+    { id: 'one', w: 1.4, label: 'Every team', corner: 'bl', tell: 'Every team now works from the same order, so a change made in one place reaches every job it touches.', hold: [.1, .92] },
+    { id: 'every', w: 1.8, label: 'Every job', corner: 'bl', tell: 'From the first request to the final delivery, each job carries its whole story, and the automation lives in the workflow itself.', hold: [.1, .97] }
   ];
   var BI = {}; BEATS.forEach(function (bt, i) { BI[bt.id] = i; });
-  var NB = BEATS.length;
-  function at(b) { var i = Math.min(Math.floor(b), NB - 1); return { id: BEATS[i].id, u: b >= NB ? 1 : b - i }; }
 
-  /* --- the camera ---------------------------------------------------------- */
   /* cubic-bezier(.45, 0, .15, 1): slow off the mark, long glide in */
   function bez(x1, y1, x2, y2) {
     function c(a, b, t) { return ((1 - 3 * b + 3 * a) * t + (3 * b - 6 * a)) * t * t + 3 * a * t; }
@@ -62,103 +61,114 @@
       return c(y1, y2, t);
     };
   }
-  var GLIDE = bez(.45, 0, .15, 1);
-  var between = CORE.between, seg = CORE.seg;
-  var TEAM0 = BI.accounts;   /* beats accounts..owner are the teams, in order */
-  function geometry(g) {
-    g.V = [0, 0, g.W, g.SH]; g.frame = g.V.slice();   /* full bleed: the world is the whole stage */
-    g.F = SC.framings(g.W, g.SH);
-  }
-  function camAt(b, F) {
-    var a = at(b), x = a.u, k = BI[a.id] - TEAM0;
-    switch (a.id) {
-      case 'shop': return F.shop;
-      case 'apps': return between(F.shop, F.split, GLIDE(seg(x, .15, .65)));   /* the plane comes apart into apps */
-      case 'pieces': return F.split;
-      case 'accounts': return between(F.split, F.team[0], GLIDE(seg(x, 0, .35)));   /* they close up; down to Accounts */
-      case 'one': return between(F.team[5], F.shop, GLIDE(seg(x, 0, .35)));   /* back out to the shop */
-      case 'every': return F.shop;
-    }
-    return between(F.team[k - 1], F.team[k], GLIDE(seg(x, 0, .3)));   /* team to team */
+  var GLIDE = bez(.45, 0, .15, 1), seg = CORE.seg;
+  function B(id, x) { return BI[id] + x; }   /* a point in the story: beat id, x of the way through it */
+
+  /* --- the window: the tabs ---------------------------------------------------- */
+  var HOSTS = ['quotes', 'files', 'scheduler', 'tasks', 'shipments', 'reports'];
+  var ANSWERS = ['Quote sent', 'Queued', 'Unscheduled', 'Unassigned', 'Ordered', 'No data'];   /* each app's own answer about #39208 */
+  /* the taps: through the apps one after another, then back, each opened on #39208 */
+  var TAPS = [];
+  for (var n = 1; n < 6; n++) TAPS.push([B('apps', .2 + (n - 1) * .12), n]);
+  for (n = 4; n >= 0; n--) TAPS.push([B('pieces', .22 + (4 - n) * .12), n]);
+  var PRESS = .04;   /* how long a tap shows pressed before it lands */
+  function titleAt(b, i) {
+    var at = i === 5 ? B('pieces', .12) : null;
+    TAPS.forEach(function (t) { if (t[1] === i && t[0] >= B('pieces', 0)) at = t[0] + .04; });
+    if (i === 0 && b >= B('accounts', .06)) return 'Production Hub';
+    return at != null && b >= at ? '#39208 · ' + ANSWERS[i] : S.APPS[i];
   }
 
-  /* --- the world's state ----------------------------------------------------- */
-  /* each beat's change, at its point in the beat (b: the story's position, beats
-     from 0). Once a team's change has happened it stays; the order is selected
-     on a screen while the camera is there, and on every screen at the end. */
-  function past(b, id, x) { return b >= BI[id] + x; }
-  function during(b, id0, x0, id1, x1) { return b >= BI[id0] + x0 && b < BI[id1] + x1; }
-  var SPLIT = 0;   /* the plane's split now: the tags follow their screens */
+  /* --- the hub: its work area, team to team ------------------------------------ */
+  /* [when the slide starts, from, to, how long] -- the rail item is pressed just before */
+  var MOVES = [[B('prepress', .12), 0, 1, .3], [B('production', .12), 1, 2, .3], [B('operations', .12), 2, 3, .3], [B('shipping', .12), 3, 4, .3],
+               [B('owner', .12), 4, 5, .3], [B('one', .1), 5, 2, .38],
+               [B('every', .1), 2, 0, .14], [B('every', .3), 0, 1, .1], [B('every', .46), 1, 2, .1], [B('every', .62), 2, 3, .1], [B('every', .78), 3, 4, .1]];
+  var TAPR = .06;
+  function paneAt(b) {
+    var p = 0, on = 0, press = -1;
+    MOVES.forEach(function (m) {
+      if (b >= m[0]) { p = m[1] + (m[2] - m[1]) * GLIDE(seg(b, m[0], m[0] + m[3])); on = m[2]; }
+      else if (b >= m[0] - TAPR) press = m[2];
+    });
+    return { p: p, on: on, press: press };
+  }
+
+  /* --- the state, beat by beat ----------------------------------------------------- */
+  function past(b, id, x) { return b >= B(id, x); }
+  function during(b, id0, x0, id1, x1) { return b >= B(id0, x0) && b < B(id1, x1); }
+  var TOLD = [3, 4, 0, 1, 5];   /* the teams Printer 2 stopping touches, in the order they're told */
+  var CHROME = null;
   function stateAt(b, F, ctx) {
-    var a = at(b), x = a.u;
-    var split = a.id === 'apps' ? seg(x, .15, .65) : a.id === 'pieces' ? 1 : a.id === 'accounts' ? 1 - seg(x, 0, .22) : 0;
-    var all = past(b, 'every', .3), c = [[], [], [], [], [], []], n;
-    if (split > .5) for (n = 0; n < 6; n++) c[n].push('is-app');   /* each its own app: its name, no shared rail */
-    /* Accounts: Brownie's card arrives first and is selected; the quote accepted; paid */
-    if (past(b, 'accounts', .45)) c[0].push('is-brownie');
-    if (past(b, 'accounts', .58)) c[0].push('is-accepted');
-    if (past(b, 'accounts', .7)) c[0].push('is-paid');
-    if (during(b, 'accounts', .45, 'prepress', .3) || all) c[0].push('is-sel');
-    /* Pre-press: Approve is tapped; approved; the order splits into its print and its cut */
-    if (during(b, 'prepress', .4, 'prepress', .48)) c[1].push('is-tap');
-    if (past(b, 'prepress', .46)) c[1].push('is-approved');
-    if (past(b, 'prepress', .6)) c[1].push('is-split');
-    if (all) c[1].push('is-all');
-    /* Production: the two free slots light; the runs land; the clock runs on and each one is done */
-    if (during(b, 'production', .36, 'production', .5)) c[2].push('is-lit');
-    if (past(b, 'production', .5)) c[2].push('is-landed');
-    if (during(b, 'production', .5, 'operations', .3) || all) c[2].push('is-sel');
-    var now = b < BI.production + .58 ? 9.5 : a.id === 'production' ? 9.5 + 2.1 * seg(x, .58, .9) : 11.6;
+    var hub = past(b, 'accounts', .38), all = past(b, 'every', .1), c = [[], [], [], [], [], []], i;
+    /* the tabs: the active one, the one being pressed */
+    var tab = 0, press = -1;
+    TAPS.forEach(function (t) { if (b >= t[0]) tab = t[1]; else if (b >= t[0] - PRESS) press = t[1]; });
+    /* Accounts: Brownie's card selected where Quotes is opened on #39208 and in the hub; the quote accepted; paid */
+    if (during(b, 'pieces', .7, 'prepress', .12) || all) c[0].push('is-sel');
+    if (past(b, 'accounts', .5)) c[0].push('is-accepted');
+    if (past(b, 'accounts', .62)) c[0].push('is-paid');
+    /* Pre-press: the approval request selected; Approve tapped; approved; split into its tasks */
+    if (during(b, 'pieces', .58, 'pieces', .7) || during(b, 'prepress', .42, 'production', .12) || all) c[1].push('is-sel');
+    if (during(b, 'prepress', .5, 'prepress', .56)) c[1].push('is-tap');
+    if (past(b, 'prepress', .54)) c[1].push('is-approved');
+    if (past(b, 'prepress', .64)) c[1].push('is-split');
+    /* Production: the free slots light; the runs land; the clock runs on and each one is done */
+    if (during(b, 'production', .46, 'production', .56)) c[2].push('is-lit');
+    if (past(b, 'production', .56)) c[2].push('is-landed');
+    if (during(b, 'production', .56, 'operations', .12) || all) c[2].push('is-sel');
+    var now = b < B('production', .62) ? 9.5 : b < B('production', .92) ? 9.5 + 2.1 * seg(b, B('production', .62), B('production', .92)) : 11.6;
     /* Operations: #39208's card in On Going, selected; its actions; Notify courier; to Completed */
     if (past(b, 'production', .95)) c[3].push('is-ours');
-    if (during(b, 'operations', .3, 'shipping', .3) || all) c[3].push('is-sel');
-    if (during(b, 'operations', .42, 'operations', .68)) c[3].push('is-menu');
-    if (during(b, 'operations', .55, 'operations', .68)) c[3].push('is-tapnc');
-    if (past(b, 'operations', .72)) c[3].push('is-moved');
-    /* Shipping: its row selected; shipped, the tracking caught up */
-    if (during(b, 'shipping', .3, 'owner', .3) || all) c[4].push('is-sel');
-    if (past(b, 'shipping', .5)) c[4].push('is-shipped');
+    if (during(b, 'operations', .44, 'shipping', .12) || all) c[3].push('is-sel');
+    if (during(b, 'operations', .5, 'operations', .74)) c[3].push('is-menu');
+    if (during(b, 'operations', .62, 'operations', .74)) c[3].push('is-tapnc');
+    if (past(b, 'operations', .78)) c[3].push('is-moved');
+    /* Shipping: its row selected; Ordered, then Printed once Production is done, then Shipped */
+    if (during(b, 'pieces', .22, 'pieces', .34) || during(b, 'shipping', .42, 'owner', .12) || all) c[4].push('is-sel');
+    if (past(b, 'production', .95)) c[4].push('is-printed');
+    if (past(b, 'shipping', .56)) c[4].push('is-shipped');
     /* the owner: Thursday's free Printer 2 slot; offered; filled */
-    if (past(b, 'owner', .38)) c[5].push('is-free');
-    if (past(b, 'owner', .55)) c[5].push('is-offered');
-    if (past(b, 'owner', .7)) c[5].push('is-filled');
+    if (past(b, 'owner', .46)) c[5].push('is-free');
+    if (past(b, 'owner', .6)) c[5].push('is-offered');
+    if (past(b, 'owner', .74)) c[5].push('is-filled');
     if (all) c[5].push('is-all');
-    /* every team: Printer 2 stops, its later jobs move to Printer 3, and the change reaches every screen, out from Production */
-    if (past(b, 'one', .42)) { c[2].push('is-stop'); c[5].push('is-stop'); }
-    [2, 1, 3, 0, 4, 5].forEach(function (i, n) { if (past(b, 'one', .55 + n * .04)) c[i].push('is-wave'); });
-    SPLIT = split;
-    return { introT: ctx.introT, split: split, now: now, cls: c.map(function (l) { return l.join(' '); }) };
+    if (all) c[1].push('is-all');
+    /* every team: Printer 2 stops and its later jobs move to Printer 3; each team it touches is told, one after another */
+    if (past(b, 'one', .52)) { c[2].push('is-stop'); c[5].push('is-stop'); }
+    if (past(b, 'one', .58)) c[2].push('is-wave');
+    var told = [];
+    TOLD.forEach(function (t, n) { if (past(b, 'one', .64 + n * .05)) { told.push(t); c[t].push('is-wave'); } });
+    var pa = paneAt(b);
+    /* the window: the tabs merge into one and the tab bar folds away; the address follows */
+    var m = b < B('accounts', 0) ? 0 : seg(b, B('accounts', .02), B('accounts', .18)), fold = b < B('accounts', 0) ? 0 : seg(b, B('accounts', .18), B('accounts', .28));
+    var introT = ctx.introT;
+    CHROME = { titles: S.APPS.map(function (x, i) { return titleAt(b, i); }), active: tab, pressed: press, merge: m, fold: fold,
+               addr: past(b, 'accounts', .12) ? 'printos.com' : HOSTS[tab] + '.printos.com',
+               load: introT === Infinity || introT == null ? 1 : seg(introT, 80, 900) };
+    return { introT: introT, mode: hub ? 'hub' : 'tabs', tab: tab, app: !past(b, 'accounts', .24), fold: fold, pane: pa.p,
+             rail: { on: pa.on, press: pa.press, told: told, bell: told.length }, now: now, cls: c.map(function (l) { return l.join(' '); }) };
   }
 
-  /* --- tags riding the screens, the problem only: the teams, the apps they were,
-     and each app's own answer about #39208 ---------------------------------- */
-  var ANSWERS = ['Accepted', 'Awaiting files', 'Unscheduled', 'Unassigned', 'Ordered', 'No data'];
-  function tag(i, html, vis, right) {
-    return { cls: right ? 'st-tag ph-ans' : 'st-tag', html: html, ax: right ? 'left' : 'tl', vis: vis,
-             at: function () { var p = SC.screenXY(i, SPLIT); return [p[0] + (right ? SC.SCR.w : 0), p[1]]; },
-             dy: right ? function () { return -16; } : null };
+  /* --- the engine ------------------------------------------------------------------ */
+  var BRW = null;
+  function geometry(g) {
+    if (!BRW) return;
+    var r = BRW.layout(g.W, g.SH);
+    g.frame = r.win.slice(); g.V = r.content.slice();   /* the page: the window under its toolbar */
+    g.F = { k: g.V[2] / SC.SCR.w };
   }
-  var OVS = [];
-  SC.TEAMS.forEach(function (name, i) {
-    OVS.push(tag(i, name, function (b) { var a = at(b), x = a.u; return a.id === 'shop' ? seg(b, .1, .3) : a.id === 'apps' ? 1 - seg(x, .05, .25) : 0; }));
-  });
-  SC.APPS.forEach(function (name, i) {
-    OVS.push(tag(i, name, function (b) {
-      var a = at(b), x = a.u;
-      return a.id === 'apps' ? seg(x, .35, .55) : a.id === 'pieces' ? 1 : a.id === 'accounts' ? 1 - seg(x, 0, .12) : 0;
-    }));
-    OVS.push(tag(i, '<b>#39208</b> · ' + ANSWERS[i], function (b) {
-      var a = at(b), x = a.u;
-      return a.id === 'pieces' ? seg(x, .3 + i * .06, .38 + i * .06) : a.id === 'accounts' ? 1 - seg(x, 0, .12) : 0;
-    }, true));
-  });
-
   CORE.run({
     beats: BEATS,
     world: { Renderer: SC.Renderer, whenReady: SC.whenReady, load: SC.load },
-    intro: { end: 1400 },
-    geometry: geometry, camAt: camAt, stateAt: stateAt, overlays: OVS,
-    narrator: 'card', card: function (k) { return BEATS[k].corner; },
+    intro: { end: 1000 },
+    geometry: geometry,
+    camAt: function (b, F) { return { cx: 0, cy: 0, k: F.k }; },
+    stateAt: stateAt,
+    build: function (e) { BRW = BR.create(e.stage); },
+    seek: function () { if (BRW && CHROME) BRW.set(CHROME); return null; },
+    destroy: function () { BRW = null; },
+    narrator: 'card', card: function (k) { return BEATS[k].corner; }, cardBox: function (G) { return G.V; },
     marks: 'none'
   });
 })();

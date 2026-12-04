@@ -28,11 +28,12 @@
   d.classList.add(plain ? 'st-plain-on' : 'st-on'); })();</script>
 <link rel="stylesheet" href="/style.css?v=276c92d9">
 <link rel="stylesheet" href="/work/_shared/story-core.css?v=be4a3291">
-<link rel="stylesheet" href="/work/production-hub/story.css?v=87d01971">
-<script src="/work/production-hub/story-screens.js?v=fed23bc0" defer></script>
-<script src="/work/production-hub/story-scene.js?v=02013f71" defer></script>
-<script src="/work/_shared/story-core.js?v=76d4c67d" defer></script>
-<script src="/work/production-hub/story.js?v=101a67c4" defer></script>
+<link rel="stylesheet" href="/work/production-hub/story.css?v=aaee7f55">
+<script src="/work/production-hub/story-screens.js?v=f59736ac" defer></script>
+<script src="/work/production-hub/story-browser.js?v=af5095fc" defer></script>
+<script src="/work/production-hub/story-scene.js?v=d0cbe147" defer></script>
+<script src="/work/_shared/story-core.js?v=1e919cd0" defer></script>
+<script src="/work/production-hub/story.js?v=c4941d5d" defer></script>
 </head>
 <body>
   <a class="home" href="/" aria-label="Home">
@@ -87,41 +88,13 @@
               <dd>Live</dd>
             </dl>
 
-            <p>HP PrintOS is the software large print companies use to run their
-              production. Over the years it had grown into separate apps, and each one kept
-              its own piece of every order.</p>
+            <p>HP PrintOS is the software large print companies use to run production. Over the years it had split into separate apps, each holding its own piece of every order.</p>
 
-            <p>I rebuilt it around the order. Now one job carries its whole story, from the
-              first request to the final delivery, and every team works from the same
-              place.</p>
+            <p>The problem wasn&rsquo;t inconsistent UI, it was fragmented architecture. So instead of redesigning screens, I led a shift to an order-centric platform: one shared data model connecting the existing services, with no full migration. I defined how orders, items, and runs relate, and designed workflows for real production mess: incomplete briefs, approvals, reprints, partial deliveries. My take was that the product was the model and workflow, not only the interface.</p>
 
-            <p>The issue wasn&rsquo;t inconsistent UI; it was a fragmented product
-              architecture. Rather than redesigning screens, I led a shift to an order-centric
-              platform: one shared data model that connected existing services without a
-              costly, full-scale migration.</p>
+            <p>The hard part was asking each app team to give up the data model they owned. Instead of arguing it in principle, I mapped one real order from a large customer across every app and showed it to the team leads side by side: six versions of the same job, none complete. The question changed from whether to share a model to who would move first.</p>
 
-            <p>I shaped the model around the complexity of real production workflows, from
-              simple print jobs to global campaigns involving hundreds of items across multiple
-              production runs. I defined how orders, items, and runs relate, and designed
-              workflows that accommodate incomplete briefs, approvals, scheduling, reprints, and
-              partial deliveries. Each stage has clear ownership, prerequisites, and rules,
-              making the system flexible enough for real-world operations while keeping changes
-              controlled and traceable.</p>
-
-            <p>The result was a live production platform where teams share a consistent view
-              of every job, disruptions propagate across affected orders, and automation is
-              built directly into the workflow. The key design decision was treating the
-              underlying model and workflow as the product, not the interface alone.</p>
-
-            <p>That meant asking each app team to give up the data model they owned. Rather
-              than argue it in principle, I mapped one real order from a large customer across
-              every app and showed it to the team leads side by side: six versions of the same
-              job, none of them complete. After that the question changed from whether to
-              share a model to who would move first, and we agreed a sequence app by app.</p>
-
-            <p>It finished the consolidation I had started as a senior designer: more than
-              10 applications, used by 36,000 companies, on one platform. Component reuse
-              went up by 40% and update cycles got 25% shorter.</p>
+            <p>The result was more than 10 apps and 36,000 companies on one platform, with 40% more component reuse and 25% shorter update cycles.</p>
           </div>
         </div>
       </div>

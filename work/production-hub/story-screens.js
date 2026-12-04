@@ -118,7 +118,14 @@ window.PHScreens = (function () {
     });
     return h;
   }
+  var PANE = false;   /* building a hub pane: the work area only (the hub's one top bar and rail are buildShell's) */
   function shell(view, right) {
+    var h = PANE ? '' : chrome();
+    if (view) h += views(view);
+    if (right) h += right;
+    return h;
+  }
+  function chrome() {
     var h = '';
     /* top bar */
     h += div('ph-bar', 0, 0, 1600, 101);
@@ -136,10 +143,8 @@ window.PHScreens = (function () {
     h += div('ph-rule', 10, 181, 61, 1) + div('ph-rule', 10, 402, 61, 1);
     /* the rail's items; in the hub each team has one (RAIL), which can be selected and carry a badge */
     [['home', 212], ['search', 264], ['notes', 318], ['bell', 371], ['list', 432], ['hex', 485], ['devices', 538], ['roll', 590], ['people', 643], ['chart', 697]]
-      .forEach(function (r) { h += '<span class="ph-a ph-ri ph-ri--' + r[0] + '" style="' + at(17, r[1] - 22, 44, 44) + '">' + icIn(r[0], 24) + '<b class="ph-ri__b"></b></span>'; });
+      .forEach(function (r) { h += '<span class="ph-a ph-ri ph-ri--' + r[0] + '" style="' + at(17, r[1] - 22, 44, 44) + '">' + icIn(r[0], 24) + '<b class="ph-ri__b"></b>' + (r[0] === 'bell' ? '<b class="ph-ri__n"></b>' : '') + '</span>'; });
     h += '</div>';
-    if (view) h += views(view);
-    if (right) h += right;
     return h;
   }
   function outlineBtn(x, w, label) { return div('ph-obtn', x, 125, w, 40, label); }
@@ -452,7 +457,7 @@ window.PHScreens = (function () {
            '<span class="ph-lr__c">' + (o[0] === 'sh-correos' ? '<span class="ph-logo ph-logo--correos"><img src="' + U + o[0] + '.webp" alt=""></span>' : o[0] ? '<img class="ph-im" src="' + U + o[0] + '.webp" alt="">' : '<span class="ph-logo ph-logo--b ph-logo--s">B</span>') + o[1] + '</span>' +
            '<span class="ph-ink">' + o[2] + '</span><span><span class="ph-pill ' + pk + '">' + o[3].slice(1) + '</span></span>' +
            '<span>' + o[4] + '</span><span>' + o[5] + '</span>' +
-           '<span class="ph-lr__st' + (o[8] ? ' ph-roll' : '') + '">' + (o[8] ? '<span class="ph-pill ' + o[6] + '">' + o[7] + '</span><span class="ph-pill ph-pill--done">Shipped</span>' : '<span class="ph-pill ' + o[6] + '">' + o[7] + '</span>') + '</span>' +
+           '<span class="ph-lr__st' + (o[8] ? ' ph-roll' : '') + '">' + (o[8] ? '<span class="ph-pill ph-pill--q">Ordered</span><span class="ph-pill ph-pill--printed">Printed</span><span class="ph-pill ph-pill--done">Shipped</span>' : '<span class="ph-pill ' + o[6] + '">' + o[7] + '</span>') + '</span>' +
            icIn('kebab', 18, 'ph-ic--mute2') + '</div>';
     });
     h += div('ph-list', 88, 186, 970, 800, l);
@@ -470,7 +475,7 @@ window.PHScreens = (function () {
     k += t('ph-mute ph-up', 24, 318, 11, 'DATE') + t('ph-mute ph-up', 200, 318, 11, 'LOCATION') + t('ph-mute ph-up', 360, 318, 11, 'STATUS');
     k += '<div class="ph-a ph-upd" style="' + at(24, 332, 424, null) + '">' +
          '<div class="ph-upd__r ph-upd__r--new"><span>14/11/2023 · 17:56</span><span>Sant Cugat, ES</span><span>Picked up</span></div>' +
-         '<div class="ph-upd__r"><span>14/11/2023 · 10:45</span><span>Sant Cugat, ES</span><span>Printed</span></div>' +
+         '<div class="ph-upd__r ph-upd__r--pr"><span>14/11/2023 · 10:45</span><span>Sant Cugat, ES</span><span>Printed</span></div>' +
          '<div class="ph-upd__r"><span>13/11/2023 · 12:23</span><span>Barcelona, ES</span><span>Ordered</span></div></div>';
     h += card('ph-trkc', 1084, 186, 472, 520, k);
     /* the courier */
@@ -558,12 +563,21 @@ window.PHScreens = (function () {
   var RAIL = ['notes', 'hex', 'devices', 'people', 'list', 'chart'];   /* each team's rail item, in the hub */   /* what each team's app was, before (placeholders) */
   /* where Printer 2 stopping touches each screen: the rows it changes */
   var TOUCH = [[[1046, 805], [1046, 848]], [[1500, 898]], [[1322, 714], [1322, 871]], [[1112, 276], [1112, 483]], [[1000, 614], [1000, 686]], [[250, 360]]];
-  function build(i) {
+  function build(i, mode) {
     var s = document.createElement('section');
-    s.className = 'ph-scr ph-scr--' + TEAMS[i];
-    s.innerHTML = BUILD[i]() + '<div class="ph-a ph-appw" style="left:0;top:0;width:1600px;height:101px"><span class="ph-t ph-appname" style="left:140px;top:41px;font-size:22px;line-height:28px">' + APPS[i] + '</span></div>' +
+    PANE = mode === 'pane';
+    s.className = 'ph-scr ph-scr--' + TEAMS[i] + (PANE ? ' ph-pane' : '');
+    s.innerHTML = BUILD[i]() + (PANE ? '' : '<div class="ph-a ph-appw" style="left:0;top:0;width:1600px;height:101px"><span class="ph-t ph-appname" style="left:140px;top:41px;font-size:22px;line-height:28px">' + APPS[i] + '</span></div>') +
       TOUCH[i].map(function (q) { return '<i class="ph-a ph-udot" style="left:' + q[0] + 'px;top:' + q[1] + 'px"></i>'; }).join('');
+    PANE = false;
     return s;
   }
-  return { build: build, TEAMS: TEAMS, APPS: APPS, RAIL: RAIL, ty: ty, hm: hm, COL: COL, OURS: OURS, NOW: NOW };
+  /* the hub's one top bar and rail, over its panes */
+  function buildShell() {
+    var s = document.createElement('section');
+    s.className = 'ph-scr ph-shell';
+    s.innerHTML = chrome();
+    return s;
+  }
+  return { build: build, buildShell: buildShell, TEAMS: TEAMS, APPS: APPS, RAIL: RAIL, ty: ty, hm: hm, COL: COL, OURS: OURS, NOW: NOW };
 })();

@@ -21,7 +21,8 @@
  *     build(els), layout(G, els), seek(b) -> clocks, destroy(),
  *     marks: 'zones' | 'print' | 'none',             the stage's border: a drawing sheet's zones, a print's marks, or none (full bleed)
  *     narrator: 'column' | 'card', card(k)           the words beside the world, or in one floating card, a sentence at a time
- *                                                    (card(k): its corner for beat k, 'bl' 'br' 'tl' 'tr')
+ *                                                    (card(k): its corner for beat k, 'bl' 'br' 'tl' 'tr';
+ *     cardBox?(G) -> [x, y, w, h]                     the box whose corners it sits in, by default the stage)
  *   })
  *
  * Modes: the story (desktop), or the plain read (reduced motion, phones for
@@ -271,7 +272,8 @@ window.StoryCore = (function () {
     var CH = [], CPAD = [0, 0], CW = 0, CI = 24;
     function cardPlace() {
       var c = Math.max(cur, 0), h = CH[c] || 0, a = cfg.card ? cfg.card(c) : 'bl';
-      var x = a.charAt(1) === 'r' ? G.W - CI - CW : CI, y = a.charAt(0) === 'b' ? G.SH - CI - h - CPAD[0] - CPAD[1] : CI;
+      var bx = cfg.cardBox ? cfg.cardBox(G) : [0, 0, G.W, G.SH];   /* the corners it sits in: the stage, or the story's own box */
+      var x = a.charAt(1) === 'r' ? bx[0] + bx[2] - CI - CW : bx[0] + CI, y = a.charAt(0) === 'b' ? bx[1] + bx[3] - CI - h - CPAD[0] - CPAD[1] : bx[1] + CI;
       if (cur < 0) y = G.SH + 24;   /* before it has anything to say, it waits under the stage's bottom edge, and rises with its first sentence */
       els.col.style.height = px(h);
       els.words.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';

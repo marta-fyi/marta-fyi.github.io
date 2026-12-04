@@ -9,13 +9,18 @@
 
 .st { --st-ground: #E6E7EF; --st-hp: #4759F5; }   /* the tags in the product's indigo */
 
-/* --- the world: the plane of screens, moved by the camera (story-scene.js) --- */
-.ph-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; --uk: 1; }
-.ph-wr { position: absolute; left: 0; top: 0; width: 1600px; height: 1012px; overflow: hidden; transform-origin: 0 0; background: #FAFAFA;
-         box-shadow: 0 calc(6px * var(--uk)) calc(24px * var(--uk)) rgba(22, 20, 29, .10), 0 0 0 calc(.5px * var(--uk)) rgba(22, 20, 29, .06); }
-/* each app's answer about #39208 (the problem): a tag in ink */
-.st-tag.ph-ans { border-color: rgba(22, 20, 29, .18); color: var(--st-ink); font-weight: 400; }
-.st-tag.ph-ans b { font-weight: 500; }
+/* --- the page in the window (story-scene.js): the app tabs, or the hub's one shell over its panes --- */
+.st .st-v { z-index: 4; border-radius: 0 0 10px 10px; background: #FAFAFA; }
+.ph-world { position: absolute; left: 0; top: 0; width: 1600px; height: 1012px; transform-origin: 0 0; --uk: 1; }
+.ph-tl, .ph-hl { position: absolute; left: 0; top: 0; width: 1600px; height: 1012px; }
+.ph-tl > .ph-scr, .ph-strip > .ph-scr { position: absolute; left: 0; top: 0; }
+.ph-strip { position: absolute; left: 0; top: 0; }
+.ph-scr.ph-shell { position: absolute; left: 0; top: 0; z-index: 2; background: none; pointer-events: none; }
+.ph-pane { background: #FAFAFA; }
+/* the bell's count, the product's own dark badge */
+.ph-ri__n { position: absolute; right: 2px; top: 3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #333; box-shadow: 0 0 0 1.5px #fff;
+            color: #fff; font-size: 10px; font-weight: 500; line-height: 18px; text-align: center; transform: scale(0); transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
+.ph-ri__n.is-on { transform: none; }
 
 /* === the screens (story-screens.js) ========================================
    1600 x 1012 design px each, every value read from the real screens (the
@@ -228,11 +233,8 @@
 .is-app .ph-srchw { transform: translateY(-101px); }
 .is-app .ph-appname { transform: none; }
 
-/* Accounts: Brownie arrives first in the column (from above, the others making
-   room); selected; the quote accepted (the pill rolls); Paid slides in */
+/* Accounts: Brownie's card first in the column, selected; the quote accepted (the pill rolls); Paid slides in */
 .ph-clw { overflow: hidden; }
-.ph-clients { transform: translateY(-404px); transition: transform 700ms cubic-bezier(.2, 0, 0, 1); }
-.is-brownie .ph-clients { transform: none; }
 .ph-cl { transition: box-shadow 300ms; }
 .is-sel .ph-cl--brownie, .is-all .ph-cl--brownie { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 5px rgba(0, 0, 0, .09); }
 .is-accepted .ph-cl--brownie .ph-cl__st > :first-child { transform: translateY(-110%); }
@@ -251,8 +253,8 @@
 .is-split .ph-rel__row { clip-path: inset(-4px round 8px); transform: none; }
 .ph-rel__none { transition: transform 300ms cubic-bezier(.65, 0, .35, 1); }
 .ph-relc { overflow: hidden; }
-.is-split .ph-rel__none { transform: translateY(90px); }
-.is-all .ph-oi { box-shadow: 0 0 0 var(--ring) var(--blue), 0 2px 6px rgba(0, 0, 0, .05); }
+.is-split .ph-rel__none { transform: translateY(140px); }
+.is-sel .ph-oi, .is-all .ph-oi { box-shadow: 0 0 0 var(--ring) var(--blue), 0 2px 6px rgba(0, 0, 0, .05); }
 
 /* Production: the free slots light; the runs land in them (down into the slot);
    the clock runs on (story-scene.js): a job turns grey once it's done; ours get their check */
@@ -271,7 +273,7 @@
                background: #FFE5E3; color: #B3261E; font-size: 12px; transform: scale(0); transform-origin: right center; transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
 .ph-st__stop i { width: 7px; height: 7px; border-radius: 50%; background: #FF3B30; }
 .is-stop .ph-st__stop { transform: none; }
-.is-stop .ph-job--later { transform: translateX(293px); transition-delay: 300ms; }
+.is-stop .ph-job--later { transform: translateX(293px); transition-delay: 150ms; }
 
 /* Operations: #39208's card first in On Going (its count with it), selected; its
    actions open from its ⋯; Notify courier tapped; the card slides to Completed,
@@ -294,9 +296,15 @@
 /* Shipping: its row selected; Printed rolls to Shipped; the tracking catches up; Picked up arrives on top */
 .ph-lr { transition: box-shadow 300ms; }
 .is-sel .ph-lr--ours, .is-all .ph-lr--ours { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 5px rgba(0, 0, 0, .08); }
-.is-shipped .ph-lr--ours .ph-lr__st > :first-child { transform: translateY(-110%); } .is-shipped .ph-lr--ours .ph-lr__st > :nth-child(2) { transform: none; }
+.ph-roll > :nth-child(3) { transform: translateY(110%); }
+.is-printed .ph-lr--ours .ph-lr__st > :first-child { transform: translateY(-110%); } .is-printed .ph-lr--ours .ph-lr__st > :nth-child(2) { transform: none; }
+.is-shipped .ph-lr--ours .ph-lr__st > :nth-child(2) { transform: translateY(-110%); } .is-shipped .ph-lr--ours .ph-lr__st > :nth-child(3) { transform: none; }
 .ph-trk > i, .ph-trk__k { transition: width 700ms cubic-bezier(.65, 0, .35, 1), left 700ms cubic-bezier(.65, 0, .35, 1); }
+.ph-trk > i { width: 0; } .ph-trk__k { left: -8px; }
+.is-printed .ph-trk > i { width: 50%; } .is-printed .ph-trk__k { left: calc(50% - 8px); }
 .is-shipped .ph-trk > i { width: 100%; } .is-shipped .ph-trk__k { left: calc(100% - 8px); }
+.ph-upd__r--pr { height: 0; overflow: hidden; border-bottom-color: transparent; }
+.is-printed .ph-upd__r--pr { height: 42px; border-bottom-color: var(--hr); }
 .ph-upd__r--new { height: 0; overflow: hidden; border-bottom-color: transparent; transition: height 420ms cubic-bezier(.2, 0, 0, 1) 500ms, border-color 420ms 500ms; }
 .is-shipped .ph-upd__r--new { height: 42px; border-bottom-color: var(--hr); }
 
@@ -347,7 +355,7 @@
 .b-url { font-size: 13px; color: #1D1D1F; white-space: nowrap; }
 .b-reload { position: absolute; right: 8px; top: 7px; width: 16px; height: 16px; }
 .b-load { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #0A84FF; transform-origin: 0 50%; transform: scaleX(0); opacity: 0; }
-.b-tabs { position: relative; height: 28px; overflow: hidden; background: #E3E3E3; box-shadow: inset 0 -.5px 0 rgba(0, 0, 0, .16), inset 0 .5px 0 rgba(0, 0, 0, .08); }
+.b-tabs { position: absolute; z-index: 5; height: 28px; overflow: hidden; pointer-events: none; background: #E3E3E3; box-shadow: inset 0 -.5px 0 rgba(0, 0, 0, .16), inset 0 .5px 0 rgba(0, 0, 0, .08); }
 .b-tab { position: absolute; left: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px;
          background: #E3E3E3; color: #6F6F73; font-size: 12px; box-shadow: inset -.5px 0 0 rgba(0, 0, 0, .14); transition: background-color 120ms; }
 .b-tab.is-on { z-index: 2; background: #F0F0F0; color: #1D1D1F; box-shadow: inset -.5px 0 0 rgba(0, 0, 0, .14), inset .5px 0 0 rgba(0, 0, 0, .14); }
@@ -368,3 +376,7 @@
 .ph-ri__b { position: absolute; right: 5px; top: 5px; min-width: 9px; height: 9px; border-radius: 5px; background: var(--st-hp, #4759F5); box-shadow: 0 0 0 2px #fff;
             transform: scale(0); transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
 .ph-ri.is-told .ph-ri__b { transform: none; }
+
+/* the window's shadow is part of the page: the stage clips sideways only, so
+   the shadow fades into the page's own colour as the stage scrolls away */
+.st .st-stage { overflow-x: clip; overflow-y: visible; }

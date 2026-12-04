@@ -49,12 +49,15 @@ window.PHBrowser = (function () {
         '<span class="b-left">' + glyph('sidebar') + glyph('back') + glyph('fwd', 'is-off') + '</span>' +
         '<span class="b-addr"><span class="b-url"></span>' + glyph('reload', 'b-reload') + '<i class="b-load"></i></span>' +
         '<span class="b-right">' + glyph('share') + glyph('plus') + glyph('tabs') + '</span>' +
-      '</div>' +
-      '<div class="b-tabs">' + Array.apply(null, { length: n }).map(function (x, i) {
-        return '<span class="b-tab" data-i="' + i + '">' + fav() + '<span class="b-title"></span></span>';
-      }).join('') + '</div>';
-    host.appendChild(el);
-    var tabs = Array.prototype.slice.call(el.querySelectorAll('.b-tab')), bar = el.querySelector('.b-tabs');
+      '</div>';
+    /* the tab bar: its own layer, over the page (the page is over the window) */
+    var bar = document.createElement('div');
+    bar.className = 'b-tabs';
+    bar.innerHTML = Array.apply(null, { length: n }).map(function (x, i) {
+      return '<span class="b-tab" data-i="' + i + '">' + fav() + '<span class="b-title"></span></span>';
+    }).join('');
+    host.appendChild(el); host.appendChild(bar);
+    var tabs = Array.prototype.slice.call(bar.querySelectorAll('.b-tab'));
     var url = el.querySelector('.b-url'), load = el.querySelector('.b-load');
     var last = {}, R = { win: null, content: null };
 
@@ -62,6 +65,7 @@ window.PHBrowser = (function () {
       var mx = Math.round(Math.max(24, W * .03)), my = Math.round(Math.max(20, H * .03));
       var win = [mx, my, W - 2 * mx, H - 2 * my];
       el.style.left = win[0] + 'px'; el.style.top = win[1] + 'px'; el.style.width = win[2] + 'px'; el.style.height = win[3] + 'px';
+      bar.style.left = win[0] + 'px'; bar.style.top = (win[1] + TB) + 'px'; bar.style.width = win[2] + 'px';
       R.win = win; R.content = [win[0], win[1] + TB, win[2], win[3] - TB];
       last = {};
       return R;
@@ -92,7 +96,7 @@ window.PHBrowser = (function () {
       var l = c.load == null ? 1 : c.load, lk = l.toFixed(3);
       if (lk !== last.load) { last.load = lk; load.style.transform = 'scaleX(' + lk + ')'; load.style.opacity = l > 0 && l < 1 ? '1' : '0'; }
     }
-    return { el: el, layout: layout, set: set, TB: TB, TABH: TABH };
+    return { el: el, bar: bar, layout: layout, set: set, TB: TB, TABH: TABH };
   }
 
   return { create: create, TB: TB, TABH: TABH };
