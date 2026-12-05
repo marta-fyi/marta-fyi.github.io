@@ -258,12 +258,15 @@
 .is-sel .ph-job--ours, .is-all .ph-job--ours { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 4px rgba(0, 0, 0, .07); }
 .ph-job__ok { transform: scale(0); transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
 .ph-job--ours.is-past .ph-job__ok { transform: none; }
-/* Printer 2 stops: a red Stopped on its station; its later jobs move to Printer 3 */
-.ph-st__stop { position: absolute; right: 8px; top: 7px; display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: 10px;
-               background: #FFE5E3; color: #B3261E; font-size: 12px; transform: scale(0); transform-origin: right center; transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
-.ph-st__stop i { width: 7px; height: 7px; border-radius: 50%; background: #FF3B30; }
-.is-stop .ph-st__stop { transform: none; }
-.is-stop .ph-job--later { transform: translateX(293px); transition-delay: 150ms; }
+/* the replan: to make room for the order, the planner moves the jobs in its way (later, or to another printer);
+   each moved job gets a dot -- it was updated, and its team told */
+.ph-scr:not(.is-replan) .ph-slot { visibility: hidden; }   /* the order's slots aren't free until the planner makes room */
+.is-replan .ph-job--mv { transform: translate(var(--mx, 0), var(--my, 0)); }
+.ph-job--mv:nth-of-type(odd) { transition-delay: 80ms; }
+.ph-jdot { position: absolute; right: 8px; top: 9px; width: 12px; height: 12px; border-radius: 50%; background: #4759F5; box-shadow: 0 0 0 2px #fff;
+           transform: scale(0); transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1) 400ms; }
+.is-replan .ph-jdot { transform: none; }
+.ph-jid { transition: right 300ms 400ms; } .is-replan .ph-job--mv .ph-jid { right: 26px; }
 
 /* Operations: #39208's card first in On Going (its count with it), selected; its
    actions open from its ⋯; Notify courier tapped; the card slides to Completed,
@@ -317,13 +320,7 @@
 .is-sel .ph-wk > .ph-wk__ours, .is-all .ph-wk > .ph-wk__ours { z-index: 1; box-shadow: 0 0 0 var(--ring) var(--blue); background: var(--blue); }
 .ph-dev .ph-roll > :nth-child(2) { color: #B3261E; }
 .ph-dev i { transition: background-color 300ms; }
-.is-stop .ph-dev--p2 i { background: #FF3B30; }
-.is-stop .ph-dev--p2 .ph-roll > :first-child { transform: translateY(-110%); } .is-stop .ph-dev--p2 .ph-roll > :nth-child(2) { transform: none; }
 
-/* every team: a dot on each row the change touches, out from Production */
-.ph-udot { z-index: 6; width: calc(9px * var(--uk, 1)); height: calc(9px * var(--uk, 1)); border-radius: 50%; background: var(--st-hp, #4759F5);
-           box-shadow: 0 0 0 calc(2px * var(--uk, 1)) #fff; transform: translate(-50%, -50%) scale(0); transition: transform 320ms cubic-bezier(.34, 1.45, .64, 1); }
-.is-wave .ph-udot { transform: translate(-50%, -50%) scale(1); }
 
 /* === the window: a simplified macOS Safari, light (story-browser.js) ===
    Its own face is the system's, as Safari's chrome is. */
@@ -537,3 +534,15 @@
 /* the order, built at the transformation (story.js): a part of the card shows only once its tool's piece has landed (b0..b5) */
 .is-build:not(.b0) .ph-cl__s0, .is-build:not(.b1) .ph-cl__s1, .is-build:not(.b2) .ph-cl__s2,
 .is-build:not(.b3) .ph-cl__s3, .is-build:not(.b4) .ph-cl__s4, .is-build:not(.b5) .ph-cl__s5 { visibility: hidden; }
+
+/* the end: the order's record holds its whole story, a line per team, one after another; selected */
+.ph-trkc { transition: height 500ms cubic-bezier(.2, 0, 0, 1); }
+.is-story .ph-trkc { height: 712px !important; }
+.is-story .ph-courc { visibility: hidden; }
+.ph-upd__r--st { height: 0; overflow: hidden; border-bottom-color: transparent; }
+.is-story2 .ph-upd__r--st { height: 42px; border-bottom-color: var(--hr); transition: height 360ms cubic-bezier(.2, 0, 0, 1), border-color 360ms; }
+.is-story2 .ph-upd__r--st:nth-child(3) { transition-delay: 90ms; } .is-story2 .ph-upd__r--st:nth-child(5) { transition-delay: 180ms; }
+.is-story2 .ph-upd__r--st:nth-child(6) { transition-delay: 270ms; } .is-story2 .ph-upd__r--st:nth-child(7) { transition-delay: 360ms; }
+.is-selrec .ph-trkc { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 5px rgba(0, 0, 0, .09); }
+.ph-vname { display: block; white-space: nowrap; font: 400 21px/26px 'Archivo', system-ui, sans-serif; color: #000; letter-spacing: 0; background: #fff; }
+.d-toast__ic--sent { background: linear-gradient(#19A7E0, #0086C3); } .d-toast__ic--sent .d-g { stroke: #fff; stroke-width: 2; }

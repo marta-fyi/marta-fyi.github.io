@@ -256,7 +256,8 @@ window.PHScreens = (function () {
   var NOW = 9.5;
   function hy(y) { return 7.5 + (y - T0) / PXH; }
   var COL = { p1: [462, 746], p2: [757, 1041], p3: [1050, 1336], c1: [1348, 1562] };
-  /* [column, top, bottom, bar colour, art, lines, done(grey), layout] -- lines: [id, name, file] */
+  /* [column, top, bottom, bar colour, art, lines, layout, move] -- lines: [id, name, file]; move [dx, dy]: where the
+     planner moves a job to make room for the order (is-replan), its dot showing it was updated */
   var NEP = 'NEPTUNE_Vinyl_345x543';
   var JOBS = [
     ['p1', 348, 393, '#FFC107', 'pr-j1', ['#83920', 'Casa_Racan'], 'half'],
@@ -265,14 +266,16 @@ window.PHScreens = (function () {
     ['p1', 590, 713, '#95F9CD', 'pr-j4', ['#52310', 'Mecano', NEP]],
     ['p1', 780, 890, '#FFA9FF', 'pr-j5', ['#241561', 'Akatsuki Asuma Mogato', NEP]],
     ['p2', 318, 395, '#83F8C4', 'pr-j6', ['#618716', 'Europeana Mar Rana', NEP], 'done right'],
-    ['p2', 700, 840, '#FFA9FF', 'pr-j8', ['#241561', 'Akatsuki Asuma Mogato', NEP], 'right two', 'later'],
-    ['p2', 857, 945, '#E2BBFB', 'pr-r0', ['#12819', 'MecanoTwins', NEP], 'right', 'later'],
+    ['p2', 480, 600, '#FFE6FF', 'pr-j11', ['#24156', 'Akatsuki Asuma Mogato', NEP], 'right two', [0, 106]],
+    ['p2', 610, 750, '#FFA9FF', 'pr-j8', ['#241561', 'Akatsuki Asuma Mogato', NEP], 'right two', [0, 106]],
+    ['p2', 760, 848, '#E2BBFB', 'pr-r0', ['#12819', 'MecanoTwins', NEP], 'right', [293, -60]],
     ['p3', 318, 415, '#FFA9FF', 'pr-j10', ['#241561', 'Akatsuki Asuma Mogato', NEP], 'done'],
     ['p3', 425, 535, '#FFE6FF', 'pr-j11', ['#241561', 'Akatsuki Asuma Mogato', NEP], 'done'],
     ['p3', 578, 690, '#D3FB66', 'pr-j15', ['#61530', 'Akatsuki Asuma Mogato', NEP]],
     ['c1', 318, 357, '#919BF9', 'pr-j14', ['#83920', 'Casa_Racan'], 'done short'],
     ['c1', 365, 455, '#D3FB66', 'pr-j15', ['#24116', 'Akatsuki Asuma', 'Mogato'], 'done'],
-    ['c1', 725, 800, '#95F9CD', 'pr-j4', ['#52310', 'Mecano']]
+    ['c1', 580, 650, '#FFC9C4', 'pr-j15', ['#83955', 'Liceu floor'], '', [0, 80]],
+    ['c1', 740, 815, '#95F9CD', 'pr-j4', ['#52310', 'Mecano']]
   ];
   /* #39208: the print on Printer 2 09:45-10:45, the cut on Cutter 1 10:45-11:30 */
   var OURS = [['p2', 9.75, 10.75, 'print'], ['c1', 10.75, 11.5, 'cut']];
@@ -283,7 +286,7 @@ window.PHScreens = (function () {
     var c = COL[j[0] === 'p1h' ? 'p1' : j[0]], x = c[0], w = c[1] - c[0], y = j[1], hgt = j[2] - j[1], lay = j[6] || '', L = j[5];
     if (lay.indexOf('half') >= 0) w = 138;
     if (j[0] === 'p1h') { x = 607; w = 139; }
-    var end = hy(j[2]), cls = 'ph-job' + (end <= NOW ? ' is-past' : '') + (j[7] === 'later' ? ' ph-job--later' : '');
+    var mv = j[7], end = hy(j[2] + (mv ? mv[1] : 0)), cls = 'ph-job' + (end <= NOW ? ' is-past' : '') + (mv ? ' ph-job--mv' : '');   /* a moved job ends where it was moved to */
     var h = '<b style="background:' + j[3] + '"></b>';
     var aw = lay.indexOf('half') >= 0 || lay.indexOf('narrow') >= 0 ? 40 : 55, ah = Math.min(hgt, lay.indexOf('half') >= 0 ? 38 : hgt);
     h += img(U + j[4] + '.webp', 8, lay.indexOf('half') >= 0 ? 3 : 0, aw, ah, 'ph-job__art');
@@ -291,7 +294,7 @@ window.PHScreens = (function () {
     if (lay.indexOf('right') >= 0) {          /* name first, the id at the right */
       if (lay.indexOf('two') >= 0) { h += t('ph-black', tx0, 18, 14, 'Akatsuki Asuma') + t('ph-black', tx0, 36, 14, 'Mogato') + t('ph-mute', tx0, 57, 14, L[2]); }
       else { h += t('ph-black', tx0, 16, 14, L[1]) + t('ph-mute', tx0, 36, 14, L[2]); }
-      h += '<span class="ph-t ph-mute" style="right:10px;top:' + px(16 - 9) + ';font-size:14px;line-height:18px">' + L[0] + '</span>';
+      h += '<span class="ph-t ph-mute ph-jid" style="right:10px;top:' + px(16 - 9) + ';font-size:14px;line-height:18px">' + L[0] + '</span>';
     } else if (lay.indexOf('half') >= 0 || lay.indexOf('narrow') >= 0 || lay.indexOf('short') >= 0) {
       h += t('ph-mute', tx0, lay.indexOf('short') >= 0 ? 7 : 13, 14, L[0]) + t('ph-black ph-ell', tx0, lay.indexOf('short') >= 0 ? 27 : 33, 14, L[1], 'max-width:' + px(w - tx0 - 6));
     } else {
@@ -299,7 +302,8 @@ window.PHScreens = (function () {
       h += t('ph-mute', tx0, tight ? 15 : 17, 14, L[0]) + t('ph-black', tx0, tight ? 34 : 37, 14, L[1]) + (L[2] ? t(tight ? 'ph-black' : 'ph-mute', tx0, tight ? 52 : 57, 14, L[2]) : '');
     }
     if (hgt > 60 && lay.indexOf('half') < 0) h += img(U + 'pr-av.webp', tx0 - 2, Math.min(hgt - 26, lay.indexOf('narrow') >= 0 ? 74 : lay.indexOf('right') >= 0 && lay.indexOf('two') < 0 ? 52 : 125), 41, 18);
-    return div(cls, x, y, w, hgt, h, '" data-end="' + end.toFixed(3));
+    if (mv) h += '<i class="ph-jdot"></i>';
+    return div(cls, x, y, w, hgt, h, (mv ? '--mx:' + mv[0] + 'px;--my:' + mv[1] + 'px;' : '') + '" data-end="' + end.toFixed(3));
   }
   function ourJob(o) {
     var c = COL[o[0]], x = c[0], w = c[1] - c[0], y = ty(o[1]), hgt = ty(o[2]) - y, h = '';
@@ -477,18 +481,24 @@ window.PHScreens = (function () {
       k += '<div class="ph-a ph-trk__s ph-trk__s--' + n + '" style="' + at(x, 198, 108, 60) + '"><b>' + s[0] + '</b><span>' + s[1] + '</span><span>' + s[2] + '</span></div>';
     });
     k += t('ph-black ph-m', 24, 290, 14, 'Updates:');
-    k += t('ph-mute ph-up', 24, 318, 11, 'DATE') + t('ph-mute ph-up', 200, 318, 11, 'LOCATION') + t('ph-mute ph-up', 360, 318, 11, 'STATUS');
+    k += t('ph-mute ph-up', 24, 318, 11, 'DATE') + t('ph-mute ph-up', 200, 318, 11, 'WHERE') + t('ph-mute ph-up', 360, 318, 11, 'STATUS');
     k += '<div class="ph-a ph-upd" style="' + at(24, 332, 424, null) + '">' +
          '<div class="ph-upd__r ph-upd__r--new"><span>14/11/2023 · 17:56</span><span>Sant Cugat, ES</span><span>Picked up</span></div>' +
+         '<div class="ph-upd__r ph-upd__r--st"><span>14/11/2023 · 15:30</span><span>Operations</span><span>Courier notified</span></div>' +
+         '<div class="ph-upd__r ph-upd__r--st"><span>14/11/2023 · 11:30</span><span>Production</span><span>Cut</span></div>' +
          '<div class="ph-upd__r ph-upd__r--pr"><span>14/11/2023 · 10:45</span><span>Sant Cugat, ES</span><span>Printed</span></div>' +
-         '<div class="ph-upd__r"><span>13/11/2023 · 12:23</span><span>Barcelona, ES</span><span>Ordered</span></div></div>';
+         '<div class="ph-upd__r ph-upd__r--st"><span>14/11/2023 · 08:02</span><span>Production</span><span>Planned</span></div>' +
+         '<div class="ph-upd__r ph-upd__r--st"><span>14/11/2023 · 07:40</span><span>Pre-press</span><span>File approved</span></div>' +
+         '<div class="ph-upd__r ph-upd__r--st"><span>13/11/2023 · 17:02</span><span>Accounts</span><span>Paid</span></div>' +
+         '<div class="ph-upd__r"><span>13/11/2023 · 12:23</span><span>Accounts</span><span>Quote accepted</span></div></div>';
     h += card('ph-trkc', 1084, 186, 472, 520, k);
     /* the courier */
     var c = t('ph-black ph-m', 24, 34, 15, 'Courier') + ic('truck', 448, 34, 22, 'ph-ic--ink2');
     c += t('ph-ink', 24, 70, 14, 'Pick-up') + t('ph-mute', 160, 70, 14, '14/11/2023 · 17:30 – 18:30');
     c += t('ph-ink', 24, 98, 14, 'From') + t('ph-mute', 160, 98, 14, 'Sant Cugat, ES');
     c += t('ph-ink', 24, 126, 14, 'To') + t('ph-mute', 160, 126, 14, 'Brownie · Barcelona, ES');
-    h += card('', 1084, 730, 472, 162, c);
+    c += t('ph-ink', 24, 154, 14, 'Tracking') + t('ph-ink ph-m', 160, 154, 14, 'SEUR 0912 8873 4410');
+    h += card('ph-courc', 1084, 730, 472, 184, c);
     return h;
   }
 
@@ -566,14 +576,11 @@ window.PHScreens = (function () {
   var BUILD = [accounts, prepress, production, operations, shipping, owner];
   var RAIL = ['notes', 'hex', 'devices', 'people', 'list', 'chart'];   /* each team's rail item, in the hub */
   var RAIL_Y = { notes: 318, hex: 485, devices: 538, people: 643, list: 432, chart: 697 };   /* their centres (x 39); the messages icon is at 1429, 56 */
-  /* where Printer 2 stopping touches each screen: the rows it changes */
-  var TOUCH = [[[1046, 805], [1046, 848]], [[1500, 898]], [[1322, 714], [1322, 871]], [[1112, 276], [1112, 483]], [[1000, 614], [1000, 686]], [[250, 360]]];
   function build(i, mode) {
     var s = document.createElement('section');
     PANE = mode === 'pane';
     s.className = 'ph-scr ph-scr--' + TEAMS[i] + (PANE ? ' ph-pane' : '');
-    s.innerHTML = BUILD[i]() +
-      TOUCH[i].map(function (q) { return '<i class="ph-a ph-udot" style="left:' + q[0] + 'px;top:' + q[1] + 'px"></i>'; }).join('');
+    s.innerHTML = BUILD[i]();
     PANE = false;
     return s;
   }

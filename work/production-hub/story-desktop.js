@@ -20,6 +20,7 @@ window.PHDesktop = (function () {
   var U = '/assets/story-ph/ui/', BASE = 1354;   /* the Safari window's width at a 1440 stage: the windows' design scale */
   var G = {
     printer: '<path d="M6.4 9V3.6h11.2V9M6.4 17.4H3.8V10.4a1.4 1.4 0 0 1 1.4-1.4h13.6a1.4 1.4 0 0 1 1.4 1.4v7H17.6"/><path d="M6.4 14.4h11.2v6H6.4z"/>',
+    sent: '<circle cx="12" cy="12" r="8.6"/><path d="M8.2 12.3l2.6 2.6 5-5.2"/>',
     bubble: '<path d="M4 5.6h16v10.4h-8.6L7 19.6V16H4z" class="f"/>',
     back: '<path d="M14.6 5.6L8.2 12l6.4 6.4"/>', fwd: '<path d="M9.4 5.6l6.4 6.4-6.4 6.4"/>',
     grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4"/>',
@@ -119,7 +120,7 @@ window.PHDesktop = (function () {
 
   /* the windows: [key, builder, design width, height, the edge it comes from ('l' 'r' 'b'), at rest: x, y as fractions of the Safari window] */
   var WINS = [['mail', mail, 720, 440, 'l', .03, .12], ['files', files, 760, 420, 'r', .97, .14], ['sched', planner, 880, 370, 'b', .3, .97]];
-  var TOASTS = [['ink', 380, 84], ['chat', 380, 96]];
+  var TOASTS = [['ink', 380, 84], ['chat', 380, 96], ['sent', 380, 96]];   /* the press, the customer's question, and (at Shipping) the answer going out */
   /* each tool's own name for the job: the old PrintOS (Quotes), Mail, Files, the scheduler, the press, the chat */
   var TAGS = ['Q-2041', 'PO 4471-B', 'Brownie_Autumn_FINAL_2.pdf', '8812', 'Job n/a', 'our banners'];
   var PEEK = 150;   /* px of a window still in view once it has pulled back to its edge */
@@ -139,7 +140,8 @@ window.PHDesktop = (function () {
       e.className = 'd-toast d-toast--' + t[0];
       e.style.width = t[1] + 'px';
       e.innerHTML = n === 0 ? toast('ink', 'printer', 'Printer 2 · HP Latex 800W', '', 'Ink low: Cyan cartridge (12%). Job: n/a')
-                            : toast('chat', 'bubble', 'Chat', 'Laia Ferrer (Brownie)', 'Any news on our banners? Could you send the tracking number?');
+                  : n === 1 ? toast('chat', 'bubble', 'Chat', 'Laia Ferrer (Brownie)', 'Any news on our banners? Could you send the tracking number?')
+                  : toast('sent', 'sent', 'PrintOS', 'Sent to Laia Ferrer (Brownie)', 'Your banners are on their way. SEUR 0912 8873 4410');
       root.appendChild(e);
       return e;
     });
@@ -204,7 +206,7 @@ window.PHDesktop = (function () {
       });
       tst.forEach(function (e, n) {
         var v = L.toast[n], t = st.toast[n], p = n === 0 ? lerp2(lerp2(v.above, v.rest, t.in), v.right, t.out) : lerp2(v.right, v.rest, t.in), k = L.s;
-        var f = st.dock ? st.dock[3 + n] : 0;
+        var f = (st.dock && st.dock[3 + n]) || 0;
         if (f > 0) { var d = docked(p[0], p[1], v.w, v.h, k, f, st.to[3 + n]); p = [d[0], d[1]]; k = d[2]; }
         place(e, 't' + n, p[0], p[1], k, t.in > 0 && t.out < 1 && f < 1);
       });

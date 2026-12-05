@@ -52,12 +52,10 @@
     { id: 'new', w: 1.8, label: 'The new PrintOS', corner: 'br', tell: 'In the new PrintOS, one order carries its whole story, from first request to delivery.', hold: [.55, .92] },
     { id: 'accounts', w: 1.1, label: 'Accounts', corner: 'br', tell: 'Now the order is the platform: a client uploads the files, accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.1, .9] },
     { id: 'prepress', w: 1.3, label: 'Pre-press', corner: 'bl', tell: 'Pre-press approves it for production, and the order splits into the print and the cut it needs.', hold: [.1, .9] },
-    { id: 'production', w: 1.4, label: 'Production', corner: 'bl', tell: 'Production sees both land in the free slots of the schedule, the print on one printer and the cut right after it.', hold: [.1, .9] },
+    { id: 'production', w: 1.6, label: 'Production', corner: 'bl', tell: 'Production sees both planned automatically, and the jobs around them move to make room, each one updated for its team.', hold: [.1, .9] },
     { id: 'operations', w: 1.2, label: 'Operations', corner: 'br', tell: 'Operations call the courier from the same order and mark their task done.', hold: [.1, .9] },
-    { id: 'shipping', w: 1.2, label: 'Shipping', corner: 'bl', tell: 'When the courier picks it up, the client is told automatically, with a link to follow it.', hold: [.1, .9] },
-    { id: 'owner', w: 1.4, label: 'Owner', corner: 'bl', tell: 'And the owner sees the week as it is: where the machines are busy, where there’s room, and which slot to sell next.', hold: [.1, .92] },
-    { id: 'one', w: 1.4, label: 'Every team', corner: 'bl', tell: 'Every team now works from the same order, so a change made in one place reaches every job it touches.', hold: [.1, .92] },
-    { id: 'every', w: 1.8, label: 'Every job', corner: 'bl', tell: 'From the first request to the final delivery, each job carries its whole story, and the automation lives in the workflow itself.', hold: [.1, .97] }
+    { id: 'shipping', w: 1.4, label: 'Shipping', corner: 'bl', tell: 'When the courier picks it up, the client is told automatically, with a link to follow it.', hold: [.1, .9] },
+    { id: 'story', w: 1.9, label: 'One order', corner: 'bl', tell: 'Six tools, six names, now one order: one name and its whole story, from first request to delivery.', hold: [.1, .97] }
   ];
   var BI = {}; BEATS.forEach(function (bt, i) { BI[bt.id] = i; });
 
@@ -148,16 +146,14 @@
 
   /* --- the hub: the order's journey, team to team --------------------------------- */
   /* where the order is on each screen (story-scene.js DOCKS), and which screen that is */
-  var DOCK_PANE = { acc: 0, 'pp-info': 1, 'pp-tasks': 1, prod: 2, ops: 3, 'ops-done': 3, ship: 4, own: 5 };
+  var DOCK_PANE = { acc: 0, 'pp-info': 1, 'pp-tasks': 1, prod: 2, ops: 3, 'ops-done': 3, ship: 4, rec: 4 };
   /* the journey: [when the hop starts, how long, from, to]. Each hop is the vehicle reshaping from one of the
      order's forms into the next; where they're on different screens, the work area slides with it, the same
      length, so the vehicle travels a straight line while the screens move underneath (the rail item pressed first) */
   var JOURNEY = [
     [B('prepress', .12), .3, 'acc', 'pp-info'], [B('prepress', .62), .16, 'pp-info', 'pp-tasks'],
     [B('production', .12), .3, 'pp-tasks', 'prod'], [B('operations', .12), .3, 'prod', 'ops'],
-    [B('shipping', .12), .3, 'ops-done', 'ship'], [B('owner', .12), .3, 'ship', 'own'], [B('one', .1), .38, 'own', 'prod'],
-    [B('every', .1), .14, 'prod', 'acc'], [B('every', .3), .1, 'acc', 'pp-info'], [B('every', .46), .1, 'pp-info', 'prod'],
-    [B('every', .62), .1, 'prod', 'ops-done'], [B('every', .78), .1, 'ops-done', 'ship']];
+    [B('shipping', .12), .3, 'ops-done', 'ship'], [B('story', .1), .2, 'ship', 'rec']];
   var MOVES = [[B('new', ACC_IN), -1, 0, ACC_D]];   /* the hub's work area starts empty: Accounts slides in under the order */
   JOURNEY.forEach(function (j) { var a = DOCK_PANE[j[2]], z = DOCK_PANE[j[3]]; if (a !== z) MOVES.push([j[0], a, z, j[1]]); });
   var TAPR = .06;
@@ -197,32 +193,51 @@
     return { list: list, hide: hide };
   }
 
+  /* the end: the six names the tools gave the job come back from where each tool was, and become the record's one name */
+  var NAMES0 = .44, NAMES_DT = .05, NAMES_D = .22, REC_H = [1108, 231, 80, 26];   /* the record's heading, #39208 (story-screens.js shipping) */
+  function namesAt(b, p) {
+    var list = [];
+    if (!TAGR || b < B('story', NAMES0)) return list;
+    var X = VV[0] + (REC_H[0] + (4 - p) * SC.PITCH) * KV, Y = VV[1] + REC_H[1] * KV;
+    for (var t = 0; t < NT; t++) (function (t) {
+      var h = GLIDE(seg(b, B('story', NAMES0 + t * NAMES_DT), B('story', NAMES0 + t * NAMES_DT + NAMES_D)));
+      if (!(h > 0) || h >= 1) return;
+      list.push({ a: { key: 'name' + t, rect: TAGR[t], r: 11, scale: 1, make: function () { return DESK.tagNode(t); } },
+                  b: { key: 'one', rect: [X, Y, REC_H[2] * KV, REC_H[3] * KV], r: 4 * KV, scale: KV,
+                       make: function () { var e = document.createElement('span'); e.className = 'ph-vname'; e.textContent = '#39208'; return e; } },
+                  h: h, late: true });
+    })(t);
+    return list;
+  }
+
   /* --- the state, beat by beat ----------------------------------------------------- */
   function past(b, id, x) { return b >= B(id, x); }
   function during(b, id0, x0, id1, x1) { return b >= B(id0, x0) && b < B(id1, x1); }
-  var TOLD = [3, 4, 0, 1, 5];   /* the teams Printer 2 stopping touches, in the order they're told */
   var CHROME = null, VEH = null;
   function stateAt(b, F, ctx) {
-    var hub = past(b, 'new', .02), all = past(b, 'every', .1), c = [[], [], [], [], [], []], i, introT = ctx.introT;
-    /* the order rests on one screen at a time, selected there; at the end, selected on every screen */
+    var hub = past(b, 'new', .02), c = [[], [], [], [], [], []], i, introT = ctx.introT;
+    /* the order rests on one screen at a time, selected there */
     var J = journeyAt(b), at = J.rest;
-    if (at === 'acc' || all) c[0].push('is-sel');
-    if (at === 'pp-info' || all) c[1].push('is-sel');
+    if (at === 'acc') c[0].push('is-sel');
+    if (at === 'pp-info') c[1].push('is-sel');
     if (at === 'pp-tasks') c[1].push('is-sel2');
-    if (at === 'prod' || all) c[2].push('is-sel');
-    if (at === 'ops' || at === 'ops-done' || all) c[3].push('is-sel');
-    if (at === 'ship' || all) c[4].push('is-sel');
-    if (at === 'own' || all) c[5].push('is-sel');
-    /* Accounts: the quote accepted; paid */
-    if (past(b, 'new', 0)) { c[0].push('is-accepted'); c[0].push('is-paid'); }   /* the order is built with what each tool knew: the quote won, paid */
+    if (at === 'prod') c[2].push('is-sel');
+    if (at === 'ops' || at === 'ops-done') c[3].push('is-sel');
+    if (at === 'ship') c[4].push('is-sel');
+    if (at === 'rec') c[4].push('is-selrec');
+    /* Accounts: the order is built with what each tool knew: the quote won, paid */
+    if (past(b, 'new', 0)) { c[0].push('is-accepted'); c[0].push('is-paid'); }
     /* Pre-press: Approve tapped; approved; it splits into its tasks (present from the hop's start, hidden until the vehicle lands) */
     if (during(b, 'prepress', .5, 'prepress', .56)) c[1].push('is-tap');
     if (past(b, 'prepress', .54)) c[1].push('is-approved');
     if (past(b, 'prepress', .62)) c[1].push('is-split');
-    /* Production: the free slots light as the runs arrive; they land; the clock runs on and each one is done */
-    if (during(b, 'production', .12, 'production', .42)) c[2].push('is-lit');
+    /* Production: as the order's tasks come, the planner makes room (the jobs in their way move, each with its dot);
+       the slots open and light; the print and cut land; the clock runs on and each one is done */
+    if (past(b, 'production', .16)) c[2].push('is-replan');
+    if (during(b, 'production', .28, 'production', .42)) c[2].push('is-lit');
     if (past(b, 'production', .12)) c[2].push('is-landed');
     var now = b < B('production', .5) ? 9.5 : b < B('production', .85) ? 9.5 + 2.1 * seg(b, B('production', .5), B('production', .85)) : 11.6;
+    var bell = past(b, 'production', .42) ? 4 : 0;   /* the teams of the four jobs moved, told */
     /* Operations: #39208's card in On Going (from the hop's start); its actions; Notify courier; to Completed */
     if (past(b, 'operations', .12)) c[3].push('is-ours');
     if (during(b, 'operations', .5, 'operations', .74)) c[3].push('is-menu');
@@ -231,20 +246,16 @@
     /* Shipping: Ordered, then Printed once Production is done, then Shipped */
     if (past(b, 'production', .95)) c[4].push('is-printed');
     if (past(b, 'shipping', .56)) c[4].push('is-shipped');
-    /* the owner: Thursday's free Printer 2 slot; offered; filled */
-    if (past(b, 'owner', .5)) c[5].push('is-free');
-    if (past(b, 'owner', .62)) c[5].push('is-offered');
-    if (past(b, 'owner', .76)) c[5].push('is-filled');
-    if (all) { c[5].push('is-all'); c[1].push('is-all'); }
-    /* every team: Printer 2 stops and its later jobs move to Printer 3; each team it touches is told, one after another */
-    if (past(b, 'one', .52)) { c[2].push('is-stop'); c[5].push('is-stop'); }
-    if (past(b, 'one', .58)) c[2].push('is-wave');
+    /* the end: the order's record grows to hold its whole story (tall from the hop's start, its lines once it lands) */
+    if (past(b, 'story', .1)) c[4].push('is-story');
+    if (past(b, 'story', .32)) c[4].push('is-story2');
     var told = [];
-    TOLD.forEach(function (t, n) { if (past(b, 'one', .64 + n * .05)) { told.push(t); c[t].push('is-wave'); } });
     var pa = paneAt(b);
     /* the window: idle while another window is in front; in Mission Control it joins the grid; the hub loads in it */
     var D = desktopAt(b);
     D.to = [1, 2, 3, 4, 5].map(function (t) { return iconXY(DOCK_TO[t]); });
+    /* Shipping: where the customer's question sat unanswered, the answer goes out */
+    D.toast.push({ in: b < B('story', 0) ? slide(b, 'shipping', .62, .8) : 1 - slide(b, 'story', .02, .12), out: 0 });
     DESK_ST = D;
     CHROME = { addr: 'printos.com', load: introT != null && introT !== Infinity ? seg(introT, 80, 560) : 1, idle: D.key >= 0 };
     /* the hub's frame slides in over the old page; each team's item (and the messages icon) lights as its tool lands;
@@ -254,12 +265,13 @@
     for (i = 0; i < NT; i++) if (b >= pumAt(i) + WIN_D) { if (DOCK_TO[i] < 0) msg = 1; else lit[DOCK_TO[i]] = 1; }
     [3, 4, 5].forEach(function (t, n) { if (past(b, 'new', .48 + n * .02)) lit[t] = 1; });
     VEH = vehiclesAt(J, pa.p);
+    VEH.list = VEH.list.concat(namesAt(b, pa.p));
     var pum = pumVehicles(b);
     if (pum.length) { VEH.list = pum.concat(VEH.list); VEH.hide.push('acc'); }
     if (b >= B('new', 0) && b < B('new', ACC_IN + ACC_D)) VEH.hide.push('acc');
     return { introT: introT, mode: hub ? 'hub' : 'old', pane: pa.p, hide: VEH.hide, frame: frame, lit: lit, msg: msg, q: quotesAt(b),
              old: b < B('new', 0) ? 0 : GLIDE(seg(b, pumAt(0), pumAt(0) + WIN_D)),
-             rail: { on: pa.on, press: pa.press, told: told, bell: told.length }, now: now, cls: c.map(function (l) { return l.join(' '); }) };
+             rail: { on: pa.on, press: pa.press, told: told, bell: bell }, now: now, cls: c.map(function (l) { return l.join(' '); }) };
   }
 
   /* --- the engine ------------------------------------------------------------------ */

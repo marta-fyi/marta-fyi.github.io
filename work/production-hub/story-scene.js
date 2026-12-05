@@ -24,15 +24,15 @@ window.PHScene = (function () {
   var SCR = { w: 1600, h: 1012 }, PITCH = 1528;   /* pane n's x 72 meets pane n-1's x 1600: the strip is seamless */
   var TEAMS = ['Accounts', 'Pre-press', 'Production', 'Operations', 'Shipping', 'Owner'];
   /* every class a screen's state can carry (story.css) */
-  var FLAGS = ['is-sel', 'is-sel2', 'is-accepted', 'is-paid', 'is-tap', 'is-approved', 'is-split', 'is-lit', 'is-landed', 'is-ours', 'is-menu', 'is-tapnc',
+  var FLAGS = ['is-sel', 'is-sel2', 'is-selrec', 'is-replan', 'is-story', 'is-story2', 'is-accepted', 'is-paid', 'is-tap', 'is-approved', 'is-split', 'is-lit', 'is-landed', 'is-ours', 'is-menu', 'is-tapnc',
                'is-moved', 'is-printed', 'is-shipped', 'is-free', 'is-offered', 'is-filled', 'is-stop', 'is-wave', 'is-all'];
 
   function el(cls) { var e = document.createElement('div'); e.className = cls; return e; }
   /* the order's place on each screen (its docks), for the vehicle (story-vehicle.js): [pane, selector, corner radius, dx] --
      two elements where it is two pieces (its tasks, its jobs, its week blocks) */
   var DOCKS = { acc: [0, '.ph-cl--brownie', 6], 'pp-info': [1, '.ph-oi', 12], 'pp-tasks': [1, '.ph-rel__row', 8], prod: [2, '.ph-job--ours', 6],
-                ops: [3, '.ph-bc--ours', 8], 'ops-done': [3, '.ph-bc--ours', 8, 372], ship: [4, '.ph-lr--ours', 8], own: [5, '.ph-wk__ours', 4] };
-  var SHOW = ['is-ours', 'is-split', 'is-landed'];   /* the classes that make every dock's element present, while measuring */
+                ops: [3, '.ph-bc--ours', 8], 'ops-done': [3, '.ph-bc--ours', 8, 372], ship: [4, '.ph-lr--ours', 8], rec: [4, '.ph-trkc', 6] };
+  var SHOW = ['is-ours', 'is-split', 'is-landed', 'is-story'];   /* the classes that make every dock's element present, while measuring */
   function offsetIn(e, root) { var x = 0, y = 0; while (e && e !== root) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; }
   var CUR = null;
   function clockOf(s) {
