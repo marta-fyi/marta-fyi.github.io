@@ -41,10 +41,16 @@
      hold: where in its beat the page rests. index.html's plain read captions
      its stills with the same sentences. */
   var BEATS = [
-    { id: 'shop', w: 1.1, kick: CORE.HP_MARK + 'PrintOS Production Hub', corner: 'bl', tell: 'Every order in a print shop passes from team to team, from the first quote to the van at the door.', hold: [0, .6] },
-    { id: 'outside', w: 1.6, label: 'The problem', corner: 'bl', tell: 'PrintOS ran the printers, but the rest of every order lived outside it, in spreadsheets, shared folders, inboxes and chats.', hold: [.1, .9] },
-    { id: 'pieces', w: 1.4, label: 'The problem', corner: 'bl', tell: 'So each place told a different story about the same order, and nobody could see the whole job.', hold: [.1, .92] },
-    { id: 'accounts', w: 2.0, label: 'Accounts', corner: 'br', tell: 'Now the order is the platform: a client uploads the files, accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.6, .92] },
+    { id: 'quotes', w: 1.1, kick: CORE.HP_MARK + 'PrintOS Production Hub', corner: 'bl', tell: 'Every order in a print shop passes from team to team, from the first quote to the van at the door.', hold: [0, .6] },
+    { id: 'mail', w: 1.2, label: 'Mail', corner: 'br', tell: 'It starts with a payment. The only proof is an email.', hold: [.1, .9] },
+    { id: 'won', w: 1.1, label: 'Quotes', corner: 'bl', tell: 'Then someone updates the quote by hand, in a spreadsheet.', hold: [.1, .9] },
+    { id: 'files', w: 1.2, label: 'Files', corner: 'bl', tell: 'Which file is the last one? The names don’t say, so people check dates.', hold: [.1, .9] },
+    { id: 'sched', w: 1.2, label: 'Scheduler', corner: 'bl', tell: 'The job is planned in a separate planner, and its number is typed in again.', hold: [.1, .9] },
+    { id: 'ink', w: 1.0, label: 'Press', corner: 'bl', tell: 'The press warns that ink is low, but it doesn’t know which job is running.', hold: [.1, .9] },
+    { id: 'chat', w: 1.0, label: 'Chat', corner: 'bl', tell: 'Meanwhile the customer asks where their banners are. The answer is in yet another tool.', hold: [.1, .9] },
+    { id: 'problem', w: 1.3, label: 'The problem', corner: 'bl', tell: 'Six tools, six names for the same job. None of them has the whole story.', hold: [.1, .92] },
+    { id: 'new', w: 1.8, label: 'The new PrintOS', corner: 'br', tell: 'In the new PrintOS, one order carries its whole story, from first request to delivery.', hold: [.55, .92] },
+    { id: 'accounts', w: 1.1, label: 'Accounts', corner: 'br', tell: 'Now the order is the platform: a client uploads the files, accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.1, .9] },
     { id: 'prepress', w: 1.3, label: 'Pre-press', corner: 'bl', tell: 'Pre-press approves it for production, and the order splits into the print and the cut it needs.', hold: [.1, .9] },
     { id: 'production', w: 1.4, label: 'Production', corner: 'bl', tell: 'Production sees both land in the free slots of the schedule, the print on one printer and the cut right after it.', hold: [.1, .9] },
     { id: 'operations', w: 1.2, label: 'Operations', corner: 'br', tell: 'Operations call the courier from the same order and mark their task done.', hold: [.1, .9] },
@@ -68,57 +74,77 @@
   var GLIDE = bez(.45, 0, .15, 1), seg = CORE.seg;
   function B(id, x) { return BI[id] + x; }   /* a point in the story: beat id, x of the way through it */
 
-  /* --- the opening: the desktop ----------------------------------------------- */
+  /* --- the intro: the old PrintOS, and the tools around it (Marta's script) -------- */
   function ease(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
   function lerp(a, b, t) { return a + (b - a) * t; }
-  var ORDER0 = [4, 7, 0, 5, 1, 2, 6, 3];   /* back to front: the order the windows open in (story-desktop.js WINS) */
-  var OPEN0 = 650, OPEN_DT = 130, OPEN_D = 240;   /* on load: ms to the first window opening, between windows, each one's growth */
-  var NW = 8;
-  var HUNT = [1, 4, 7, 5, 0, 6, 2, 3];   /* the hunt, top to bottom: each window comes forward in turn, so every title bar (and its tag) stays in view */
-  function desktopAt(b, introT) {
-    var open = [], order = ORDER0.slice(), key = -1, sel = [], labels = [], into = [], n;
-    var played = introT == null || introT === Infinity;
-    /* the windows open over the old PrintOS, one after another; the newest is in front */
-    ORDER0.forEach(function (w, k) { var t0 = OPEN0 + k * OPEN_DT; open[w] = played ? 1 : ease((introT - t0) / OPEN_D); if (open[w] > 0) key = w; });
-    /* the hunt: each comes to the front in turn, its piece of the order selected */
-    HUNT.forEach(function (w, n) { if (past(b, 'outside', .1 + n * .1)) { order.splice(order.indexOf(w), 1); order.push(w); key = w; sel[w] = 1; } });
-    /* each place's own name for the order: a tag on each window, one after another (the old PrintOS's last); each
-       stays until, at the pum, it leaves as a piece of the order */
-    HUNT.concat([NW]).forEach(function (w, n) { labels[w] = b >= B('pieces', .1 + n * .06) && b < pumAt(w) ? 1 : 0; });
-    /* the pum: each window docks into its team's place in the hub, one after another */
-    for (n = 0; n < NW; n++) into[n] = b < B('accounts', 0) ? 0 : GLIDE(seg(b, pumAt(n), pumAt(n) + WIN_D));
-    if (past(b, 'accounts', 0)) key = -1;
-    return { open: open, order: order, key: key, sel: sel, tags: labels, dock: into };
+  function slide(b, id, x0, x1) { return GLIDE(seg(b, B(id, x0), B(id, x1))); }
+  function typed(text, b, id, x0, dx) { var n = 0; for (var i = 0; i < text.length; i++) if (b >= B(id, x0 + i * dx)) n = i + 1; return text.slice(0, n); }
+  var FILE_HOPS = DK.FILE_HOPS;
+  /* the old PrintOS's Quotes: Brownie's status cell selected, Won typed in by hand, Enter */
+  function quotesAt(b) {
+    return { sel: past(b, 'won', .3) && !past(b, 'new', .1), text: typed('Won', b, 'won', .4, .08), won: past(b, 'won', .7) };
+  }
+  function desktopAt(b) {
+    var key = -1, n;
+    /* Mail slides in from the left, scrolls to the payment, opens it; slides back out */
+    var mail = { in: past(b, 'won', 0) ? 1 - slide(b, 'won', .04, .24) : slide(b, 'mail', .04, .3), peek: 0 };
+    var mst = { scroll: ease(seg(b, B('mail', .36), B('mail', .6))), open: past(b, 'mail', .66) };
+    if (past(b, 'mail', .04) && !past(b, 'won', .04)) key = 0;
+    /* Files slides in from the right; the selection hops through the versions, settles on the newest */
+    var files = { in: slide(b, 'files', .04, .3), peek: 0 }, hop = -1;
+    FILE_HOPS.forEach(function (r, k) { if (past(b, 'files', .36 + k * .07)) hop = r; });
+    if (past(b, 'files', .04)) key = 1;
+    /* the scheduler slides up from the bottom; the job number typed into a free slot; the block */
+    var sched = { in: slide(b, 'sched', .04, .3), peek: 0 };
+    var sst = { caret: past(b, 'sched', .36) && !past(b, 'sched', .72), text: past(b, 'sched', .72) ? '' : typed('8812', b, 'sched', .42, .06), block: past(b, 'sched', .72) };
+    if (past(b, 'sched', .04)) key = 2;
+    /* the press: a banner drops in, holds, leaves right; the customer: a banner that stays */
+    var ink = { in: slide(b, 'ink', .1, .26), out: past(b, 'problem', 0) ? 1 - slide(b, 'problem', .05, .3) : slide(b, 'ink', .62, .8) };
+    var chat = { in: slide(b, 'chat', .1, .28), out: 0 };
+    /* the problem: every window pulls back to its edge; each tool's own name for the job, one after another */
+    var pull = slide(b, 'problem', .05, .3);
+    if (pull > 0) { mail.in = pull; mail.peek = 1; files.peek = pull; sched.peek = pull; key = -1; }   /* Mail, gone since the quote was won, comes back to its edge */
+    var tags = [];
+    for (n = 0; n < 6; n++) tags[n] = past(b, 'problem', .32 + n * .06) && b < pumAt(n) ? 1 : 0;
+    /* the transformation: each docks into its team's place in the hub */
+    var dock = [1, 2, 3, 4, 5].map(function (t) { return b < B('new', 0) ? 0 : GLIDE(seg(b, pumAt(t), pumAt(t) + WIN_D)); });
+    return { win: [mail, files, sched], key: key, mail: mst, file: hop, sched: sst, toast: [ink, chat], tags: tags, dock: dock };
   }
 
-  /* --- the pum: the tools connect, the old PrintOS becomes the hub, the order assembles ------------- */
-  /* the docking order (the old page first, then the windows), and where each goes: its team's rail item
-     (story-screens.js RAIL), or the messages icon (-1) */
-  var DOCK_SEQ = [NW, 0, 2, 4, 5, 6, 7, 1, 3];
-  var DOCK_TO = [0, -1, 1, -1, 2, 3, 4, 5, 2];   /* sheet, mail, files, chat, planner, board, dispatch, report; the old page */
-  var DOCK0 = .1, DOCK_DT = .03, WIN_D = .12, TAG_D = .16;
-  function pumAt(n) { return B('accounts', DOCK0 + DOCK_SEQ.indexOf(n) * DOCK_DT); }   /* when tool n (NW: the old page) docks */
+  /* --- the transformation: the tools connect, the old PrintOS becomes the hub, the order assembles ------------- */
+  /* the six tools in order -- the old PrintOS (Quotes), Mail, Files, the scheduler, the press, the chat -- and where
+     each docks: its team's rail item (story-screens.js RAIL), or the messages icon (-1) */
+  var NT = 6, DOCK_TO = [0, 0, 1, 2, 2, -1];
+  var DOCK0 = .1, DOCK_DT = .045, WIN_D = .12, TAG_D = .16;
+  function pumAt(t) { return B('new', DOCK0 + t * DOCK_DT); }   /* when tool t docks (its tag leaves with it) */
   function iconXY(t) {   /* a rail item's (or the messages icon's) centre, on screen */
     var x = t < 0 ? 1429 : 39, y = t < 0 ? 56 : S.RAIL_Y[S.RAIL[t]];
     return [VV[0] + x * KV, VV[1] + y * KV];
   }
-  /* the pieces: each tag reshapes into Brownie's card on the empty work area; the card waits there for Accounts */
-  var ACC_IN = .5, ACC_D = .14;   /* Accounts slides in under the card */
+  /* the order, built: an empty card frame on the empty work area, and each tool's tag flying into its own part of it
+     (story-screens.js CL_SLOTS: the order, paid, what's printed, the due date, the progress, who's on it); a part
+     appears as its piece lands. The card waits there for Accounts */
+  var ACC_IN = .52, ACC_D = .14, CARD_ON = .17;   /* Accounts slides in under the card; the empty frame appears */
   function pumVehicles(b) {
     var R = SC.cur(), list = [];
-    if (!R || !TAGR || b < pumAt(NW) || b >= B('accounts', ACC_IN + ACC_D)) return list;
+    if (!R || !TAGR || b < B('new', CARD_ON) || b >= B('new', ACC_IN + ACC_D)) return list;
     if (!R.docks) R.measure();
-    var d = R.docks.acc[0], card = { key: 'card', rect: [VV[0] + d.x * KV, VV[1] + d.y * KV, d.w * KV, d.h * KV], r: d.r * KV, scale: KV, make: function () { return R.clone('acc', 0); } };
-    var landed = false;
-    DOCK_SEQ.forEach(function (n) {
-      var h = GLIDE(seg(b, pumAt(n), pumAt(n) + TAG_D));
-      if (h >= 1) { landed = true; return; }
-      if (h > 0) list.push({ a: { key: 'tag' + n, rect: TAGR[n], r: 11, scale: 1, make: function () { return DESK.tagNode(n); } }, b: card, h: h, late: true });
-    });
-    if (landed) list.unshift({ a: card, b: card, h: 1 });
-    return list;
+    var d = R.docks.acc[0], X = VV[0] + d.x * KV, Y = VV[1] + d.y * KV, mask = [], pieces = [];
+    function cardOf(parts) {   /* the card, showing only these parts */
+      var w = R.clone('acc', 0); w.classList.add('is-build'); parts.forEach(function (t) { w.classList.add('b' + t); }); return w;
+    }
+    for (var t = 0; t < NT; t++) (function (t) {
+      var h = GLIDE(seg(b, pumAt(t), pumAt(t) + TAG_D)), sl = S.CL_SLOTS[t];
+      if (h >= 1) { mask.push(t); return; }
+      if (!(h > 0)) return;
+      pieces.push({ a: { key: 'tag' + t, rect: TAGR[t], r: 11, scale: 1, make: function () { return DESK.tagNode(t); } },
+                    b: { key: 'part' + t, rect: [X + sl[0] * KV, Y + sl[1] * KV, sl[2] * KV, sl[3] * KV], r: 4 * KV, scale: KV,
+                         make: function () { var c = cardOf([t]); c.style.left = -sl[0] + 'px'; c.style.top = -sl[1] + 'px'; return c; } },
+                    h: h, late: true });
+    })(t);
+    var card = { key: 'card' + mask.join(''), rect: [X, Y, d.w * KV, d.h * KV], r: d.r * KV, scale: KV, make: function () { return cardOf(mask); } };
+    return [{ a: card, b: card, h: 1 }].concat(pieces);
   }
-
 
   /* --- the hub: the order's journey, team to team --------------------------------- */
   /* where the order is on each screen (story-scene.js DOCKS), and which screen that is */
@@ -132,7 +158,7 @@
     [B('shipping', .12), .3, 'ops-done', 'ship'], [B('owner', .12), .3, 'ship', 'own'], [B('one', .1), .38, 'own', 'prod'],
     [B('every', .1), .14, 'prod', 'acc'], [B('every', .3), .1, 'acc', 'pp-info'], [B('every', .46), .1, 'pp-info', 'prod'],
     [B('every', .62), .1, 'prod', 'ops-done'], [B('every', .78), .1, 'ops-done', 'ship']];
-  var MOVES = [[B('accounts', ACC_IN), -1, 0, ACC_D]];   /* the hub's work area starts empty: Accounts slides in under the order */
+  var MOVES = [[B('new', ACC_IN), -1, 0, ACC_D]];   /* the hub's work area starts empty: Accounts slides in under the order */
   JOURNEY.forEach(function (j) { var a = DOCK_PANE[j[2]], z = DOCK_PANE[j[3]]; if (a !== z) MOVES.push([j[0], a, z, j[1]]); });
   var TAPR = .06;
   function paneAt(b) {
@@ -145,7 +171,7 @@
   }
   /* where the order rests now (a dock), or null mid-hop; and the hops under way */
   function journeyAt(b) {
-    var rest = past(b, 'accounts', ACC_IN + ACC_D) ? 'acc' : null, hops = [];
+    var rest = past(b, 'new', ACC_IN + ACC_D) ? 'acc' : null, hops = [];
     JOURNEY.forEach(function (j, n) {
       var h = GLIDE(seg(b, j[0], j[0] + j[1]));
       if (h >= 1) rest = j[3]; else if (h > 0) { rest = null; hops.push({ n: n, from: j[2], to: j[3], h: h }); }
@@ -177,7 +203,7 @@
   var TOLD = [3, 4, 0, 1, 5];   /* the teams Printer 2 stopping touches, in the order they're told */
   var CHROME = null, VEH = null;
   function stateAt(b, F, ctx) {
-    var hub = past(b, 'accounts', .02), all = past(b, 'every', .1), c = [[], [], [], [], [], []], i, introT = ctx.introT;
+    var hub = past(b, 'new', .02), all = past(b, 'every', .1), c = [[], [], [], [], [], []], i, introT = ctx.introT;
     /* the order rests on one screen at a time, selected there; at the end, selected on every screen */
     var J = journeyAt(b), at = J.rest;
     if (at === 'acc' || all) c[0].push('is-sel');
@@ -188,8 +214,7 @@
     if (at === 'ship' || all) c[4].push('is-sel');
     if (at === 'own' || all) c[5].push('is-sel');
     /* Accounts: the quote accepted; paid */
-    if (past(b, 'accounts', .72)) c[0].push('is-accepted');
-    if (past(b, 'accounts', .82)) c[0].push('is-paid');
+    if (past(b, 'new', 0)) { c[0].push('is-accepted'); c[0].push('is-paid'); }   /* the order is built with what each tool knew: the quote won, paid */
     /* Pre-press: Approve tapped; approved; it splits into its tasks (present from the hop's start, hidden until the vehicle lands) */
     if (during(b, 'prepress', .5, 'prepress', .56)) c[1].push('is-tap');
     if (past(b, 'prepress', .54)) c[1].push('is-approved');
@@ -218,20 +243,22 @@
     TOLD.forEach(function (t, n) { if (past(b, 'one', .64 + n * .05)) { told.push(t); c[t].push('is-wave'); } });
     var pa = paneAt(b);
     /* the window: idle while another window is in front; in Mission Control it joins the grid; the hub loads in it */
-    var D = desktopAt(b, introT);
-    D.to = []; for (i = 0; i < NW; i++) D.to.push(iconXY(DOCK_TO[i]));
+    var D = desktopAt(b);
+    D.to = [1, 2, 3, 4, 5].map(function (t) { return iconXY(DOCK_TO[t]); });
     DESK_ST = D;
     CHROME = { addr: 'printos.com', load: introT != null && introT !== Infinity ? seg(introT, 80, 560) : 1, idle: D.key >= 0 };
-    /* the hub's frame slides in over the old page; each team's item (and the messages icon) lights as its tool lands */
-    var frame = b < B('accounts', 0) ? 0 : GLIDE(seg(b, B('accounts', .02), B('accounts', .12)));
+    /* the hub's frame slides in over the old page; each team's item (and the messages icon) lights as its tool lands;
+       the teams no tool held light last, with the frame */
+    var frame = b < B('new', 0) ? 0 : GLIDE(seg(b, B('new', .02), B('new', .12)));
     var lit = [0, 0, 0, 0, 0, 0], msg = 0;
-    DOCK_SEQ.forEach(function (n) { if (b >= pumAt(n) + WIN_D) { if (DOCK_TO[n] < 0) msg = 1; else lit[DOCK_TO[n]] = 1; } });
+    for (i = 0; i < NT; i++) if (b >= pumAt(i) + WIN_D) { if (DOCK_TO[i] < 0) msg = 1; else lit[DOCK_TO[i]] = 1; }
+    [3, 4, 5].forEach(function (t, n) { if (past(b, 'new', .48 + n * .02)) lit[t] = 1; });
     VEH = vehiclesAt(J, pa.p);
     var pum = pumVehicles(b);
     if (pum.length) { VEH.list = pum.concat(VEH.list); VEH.hide.push('acc'); }
-    if (b >= B('accounts', 0) && b < B('accounts', ACC_IN + ACC_D)) VEH.hide.push('acc');
-    return { introT: introT, mode: hub ? 'hub' : 'old', pane: pa.p, hide: VEH.hide, frame: frame, lit: lit, msg: msg,
-             old: b < B('accounts', 0) ? 0 : GLIDE(seg(b, pumAt(NW), pumAt(NW) + WIN_D)),
+    if (b >= B('new', 0) && b < B('new', ACC_IN + ACC_D)) VEH.hide.push('acc');
+    return { introT: introT, mode: hub ? 'hub' : 'old', pane: pa.p, hide: VEH.hide, frame: frame, lit: lit, msg: msg, q: quotesAt(b),
+             old: b < B('new', 0) ? 0 : GLIDE(seg(b, pumAt(0), pumAt(0) + WIN_D)),
              rail: { on: pa.on, press: pa.press, told: told, bell: told.length }, now: now, cls: c.map(function (l) { return l.join(' '); }) };
   }
 
@@ -243,13 +270,14 @@
     g.frame = r.win.slice(); g.V = r.content.slice();   /* the page: the window under its toolbar */
     g.F = { k: g.V[2] / SC.SCR.w };
     WIN = r.win.slice(); VV = g.V.slice(); KV = g.F.k;
-    DESK.layout(g.W, g.SH, WIN, [g.V[0] + 690 * g.F.k, g.V[1] + 32 * g.F.k]);   /* the old PrintOS's tag: in its header, beside its nav */
-    TAGR = []; for (var n = 0; n <= NW; n++) TAGR.push(DESK.tagRect(n));   /* where the order's pieces start from */
+    var qc = S.QCELL;   /* the old PrintOS's tag: on Brownie's row, beside the customer (Mail's peek covers column A) */
+    DESK.layout(g.W, g.SH, WIN, [g.V[0] + 360 * g.F.k, g.V[1] + (qc[1] + qc[3] / 2) * g.F.k, 'l']);
+    TAGR = []; for (var n = 0; n < NT; n++) TAGR.push(DESK.tagRect(n));   /* where the order's pieces start from */
   }
   CORE.run({
     beats: BEATS,
     world: { Renderer: SC.Renderer, whenReady: SC.whenReady, load: SC.load },
-    intro: { end: OPEN0 + NW * OPEN_DT + OPEN_D + 200 },
+    intro: { end: 700 },
     geometry: geometry,
     camAt: function (b, F) { return { cx: 0, cy: 0, k: F.k }; },
     stateAt: stateAt,

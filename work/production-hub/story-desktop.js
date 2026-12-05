@@ -1,35 +1,26 @@
-/* HP PrintOS Production Hub -- the scroll story's opening: the desktop.
+/* HP PrintOS Production Hub -- the scroll story's intro: the old PrintOS and
+ * everything around it (Marta's script, 5 Dec).
  *
- * The old PrintOS ran the presses (in Safari: one press's status, print and
- * nothing else). The rest of every order lived outside it, in the tools a
- * print shop grows: a spreadsheet of quotes, a shared drive, an inbox, a team
- * chat, a planner, a board, a dispatch log, a weekly report. Each knows the
- * same order by a different name and gives it a different answer:
+ * The old PrintOS (story-screens.js buildOld, in Safari) is on its Quotes
+ * screen. Around it, the tools where the rest of the order lives come and go:
+ * Mail slides in from the left with the payment, Files from the right with
+ * its versions, the scheduler up from the bottom where the job number is
+ * typed in again; the press and the customer only as notifications. At the
+ * problem every window pulls back to its edge and each tool shows its own
+ * name for the job. Mac windows and banners, the legacy in their content; no
+ * product's names or marks.
  *
- *   sheet     Quotes_MASTER_2023 (2).xls     Q-2041 · Sent (and a rev, pending??)
- *   mail      Inbox                          Paid
- *   files     the BROWNIE folder             v3? FINAL? FINAL_2?
- *   chat      # prepress                     Which file?
- *   planner   Production Planner v2.3        Job 8812 (cont.?)
- *   kanban    ProdBoard                      8812 · Rush
- *   dispatch  PrintShop Dispatch             DN-4471 · 8812?
- *   reports   the weekly summary             not counted per order
- *
- * (Marta's references, 4 Dec: the tools of a real shop, every one of them
- * holding a piece.) Mac windows throughout, the legacy in their content; no
- * product's names or marks. Each is designed at a 1440 stage and scaled with
- * the Safari window.
- *
- * PHDesktop.create(host) -> { layout(W, H, win, old), set(st), tagRect(n), tagNode(n) }
- * Each window has its place at rest (the clutter over Safari) and a tag, its
- * own name for the order; at the pum it docks into its team's place in the
- * hub (story.js gives the point), and its tag becomes a piece of the order.
+ * PHDesktop.create(host) -> { layout(W, H, win, quotesTag), set(st), tagRect(n), tagNode(n) }
+ * At the transformation (story.js) each window and banner docks into its
+ * team's place in the hub, and each tag leaves as a piece of the order.
  */
 window.PHDesktop = (function () {
   'use strict';
 
   var U = '/assets/story-ph/ui/', BASE = 1354;   /* the Safari window's width at a 1440 stage: the windows' design scale */
   var G = {
+    printer: '<path d="M6.4 9V3.6h11.2V9M6.4 17.4H3.8V10.4a1.4 1.4 0 0 1 1.4-1.4h13.6a1.4 1.4 0 0 1 1.4 1.4v7H17.6"/><path d="M6.4 14.4h11.2v6H6.4z"/>',
+    bubble: '<path d="M4 5.6h16v10.4h-8.6L7 19.6V16H4z" class="f"/>',
     back: '<path d="M14.6 5.6L8.2 12l6.4 6.4"/>', fwd: '<path d="M9.4 5.6l6.4 6.4-6.4 6.4"/>',
     grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4"/>',
     list: '<path d="M8.5 6.5h11.5M8.5 12h11.5M8.5 17.5h11.5"/><circle cx="4.6" cy="6.5" r="1" class="f"/><circle cx="4.6" cy="12" r="1" class="f"/><circle cx="4.6" cy="17.5" r="1" class="f"/>',
@@ -52,98 +43,58 @@ window.PHDesktop = (function () {
   function face(src) { return '<span class="d-face"><img src="' + U + src + '.webp" alt=""></span>'; }
   function esc(s) { return String(s).replace(/&/g, '&amp;'); }
 
-  /* --- the quotes spreadsheet ------------------------------------------- */
-  var QUOTES = [['Q-2036', 'Bezoya', 'Rollup 85x200', '12', '38,00', '456,00', 'WON', '06/11', 'JM'],
-                ['Q-2037', 'Banc Sabadell', 'Posters A1', '40', '6,50', '260,00', 'WON', '07/11', 'JM'],
-                ['Q-2038', 'CONDIS', 'Banners PVC', '6', '54,00', '324,00', 'LOST', '07/11', 'LF'],
-                ['Q-2039', 'Pans & Co.', 'Vinyl stickers', '500', '0,18', '90,00', 'WON', '08/11', 'LF'],
-                ['Q-2040', 'Liceu', 'Floor graphics', '4', '112,00', '448,00', 'SENT', '10/11', 'JM'],
-                ['Q-2041', 'Brownie', 'Banner 400x300', '10', '21,80', '218,00', 'SENT', '13/11', 'LF', 'ours'],
-                ['Q-2041 rev', 'Brownie banners', 'Banner 400x300', '10', '23,50', '235,00', 'pending??', '14/11', 'LF'],
-                ['Q-2042', 'Fundació Miró', 'Posters B1', '25', '9,80', '245,00', 'SENT', '14/11', 'JM'],
-                ['Q-2043', 'Correos', 'Window decal', '3', '64,00', '192,00', '???', '', 'JM']];
-  function sheet() {
-    var h = title('Quotes_MASTER_2023 (2).xls — Compatibility Mode');
-    h += '<div class="d-sh__tabs"><span class="d-sh__file">File</span><span class="is-on">Home</span><span>Insert</span><span>Page Layout</span><span>Formulas</span><span>Data</span><span>Review</span><span>View</span></div>';
-    h += '<div class="d-sh__rib">' + [['Clipboard', ['Paste', 'Cut', 'Copy']], ['Font', ['Body', '11', '<b>B</b>', '<i>I</i>', '<u>U</u>']], ['Alignment', ['Wrap Text', 'Merge']],
-      ['Number', ['General', '%', '000']], ['Editing', ['Sort &amp; Filter', 'Find']]].map(function (gr) {
-        return '<span class="d-sh__grp"><span>' + gr[1].map(function (b) { return '<i>' + b + '</i>'; }).join('') + '</span><small>' + gr[0] + '</small></span>';
-      }).join('') + '</div>';
-    h += '<div class="d-sh__fx"><span class="d-sh__ref">B7</span><i>fx</i><span>Brownie</span></div>';
-    var cols = 'ABCDEFGHI'.split('');
-    h += '<table class="d-sh__t"><colgroup><col style="width:26px"><col style="width:58px"><col style="width:92px"><col style="width:92px"><col style="width:30px"><col style="width:46px"><col style="width:50px"><col style="width:60px"><col style="width:38px"><col></colgroup>';
-    h += '<tr class="d-sh__c"><th></th>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>';
-    h += '<tr class="d-sh__h"><td>1</td>' + ['Quote #', 'Customer', 'Description', 'Qty', 'Unit €', 'Total €', 'Status', 'Sent', 'Rep'].map(function (c, k) { return '<td' + (k > 2 && k < 6 ? ' class="d-r"' : '') + '>' + c + '</td>'; }).join('') + '</tr>';
-    QUOTES.forEach(function (r, n) {
-      var st = r[6], sc = st === 'WON' ? 'd-won' : st === 'LOST' ? 'd-lost' : st === 'SENT' ? 'd-sent' : 'd-q';
-      h += '<tr' + (r[9] ? ' class="d-sh__ours"' : '') + '><td>' + (n + 2) + '</td>' + r.slice(0, 9).map(function (c, k) {
-        return '<td class="' + (k > 2 && k < 6 ? 'd-r' : '') + (k === 6 ? ' ' + sc : '') + (k === 1 && r[9] ? ' d-sh__cell' : '') + '">' + esc(c) + '</td>';
-      }).join('') + '</tr>';
-    });
-    h += '<tr><td>11</td>' + cols.map(function () { return '<td></td>'; }).join('') + '</tr>';
-    h += '<tr class="d-sh__tot"><td>12</td><td>TOTAL WON</td><td></td><td class="d-mute">=SUMIF(G2…</td><td></td><td></td><td class="d-r">806,00</td><td></td><td></td><td></td></tr></table>';
-    h += '<div class="d-sh__sheets"><span class="is-on">Quotes 2023</span><span>Quotes 2022 (old)</span><span>Prices</span><span>Rep codes</span><span>Sheet3</span></div>';
-    h += '<div class="d-sh__st"><span>Ready</span><span>Count: 1 &nbsp; Sum: 218,00 &nbsp; 100%</span></div>';
-    return h;
-  }
 
-  /* --- Mail: the inbox -------------------------------------------------- */
-  var MAILS = [['Laia Ferrer', '09:41', 'Payment received', 'Hi! We’ve just paid for the banners (your ref. Q-2041?). When do they ship?', 1],
-               ['Condis', 'Yesterday', 'Re: Stickers proof', 'The colours look great, but could the logo be a little…', 0],
-               ['Correos', 'Yesterday', 'Pick-up confirmed', 'Your pick-up is booked for Thursday between 17:00 and…', 0],
-               ['Fundació Miró', 'Monday', 'Banner sizes', 'Attached are the final sizes for the three banners in…', 0]];
+  /* --- Mail: the inbox; the payment is yesterday's, under today's mail --------- */
+  var MAILS = [['Fundació Miró', '10:52', 'Re: Banner sizes', 'The three sizes are confirmed, please go ahead with…'],
+               ['Correos', '10:31', 'Pick-up confirmed', 'Your pick-up is booked for Thursday between 17:00…'],
+               ['Condis', '10:05', 'Re: Stickers proof', 'The colours look great, but could the logo be a…'],
+               ['Bezoya', '09:47', 'Invoice 2023-118', 'Please find attached the invoice for the rollups…'],
+               ['Pans & Co.', '09:12', 'Artwork for box sleeves', 'Here is the artwork for the two hundred sleeves…'],
+               ['Banc Sabadell', '08:30', 'Posters A1, delivery', 'Could the posters arrive before Friday? We…'],
+               ['Laia Ferrer', 'Yesterday', 'Payment received, PO 4471-B', 'Hi! We’ve just paid PO 4471-B for the autumn banners…', 'ours'],
+               ['Liceu', 'Yesterday', 'Floor graphics', 'Thanks for the quote. We would like to change…'],
+               ['CardCraft', 'Monday', 'Business cards reprint', 'The last batch had a cut line visible on…']];
+  var MAIL_OURS = 6;
   function mail() {
-    var h = '<div class="d-bar">' + lights() + g('sidebar', 'd-bar__sb') + '<span class="d-bar__t"><b>Inbox</b><small>4 messages, 1 unread</small></span>' +
+    var h = '<div class="d-bar">' + lights() + g('sidebar', 'd-bar__sb') + '<span class="d-bar__t"><b>Inbox</b><small>9 messages, 2 unread</small></span>' +
             '<span class="d-bar__r">' + g('compose') + g('archive') + g('trash') + g('reply') + g('flag') + g('search') + '</span></div>';
-    h += '<div class="d-ml"><div class="d-ml__list">' + MAILS.map(function (m, n) {
-      return '<div class="d-ml__i' + (n === 0 ? ' d-ml__ours' : '') + '">' + (m[4] ? '<i class="d-ml__dot"></i>' : '') +
-        '<p class="d-ml__f"><b>' + m[0] + '</b><span>' + m[1] + '</span></p><p class="d-ml__s">' + m[2] + '</p><p class="d-ml__p">' + m[3] + '</p></div>';
-    }).join('') + '</div>';
-    h += '<div class="d-ml__msg"><div class="d-ml__hd"><span class="d-ini">LF</span><p><b>Laia Ferrer</b><span>Brownie · To: Accounts</span></p><time>09:41</time></div>' +
-         '<p class="d-ml__subj">Payment received</p><p>Hi!</p><p>We’ve just paid for the autumn banners (your ref. Q-2041?). Can you tell us when they ship?</p><p>Thanks,<br>Laia</p></div></div>';
+    h += '<div class="d-ml"><div class="d-ml__list"><div class="d-ml__scroll">' + MAILS.map(function (m, n) {
+      return '<div class="d-ml__i' + (m[4] ? ' d-ml__ours' : '') + '">' + (n < 2 || m[4] ? '<i class="d-ml__dot"></i>' : '') +
+        '<p class="d-ml__f"><b>' + esc(m[0]) + '</b><span>' + m[1] + '</span></p><p class="d-ml__s">' + esc(m[2]) + '</p><p class="d-ml__p">' + m[3] + '</p></div>';
+    }).join('') + '</div></div>';
+    h += '<div class="d-ml__msg"><p class="d-ml__none">No Message Selected</p><div class="d-ml__open"><div class="d-ml__hd"><span class="d-ini">LF</span><p><b>Laia Ferrer</b><span>Brownie · To: Accounts</span></p><time>Yesterday, 17:02</time></div>' +
+         '<p class="d-ml__subj">Payment received, PO 4471-B</p><p>Hi!</p><p>We’ve just paid PO 4471-B for the autumn banners. Can you confirm they’re on their way?</p><p>Thanks,<br>Laia</p></div></div></div>';
     return h;
   }
 
-  /* --- the shared drive, in Finder ---------------------------------------- */
+  /* --- Files: the shared drive, its versions -------------------------------- */
   var FILES = [['folder', '_old', '12/10/2023 09:14', '--', ''], ['folder', 'proofs', '13/11/2023 17:40', '--', ''],
                ['pdf', 'Brownie_Autumn_v1.pdf', '06/11/2023 11:02', '12,5 MB', 'not checked'], ['pdf', 'Brownie_Autumn_v2.pdf', '08/11/2023 16:25', '12,5 MB', 'not checked'],
-               ['pdf', 'Brownie_Autumn_v3.pdf', '13/11/2023 10:48', '14,9 MB', 'checked - LF', 'ours'], ['pdf', 'Brownie_Autumn_v3 copy.pdf', '13/11/2023 10:51', '14,9 MB', '?'],
+               ['pdf', 'Brownie_Autumn_v3.pdf', '13/11/2023 10:48', '14,9 MB', 'checked - LF'], ['pdf', 'Brownie_Autumn_v3 copy.pdf', '13/11/2023 10:51', '14,9 MB', '?'],
                ['pdf', 'Brownie_Autumn_FINAL.pdf', '13/11/2023 13:07', '15,2 MB', 'RGB!! fix colours', 'red'], ['pdf', 'Brownie_Autumn_FINAL_2.pdf', '13/11/2023 18:31', '15,2 MB', 'checked - JM'],
                ['doc', 'logo_brownie_OLD.ai', '14/02/2022 12:00', '3,3 MB', ''], ['img', 'proof_signed_scan.jpg', '14/11/2023 08:55', '1,6 MB', ''],
                ['doc', 'READ ME FIRST.txt', '13/11/2023 10:50', '1 KB', '']];
   function files() {
     var h = '<div class="d-fd"><div class="d-fd__side">' + lights() +
-      '<p class="d-fd__h">Favourites</p>' + ['Recents', 'Desktop', 'Documents', 'Downloads'].map(function (s) { return '<p class="d-fd__it">' + s + '</p>'; }).join('') +
+      '<p class="d-fd__h">Favourites</p>' + ['Recents', 'Desktop', 'Documents', 'Downloads'].map(function (x) { return '<p class="d-fd__it">' + x + '</p>'; }).join('') +
       '<p class="d-fd__h">Locations</p><p class="d-fd__it is-on">PRINT-SRV01</p><p class="d-fd__it">Network</p></div>';
     h += '<div class="d-fd__main"><div class="d-bar d-bar--in">' + g('back') + g('fwd', 'is-off') + '<span class="d-bar__t"><b>BROWNIE</b></span>' +
       '<span class="d-bar__r"><span class="d-seg">' + g('grid') + g('list', 'is-on') + '</span>' + g('share') + g('search') + '</span></div>';
-    h += '<div class="d-fl"><p class="d-fl__h"><span>Name</span><span>Date Modified</span><span>Size</span><span>Comments</span></p>' + FILES.map(function (f) {
+    h += '<div class="d-fl"><p class="d-fl__h"><span>Name</span><span class="d-fl__date">Date Modified <i>▾</i></span><span>Size</span><span>Comments</span></p>' + FILES.map(function (f) {
       var ic = f[0] === 'folder' ? g('folder', 'd-g--fold') : f[0] === 'pdf' ? '<i class="d-fl__pdf"></i>' : g(f[0] === 'img' ? 'img' : 'doc', 'd-g--doc');
-      return '<p class="d-fl__r' + (f[5] === 'ours' ? ' d-fl__ours' : '') + '"><span>' + ic + esc(f[1]) + '</span><span>' + f[2] + '</span><span>' + f[3] + '</span>' +
+      return '<p class="d-fl__r"><span>' + ic + esc(f[1]) + '</span><span>' + f[2] + '</span><span>' + f[3] + '</span>' +
         '<span' + (f[5] === 'red' ? ' class="d-red"' : '') + '>' + f[4] + '</span></p>';
-    }).join('') + '</div><p class="d-fd__path">PRINT-SRV01 ▸ jobs ▸ 2023 ▸ BROWNIE <span>13 items, 1 selected</span></p></div></div>';
+    }).join('') + '</div><p class="d-fd__path">PRINT-SRV01 ▸ jobs ▸ 2023 ▸ BROWNIE <span>11 items, 1 selected</span></p></div></div>';
     return h;
   }
+  var FILE_HOPS = [2, 3, 4, 5, 6, 7];   /* the selection's hops through the versions; it settles on the newest (FINAL_2) */
 
-  /* --- the team chat ------------------------------------------------------ */
-  function chat() {
-    var h = '<div class="d-ch"><div class="d-ch__side">' + lights() + '<p class="d-ch__ws">Print shop ' + g('chevd') + '</p>' +
-      '<p class="d-ch__h">Channels</p>' + ['general', 'prepress', 'production', 'shipping'].map(function (c) { return '<p class="d-ch__it' + (c === 'prepress' ? ' is-on' : '') + '"># ' + c + '</p>'; }).join('') +
-      '<p class="d-ch__h">Direct messages</p><p class="d-ch__it">Laia Ferrer</p><p class="d-ch__it">Jordi Vidal</p></div>';
-    h += '<div class="d-ch__main"><div class="d-ch__top"><b># prepress</b><span>8 members</span></div><div class="d-ch__msgs">' +
-      '<div class="d-ch__m d-ch__ours">' + face('ac-m1') + '<div><p><b>Marc Puig</b><time>10:12</time></p><p>Which Brownie file goes to print? The drive has v3, FINAL and FINAL_2.</p></div></div>' +
-      '<div class="d-ch__m">' + face('ac-m3') + '<div><p><b>Jordi Vidal</b><time>10:14</time></p><p>Planner says job 8812, the quote says Q-2041. Same order?</p></div></div>' +
-      '<div class="d-ch__m">' + face('ac-m2') + '<div><p><b>Laia Ferrer</b><time>10:15</time></p><p>Same one. They paid this morning.</p></div></div>' +
-      '</div><div class="d-ch__in">Message # prepress' + g('at') + '</div></div></div>';
-    return h;
-  }
-
-  /* --- the planner ------------------------------------------------------------ */
-  /* blocks: [row, from half-day, to half-day (Mon AM = 0 .. Fri PM = 9), label, colour, dashed] */
+  /* --- the scheduler: a week of presses, half days; #8812 typed into a free slot -------- */
   var PLAN = [[0, 0, 2, '8809 Bezoya', 'g'], [0, 2, 3, '8790 Banc Sab.', 'o'], [0, 7, 8, 'MAINT', 'n', 1],
-              [1, 1, 3, '8815 RUSH!!', 'r'], [1, 3, 4, '8812 Brownie', 'b', 0, 'ours'], [1, 6, 8, '8812 (cont.?)', 'b', 1],
+              [1, 0, 2, '8815 RUSH!!', 'r'], [1, 5, 7, '8820 Liceu', 'y'],
               [2, 0, 4, '8801 Pans & Co', 'y'], [2, 5, 8, '8803', 'g'],
-              [3, 4, 5, '8812 cut + lam.', 'b'], [3, 6, 7, '8809 cut', 'g']];
+              [3, 4, 5, '8809 cut', 'g'], [3, 6, 7, '8803 cut', 'g']];
+  var SLOT = [1, 2, 4];   /* Printer 2, Tue AM to Wed AM: the free slot the job is typed into */
   function planner() {
     var h = title('Production Planner v2.3 — plan_week46.mdb');
     h += '<div class="d-pl__bar"><span class="d-btn3">&lt;&lt; Prev</span><b>Week 46 (13/11 – 17/11)</b><span class="d-btn3">Next &gt;&gt;</span>' +
@@ -151,72 +102,27 @@ window.PHDesktop = (function () {
     h += '<div class="d-pl__g"><div class="d-pl__hd"><span>Press</span>' + ['Mon 13/11', 'Tue 14/11', 'Wed 15/11', 'Thu 16/11', 'Fri 17/11'].map(function (d) { return '<span><b>' + d + '</b><small>AM</small><small>PM</small></span>'; }).join('') + '</div>';
     [['Printer 1', 'Latex 800W'], ['Printer 2', 'Latex 800W'], ['Printer 3', 'Latex 800W'], ['Cutter 1', 'finishing']].forEach(function (p, r) {
       h += '<div class="d-pl__row"><span><b>' + p[0] + '</b><small>' + p[1] + '</small></span><span class="d-pl__lane">' + PLAN.filter(function (b) { return b[0] === r; }).map(function (b) {
-        return '<i class="d-pl__b d-pl__b--' + b[4] + (b[5] ? ' is-dash' : '') + (b[6] ? ' d-pl__ours' : '') + '" style="left:' + (b[1] * 10) + '%;width:' + ((b[2] - b[1]) * 10) + '%">' + esc(b[3]) + '</i>';
-      }).join('') + '</span></div>';
+        return '<i class="d-pl__b d-pl__b--' + b[4] + (b[5] ? ' is-dash' : '') + '" style="left:' + (b[1] * 10) + '%;width:' + ((b[2] - b[1]) * 10) + '%">' + esc(b[3]) + '</i>';
+      }).join('') + (r === SLOT[0] ? '<i class="d-pl__slot" style="left:' + (SLOT[1] * 10) + '%;width:' + ((SLOT[2] - SLOT[1]) * 10) + '%"><span class="d-pl__typed"></span></i>' +
+        '<i class="d-pl__b d-pl__b--b d-pl__ours" style="left:' + (SLOT[1] * 10) + '%;width:' + ((SLOT[2] - SLOT[1]) * 10) + '%">8812 Brownie</i>' : '') + '</span></div>';
     });
-    h += '</div><div class="d-pl__un"><b>Unplanned:</b><span>8820 Liceu</span><span>8823 ???</span><span>8824 Condis rush</span></div>';
+    h += '</div><div class="d-pl__un"><b>Unplanned:</b><span>8823 ???</span><span>8824 Condis rush</span></div>';
     h += '<div class="d-st3"><span>plan_week46.mdb is locked by JM — opened read-only</span><span>Last saved: LF 13/11 17:20</span></div>';
     return h;
   }
 
-  /* --- the production board ------------------------------------------------------ */
-  var CARDS = [['To print', '3', [['Condis banners', 'due 16/11 · MG'], ['Pans&amp;Co stickers (reprint?)', 'due 17/11 · JM', 'WAITING', 'w'], ['8823 ???', 'no date · nobody']]],
-               ['Printing', '3 (limit 2)', [['Brownie banners 8812', 'due 14/11 · LF', 'RUSH', 'r', 'ours'], ['Bezoya rollups 8809', 'due 15/11 · MG'], ['Banc Sab. posters', 'due 14/11 · JM']]],
-               ['Finishing', '2', [['Brownie - lam + cut', 'due 14/11 · MG', 'RUSH', 'r'], ['Liceu decal 8798', 'due 13/11 · JM', 'LATE', 'w']]],
-               ['Ready', '2', [['Bezoya 8809 pallet', 'due 15/11 · MG'], ['Fund. Miró - tubes x3', 'due 14/11 · Marc']]]];
-  function kanban() {
-    var h = '<div class="d-kb__top">' + lights() + '<b>ProdBoard</b><span>Board</span><span>Archive</span><span>Settings</span><span class="d-kb__me">laia | Sign out</span></div>';
-    h += '<div class="d-kb__sub"><b>Production board - Week 46</b><span>Show: <span class="d-sel3">All presses ▾</span></span><span class="d-kb__add">+ Add card</span></div>';
-    h += '<div class="d-kb__cols">' + CARDS.map(function (c) {
-      return '<div class="d-kb__col"><p class="d-kb__h"><b>' + c[0] + '</b><span>' + c[1] + '</span></p>' + c[2].map(function (k) {
-        return '<div class="d-kb__c' + (k[4] ? ' d-kb__ours' : '') + '"><b>' + k[0] + '</b><span>' + k[1] + '</span>' + (k[2] ? '<i class="d-kb__t d-kb__t--' + k[3] + '">' + k[2] + '</i>' : '') + '</div>';
-      }).join('') + '</div>';
-    }).join('') + '</div>';
-    h += '<div class="d-kb__foot"><span>Last edited by LF at 10:40. Changes are saved when you click Save board.</span><span class="d-btn3">Save board</span></div>';
-    return h;
+  /* --- the notifications: the press, and the customer in the chat ------------------- */
+  function toast(cls, icon, app, from, text) {
+    return '<span class="d-toast__ic d-toast__ic--' + cls + '">' + g(icon) + '</span><div class="d-toast__b"><p class="d-toast__h"><b>' + app + '</b><span>now</span></p>' +
+      (from ? '<p class="d-toast__f">' + from + '</p>' : '') + '<p class="d-toast__t">' + text + '</p></div>';
   }
 
-  /* --- the dispatch log --------------------------------------------------------------- */
-  var DNS = [['DN-4471', 'Brownie', 'SEUR', 'Dispatched', '8812? Q-2041?', 'ours'], ['DN-4470', 'BEZOYA S.A.', 'Own van', 'Dispatched', 'job 8809'],
-             ['DN-4469', 'Banc Sabadell', 'MRW', 'Delivered?', 'ask carrier', 'red'], ['DN-4468', 'CONDIS', 'Own van', 'Delivered', ''],
-             ['DN-4467', 'Pans &amp; Co', 'SEUR', 'Dispatched', 'stickers']];
-  function dispatch() {
-    var h = title('PrintShop Dispatch — Intranet');
-    h += '<div class="d-dp__hd"><p><b>PrintShop Dispatch</b><span>Internal logistics module v1.8</span></p><span>User: marc &nbsp;|&nbsp; Logout</span></div>';
-    h += '<div class="d-dp__nav"><b>Dispatch log</b><span>New delivery note</span><span>Carriers</span><span>Customers</span><span>Reports</span><span>Admin</span></div>';
-    h += '<div class="d-dp__form"><b>Enter delivery</b><p><span>Delivery note</span><i>DN-4471</i><span>Customer</span><i>Brownie</i></p>' +
-         '<p><span>Carrier</span><i>SEUR (typed)</i><span>Tracking no.</span><i>0912 8873 4410</i></p>' +
-         '<p class="d-dp__act"><span class="d-btn3">Save</span><span class="d-btn3">Print DN</span><span class="d-btn3">Clear</span><em>Job reference is not stored. Write it in Remarks.</em></p></div>';
-    h += '<table class="d-dp__t"><tr><th>DN</th><th>Customer</th><th>Carrier</th><th>Status</th><th>Remarks</th></tr>' + DNS.map(function (d) {
-      return '<tr' + (d[5] === 'ours' ? ' class="d-dp__ours"' : '') + '><td>' + d[0] + '</td><td>' + d[1] + '</td><td>' + d[2] + '</td><td' + (d[5] === 'red' ? ' class="d-red d-bold"' : '') + '>' + d[3] + '</td><td>' + d[4] + '</td></tr>';
-    }).join('') + '</table>';
-    h += '<div class="d-dp__foot"><span>Showing 5 of 1.482 records &nbsp; &lt;&lt; 1 2 3 … 297 &gt;&gt;</span><span>Best viewed at 1024 × 768</span></div>';
-    return h;
-  }
-
-  /* --- the weekly report ----------------------------------------------------------- */
-  var REP = [['BANC SABA', '-', '62,4', '-', '62,4', '1'], ['BEZOYA', '118,0', '-', '-', '118,0', '2'], ['BROWNIE', '-', '1,2', '-', '1,2', '1', 'ours'],
-             ['CONDIS', '-', '41,5', '-', '41,5', '1'], ['PANS & CO', '-', '-', '12,6', '12,6', '1']];
-  function reports() {
-    var h = title('Report Viewer — ProdSummary_Weekly.rpt');
-    h += '<div class="d-rp__bar">Week <span class="d-sel3">46 ▾</span> Customer <span class="d-sel3">(All) ▾</span> Press <span class="d-sel3">(All) ▾</span><span class="d-btn3">View Report</span>' +
-         '<span class="d-pl__sp"></span>Export: <span class="d-btn3">CSV</span><span class="d-btn3">XLS</span><span class="d-btn3">PDF</span></div>';
-    h += '<div class="d-rp__bg"><div class="d-rp__pg"><p class="d-rp__t">WEEKLY PRODUCTION SUMMARY</p><p class="d-rp__s"><span>Week 46 (13/11/2023 - 17/11/2023) &nbsp; Units: m² printed</span><span>PrintShop S.L.</span></p>';
-    h += '<div class="d-rp__body"><table class="d-rp__tb"><tr><th>Customer</th><th>Printer 1</th><th>Printer 2</th><th>Printer 3</th><th>Total m²</th><th>Jobs</th></tr>' + REP.map(function (r) {
-      return '<tr' + (r[6] ? ' class="d-rp__ours"' : '') + '>' + r.slice(0, 6).map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>';
-    }).join('') + '<tr class="d-rp__tot"><td>TOTAL</td><td>118,0</td><td>105,1</td><td>12,6</td><td>235,7</td><td>6</td></tr></table>';
-    h += '<div class="d-rp__ch"><b>m² printed by press</b><span class="d-rp__bars"><i style="height:90%"></i><i style="height:80%"></i><i style="height:12%"></i></span><span class="d-rp__x"><span>P1</span><span>P2</span><span>P3</span></span></div></div>';
-    h += '<p class="d-rp__n">* Reprints are not separated. Jobs counted per press, not per order.<br>* Ink usage and shipping not included in this report.</p>';
-    h += '<p class="d-rp__f"><span>Data last refreshed: 10/11/2023</span><span>Page 1 of 3</span></p></div></div>';
-    return h;
-  }
-
-  /* [key, builder, design width, height, at rest: x, y as fractions of the Safari window] */
-  var WINS = [['sheet', sheet, 612, 360, .08, .33], ['mail', mail, 520, 300, .57, .11], ['files', files, 620, 330, .34, .44], ['chat', chat, 440, 270, .66, .64],
-              ['planner', planner, 640, 322, .03, .15], ['kanban', kanban, 580, 330, .48, .26], ['dispatch', dispatch, 560, 330, .6, .42], ['reports', reports, 540, 330, .27, .19]];
-  /* each place's own name for the order: a tag pinned on each window, and one on the old PrintOS (TAG_OLD) */
-  var TAGS = ['Q-2041 · Sent', 'Paid', 'v3? FINAL? FINAL_2?', 'Which file?', 'Job 8812 (cont.?)', '8812 · Rush', 'DN-4471 · 8812?', 'Not counted per order'];
-  var TAG_OLD = 'Job ID n/a';
+  /* the windows: [key, builder, design width, height, the edge it comes from ('l' 'r' 'b'), at rest: x, y as fractions of the Safari window] */
+  var WINS = [['mail', mail, 720, 440, 'l', .03, .12], ['files', files, 760, 420, 'r', .97, .14], ['sched', planner, 880, 370, 'b', .3, .97]];
+  var TOASTS = [['ink', 380, 84], ['chat', 380, 96]];
+  /* each tool's own name for the job: the old PrintOS (Quotes), Mail, Files, the scheduler, the press, the chat */
+  var TAGS = ['Q-2041', 'PO 4471-B', 'Brownie_Autumn_FINAL_2.pdf', '8812', 'Job n/a', 'our banners'];
+  var PEEK = 150;   /* px of a window still in view once it has pulled back to its edge */
 
   function create(host) {
     var root = document.createElement('div'); root.className = 'd-desk';
@@ -228,51 +134,94 @@ window.PHDesktop = (function () {
       root.appendChild(e);
       return e;
     });
-    var tags = TAGS.concat([TAG_OLD]).map(function (t) {
-      var e = document.createElement('div'); e.className = 'd-tag';
-      e.innerHTML = '<span>' + esc(t) + '</span>';
-      root.appendChild(e); return e;
+    var tst = TOASTS.map(function (t, n) {
+      var e = document.createElement('div');
+      e.className = 'd-toast d-toast--' + t[0];
+      e.style.width = t[1] + 'px';
+      e.innerHTML = n === 0 ? toast('ink', 'printer', 'Printer 2 · HP Latex 800W', '', 'Ink low: Cyan cartridge (12%). Job: n/a')
+                            : toast('chat', 'bubble', 'Chat', 'Laia Ferrer (Brownie)', 'Any news on our banners? Could you send the tracking number?');
+      root.appendChild(e);
+      return e;
     });
+    var tags = TAGS.map(function (t) { var e = document.createElement('div'); e.className = 'd-tag'; e.innerHTML = '<span>' + esc(t) + '</span>'; root.appendChild(e); return e; });
     host.appendChild(root);
+    var q = function (n, sel) { return els[n].querySelector(sel); };
+    var mailScroll = q(0, '.d-ml__scroll'), mailItems = els[0].querySelectorAll('.d-ml__i'), fileRows = els[1].querySelectorAll('.d-fl__r'), typed = q(2, '.d-pl__typed');
     var L = null, last = {};
 
-    /* the windows' places at rest (fractions of the Safari window); each tag straddles its window's top edge at its right end;
-       the old PrintOS's sits in its header, beside its nav (old: [x, y] in screen px, from story.js) */
-    function layout(W, H, win, old) {
+    /* each window's three places: beyond its edge, at rest, pulled back so it only peeks in; the toasts' corners */
+    function layout(W, H, win, quotesTag) {
       var s = win[2] / BASE;
-      var rest = WINS.map(function (w) { return [win[0] + w[4] * win[2], win[1] + w[5] * win[3], s, w[2] * s, w[3] * s]; });
-      var at = rest.map(function (r) { return [r[0] + r[3] - 14, r[1], 1]; }).concat([old || [win[0] + win[2] * .45, win[1] + 80]]);
-      tags.forEach(function (e, n) { e.style.left = at[n][0].toFixed(1) + 'px'; e.style.top = at[n][1].toFixed(1) + 'px'; e.classList.toggle('d-tag--r', !!at[n][2]); });
-      L = { s: s, rest: rest, at: at };
+      L = { s: s, W: W, H: H, win: [], toast: [] };
+      WINS.forEach(function (w, n) {
+        var ww = w[2] * s, hh = w[3] * s, e = w[4];
+        var rx = e === 'r' ? win[0] + w[5] * win[2] - ww : win[0] + w[5] * win[2], ry = e === 'b' ? win[1] + w[6] * win[3] - hh : win[1] + w[6] * win[3];
+        var off = e === 'l' ? [-ww - 40, ry] : e === 'r' ? [W + 40, ry] : [rx, H + 40];
+        var peek = e === 'l' ? [win[0] + PEEK - ww, ry] : e === 'r' ? [win[0] + win[2] - PEEK, ry] : [win[0] + win[2] * .3, H - PEEK * .8];   /* the scheduler peeks clear of both corners' cards */
+        L.win.push({ w: ww, h: hh, off: off, rest: [rx, ry], peek: peek });
+      });
+      TOASTS.forEach(function (t, n) {
+        var ww = t[1] * s, hh = t[2] * s, x = W - 16 - ww, y = n ? H - 16 - hh : 16;
+        L.toast.push({ w: ww, h: hh, rest: [x, y], above: [x, -hh - 20], right: [W + 20, y] });
+      });
+      /* the tags, where each tool is at the problem: on the peeks' visible part, beside the toasts, on Brownie's cell */
+      var P = L.win.map(function (v) { return v.peek; }), T = L.toast;
+      var at = [quotesTag || [win[0] + win[2] * .5, win[1] + win[3] * .5, 'l'],
+                [P[0][0] + L.win[0].w - 12, P[0][1] + 44 * s, 'r'],
+                [W - 12, P[1][1] + 44 * s, 'r'],
+                [P[2][0] + 14, P[2][1] + 4, 'l'],
+                [T[0].rest[0] + 16, T[0].rest[1] + T[0].h + 4, 'l'],
+                [T[1].rest[0] + 16, T[1].rest[1] - 4, 'l']];
+      tags.forEach(function (e, n) {
+        e.style.left = at[n][0].toFixed(1) + 'px'; e.style.top = at[n][1].toFixed(1) + 'px';
+        e.classList.toggle('d-tag--r', at[n][2] === 'r');
+      });
       last = {};
       return L;
     }
     function lerp(a, b, t) { return a + (b - a) * t; }
-    /* st: { open[8], order[8] (back to front), key, sel[8], tags[9] 0|1, dock[8] 0..1, to[8] [x, y] } */
+    function lerp2(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]; }
+    function place(e, key, x, y, k, vis) {
+      var tr = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + k.toFixed(4) + ')';
+      if (last[key] !== tr) { last[key] = tr; e.style.transform = tr; }
+      if (last['v' + key] !== vis) { last['v' + key] = vis; e.style.visibility = vis ? 'visible' : 'hidden'; }
+    }
+    /* the docking: a centre to its place in the hub, shrinking to nothing */
+    function docked(x, y, w, h, k, f, to) {
+      var cx = lerp(x + w / 2, to[0], f), cy = lerp(y + h / 2, to[1], f), k1 = k * lerp(1, .02, f);
+      return [cx - w / k * k1 / 2, cy - h / k * k1 / 2, k1];
+    }
+    /* st: { win[3] {in, peek}, key, mail {scroll, open}, file (hop index, -1), sched {text, caret, block},
+             toast[2] {in, out}, tags[6], dock[5] 0..1 (mail, files, sched, ink, chat), to[5] [x, y] } */
     function set(st) {
       if (!L) return;
       els.forEach(function (e, n) {
-        var w = WINS[n], r = L.rest[n], x = r[0], y = r[1], k = r[2];
-        var f = st.dock ? st.dock[n] || 0 : 0;   /* docking: its centre to its place in the hub, shrinking to nothing */
-        if (f > 0 && st.to) {
-          var cx = lerp(x + w[2] * k / 2, st.to[n][0], f), cy = lerp(y + w[3] * k / 2, st.to[n][1], f), k1 = k * lerp(1, .02, f);
-          x = cx - w[2] * k1 / 2; y = cy - w[3] * k1 / 2; k = k1;
-        }
-        var o = st.open ? st.open[n] : 1, g0 = .86 + .14 * o;   /* opening: it grows from a little smaller, as macOS opens a window */
-        var tr = 'translate3d(' + x.toFixed(1) + 'px,' + (y + (1 - o) * 18).toFixed(1) + 'px,0) scale(' + (k * g0).toFixed(4) + ')';
-        if (last['t' + n] !== tr) { last['t' + n] = tr; e.style.transform = tr; }
-        var vis = o > 0 && f < 1;
-        if (last['v' + n] !== vis) { last['v' + n] = vis; e.style.visibility = vis ? 'visible' : 'hidden'; }
-        e.style.zIndex = String(1 + (st.order ? st.order.indexOf(n) : n));
+        var v = L.win[n], w = st.win[n], p = lerp2(lerp2(v.off, v.rest, w.in), v.peek, w.peek), k = L.s;
+        var f = st.dock ? st.dock[n] : 0;
+        if (f > 0) { var d = docked(p[0], p[1], v.w, v.h, k, f, st.to[n]); p = [d[0], d[1]]; k = d[2]; }
+        place(e, 'w' + n, p[0], p[1], k, w.in > 0 && f < 1);
         e.classList.toggle('is-key', st.key === n);
-        e.classList.toggle('is-sel', !!(st.sel && st.sel[n]));
       });
+      tst.forEach(function (e, n) {
+        var v = L.toast[n], t = st.toast[n], p = n === 0 ? lerp2(lerp2(v.above, v.rest, t.in), v.right, t.out) : lerp2(v.right, v.rest, t.in), k = L.s;
+        var f = st.dock ? st.dock[3 + n] : 0;
+        if (f > 0) { var d = docked(p[0], p[1], v.w, v.h, k, f, st.to[3 + n]); p = [d[0], d[1]]; k = d[2]; }
+        place(e, 't' + n, p[0], p[1], k, t.in > 0 && t.out < 1 && f < 1);
+      });
+      /* Mail: the list scrolls to the payment, which is selected and opens */
+      var sc = (st.mail.scroll * MAIL_OURS * 64).toFixed(1);
+      if (last.sc !== sc) { last.sc = sc; mailScroll.style.transform = 'translate3d(0,' + (-sc) + 'px,0)'; }
+      if (last.mo !== st.mail.open) { last.mo = st.mail.open; els[0].classList.toggle('is-open', !!st.mail.open); }
+      /* Files: the selection hops through the versions */
+      if (last.fh !== st.file) { last.fh = st.file; Array.prototype.forEach.call(fileRows, function (r, n) { r.classList.toggle('is-hop', n === st.file); }); els[1].classList.toggle('is-dated', st.file === 7); }
+      /* the scheduler: the job number typed into the free slot; the block */
+      if (last.ty !== st.sched.text) { last.ty = st.sched.text; typed.textContent = st.sched.text; }
+      els[2].classList.toggle('is-typing', !!st.sched.caret); els[2].classList.toggle('is-planned', !!st.sched.block);
       tags.forEach(function (e, n) { e.classList.toggle('is-on', !!(st.tags && st.tags[n])); });
     }
-    /* a tag's rect on screen, and a copy of it: where the order's pieces start from at the pum */
     function tagRect(n) { var r = tags[n].firstChild.getBoundingClientRect(), h = host.getBoundingClientRect(); return [r.left - h.left, r.top - h.top, r.width, r.height]; }
     function tagNode(n) { var c = tags[n].firstChild.cloneNode(true); c.className = 'd-tag__c'; return c; }
-    return { el: root, layout: layout, set: set, tagRect: tagRect, tagNode: tagNode, WINS: WINS, NT: tags.length };
+    return { el: root, layout: layout, set: set, tagRect: tagRect, tagNode: tagNode, NT: tags.length, FILE_HOPS: FILE_HOPS };
   }
-  return { create: create, TAGS: TAGS };
+  return { create: create, TAGS: TAGS, FILE_HOPS: FILE_HOPS };
 })();

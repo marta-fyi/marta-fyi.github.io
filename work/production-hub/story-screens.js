@@ -163,22 +163,27 @@ window.PHScreens = (function () {
     { logo: 'ac-circuit', name: 'Circuit de Catalunya', who: 'Jordi Arràs', st: ['ph-pill--done', 'Done'], pr: ['ph-pill--med', 'Medium'],
       done: '20', of: '30', fill: 300, tags: ['Printing', 'Packaging'], av: 'ac-av2', due: 'DUE DATE: 15 JULY' }
   ];
+  /* a client's card. Its parts carry the tool each one came from (ph-cl__s0..s5), so the order can be built
+     piece by piece at the transformation (story.js): s0 the order (Quotes), s1 paid (Mail), s2 what's printed
+     (Files), s3 the due date (the scheduler), s4 the progress (the press), s5 who's on it (the chat) */
+  var CL_SLOTS = [[25, 24, 190, 53], [328, 104, 72, 30], [25, 214, 190, 30], [25, 312, 152, 32], [24, 148, 440, 52], [25, 258, 150, 40]];
   function clientCard(c) {
     var h = '';
-    h += c.logo ? img(U + c.logo + '.webp', 25, 24, 53, 53, 'ph-logo') : div('ph-logo ph-logo--b', 25, 24, 53, 53, 'B');
-    h += t('ph-ink ph-m', 95, 41, 18, c.name) + t('ph-mute', 95, 66, 14, c.who);
-    h += div('ph-star', 377, 32, 36, 36, icIn('star', 21));
-    h += ic('kebab', 444, 50, 22, 'ph-ic--mute2');
-    h += '<div class="ph-a ph-roll ph-cl__st" style="' + at(24, 104, null, 30) + '"><span class="ph-pill ' + c.st[0] + '">' + c.st[1] + '</span><span class="ph-pill ph-pill--acc">Accepted</span></div>';
-    h += '<span class="ph-a ph-pill ph-pill--paid" style="' + at(null, 104, null, 30) + 'right:' + px(472 - 400) + '">' + icIn('check', 14) + 'Paid</span>';
-    h += pill(c.pr[0], c.pr[1] === 'High' ? 410 : 389, 104, c.pr[1] === 'High' ? 55 : 76, 30, c.pr[1]);
-    h += '<span class="ph-t ph-mute2" style="' + at(24, 152, null, 20) + 'font-size:16px;line-height:20px">Task Done&nbsp;<b class="ph-colon">:</b>&nbsp;<span class="ph-black">' + c.done + '</span>/' + c.of + '</span>';
-    h += div('ph-prog', 24, 190, 440, 7, '<i style="width:' + px(c.fill) + '"></i>');
-    h += '<div class="ph-a ph-row" style="' + at(25, 214, null, 30) + '">' + c.tags.map(function (g) { return '<span class="ph-pill ph-pill--tag">' + g + '</span>'; }).join('') + '</div>';
-    h += c.av === 'pp-people' ? img(U + 'pp-people.webp', 25, 262, 61, 32) : img(U + c.av + '.webp', 25, 262, 147, 36);
-    h += '<div class="ph-a ph-row" style="' + at(25, 312, null, 32) + '"><span class="ph-pill ph-pill--due">' + c.due + '</span></div>';
+    h += c.logo ? img(U + c.logo + '.webp', 25, 24, 53, 53, 'ph-logo ph-cl__s0') : div('ph-logo ph-logo--b ph-cl__s0', 25, 24, 53, 53, 'B');
+    h += t('ph-ink ph-m ph-cl__s0', 95, 41, 18, c.name) + t('ph-mute ph-cl__s5', 95, 66, 14, c.who);
+    h += div('ph-star ph-cl__s0', 377, 32, 36, 36, icIn('star', 21));
+    h += ic('kebab', 444, 50, 22, 'ph-ic--mute2 ph-cl__s0');
+    h += '<div class="ph-a ph-roll ph-cl__st ph-cl__s0" style="' + at(24, 104, null, 30) + '"><span class="ph-pill ' + c.st[0] + '">' + c.st[1] + '</span><span class="ph-pill ph-pill--acc">Accepted</span></div>';
+    h += '<span class="ph-a ph-pill ph-pill--paid ph-cl__s1" style="' + at(null, 104, null, 30) + 'right:' + px(472 - 400) + '">' + icIn('check', 14) + 'Paid</span>';
+    h += pill(c.pr[0] + ' ph-cl__s0', c.pr[1] === 'High' ? 410 : 389, 104, c.pr[1] === 'High' ? 55 : 76, 30, c.pr[1]);
+    h += '<span class="ph-t ph-mute2 ph-cl__s4" style="' + at(24, 152, null, 20) + 'font-size:16px;line-height:20px">Task Done&nbsp;<b class="ph-colon">:</b>&nbsp;<span class="ph-black">' + c.done + '</span>/' + c.of + '</span>';
+    h += div('ph-prog ph-cl__s4', 24, 190, 440, 7, '<i style="width:' + px(c.fill) + '"></i>');
+    h += '<div class="ph-a ph-row ph-cl__s2" style="' + at(25, 214, null, 30) + '">' + c.tags.map(function (g) { return '<span class="ph-pill ph-pill--tag">' + g + '</span>'; }).join('') + '</div>';
+    h += c.av === 'pp-people' ? img(U + 'pp-people.webp', 25, 262, 61, 32, 'ph-cl__s5') : img(U + c.av + '.webp', 25, 262, 147, 36, 'ph-cl__s5');
+    h += '<div class="ph-a ph-row ph-cl__s3" style="' + at(25, 312, null, 32) + '"><span class="ph-pill ph-pill--due">' + c.due + '</span></div>';
     return h;
   }
+
   var TASKS = [['01', 'Poster Paradise Press - Bezoya', ''], ['02', 'Decal Dynasty Graphics', 'cs'], ['03', 'CardCraft Creations', 's'],
                ['04', 'Magnet Magic Imaging - Circuit Catalunya', 'done'], ['05', 'Bookworm Bindery - Bezoya', 'done'], ['06', 'Packaging Prestige Pans &amp; Co.', '']];
   var QUEUED = [['Banc Sabadell Posters', '13m 0s'], ['Bezoya Banners', '32m 0s'], ['Condis Banners', '18m 0s'], ['Pans &amp; Co Stickers', '16m 0s']];
@@ -574,43 +579,50 @@ window.PHScreens = (function () {
   }
   /* the old PrintOS: one press's status, print and nothing else (the story's opening, in Safari); light, its own legacy look */
   var HPW = '<svg class="ph-a ph-hp ph-hp--w" viewBox="0 0 100 100" style="' + at(28, 14, 36, 36) + '" aria-hidden="true"><g transform="matrix(1.25,0,0,-1.25,-67.822513,702.43127)"><g transform="matrix(1.5180439,0,0,1.5180439,-28.149474,-249.71011)"><g transform="translate(106.93201,508.32201)"><path d="m 0,0 c 0,14.524 -11.773,26.297 -26.297,26.297 -0.396,0 -0.79,-0.01 -1.182,-0.028 l -5.379,-14.784 4.685,0 c 2.787,0 4.289,-2.146 3.335,-4.767 l -6.635,-18.234 -5.571,10e-4 7.12,19.544 -4.189,0 -7.12,-19.544 -5.573,0 8.372,23 10e-4,0 5.036,13.841 C -44.471,22.228 -52.594,12.063 -52.594,0 c 0,-12.421 8.613,-22.83 20.192,-25.583 l 4.88,13.411 0.004,0 8.609,23.657 10.261,0 c 2.79,0 4.291,-2.146 3.337,-4.767 l -5.83,-16.015 c -0.444,-1.22 -1.869,-2.218 -3.167,-2.218 l -7.396,0 -5.374,-14.77 c 0.259,-0.007 0.52,-0.012 0.781,-0.012 C -11.773,-26.297 0,-14.523 0,0"/></g><g transform="translate(96.546997,516.36501)"><path d="m 0,0 -4.187,0 -5.864,-16.089 4.187,0 L 0,0"/></g></g></g></svg>';
-  var INKS = [['C', 12, '#2F9BD8', 1], ['M', 64, '#D62C8C'], ['Y', 71, '#F2D23A'], ['K', 38, '#3A3A3D'], ['Lc', 55, '#8FCDED'], ['Lm', 49, '#E79BC0'], ['OP', 80, '#D3D6DC']];
+  /* the old PrintOS's Quotes screen: the quotes as an embedded spreadsheet, statuses typed by hand.
+     Brownie's job is row 8 (Q-2041); its status cell can be selected, typed into, and won (story-scene.js) */
+  var QROWS = [['Q-2034', 'Fundació Miró', 'Banner 3x2 PVC', '8', '71,50', '572,00', 'WON', '02/11', 'LF'],
+               ['Q-2035', 'Banc Sabadell', 'Posters A1', '40', '6,50', '260,00', 'WON', '03/11', 'JM'],
+               ['Q-2036', 'Bezoya', 'Rollup 85x200', '12', '38,00', '456,00', 'WON', '06/11', 'JM'],
+               ['Q-2037', 'Liceu', 'Floor graphics', '4', '112,00', '448,00', 'SENT', '07/11', 'JM'],
+               ['Q-2038', 'CONDIS', 'Banners PVC', '6', '54,00', '324,00', 'LOST', '07/11', 'LF'],
+               ['Q-2039', 'Pans & Co.', 'Vinyl stickers', '500', '0,18', '90,00', 'WON', '08/11', 'LF'],
+               ['Q-2041', 'Brownie', 'Banner 400x300', '10', '21,80', '218,00', 'SENT', '13/11', 'LF', 'ours'],
+               ['Q-2041 rev', 'Brownie banners', 'Banner 400x300', '10', '23,50', '235,00', 'pending??', '14/11', 'LF'],
+               ['Q-2042', 'Fundació Miró', 'Posters B1', '25', '9,80', '245,00', 'SENT', '14/11', 'JM'],
+               ['Q-2043', 'Correos', 'Window decal', '3', '64,00', '192,00', '???', '', 'JM'],
+               ['Q-2044', 'CardCraft', 'Business cards', '1000', '0,07', '70,00', 'WON', '15/11', 'LF'],
+               ['Q-2045', 'Pans & Co.', 'Box sleeves', '200', '0,95', '190,00', 'SENT', '15/11', 'JM'],
+               ['Q-2046', 'Condis', 'Stickers', '1000', '0,42', '420,00', '', '', 'LF']];
+  var QCOLS = [56, 170, 250, 270, 90, 120, 140, 170, 120, 90], QX = 24, QY = 266, QH = 38;   /* row numbers, then A..I */
+  var QCELL = (function () { var x = QX; for (var c = 0; c < 7; c++) x += QCOLS[c]; return [x, QY + 6 * QH, QCOLS[7], QH]; })();   /* Brownie's status cell, G8 */
   function buildOld() {
     var s = document.createElement('section');
     s.className = 'ph-scr ph-old';
     var h = div('ph-old__top', 0, 0, 1600, 64) + HPW + t('ph-old__brand', 76, 32, 21, 'PrintOS');
-    ['Presses', 'Jobs', 'Supplies', 'Reports'].forEach(function (n, k) { h += t('ph-old__nav' + (k ? '' : ' is-on'), 232 + k * 116, 32, 15, n); });
-    h += div('ph-old__press', 1300, 16, 180, 32, 'Printer 2 &nbsp;▾') + div('ph-old__me', 1504, 14, 36, 36, 'MP');
-    h += div('ph-old__sub', 0, 64, 1600, 72) + t('ph-old__h', 32, 100, 24, 'HP Latex 800W — Printer 2') + t('ph-old__v', 372, 101, 16, 'Front End v3.12');
-    h += div('ph-old__badge', 1322, 84, 160, 34, 'PRINTING') + t('ph-old__clock', 1500, 101, 17, '10:21:07');
-    /* current job, and the media */
-    var j = t('ph-old__ttl', 28, 36, 20, 'Current job') + div('ph-old__hr', 28, 60, 672, 1);
-    [['File', 'Brownie_Autumn_v3.pdf'], ['Copy', '3 of 10'], ['Size', '400 x 300 mm'], ['Customer', 'n/a', 1], ['Job ID', 'n/a', 1], ['Mode', 'Outdoor 6 pass']].forEach(function (r, n) {
-      j += t('ph-old__k', 28, 92 + n * 38, 17, r[0]) + t('ph-old__val' + (r[2] ? ' ph-old__na' : ''), 228, 92 + n * 38, 17, r[1]);
+    ['Quotes', 'Jobs', 'Presses', 'Reports'].forEach(function (n, k) { h += t('ph-old__nav' + (k ? '' : ' is-on'), 232 + k * 116, 32, 15, n); });
+    h += div('ph-old__me', 1540, 14, 36, 36, 'LF');
+    h += div('ph-old__sub', 0, 64, 1600, 72) + t('ph-old__h', 32, 100, 24, 'Quotes') + div('ph-old__file', 140, 86, 360, 28, 'Quotes_MASTER_2023 (2).xls');
+    ['New quote', 'Import', 'Export to Excel'].forEach(function (b, n) { h += div('ph-old__btn ph-old__btn--s', 1150 + n * 140, 82, 128, 36, b); });
+    /* the formula bar */
+    h += div('ph-q__fx', QX, 150, 1552, 40, '<span class="ph-q__ref">A1</span><i>fx</i><span class="ph-q__val">Quote #</span>');
+    /* column letters, the header row, the rows */
+    var g = '<table class="ph-a ph-q" style="left:' + QX + 'px;top:198px"><colgroup>' + QCOLS.map(function (w) { return '<col style="width:' + w + 'px">'; }).join('') + '</colgroup>';
+    g += '<tr class="ph-q__c"><th></th>' + 'ABCDEFGHI'.split('').map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>';
+    g += '<tr class="ph-q__h"><td>1</td>' + ['Quote #', 'Customer', 'Description', 'Qty', 'Unit €', 'Total €', 'Status', 'Sent', 'Rep'].map(function (c, k) { return '<td' + (k > 2 && k < 6 ? ' class="ph-q__r"' : '') + '>' + c + '</td>'; }).join('') + '</tr>';
+    QROWS.forEach(function (r, n) {
+      g += '<tr' + (r[9] ? ' class="ph-q__ours"' : '') + '><td>' + (n + 2) + '</td>' + r.slice(0, 9).map(function (c, k) {
+        var cls = k > 2 && k < 6 ? 'ph-q__r' : '', st = r[6];
+        if (k === 6) cls += st === 'WON' ? ' ph-q--won' : st === 'LOST' ? ' ph-q--lost' : st === 'SENT' ? ' ph-q--sent' : st ? ' ph-q--q' : '';
+        if (k === 6 && r[9]) return '<td class="ph-q__cell ph-q--sent"><span class="ph-q__was">SENT</span><span class="ph-q__typed"></span><span class="ph-q__won">WON</span></td>';
+        return '<td class="' + cls + '">' + c.replace('&', '&amp;') + '</td>';
+      }).join('') + '</tr>';
     });
-    j += t('ph-old__k', 28, 332, 17, 'Progress') + tr('ph-old__val', 700, 332, 17, '37%', 728) + div('ph-old__bar', 28, 352, 672, 28, '<i style="width:37%"></i>');
-    j += t('ph-old__k', 28, 404, 17, 'Time left') + tr('ph-old__val', 700, 404, 17, '00:25:20', 728);
-    j += t('ph-old__ttl', 28, 460, 20, 'Media') + div('ph-old__hr', 28, 484, 672, 1);
-    [['Loaded', 'Generic Self-Adhesive Vinyl'], ['Width', '1,6 m'], ['Remaining', '41% (62 m)'], ['Printheads', 'OK (6/6)']].forEach(function (r, n) {
-      j += t('ph-old__k', 28, 516 + n * 38, 17, r[0]) + t('ph-old__val', 228, 516 + n * 38, 17, r[1]);
-    });
-    h += div('ph-old__pan', 32, 160, 728, 704, j);
-    /* ink supplies */
-    var k = t('ph-old__ttl', 28, 36, 20, 'Ink supplies') + div('ph-old__hr', 28, 60, 720, 1);
-    INKS.forEach(function (c, n) {
-      var x = 44 + n * 102;
-      k += div('ph-old__ink', x, 84, 64, 260, '<i style="height:' + c[1] + '%;background:' + c[2] + '"></i>');
-      k += t('ph-old__pct' + (c[3] ? ' ph-old__low' : ''), x - 18, 368, 17, c[1] + '%', 'width:100px;text-align:center') + t('ph-old__k', x - 18, 398, 17, c[0], 'width:100px;text-align:center');
-    });
-    h += div('ph-old__pan', 784, 160, 784, 440, k);
-    var m = t('ph-old__ttl', 28, 36, 20, 'Messages') + div('ph-old__hr', 28, 60, 728, 1);
-    [['10:18', 'Ink low: Cyan cartridge (12%)', 1], ['10:02', 'Copy 2 of 10 finished'], ['09:41', 'Maintenance due in 120 m²'], ['09:15', 'Job Brownie_Autumn_v3.pdf started']].forEach(function (r, n) {
-      m += t('ph-old__k', 28, 94 + n * 38, 17, r[0]) + t('ph-old__val' + (r[2] ? ' ph-old__low' : ''), 112, 94 + n * 38, 17, r[1]);
-    });
-    h += div('ph-old__pan', 784, 624, 784, 240, m);
-    h += div('ph-old__foot', 0, 888, 1600, 124);
-    ['Pause', 'Cancel job', 'Load media', 'Replace ink'].forEach(function (b, n) { h += div('ph-old__btn', 32 + n * 176, 912, 160, 44, b); });
-    h += tr('ph-old__k', 1568, 934, 17, 'Queue: 4 files');
+    g += '<tr><td>15</td>' + QCOLS.slice(1).map(function () { return '<td></td>'; }).join('') + '</tr>';
+    g += '<tr class="ph-q__tot"><td>16</td><td>TOTAL WON</td><td></td><td class="ph-q__m">=SUMIF(G2:G14;"WON";F2:F14)</td><td></td><td></td><td class="ph-q__r">1.866,00</td><td></td><td></td><td></td></tr></table>';
+    h += g;
+    h += div('ph-q__tabs', QX, 878, 1552, 34, '<span class="is-on">Quotes 2023</span><span>Quotes 2022 (old)</span><span>Prices</span><span>Rep codes</span><span>Sheet3</span>');
+    h += div('ph-q__st', QX, 912, 1552, 30, '<span>Ready</span><span>Last saved by JM, 13/11 17:20</span>');
     s.innerHTML = h;
     return s;
   }
@@ -621,5 +633,5 @@ window.PHScreens = (function () {
     s.innerHTML = chrome();
     return s;
   }
-  return { build: build, buildShell: buildShell, buildOld: buildOld, TEAMS: TEAMS, RAIL: RAIL, RAIL_Y: RAIL_Y, ty: ty, hm: hm, COL: COL, OURS: OURS, NOW: NOW };
+  return { build: build, buildShell: buildShell, buildOld: buildOld, QCELL: QCELL, CL_SLOTS: CL_SLOTS, TEAMS: TEAMS, RAIL: RAIL, RAIL_Y: RAIL_Y, ty: ty, hm: hm, COL: COL, OURS: OURS, NOW: NOW };
 })();
