@@ -20,11 +20,10 @@
  * product's names or marks. Each is designed at a 1440 stage and scaled with
  * the Safari window.
  *
- * PHDesktop.create(host) -> { layout(W, H, win) -> { grid }, set(st) }
- *   st: { open[8] 0..1, order[8] (back to front), key, sel[8], spread 0..1,
- *         labels[9] 0..1, behind, into[8] 0..1, targets[8] [x, y] }
- * Each window has its place at rest (the clutter over Safari), its Mission
- * Control cell (3 x 3, Safari in the middle), and the place it flies into.
+ * PHDesktop.create(host) -> { layout(W, H, win, old), set(st), tagRect(n), tagNode(n) }
+ * Each window has its place at rest (the clutter over Safari) and a tag, its
+ * own name for the order; at the pum it docks into its team's place in the
+ * hub (story.js gives the point), and its tag becomes a piece of the order.
  */
 window.PHDesktop = (function () {
   'use strict';
@@ -212,11 +211,12 @@ window.PHDesktop = (function () {
     return h;
   }
 
-  /* [key, builder, design width, height, at rest: x, y as fractions of the Safari window, Mission Control cell] */
-  var WINS = [['sheet', sheet, 612, 360, .08, .33, 0], ['mail', mail, 520, 300, .57, .11, 1], ['files', files, 620, 330, .34, .44, 2], ['chat', chat, 440, 270, .66, .64, 3],
-              ['planner', planner, 640, 322, .03, .15, 5], ['kanban', kanban, 580, 330, .48, .26, 6], ['dispatch', dispatch, 560, 330, .6, .42, 7], ['reports', reports, 540, 330, .27, .19, 8]];
-  var LABELS = [['Quotes_MASTER_2023 (2).xls', 'Q-2041 · Sent'], ['Inbox', 'Paid'], ['BROWNIE', 'v3? FINAL? FINAL_2?'], ['# prepress', 'Which file?'],
-                ['PrintOS', 'Job ID n/a'], ['Production Planner', 'Job 8812 (cont.?)'], ['ProdBoard', '8812 · Rush'], ['PrintShop Dispatch', 'DN-4471 · 8812?'], ['Weekly summary', 'Not counted per order']];
+  /* [key, builder, design width, height, at rest: x, y as fractions of the Safari window] */
+  var WINS = [['sheet', sheet, 612, 360, .08, .33], ['mail', mail, 520, 300, .57, .11], ['files', files, 620, 330, .34, .44], ['chat', chat, 440, 270, .66, .64],
+              ['planner', planner, 640, 322, .03, .15], ['kanban', kanban, 580, 330, .48, .26], ['dispatch', dispatch, 560, 330, .6, .42], ['reports', reports, 540, 330, .27, .19]];
+  /* each place's own name for the order: a tag pinned on each window, and one on the old PrintOS (TAG_OLD) */
+  var TAGS = ['Q-2041 · Sent', 'Paid', 'v3? FINAL? FINAL_2?', 'Which file?', 'Job 8812 (cont.?)', '8812 · Rush', 'DN-4471 · 8812?', 'Not counted per order'];
+  var TAG_OLD = 'Job ID n/a';
 
   function create(host) {
     var root = document.createElement('div'); root.className = 'd-desk';
@@ -228,39 +228,34 @@ window.PHDesktop = (function () {
       root.appendChild(e);
       return e;
     });
-    var labs = LABELS.map(function (l) {
-      var e = document.createElement('div'); e.className = 'd-lab';
-      e.innerHTML = '<b>' + esc(l[0]) + '</b><span>' + esc(l[1]) + '</span>';
+    var tags = TAGS.concat([TAG_OLD]).map(function (t) {
+      var e = document.createElement('div'); e.className = 'd-tag';
+      e.innerHTML = '<span>' + esc(t) + '</span>';
       root.appendChild(e); return e;
     });
     host.appendChild(root);
     var L = null, last = {};
 
-    /* the places: rest (fractions of the Safari window), the Mission Control cell (a 3 x 3 grid above the card's corner, Safari in the middle) */
-    function layout(W, H, win) {
+    /* the windows' places at rest (fractions of the Safari window); each tag straddles its window's top edge at its right end;
+       the old PrintOS's sits in its header, beside its nav (old: [x, y] in screen px, from story.js) */
+    function layout(W, H, win, old) {
       var s = win[2] / BASE;
-      var rest = WINS.map(function (w) { return [win[0] + w[4] * win[2], win[1] + w[5] * win[3], s]; });
-      var gx = W * .05, gy = H * .035, gw = W * .9, gh = H * .72, cw = gw / 3, ch = gh / 3, pad = 14, lab = 40;
-      function cell(n, sz) {
-        var c = n % 3, r = Math.floor(n / 3), k = Math.min((cw - 2 * pad) / sz[0], (ch - 2 * pad - lab) / sz[1]);
-        return [gx + c * cw + (cw - sz[0] * k) / 2, gy + r * ch + pad + (ch - 2 * pad - lab - sz[1] * k) / 2, k, sz[0] * k, sz[1] * k];
-      }
-      var grid = WINS.map(function (w) { return cell(w[6], [w[2], w[3]]); }), safari = cell(4, [win[2], win[3]]);
-      L = { s: s, rest: rest, grid: grid, win: win };
-      labs.forEach(function (e, n) { var q = n === 4 ? safari : grid[n < 4 ? n : n - 1]; e.style.left = (q[0] + q[3] / 2) + 'px'; e.style.top = (q[1] + q[4] + 8) + 'px'; });
+      var rest = WINS.map(function (w) { return [win[0] + w[4] * win[2], win[1] + w[5] * win[3], s, w[2] * s, w[3] * s]; });
+      var at = rest.map(function (r) { return [r[0] + r[3] - 14, r[1], 1]; }).concat([old || [win[0] + win[2] * .45, win[1] + 80]]);
+      tags.forEach(function (e, n) { e.style.left = at[n][0].toFixed(1) + 'px'; e.style.top = at[n][1].toFixed(1) + 'px'; e.classList.toggle('d-tag--r', !!at[n][2]); });
+      L = { s: s, rest: rest, at: at };
       last = {};
-      return { grid: safari };
+      return L;
     }
     function lerp(a, b, t) { return a + (b - a) * t; }
+    /* st: { open[8], order[8] (back to front), key, sel[8], tags[9] 0|1, dock[8] 0..1, to[8] [x, y] } */
     function set(st) {
       if (!L) return;
-      var spread = st.spread || 0;
       els.forEach(function (e, n) {
-        var w = WINS[n], r = L.rest[n], q = L.grid[n];
-        var x = lerp(r[0], q[0], spread), y = lerp(r[1], q[1], spread), k = lerp(r[2], q[2], spread);
-        var f = st.into ? st.into[n] || 0 : 0;   /* flying into its place in the one window: its centre to the target, shrinking to nothing */
-        if (f > 0 && st.targets) {
-          var cx = lerp(x + w[2] * k / 2, st.targets[n][0], f), cy = lerp(y + w[3] * k / 2, st.targets[n][1], f), k1 = k * lerp(1, .04, f);
+        var w = WINS[n], r = L.rest[n], x = r[0], y = r[1], k = r[2];
+        var f = st.dock ? st.dock[n] || 0 : 0;   /* docking: its centre to its place in the hub, shrinking to nothing */
+        if (f > 0 && st.to) {
+          var cx = lerp(x + w[2] * k / 2, st.to[n][0], f), cy = lerp(y + w[3] * k / 2, st.to[n][1], f), k1 = k * lerp(1, .02, f);
           x = cx - w[2] * k1 / 2; y = cy - w[3] * k1 / 2; k = k1;
         }
         var o = st.open ? st.open[n] : 1, g0 = .86 + .14 * o;   /* opening: it grows from a little smaller, as macOS opens a window */
@@ -272,10 +267,12 @@ window.PHDesktop = (function () {
         e.classList.toggle('is-key', st.key === n);
         e.classList.toggle('is-sel', !!(st.sel && st.sel[n]));
       });
-      root.classList.toggle('is-behind', !!st.behind);
-      labs.forEach(function (e, n) { e.classList.toggle('is-on', !!(st.labels && st.labels[n] > 0)); });
+      tags.forEach(function (e, n) { e.classList.toggle('is-on', !!(st.tags && st.tags[n])); });
     }
-    return { el: root, layout: layout, set: set, WINS: WINS };
+    /* a tag's rect on screen, and a copy of it: where the order's pieces start from at the pum */
+    function tagRect(n) { var r = tags[n].firstChild.getBoundingClientRect(), h = host.getBoundingClientRect(); return [r.left - h.left, r.top - h.top, r.width, r.height]; }
+    function tagNode(n) { var c = tags[n].firstChild.cloneNode(true); c.className = 'd-tag__c'; return c; }
+    return { el: root, layout: layout, set: set, tagRect: tagRect, tagNode: tagNode, WINS: WINS, NT: tags.length };
   }
-  return { create: create, LABELS: LABELS };
+  return { create: create, TAGS: TAGS };
 })();

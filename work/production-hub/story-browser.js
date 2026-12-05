@@ -4,14 +4,11 @@
  *   toolbar   traffic lights · sidebar · back / forward · the address field
  *             (the domain only) with its load line · share · new tab · tabs
  *
- * It stays in its place for the whole story except once: in the opening's
- * Mission Control it joins the grid with the other windows (place), then
- * grows back as everything flies into it. Its traffic lights are grey while
+ * It never moves; only the page in it does. Its traffic lights are grey while
  * another window is in front (idle).
  *
- * PHBrowser.create(host, page) -> { el, layout(W, H) -> { win, content }, set(c) }
- *   page: the view the page is drawn in (story-core's .st-v), moved with it
- *   c: { addr, load 0..1, idle, place: [dx, dy, k] | null }
+ * PHBrowser.create(host) -> { el, layout(W, H) -> { win, content }, set(c) }
+ *   c: { addr, load 0..1, idle }
  */
 window.PHBrowser = (function () {
   'use strict';
@@ -28,7 +25,7 @@ window.PHBrowser = (function () {
   };
   function glyph(name, cls) { return '<svg class="b-g ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + G[name] + '</svg>'; }
 
-  function create(host, page) {
+  function create(host) {
     var el = document.createElement('div');
     el.className = 'b-win';
     el.innerHTML =
@@ -55,9 +52,6 @@ window.PHBrowser = (function () {
       var l = c.load == null ? 1 : c.load, lk = l.toFixed(3);
       if (lk !== last.load) { last.load = lk; load.style.transform = 'scaleX(' + lk + ')'; load.style.opacity = l > 0 && l < 1 ? '1' : '0'; }
       if (!!c.idle !== last.idle) { last.idle = !!c.idle; el.classList.toggle('is-idle', !!c.idle); }
-      /* its place: the window and the page in it, as one */
-      var p = c.place, tr = p ? 'translate3d(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px,0) scale(' + p[2].toFixed(4) + ')' : '';
-      if (tr !== last.tr) { last.tr = tr; el.style.transform = tr; if (page) page.style.transform = tr; }
     }
     return { el: el, layout: layout, set: set, TB: TB };
   }

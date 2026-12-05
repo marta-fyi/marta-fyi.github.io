@@ -74,21 +74,19 @@
   var ORDER0 = [4, 7, 0, 5, 1, 2, 6, 3];   /* back to front: the order the windows open in (story-desktop.js WINS) */
   var OPEN0 = 650, OPEN_DT = 130, OPEN_D = 240;   /* on load: ms to the first window opening, between windows, each one's growth */
   var NW = 8;
+  var HUNT = [1, 4, 7, 5, 0, 6, 2, 3];   /* the hunt, top to bottom: each window comes forward in turn, so every title bar (and its tag) stays in view */
   function desktopAt(b, introT) {
     var open = [], order = ORDER0.slice(), key = -1, sel = [], labels = [], into = [], n;
     var played = introT == null || introT === Infinity;
     /* the windows open over the old PrintOS, one after another; the newest is in front */
     ORDER0.forEach(function (w, k) { var t0 = OPEN0 + k * OPEN_DT; open[w] = played ? 1 : ease((introT - t0) / OPEN_D); if (open[w] > 0) key = w; });
     /* the hunt: each comes to the front in turn, its piece of the order selected */
-    for (n = 0; n < NW; n++) if (past(b, 'outside', .1 + n * .1)) { order.splice(order.indexOf(n), 1); order.push(n); key = n; sel[n] = 1; }
-    /* Mission Control: they spread out side by side, Safari in the middle; each one's name for the order under it */
-    var spread = b < B('pieces', 0) ? 0 : b < B('accounts', 0) ? GLIDE(seg(b, B('pieces', .1), B('pieces', .4))) : 1;
-    if (spread > 0) key = -1;
-    for (n = 0; n <= NW; n++) labels[n] = b >= B('pieces', .45 + n * .035) && b < B('accounts', .01) ? 1 : 0;
-    /* the pum: Safari grows back to its place as the others fly into it, under its edges */
-    var safari = b < B('accounts', 0) ? spread : 1 - GLIDE(seg(b, B('accounts', .02), B('accounts', .22)));
+    HUNT.forEach(function (w, n) { if (past(b, 'outside', .1 + n * .1)) { order.splice(order.indexOf(w), 1); order.push(w); key = w; sel[w] = 1; } });
+    /* each place's own name for the order: a tag on each window, one after another (the old PrintOS's last) */
+    HUNT.concat([NW]).forEach(function (w, n) { labels[w] = b >= B('pieces', .1 + n * .06) && b < B('accounts', .02) ? 1 : 0; });
+    /* the pum: they fly into the one window */
     for (n = 0; n < NW; n++) into[n] = b < B('accounts', 0) ? 0 : GLIDE(seg(b, B('accounts', .03 + n * .012), B('accounts', .19 + n * .012)));
-    return { open: open, order: order, key: key, sel: sel, spread: spread, labels: labels, into: into, safari: safari, behind: past(b, 'accounts', .02) };
+    return { open: open, order: order, key: key, sel: sel, tags: labels, dock: into };
   }
 
   /* --- the hub: its work area, team to team ------------------------------------ */
@@ -150,26 +148,24 @@
     TOLD.forEach(function (t, n) { if (past(b, 'one', .64 + n * .05)) { told.push(t); c[t].push('is-wave'); } });
     var pa = paneAt(b);
     /* the window: idle while another window is in front; in Mission Control it joins the grid; the hub loads in it */
-    var D = desktopAt(b, introT), place = null;
-    if (D.safari > 0 && SAFC) place = [(SAFC[0] - WIN[0]) * D.safari, (SAFC[1] - WIN[1]) * D.safari, lerp(1, SAFC[2], D.safari)];
-    var k = place ? place[2] : 1, cx = WIN[0] + (place ? place[0] : 0) + WIN[2] * k / 2, cy = WIN[1] + (place ? place[1] : 0) + WIN[3] * k * .45;
-    D.targets = []; for (i = 0; i < NW; i++) D.targets.push([cx, cy]);
+    var D = desktopAt(b, introT), cx = WIN[0] + WIN[2] / 2, cy = WIN[1] + WIN[3] * .45;
+    D.to = []; for (i = 0; i < NW; i++) D.to.push([cx, cy]);
     DESK_ST = D;
     var load = introT != null && introT !== Infinity ? seg(introT, 80, 560) : b >= B('accounts', .28) && b < B('accounts', .37) ? seg(b, B('accounts', .28), B('accounts', .36)) : 1;
-    CHROME = { addr: 'printos.com', load: load, idle: D.key >= 0 || (D.spread > 0 && !D.behind), place: place };
+    CHROME = { addr: 'printos.com', load: load, idle: D.key >= 0 };
     return { introT: introT, mode: hub ? 'hub' : 'old', pane: pa.p,
              rail: { on: pa.on, press: pa.press, told: told, bell: told.length }, now: now, cls: c.map(function (l) { return l.join(' '); }) };
   }
 
   /* --- the engine ------------------------------------------------------------------ */
-  var BRW = null, DESK = null, WIN = [0, 0, 1, 1], SAFC = null, DESK_ST = null;
+  var BRW = null, DESK = null, WIN = [0, 0, 1, 1], DESK_ST = null;
   function geometry(g) {
     if (!BRW) return;
     var r = BRW.layout(g.W, g.SH);
     g.frame = r.win.slice(); g.V = r.content.slice();   /* the page: the window under its toolbar */
     g.F = { k: g.V[2] / SC.SCR.w };
     WIN = r.win.slice();
-    SAFC = DESK.layout(g.W, g.SH, WIN).grid;   /* Safari's own Mission Control cell */
+    DESK.layout(g.W, g.SH, WIN, [g.V[0] + 690 * g.F.k, g.V[1] + 32 * g.F.k]);   /* the old PrintOS's tag: in its header, beside its nav */
   }
   CORE.run({
     beats: BEATS,
@@ -178,7 +174,7 @@
     geometry: geometry,
     camAt: function (b, F) { return { cx: 0, cy: 0, k: F.k }; },
     stateAt: stateAt,
-    build: function (e) { BRW = BR.create(e.stage, e.v); DESK = DK.create(e.stage); },
+    build: function (e) { BRW = BR.create(e.stage); DESK = DK.create(e.stage); },
     seek: function () { if (BRW && CHROME) BRW.set(CHROME); if (DESK && DESK_ST) DESK.set(DESK_ST); return null; },
     destroy: function () { BRW = null; DESK = null; },
     narrator: 'card', card: function (k) { return BEATS[k].corner; }, cardBox: function (G) { return G.V; },
