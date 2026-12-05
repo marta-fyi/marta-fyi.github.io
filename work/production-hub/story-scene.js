@@ -25,12 +25,13 @@ window.PHScene = (function () {
   var TEAMS = ['Accounts', 'Pre-press', 'Production', 'Operations', 'Shipping', 'Overview'];
   /* every class a screen's state can carry (story.css) */
   var FLAGS = ['is-sel', 'is-sel2', 'is-selrow', 'is-replan', 'is-accepted', 'is-paid', 'is-tap', 'is-approved', 'is-split', 'is-lit', 'is-landed', 'is-ours', 'is-menu', 'is-tapnc',
-               'is-moved', 'is-printed', 'is-shipped', 'is-shipped2'];
+               'is-moved', 'is-printed', 'is-shipped', 'is-shipped2', 'is-w0', 'is-w1', 'is-w2', 'is-w3', 'is-w4', 'is-w5', 'is-wp'];
 
   function el(cls) { var e = document.createElement('div'); e.className = cls; return e; }
   /* the order's place on each screen (its docks), for the vehicle (story-vehicle.js): [pane, selector, corner radius, dx] --
      two elements where it is two pieces (its tasks, its jobs, its week blocks) */
-  var DOCKS = { acc: [0, '.ph-cl--brownie', 6], 'pp-info': [1, '.ph-oi', 12], 'pp-tasks': [1, '.ph-rel__row', 8], prod: [2, '.ph-job--ours', 6],
+  var DOCKS = { acc: [0, '.ph-cl--brownie', 6], 'w-clients': [0, '.ph-cl', 6], 'w-msg': [0, '.ph-acw--msg', 6], 'w-tasks': [0, '.ph-acw--tasks', 6],
+                'w-cal': [0, '.ph-acw--cal', 6], 'w-print': [0, '.ph-acw--print', 6], 'w-laia': [0, '.ph-msg--laia', 8], 'pp-info': [1, '.ph-oi', 12], 'pp-tasks': [1, '.ph-rel__row', 8], prod: [2, '.ph-job--ours', 6],
                 ops: [3, '.ph-bc--ours', 8], 'ops-done': [3, '.ph-bc--ours', 8, 372], ship: [4, '.ph-lr--ours', 8],
                 'ov-ship': [5, '.ph-ov__ship', 6], 'ov-row': [5, '.ph-ov__ours', 8], 'ov-order': [5, '.ph-ov__chip--ours', 6] };
   var SHOW = ['is-ours', 'is-split', 'is-landed', 'is-shipped2'];   /* the classes that make every dock's element present, while measuring */
@@ -52,7 +53,7 @@ window.PHScene = (function () {
     for (var i = 0; i < 6; i++) { var p = S.build(i, 'pane'); p.style.left = (i * PITCH) + 'px'; this.strip.appendChild(p); this.panes.push(p); }
     this.shell = S.buildShell(); this.hl.appendChild(this.shell);
     this.ri = S.RAIL.map(function (r) { return this.shell.querySelector('.ph-ri--' + r); }, this);
-    this.hp = this.shell.querySelector('.ph-hp'); this.pbhp = this.old.querySelector('.pb-hp'); this.pbody = this.old.querySelector('.pb-body'); this.bellri = this.shell.querySelector('.ph-ri--bell');
+    this.hp = this.shell.querySelector('.ph-hp'); this.pbhp = this.old.querySelector('.pb-hp'); this.bellri = this.shell.querySelector('.ph-ri--bell');
     this.topw = this.shell.querySelector('.ph-topw'); this.railw = this.shell.querySelector('.ph-railw'); this.msgw = this.shell.querySelector('.ph-msgw');
     this.bell = this.shell.querySelector('.ph-ri__n');
     this.clock = clockOf(this.panes[2]);
@@ -88,6 +89,15 @@ window.PHScene = (function () {
     w.appendChild(c);
     return w;
   };
+  /* a copy of the old PrintOS's page without its bars, its content where the hub's work area starts at 0, 0 (the
+     transformation: Print Beat shrinks into Accounts' Printing) */
+  Renderer.prototype.clonePage = function () {
+    var c = this.old.cloneNode(true), st = c.style;
+    ['.pb-top', '.pb-sub', '.pb-rail', '.pb-hp'].forEach(function (q) { var e = c.querySelector(q); if (e) e.parentNode.removeChild(e); });
+    c.querySelector('.pb-body').style.transform = 'none';
+    st.left = '-72px'; st.top = '-102px'; st.visibility = 'visible'; st.transform = 'none';
+    return c;
+  };
   /* a copy of a whole team's screen, its work area at 0, 0 (the ending's zoom: Shipping shrinks into its Overview tile) */
   Renderer.prototype.clonePane = function (i) {
     var c = this.panes[i].cloneNode(true), st = c.style;
@@ -115,9 +125,7 @@ window.PHScene = (function () {
     var low = !!(st.pb && st.pb.low);
     if (low !== R.last.low) { R.last.low = low; R.old.classList.toggle('pb-low', low); }
     /* the transformation: the hub's top bar comes down over Print Beat's, the HP mark travelling from the old corner to
-       its place in it; the hub's rail grows down over the old one; the press's page docks into Production's rail item */
-    var ot = old > 0 ? 'scale(' + Math.max(.001, 1 - old).toFixed(4) + ')' : '';
-    if (ot !== R.last.ot) { R.last.ot = ot; R.pbody.style.transform = ot; }
+       its place in it; the hub's rail grows down over the old one; then the page itself leaves as a vehicle (old: 1) */
     var f = st.frame == null ? 1 : st.frame, rl = st.wipe == null ? 1 : st.wipe, ft = f.toFixed(4) + '|' + rl.toFixed(4);
     if (ft !== R.last.ft) {
       R.last.ft = ft;

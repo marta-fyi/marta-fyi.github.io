@@ -539,7 +539,6 @@
 .ph-ri .ph-ic { transition: color 240ms; }
 .ph-msgw.is-off .ph-ic { color: #C9CDD3; } .ph-msgw.is-off .ph-badge { transform: scale(0); }
 .ph-msgw .ph-badge { transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
-.pb-body { transform-origin: 39px 538px; }   /* the press's page docks into Production's rail item */
 .ph-topw .ph-hp { transform-origin: 0 0; }   /* the HP mark travels from Print Beat's corner */
 .d-tag__c { display: block; padding: 3px 10px; white-space: nowrap; font: 600 12px/1.3 -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #1D1D1F; letter-spacing: 0; }
 
@@ -572,6 +571,14 @@
 .d-toast__b { flex: 1; min-width: 0; }
 .d-toast__h { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; } .d-toast__h b { font-weight: 600; } .d-toast__h span { color: #86868B; font-size: 12px; }
 .d-toast__f { font-weight: 600; font-size: 13px; } .d-toast__t { font-size: 13px; }
+
+/* the transformation builds Accounts in place (story.js): each widget is absent until its tool reaches it -- the
+   spreadsheet the clients' cards (w0), Mail the messages (w1), Files my tasks (w2), the planner the month (w3), the chat
+   Laia's message (w5), the press's page the printing (wp) */
+.ph-scr--accounts:not(.is-w0) .ph-cl:not(.ph-cl--brownie), .ph-scr--accounts:not(.is-w1) .ph-acw--msg, .ph-scr--accounts:not(.is-w2) .ph-acw--tasks,
+.ph-scr--accounts:not(.is-w3) .ph-acw--cal, .ph-scr--accounts:not(.is-w5) .ph-msg--laia, .ph-scr--accounts:not(.is-wp) .ph-acw--print { visibility: hidden; }
+.ph-msg__ini { display: grid; place-items: center; border-radius: 50%; background: #6B4330; color: #fff; font-size: 15px; font-weight: 500; }
+.ph-msg--below { transform: translateY(-56px); transition: transform var(--move); } .is-w5 .ph-msg--below { transform: none; }
 
 /* the order, built at the transformation (story.js): a part of the card shows only once its tool's piece has landed (b0..b5) */
 .is-build:not(.b0) .ph-cl__s0, .is-build:not(.b1) .ph-cl__s1, .is-build:not(.b2) .ph-cl__s2,

@@ -17,7 +17,9 @@
  *   list: [{ a: side, b: side, h 0..1, late? }], side: { key, rect [x, y, w, h], r, scale, make() -> node }
  *   late: a piece of the order (the pum) -- it keeps its size on the way and opens into the form as it lands
  *   fit: a whole screen into its tile (the ending's zoom) -- the forms scale with the card instead of being
- *        clipped by it; no selection ring, a card's own shadow
+ *        clipped by it; no selection ring, a card's own shadow (also the transformation: a window into its widget)
+ *   fade: [a0, a1, b0, b1], when the first form dissolves out and the second in (as fractions of h)
+ *   low: under the desktop's windows (create's below: the desktop's root) -- the old page, leaving under the tools
  */
 window.PHVehicle = (function () {
   'use strict';
@@ -26,17 +28,18 @@ window.PHVehicle = (function () {
   function seg(x, a, b) { return clamp((x - a) / (b - a)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
 
-  function create(host) {
-    var layer = document.createElement('div');
-    layer.className = 'ph-veh';
+  function create(host, below) {
+    var layer = document.createElement('div'), low = document.createElement('div');
+    layer.className = 'ph-veh'; low.className = 'ph-veh';
     host.appendChild(layer);
-    var pool = [];
+    if (below) host.insertBefore(low, below); else host.appendChild(low);
+    var pools = { top: { layer: layer, list: [] }, low: { layer: low, list: [] } }, pool, layer0;
     function slot(i) {
       if (pool[i]) return pool[i];
       var e = document.createElement('div'); e.className = 'ph-v';
       var a = document.createElement('div'); a.className = 'ph-v__c';
       var b = document.createElement('div'); b.className = 'ph-v__c';
-      e.appendChild(a); e.appendChild(b); layer.appendChild(e);
+      e.appendChild(a); e.appendChild(b); layer0.appendChild(e);
       return (pool[i] = { e: e, a: a, b: b, ka: null, kb: null, on: false });
     }
     function fill(wrap, s, side, key) {
@@ -45,7 +48,12 @@ window.PHVehicle = (function () {
       wrap.innerHTML = '';
       wrap.appendChild(side.make());
     }
-    function set(list) {
+    function set(all) {
+      setIn(pools.low, all.filter(function (v) { return v.low; }));
+      setIn(pools.top, all.filter(function (v) { return !v.low; }));
+    }
+    function setIn(P, list) {
+      pool = P.list; layer0 = P.layer;
       var n = Math.max(pool.length, list.length);
       for (var i = 0; i < n; i++) {
         var v = list[i], s = slot(i);
@@ -63,7 +71,7 @@ window.PHVehicle = (function () {
         var lift = Math.sin(Math.PI * h);
         st.boxShadow = (fit ? '0 0 0 1px rgba(0, 0, 0, .035)' : '0 0 0 2.4px #0096D6') + ', 0 1px 5px rgba(0, 0, 0, .09), 0 ' + (16 * lift).toFixed(1) + 'px ' + (36 * lift).toFixed(1) + 'px rgba(22, 20, 29, ' + (.2 * lift).toFixed(3) + ')';
         s.a.style.transform = 'scale(' + (v.a.scale * (fit ? w / A[2] : 1)).toFixed(5) + ')'; s.b.style.transform = 'scale(' + (v.b.scale * (fit ? w / B[2] : 1)).toFixed(5) + ')';
-        var fa = v.late ? [.76, .9] : fit ? [.72, .94] : [.2, .55], fb = v.late ? [.84, 1] : fit ? [.62, .9] : [.45, .8];
+        var fa = v.fade ? v.fade.slice(0, 2) : v.late ? [.76, .9] : fit ? [.72, .94] : [.2, .55], fb = v.fade ? v.fade.slice(2) : v.late ? [.84, 1] : fit ? [.62, .9] : [.45, .8];
         s.a.style.opacity = (1 - seg(h, fa[0], fa[1])).toFixed(3); s.b.style.opacity = seg(h, fb[0], fb[1]).toFixed(3);
       }
     }

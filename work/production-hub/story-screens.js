@@ -210,7 +210,7 @@ window.PHScreens = (function () {
       m += done ? div('ph-okc', 428, cy - 12, 24, 24, icIn('check', 15)) : ic('checkc', 440, cy, 26, 'ph-ic--ink');
     });
     m += div('ph-hr', 0, 364, 472, 1);
-    h += card('', 586, 186, 472, 381, m);
+    h += card('ph-acw ph-acw--tasks', 586, 186, 472, 381, m);
     /* printing, queued */
     var p = '';
     p += t('ph-black ph-m', 28, 22, 18, 'Printing') + ic('play', 415, 21, 24, 'ph-ic--ink2');
@@ -222,31 +222,30 @@ window.PHScreens = (function () {
       p += div('ph-hr', 4, cy - 22, 463, 1) + ic('timer', 30, cy, 18, 'ph-ic--mute2') + t('ph-mute2', 48, cy, 13, q[0]);
       p += tr('ph-mute2', 979 - 586, cy, 13, q[1], 472) + ic('play', 415, cy, 24, 'ph-ic--ink2') + ic('kebab', 441, cy, 18, 'ph-ic--mute2');
     });
-    h += card('', 586, 600, 472, 312, p);
-    /* the month */
+    h += card('ph-acw ph-acw--print', 586, 600, 472, 312, p);
+    /* the month: November 2023, the story's -- today the 14th, the order due on the 19th */
     var c = '';
-    c += t('ph-black', 24, 38, 21, 'Jan 2021');
+    c += t('ph-black', 24, 38, 21, 'Nov 2023');
     c += div('ph-nav', 392, 27, 22, 22, icIn('left', 16)) + div('ph-nav', 429, 27, 22, 22, icIn('right', 16));
     var DX = [46, 109, 172, 236, 299, 362, 425];
     ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].forEach(function (d, n) { c += t('ph-black ph-m ph-c', DX[n] - 30, 87, 12, d, 'width:60px'); });
-    var day = 26;
+    var DOTS = { 9: ['#FD7B38'], 16: ['#FBBC04', '#007AFF'], 19: ['#FD7B38'], 22: ['#007AFF'] };
     for (var r = 0; r < 6; r++) for (var n = 0; n < 7; n++) {
-      var out = r === 0 && n < 6 || r === 5 && n > 1, lab = out ? (r === 0 ? day : day) : day;
-      var cy = 124 + r * 38, cx = DX[n];
-      if (r === 1 && n === 3) c += div('ph-mday', cx - 15, cy - 15, 30, 30);
-      c += t('ph-c ' + (r === 1 && n === 3 ? 'ph-white' : out ? 'ph-out' : 'ph-mute2'), cx - 20, cy, 13, (lab < 10 ? '0' : '') + lab, 'width:40px');
-      if (r === 1 && n === 1) c += div('ph-dot', cx - 2.5, cy + 9.5, 5, 5, '', 'background:#FD7B38');
-      if (r === 3 && n === 3) c += div('ph-dot', cx - 8.5, cy + 9.5, 5, 5, '', 'background:#FBBC04') + div('ph-dot', cx + 1.5, cy + 9.5, 5, 5, '', 'background:#007AFF');
-      day++; if (r === 0 && n === 5) day = 1; if (day > 31) day = 1;
+      var k = r * 7 + n - 3, lab = k < 0 ? 31 + k + 1 : k < 30 ? k + 1 : k - 29, out = k < 0 || k >= 30, cy = 124 + r * 38, cx = DX[n], today = !out && lab === 14;   /* 1 Nov 2023 is a Wednesday */
+      if (today) c += div('ph-mday', cx - 15, cy - 15, 30, 30);
+      c += t('ph-c ' + (today ? 'ph-white' : out ? 'ph-out' : 'ph-mute2'), cx - 20, cy, 13, (lab < 10 ? '0' : '') + lab, 'width:40px');
+      (!out && DOTS[lab] || []).forEach(function (col, i, all) { c += div('ph-dot', cx - (all.length * 10 - 5) / 2 + i * 10, cy + 9.5, 5, 5, '', 'background:' + col); });
     }
-    h += card('', 1084, 186, 472, 347, c);
-    /* messages */
+    h += card('ph-acw ph-acw--cal', 1084, 186, 472, 347, c);
+    /* messages: the customer's question arrives at the top (the transformation: the chat lands there), the rest move down */
     var g = t('ph-black', 24, 43, 18, 'Message');
+    g += '<div class="ph-a ph-msg ph-msg--laia" style="' + at(12, 66, 448, 54) + '"><span class="ph-a ph-msg__ini" style="' + at(12, 5, 44, 44) + '">LF</span>' +
+         t('ph-black ph-m', 76, 20, 16, 'Laia Ferrer - Brownie') + t('ph-mute2', 76, 40, 12, 'Any news on our banners? Could you send the…') + '</div>';
     MSGS.forEach(function (s, n) {
-      var cy = 100 + n * 66;
-      g += img(U + s[0] + '.webp', 24, cy - 24, 48, 48) + t('ph-black ph-m', 88, cy - 7, 17, s[1]) + t('ph-mute2', 88, cy + 15, 12, s[2]);
+      var cy = 148 + n * 56;
+      g += '<div class="ph-a ph-msg ph-msg--below" style="' + at(0, 0, 472, 347) + '">' + img(U + s[0] + '.webp', 24, cy - 22, 44, 44) + t('ph-black ph-m', 88, cy - 7, 16, s[1]) + t('ph-mute2', 88, cy + 13, 12, s[2]) + '</div>';
     });
-    h += card('', 1084, 566, 472, 347, g);
+    h += card('ph-acw ph-acw--msg', 1084, 566, 472, 347, g);
     return h;
   }
 
