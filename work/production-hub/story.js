@@ -1,33 +1,31 @@
-/* HP PrintOS Production Hub -- the scroll story, in three acts and eleven frames.
+/* HP PrintOS Production Hub -- the scroll story, fifteen beats in one Safari window.
  *
- *   The problem      1  the shop      Every order passes from team to team.
- *                    2  outside       PrintOS ran the presses; the rest lived outside it.
- *                    3  the pieces    The same order, a different story in each place.
- *   Team by team     4  accounts      The quote accepted and paid, as it happens.
- *   (order #39208)   5  pre-press     Approved; the order splits into its print and its cut.
- *                    6  production    Both land in the schedule's free slots.
- *                    7  operations    The courier is called from the same order.
- *                    8  shipping      Shipped; the client can follow it.
- *                    9  owner         The week as it is: a free slot, sold.
- *   What it adds up to 10 every team  A change in one place reaches every job it touches.
- *                   11  every job     Each job carries its whole story.
+ *   The old PrintOS   1 quotes      Every order passes from team to team (Print Beat: one press, no orders).
+ *   (Marta's script)  2 mail        A payment, its only proof an email.
+ *                     3 won         The quote updated by hand, in a spreadsheet.
+ *                     4 files       Which file is the last one?
+ *                     5 sched       Planned again, its number typed in again.
+ *                     6 ink         The press warns, not knowing the job.
+ *                     7 chat        The customer asks; the answer is somewhere else.
+ *                     8 problem     Six tools, six names for the same job.
+ *   The PUM           9 new         The old PrintOS turns into the new one; the tools go home; the order is built.
+ *   The hub          10 accounts    The order settles into Accounts.
+ *   (order #39208)   11 prepress    Approved, it splits into its print and its cut.
+ *                    12 production  Planned automatically; the jobs in the way move.
+ *                    13 operations  The courier called from the same order.
+ *                    14 shipping    Shipped; the customer's question answered.
+ *   The end          15 overview    Every team meets on one page.
  *
- * The problem is a desktop (story-desktop.js): the old PrintOS in Safari, one
- * press's status and nothing else, under the tools where the rest of every
- * order lived -- a quotes sheet, the inbox, the shared drive, a team chat, a
- * planner, a board, a dispatch log, a weekly report. They open over it, one
- * after another; the hunt brings each to the front with the order's piece
- * in it; Mission Control spreads them out, each with its own name for the
- * order. Then everything flies into the one window (story-browser.js), which
- * loads the Production Hub (story-scene.js): its rail stays put and the work
- * area slides from team to team, the order selected where it is.
- * One change to the order a beat. The narration is one floating card, a
- * sentence at a time, in a corner of the window each beat picks to keep the
- * action clear.
+ * The intro is a desktop around the window (story-desktop.js): the old PrintOS, Print Beat, under the tools where
+ * the rest of every order lived -- Mail, the quotes spreadsheet, Files, the planner, the press's and the customer's
+ * notifications -- each with its own name for the job. At the PUM the page becomes the Production Hub
+ * (story-scene.js) under them, each tool goes home into its team's place, and its name becomes a part of the order.
+ * From there the order is the vehicle (story-vehicle.js), hopping from team to team while the work area slides; at
+ * the end Shipping shrinks into its tile on the Overview, the page every team meets on, which stays up.
+ * The narration is one floating card, a sentence a beat, in a corner of the window each beat picks.
  *
- * The narration tells what the product lets each team do; never what its
- * designer did (that's in Read more), and no numbers. The engine is
- * work/_shared/story-core.js.
+ * The narration tells what the product lets each team do; never what its designer did (that's in Read more), and
+ * no numbers. The engine is work/_shared/story-core.js.
  */
 (function () {
   'use strict';

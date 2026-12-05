@@ -1,13 +1,14 @@
-/* HP PrintOS Production Hub -- the six team screens, rebuilt in HTML for the
- * scroll story (story-scene.js puts them in the world).
+/* HP PrintOS Production Hub -- the hub's screens and the old PrintOS, rebuilt
+ * in HTML for the scroll story (story-scene.js puts them in the world).
  *
  * Every position, size and colour is read from the real screens, at the
  * 1600 x 1012 scale of ~/Desktop/prodhub visuals/prodhub/*.png (4323 px wide,
- * / 2.702) -- accounts, prepress, production, operations -- and, for the two
- * screens the PNGs don't have, from Marta's deck ~/Desktop/PH.pdf: the list
- * (p.15) with the tracking (p.7) for Shipping, the goals and data (p.17) for
- * the Owner, the task actions and the slide control (p.16). Those two are set
- * in the PNGs' own palette, so the six read as one product.
+ * / 2.702) -- accounts, prepress, production, operations -- and, for Shipping,
+ * which the PNGs don't have, from Marta's deck ~/Desktop/PH.pdf: the list
+ * (p.15) with the tracking (p.7), the task actions (p.16). The Overview, the
+ * ending's page every team meets on, is composed from those screens' own
+ * parts and palette, so the six read as one product. The old PrintOS is Print
+ * Beat, from Marta's screenshot (5 Dec).
  *
  * The order the story follows is #39208, Brownie's banner (Brownie_Autumn,
  * the bulb): the mock's other cards called #39208 or Brownie_Autumn are
@@ -345,8 +346,7 @@ window.PHScreens = (function () {
       inner += t('ph-ink', tx0, 14, 15, s[3]) + t('ph-mute', tx0, 34, 13, s[4]);
       inner += div('ph-hr ph-hr--st', tx0 - 4, 47, w - tx0, 1);
       inner += ic('pencil', n === 4 ? 217 : w - 62, 67, 22, 'ph-ic--link') + (n === 4 ? '' : ic('down', w - 23, 67, 22, 'ph-ic--link'));
-      if (n === 2) inner += '<span class="ph-st__stop"><i></i>Stopped</span>';
-      h += div('ph-st' + (n === 2 ? ' ph-st--p2' : ''), s[0], 226, w, 91, inner);
+      h += div('ph-st', s[0], 226, w, 91, inner);
     });
     h += div('ph-sticky', 150, 317, 1450, 4);
     /* now */
@@ -484,12 +484,7 @@ window.PHScreens = (function () {
     k += t('ph-mute ph-up', 24, 318, 11, 'DATE') + t('ph-mute ph-up', 200, 318, 11, 'WHERE') + t('ph-mute ph-up', 360, 318, 11, 'STATUS');
     k += '<div class="ph-a ph-upd" style="' + at(24, 332, 424, null) + '">' +
          '<div class="ph-upd__r ph-upd__r--new"><span>14/11/2023 · 17:56</span><span>Sant Cugat, ES</span><span>Picked up</span></div>' +
-         '<div class="ph-upd__r ph-upd__r--st"><span>14/11/2023 · 15:30</span><span>Operations</span><span>Courier notified</span></div>' +
-         '<div class="ph-upd__r ph-upd__r--st"><span>14/11/2023 · 11:30</span><span>Production</span><span>Cut</span></div>' +
          '<div class="ph-upd__r ph-upd__r--pr"><span>14/11/2023 · 10:45</span><span>Sant Cugat, ES</span><span>Printed</span></div>' +
-         '<div class="ph-upd__r ph-upd__r--st"><span>14/11/2023 · 08:02</span><span>Production</span><span>Planned</span></div>' +
-         '<div class="ph-upd__r ph-upd__r--st"><span>14/11/2023 · 07:40</span><span>Pre-press</span><span>File approved</span></div>' +
-         '<div class="ph-upd__r ph-upd__r--st"><span>13/11/2023 · 17:02</span><span>Accounts</span><span>Paid</span></div>' +
          '<div class="ph-upd__r"><span>13/11/2023 · 12:23</span><span>Accounts</span><span>Quote accepted</span></div></div>';
     h += card('ph-trkc', 1084, 186, 472, 520, k);
     /* the courier */

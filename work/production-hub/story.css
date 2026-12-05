@@ -229,7 +229,7 @@
 /* Accounts: Brownie's card first in the column, selected; the quote accepted (the pill rolls); Paid slides in */
 .ph-clw { overflow: hidden; }
 .ph-cl { transition: box-shadow 300ms; }
-.is-sel .ph-cl--brownie, .is-all .ph-cl--brownie { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 5px rgba(0, 0, 0, .09); }
+.is-sel .ph-cl--brownie { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 5px rgba(0, 0, 0, .09); }
 .is-accepted .ph-cl--brownie .ph-cl__st > :first-child { transform: translateY(-110%); }
 .is-accepted .ph-cl--brownie .ph-cl__st > :nth-child(2) { transform: none; }
 .ph-pill--paid { clip-path: inset(0 0 0 100% round 3px); transform: translateX(8px); transition: clip-path 420ms cubic-bezier(.2, 0, 0, 1), transform 420ms cubic-bezier(.2, 0, 0, 1); }
@@ -246,7 +246,7 @@
 .ph-rel__none { transition: transform 300ms cubic-bezier(.65, 0, .35, 1); }
 .ph-relc { overflow: hidden; }
 .is-split .ph-rel__none { transform: translateY(140px); }
-.is-sel .ph-oi, .is-all .ph-oi { box-shadow: 0 0 0 var(--ring) var(--blue), 0 2px 6px rgba(0, 0, 0, .05); }
+.is-sel .ph-oi { box-shadow: 0 0 0 var(--ring) var(--blue), 0 2px 6px rgba(0, 0, 0, .05); }
 
 /* Production: the free slots light; the runs land in them (down into the slot);
    the clock runs on (story-scene.js): a job turns grey once it's done; ours get their check */
@@ -255,7 +255,7 @@
 .ph-job { transition: background-color 400ms, box-shadow 300ms, transform 700ms cubic-bezier(.65, 0, .35, 1); }
 .ph-scr .ph-job--ours { display: none; } .is-landed .ph-job--ours { display: block; }   /* the vehicle lands them in their slots */
 .is-landed:not(.is-lit) .ph-slot { visibility: hidden; }
-.is-sel .ph-job--ours, .is-all .ph-job--ours { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 4px rgba(0, 0, 0, .07); }
+.is-sel .ph-job--ours { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 4px rgba(0, 0, 0, .07); }
 .ph-job__ok { transform: scale(0); transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
 .ph-job--ours.is-past .ph-job__ok { transform: none; }
 /* the replan: to make room for the order, the planner moves the jobs in its way (later, or to another printer);
@@ -273,7 +273,7 @@
    On Going closing up behind it and Completed making room */
 .ph-bc--ours { display: none; position: relative; z-index: 2; transition: transform 700ms cubic-bezier(.65, 0, .35, 1), margin 700ms cubic-bezier(.65, 0, .35, 1), box-shadow 300ms; }
 .is-ours .ph-bc--ours { display: block; }
-.is-sel .ph-bc--ours, .is-all .ph-bc--ours { box-shadow: 0 0 0 var(--ring) var(--blue); }
+.is-sel .ph-bc--ours { box-shadow: 0 0 0 var(--ring) var(--blue); }
 .is-ours .ph-col--on .ph-col__n > :first-child { transform: translateY(-110%); } .is-ours .ph-col--on .ph-col__n > :nth-child(2) { transform: none; }
 .ph-bc__gap { display: block; height: 0; margin-bottom: -22px; transition: height 700ms cubic-bezier(.65, 0, .35, 1); }
 .is-moved .ph-bc--ours { transform: translateX(372px); margin-bottom: calc(-1 * var(--oh) - 22px); }
@@ -288,7 +288,7 @@
 
 /* Shipping: its row selected; Printed rolls to Shipped; the tracking catches up; Picked up arrives on top */
 .ph-lr { transition: box-shadow 300ms; }
-.is-sel .ph-lr--ours, .is-all .ph-lr--ours { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 5px rgba(0, 0, 0, .08); }
+.is-sel .ph-lr--ours { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 5px rgba(0, 0, 0, .08); }
 .ph-roll > :nth-child(3) { transform: translateY(110%); }
 .is-printed .ph-lr--ours .ph-lr__st > :first-child { transform: translateY(-110%); } .is-printed .ph-lr--ours .ph-lr__st > :nth-child(2) { transform: none; }
 .is-shipped .ph-lr--ours .ph-lr__st > :nth-child(2) { transform: translateY(-110%); } .is-shipped .ph-lr--ours .ph-lr__st > :nth-child(3) { transform: none; }
@@ -577,14 +577,4 @@
 .is-build:not(.b0) .ph-cl__s0, .is-build:not(.b1) .ph-cl__s1, .is-build:not(.b2) .ph-cl__s2,
 .is-build:not(.b3) .ph-cl__s3, .is-build:not(.b4) .ph-cl__s4, .is-build:not(.b5) .ph-cl__s5 { visibility: hidden; }
 
-/* the end: the order's record holds its whole story, a line per team, one after another; selected */
-.ph-trkc { transition: height 500ms cubic-bezier(.2, 0, 0, 1); }
-.is-story .ph-trkc { height: 712px !important; }
-.is-story .ph-courc { visibility: hidden; }
-.ph-upd__r--st { height: 0; overflow: hidden; border-bottom-color: transparent; }
-.is-story2 .ph-upd__r--st { height: 42px; border-bottom-color: var(--hr); transition: height 360ms cubic-bezier(.2, 0, 0, 1), border-color 360ms; }
-.is-story2 .ph-upd__r--st:nth-child(3) { transition-delay: 90ms; } .is-story2 .ph-upd__r--st:nth-child(5) { transition-delay: 180ms; }
-.is-story2 .ph-upd__r--st:nth-child(6) { transition-delay: 270ms; } .is-story2 .ph-upd__r--st:nth-child(7) { transition-delay: 360ms; }
-.is-selrec .ph-trkc { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 5px rgba(0, 0, 0, .09); }
-.ph-vname { display: block; white-space: nowrap; font: 400 21px/26px 'Archivo', system-ui, sans-serif; color: #000; letter-spacing: 0; background: #fff; }
 .d-toast__ic--sent { background: linear-gradient(#19A7E0, #0086C3); } .d-toast__ic--sent .d-g { stroke: #fff; stroke-width: 2; }

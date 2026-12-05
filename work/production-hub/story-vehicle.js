@@ -2,7 +2,7 @@
  *
  * Between two of the order's forms -- Brownie's client card, the approval's
  * Order Info, its two tasks, its two jobs on the calendar, its board card, its
- * shipping row, its two blocks in the owner's week -- the order lifts off one
+ * shipping row, its row and its chip on the Overview -- the order lifts off one
  * screen and reshapes into the next while the screens slide underneath it.
  * One vehicle per piece: it splits into two for print and cut, and joins back.
  *
