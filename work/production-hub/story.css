@@ -482,8 +482,9 @@
 
 /* the old PrintOS (story-screens.js buildOld): Print Beat, one press's page, from Marta's reference -- light,
    its own legacy look (white bar, grey app bar, grey rail, grey-banded cards, HP's blue) */
-.ph-old { background: #fff; color: #000; --pb-blue: #008DD3; --pb-l: #848484; --pb-line: #CECECE; }
-.pb-top { background: #FDFDFD; } .pb-hp { fill: #1A1A1A; }
+.ph-old { background: none; color: #000; --pb-blue: #008DD3; --pb-l: #848484; --pb-line: #CECECE; }
+.pb-body { background: #fff; }
+.pb-top { background: #FDFDFD; } .pb-hp { fill: #393939; }
 .pb-brand { color: #000; }
 .pb-ink { color: #000; } .pb-l { color: var(--pb-l); } .pb-sb { font-weight: 600; }
 .pb-ic { color: #1A1A1A; } .pb-ic--on { color: #047BB0; } .pb-ic--blue { color: var(--pb-blue); }
@@ -551,7 +552,8 @@
 .ph-ri .ph-ic { transition: color 240ms; }
 .ph-msgw.is-off .ph-ic { color: #C9CDD3; } .ph-msgw.is-off .ph-badge { transform: scale(0); }
 .ph-msgw .ph-badge { transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
-.ph-ol { transform-origin: 39px 318px; }   /* the old Quotes page docks into Accounts' rail item */
+.pb-body { transform-origin: 39px 538px; }   /* the press's page docks into Production's rail item */
+.ph-topw .ph-hp { transform-origin: 0 0; }   /* the HP mark travels from Print Beat's corner */
 .d-tag__c { display: block; padding: 3px 10px; white-space: nowrap; font: 600 12px/1.3 -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #1D1D1F; letter-spacing: 0; }
 
 /* the intro's motion states (story-desktop.js): Mail's list scrolls to the payment, which opens; Files' selection hops;

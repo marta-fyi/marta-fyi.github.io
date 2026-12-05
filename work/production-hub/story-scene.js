@@ -51,6 +51,7 @@ window.PHScene = (function () {
     for (var i = 0; i < 6; i++) { var p = S.build(i, 'pane'); p.style.left = (i * PITCH) + 'px'; this.strip.appendChild(p); this.panes.push(p); }
     this.shell = S.buildShell(); this.hl.appendChild(this.shell);
     this.ri = S.RAIL.map(function (r) { return this.shell.querySelector('.ph-ri--' + r); }, this);
+    this.hp = this.shell.querySelector('.ph-hp'); this.pbhp = this.old.querySelector('.pb-hp'); this.pbody = this.old.querySelector('.pb-body'); this.bellri = this.shell.querySelector('.ph-ri--bell');
     this.topw = this.shell.querySelector('.ph-topw'); this.railw = this.shell.querySelector('.ph-railw'); this.msgw = this.shell.querySelector('.ph-msgw');
     this.bell = this.shell.querySelector('.ph-ri__n');
     this.clock = clockOf(this.panes[2]);
@@ -93,6 +94,8 @@ window.PHScene = (function () {
     var set = ' ' + on + ' ';
     FLAGS.forEach(function (f) { s.classList.toggle(f, set.indexOf(' ' + f + ' ') >= 0); });
   }
+  /* the teams' state classes; story.js sets them before the vehicles are made too, so their copies show this frame's */
+  Renderer.prototype.classes = function (cls) { for (var i = 0; i < 6; i++) flags(this, 'p' + i, this.panes[i], (cls && cls[i]) || ''); };
   Renderer.prototype.draw = function (cam, st) {
     var R = this, k = cam.k, i;
     var tr = 'scale(' + k.toFixed(5) + ')';
@@ -103,19 +106,25 @@ window.PHScene = (function () {
     /* the old PrintOS, Print Beat: cyan low once the press warns */
     var low = !!(st.pb && st.pb.low);
     if (low !== R.last.low) { R.last.low = low; R.old.classList.toggle('pb-low', low); }
-    /* the transformation: the old page docks into Accounts' rail item; the hub's top bar and rail slide in over it */
+    /* the transformation: the hub's top bar comes down over Print Beat's, the HP mark travelling from the old corner to
+       its place in it; the hub's rail grows down over the old one; the press's page docks into Production's rail item */
     var ot = old > 0 ? 'scale(' + Math.max(.001, 1 - old).toFixed(4) + ')' : '';
-    if (ot !== R.last.ot) { R.last.ot = ot; R.ol.style.transform = ot; }
-    var f = st.frame == null ? 1 : st.frame;
-    var ft = (-(1 - f) * 102).toFixed(1) + ',' + (-(1 - f) * 72).toFixed(1);
-    if (ft !== R.last.ft) { R.last.ft = ft; R.topw.style.transform = f < 1 ? 'translate3d(0,' + (-(1 - f) * 102).toFixed(1) + 'px,0)' : ''; R.railw.style.transform = f < 1 ? 'translate3d(' + (-(1 - f) * 72).toFixed(1) + 'px,0,0)' : ''; }
+    if (ot !== R.last.ot) { R.last.ot = ot; R.pbody.style.transform = ot; }
+    var f = st.frame == null ? 1 : st.frame, rl = st.wipe == null ? 1 : st.wipe, ft = f.toFixed(4) + '|' + rl.toFixed(4);
+    if (ft !== R.last.ft) {
+      R.last.ft = ft;
+      var ty = -(1 - f) * 102;
+      R.topw.style.transform = f < 1 ? 'translate3d(0,' + ty.toFixed(1) + 'px,0)' : '';
+      /* the mark: from Print Beat's (14, 8, 34 px) to the hub's own (83, 35, 40 px), net of the bar's move */
+      R.hp.style.transform = f < 1 ? 'translate3d(' + (14 + 69 * f - 83).toFixed(2) + 'px,' + (8 + 27 * f - 35 - ty).toFixed(2) + 'px,0) scale(' + (.85 + .15 * f).toFixed(4) + ')' : '';
+      R.railw.style.clipPath = rl < 1 ? 'inset(0 0 ' + ((1 - rl) * 100).toFixed(2) + '% 0)' : '';
+    }
+    show(R, 'pbhp', R.pbhp, !hub);   /* the old mark hands over to the hub's, which starts where it was */
     var lit = st.lit || [1, 1, 1, 1, 1, 1];
     R.ri.forEach(function (e, n) { e.classList.toggle('is-off', !lit[n]); });
-    R.msgw.classList.toggle('is-off', st.msg === 0);
-    for (i = 0; i < 6; i++) {
-      show(R, 'p' + i, R.panes[i], hub && i > p - 1 && i < p + 1);   /* the pane the strip rests on, and its neighbour while it slides */
-      flags(R, 'p' + i, R.panes[i], (st.cls && st.cls[i]) || '');
-    }
+    R.msgw.classList.toggle('is-off', st.msg === 0); R.bellri.classList.toggle('is-off', st.bellLit === 0);
+    for (i = 0; i < 6; i++) show(R, 'p' + i, R.panes[i], hub && i > p - 1 && i < p + 1);   /* the pane the strip rests on, and its neighbour while it slides */
+    R.classes(st.cls);
     /* while the vehicle stands in for the order, its real forms are hidden ('' falls back to the pane's own visibility) */
     if (R.docks) {
       var hide = [];

@@ -49,8 +49,8 @@
     { id: 'ink', w: 1.0, label: 'Press', corner: 'bl', tell: 'The press warns that ink is low, but it doesn’t know which job is running.', hold: [.1, .9] },
     { id: 'chat', w: 1.0, label: 'Chat', corner: 'bl', tell: 'Meanwhile the customer asks where their banners are. The answer is in yet another tool.', hold: [.1, .9] },
     { id: 'problem', w: 1.3, label: 'The problem', corner: 'bl', tell: 'Six tools, six names for the same job. None of them has the whole story.', hold: [.1, .92] },
-    { id: 'new', w: 1.8, label: 'The new PrintOS', corner: 'br', tell: 'In the new PrintOS, one order carries its whole story, from first request to delivery.', hold: [.55, .92] },
-    { id: 'accounts', w: 1.1, label: 'Accounts', corner: 'br', tell: 'Now the order is the platform: a client uploads the files, accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.1, .9] },
+    { id: 'new', w: 3.0, label: 'The new PrintOS', corner: 'br', tell: 'In the new PrintOS, one order carries its whole story, from first request to delivery.', hold: [.92, .99] },
+    { id: 'accounts', w: 1.3, label: 'Accounts', corner: 'br', tell: 'Now the order is the platform: a client uploads the files, accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.1, .9] },
     { id: 'prepress', w: 1.3, label: 'Pre-press', corner: 'bl', tell: 'Pre-press approves it for production, and the order splits into the print and the cut it needs.', hold: [.1, .9] },
     { id: 'production', w: 1.6, label: 'Production', corner: 'bl', tell: 'Production sees both planned automatically, and the jobs around them move to make room, each one updated for its team.', hold: [.1, .9] },
     { id: 'operations', w: 1.2, label: 'Operations', corner: 'br', tell: 'Operations call the courier from the same order and mark their task done.', hold: [.1, .9] },
@@ -111,25 +111,34 @@
     return { win: [sheet, mail, files, sched], key: key, sheet: sh, mail: mst, file: hop, sched: sst, toast: [ink, chat], tags: tags, dock: dock };
   }
 
-  /* --- the transformation: the tools connect, the old PrintOS becomes the hub, the order assembles ------------- */
-  /* the six tools in order -- the old PrintOS (Quotes), Mail, Files, the scheduler, the press, the chat -- and where
-     each docks: its team's rail item (story-screens.js RAIL), or the messages icon (-1) */
-  var NT = 6, DOCK_TO = [0, 0, 1, 2, 2, -1];
-  var DOCK0 = .1, DOCK_DT = .045, WIN_D = .12, TAG_D = .16;
-  function pumAt(t) { return B('new', DOCK0 + t * DOCK_DT); }   /* when tool t docks (its tag leaves with it) */
+  /* --- the transformation (the pum): the old PrintOS becomes the new one; the tools go home; the order is built ---- */
+  /* A, under the tools: the hub's top bar comes down over Print Beat's (the HP mark travels into it), its rail grows
+     down over the old one, and the press's page docks into Production's rail item, which lights.
+     B, the tools go home one at a time, in the intro's order -- the spreadsheet, Mail, Files, the scheduler, the
+     press, the chat: each window flies into its team's rail item (the press into the bell, the chat into the
+     messages icon), which lights, and its tag flies into the order's card, risen empty into the middle of the work
+     area, and opens into its own part of it (story-screens.js CL_SLOTS: the order, paid, what's printed, the due
+     date, the progress, who's on it). C, the teams no tool held light; the order rests in the middle of the new
+     hub, larger than life, until Accounts slides in under it */
+  var BAR = [.03, .13], RAIL_IN = [.09, .2], PAGE = [.15, .27], CARD_IN = [.27, .36];
+  var NT = 6, DOCK_TO = [0, 0, 1, 2, 'bell', -1];
+  var STEP0 = .36, STEP_DT = .08, WIN_D = .1, TAG_D = .14, LIT_REST = STEP0 + 5 * STEP_DT + TAG_D, HERO_K = 1.25, ACC_HOP = .1;
+  function pumAt(t) { return B('new', STEP0 + t * STEP_DT); }   /* when tool t starts home (its tag leaves with it) */
   function iconXY(t) {   /* a rail item's (or the messages icon's) centre, on screen */
-    var x = t < 0 ? 1429 : 39, y = t < 0 ? 56 : S.RAIL_Y[S.RAIL[t]];
+    var x = t === -1 ? 1429 : 39, y = t === -1 ? 56 : t === 'bell' ? S.RAIL_Y.bell : S.RAIL_Y[S.RAIL[t]];
     return [VV[0] + x * KV, VV[1] + y * KV];
   }
-  /* the order, built: an empty card frame on the empty work area, and each tool's tag flying into its own part of it
-     (story-screens.js CL_SLOTS: the order, paid, what's printed, the due date, the progress, who's on it); a part
-     appears as its piece lands. The card waits there for Accounts */
-  var ACC_IN = .52, ACC_D = .14, CARD_ON = .17;   /* Accounts slides in under the card; the empty frame appears */
+  /* the order's card in the middle of the work area (what's visible of it), HERO_K its size: page px */
+  function heroRect(R) {
+    var d = R.docks.acc[0], w = d.w * HERO_K, h = d.h * HERO_K, vis = Math.min(1012, VV[3] / KV);
+    return [(72 + 1600) / 2 - w / 2, (102 + vis) / 2 - h / 2, w, h];
+  }
   function pumVehicles(b) {
     var R = SC.cur(), list = [];
-    if (!R || !TAGR || b < B('new', CARD_ON) || b >= B('new', ACC_IN + ACC_D)) return list;
+    if (!R || !TAGR || b < B('new', CARD_IN[0]) || b >= B('accounts', ACC_HOP)) return list;
     if (!R.docks) R.measure();
-    var d = R.docks.acc[0], X = VV[0] + d.x * KV, Y = VV[1] + d.y * KV, mask = [], pieces = [];
+    var d = R.docks.acc[0], hr = heroRect(R), K = KV * HERO_K, X = VV[0] + hr[0] * KV, Y = VV[1] + hr[1] * KV, mask = [], pieces = [];
+    var rise = GLIDE(seg(b, B('new', CARD_IN[0]), B('new', CARD_IN[1])));   /* up from the window's bottom edge */
     function cardOf(parts) {   /* the card, showing only these parts */
       var w = R.clone('acc', 0); w.classList.add('is-build'); parts.forEach(function (t) { w.classList.add('b' + t); }); return w;
     }
@@ -138,25 +147,26 @@
       if (h >= 1) { mask.push(t); return; }
       if (!(h > 0)) return;
       pieces.push({ a: { key: 'tag' + t, rect: TAGR[t], r: 11, scale: 1, make: function () { return DESK.tagNode(t); } },
-                    b: { key: 'part' + t, rect: [X + sl[0] * KV, Y + sl[1] * KV, sl[2] * KV, sl[3] * KV], r: 4 * KV, scale: KV,
+                    b: { key: 'part' + t, rect: [X + sl[0] * K, Y + sl[1] * K, sl[2] * K, sl[3] * K], r: 4 * K, scale: K,
                          make: function () { var c = cardOf([t]); c.style.left = -sl[0] + 'px'; c.style.top = -sl[1] + 'px'; return c; } },
                     h: h, late: true });
     })(t);
-    var card = { key: 'card' + mask.join(''), rect: [X, Y, d.w * KV, d.h * KV], r: d.r * KV, scale: KV, make: function () { return cardOf(mask); } };
+    var card = { key: 'card' + mask.join(''), rect: [X, lerp(VV[1] + VV[3], Y, rise), d.w * K, d.h * K], r: d.r * K, scale: K, make: function () { return cardOf(mask); } };
     return [{ a: card, b: card, h: 1 }].concat(pieces);
   }
 
   /* --- the hub: the order's journey, team to team --------------------------------- */
   /* where the order is on each screen (story-scene.js DOCKS), and which screen that is */
-  var DOCK_PANE = { acc: 0, 'pp-info': 1, 'pp-tasks': 1, prod: 2, ops: 3, 'ops-done': 3, ship: 4, rec: 4 };
+  var DOCK_PANE = { hero: -1, acc: 0, 'pp-info': 1, 'pp-tasks': 1, prod: 2, ops: 3, 'ops-done': 3, ship: 4, rec: 4 };
   /* the journey: [when the hop starts, how long, from, to]. Each hop is the vehicle reshaping from one of the
      order's forms into the next; where they're on different screens, the work area slides with it, the same
      length, so the vehicle travels a straight line while the screens move underneath (the rail item pressed first) */
   var JOURNEY = [
+    [B('accounts', ACC_HOP), .3, 'hero', 'acc'],   /* Accounts slides in under the order, which settles into its column */
     [B('prepress', .12), .3, 'acc', 'pp-info'], [B('prepress', .62), .16, 'pp-info', 'pp-tasks'],
     [B('production', .12), .3, 'pp-tasks', 'prod'], [B('operations', .12), .3, 'prod', 'ops'],
     [B('shipping', .12), .3, 'ops-done', 'ship'], [B('story', .1), .2, 'ship', 'rec']];
-  var MOVES = [[B('new', ACC_IN), -1, 0, ACC_D]];   /* the hub's work area starts empty: Accounts slides in under the order */
+  var MOVES = [];   /* the hub's work area starts empty (-1) */
   JOURNEY.forEach(function (j) { var a = DOCK_PANE[j[2]], z = DOCK_PANE[j[3]]; if (a !== z) MOVES.push([j[0], a, z, j[1]]); });
   var TAPR = .06;
   function paneAt(b) {
@@ -169,7 +179,7 @@
   }
   /* where the order rests now (a dock), or null mid-hop; and the hops under way */
   function journeyAt(b) {
-    var rest = past(b, 'new', ACC_IN + ACC_D) ? 'acc' : null, hops = [];
+    var rest = null, hops = [];
     JOURNEY.forEach(function (j, n) {
       var h = GLIDE(seg(b, j[0], j[0] + j[1]));
       if (h >= 1) rest = j[3]; else if (h > 0) { rest = null; hops.push({ n: n, from: j[2], to: j[3], h: h }); }
@@ -183,12 +193,16 @@
     if (!R.docks) R.measure();
     var k = KV, V0 = VV[0], V1 = VV[1];
     function side(name, i, n, ab) {
+      if (name === 'hero') {   /* the order as the transformation left it, in the middle */
+        var hr = heroRect(R), d0 = R.docks.acc[0];
+        return { key: n + ab + name, rect: [V0 + hr[0] * k, V1 + hr[1] * k, hr[2] * k, hr[3] * k], r: d0.r * k * HERO_K, scale: k * HERO_K, make: function () { return R.clone('acc', 0); } };
+      }
       var d = R.docks[name][i];
       return { key: n + ab + name + i, rect: [V0 + (d.x + (d.pane - p) * SC.PITCH) * k, V1 + d.y * k, d.w * k, d.h * k], r: d.r * k, scale: k,
                make: function () { return R.clone(name, i); } };
     }
     J.hops.forEach(function (hp) {
-      var A = R.docks[hp.from], Z = R.docks[hp.to], m = Math.max(A.length, Z.length);
+      var A = R.docks[hp.from] || [0], Z = R.docks[hp.to] || [0], m = Math.max(A.length, Z.length);
       for (var j = 0; j < m; j++) list.push({ a: side(hp.from, Math.min(j, A.length - 1), hp.n, 'a'), b: side(hp.to, Math.min(j, Z.length - 1), hp.n, 'b'), h: hp.h });
       hide.push(hp.to);   /* the source stays on its screen (that team keeps its form of the order); the destination waits for the vehicle */
     });
@@ -215,9 +229,9 @@
   /* --- the state, beat by beat ----------------------------------------------------- */
   function past(b, id, x) { return b >= B(id, x); }
   function during(b, id0, x0, id1, x1) { return b >= B(id0, x0) && b < B(id1, x1); }
-  var CHROME = null, VEH = null;
+  var CHROME = null, VEH = null, CLS = null;
   function stateAt(b, F, ctx) {
-    var hub = past(b, 'new', .02), c = [[], [], [], [], [], []], i, introT = ctx.introT;
+    var hub = past(b, 'new', 0), c = [[], [], [], [], [], []], i, introT = ctx.introT;
     /* the order rests on one screen at a time, selected there */
     var J = journeyAt(b), at = J.rest;
     if (at === 'acc') c[0].push('is-sel');
@@ -260,20 +274,21 @@
     D.toast.push({ in: b < B('story', 0) ? slide(b, 'shipping', .62, .8) : 1 - slide(b, 'story', .02, .12), out: 0 });
     DESK_ST = D;
     CHROME = { addr: 'printos.com', load: introT != null && introT !== Infinity ? seg(introT, 80, 560) : 1, idle: D.key >= 0 };
-    /* the hub's frame slides in over the old page; each team's item (and the messages icon) lights as its tool lands;
-       the teams no tool held light last, with the frame */
-    var frame = b < B('new', 0) ? 0 : GLIDE(seg(b, B('new', .02), B('new', .12)));
-    var lit = [0, 0, 0, 0, 0, 0], msg = 0;
-    for (i = 0; i < NT; i++) if (b >= pumAt(i) + WIN_D) { if (DOCK_TO[i] < 0) msg = 1; else lit[DOCK_TO[i]] = 1; }
-    [3, 4, 5].forEach(function (t, n) { if (past(b, 'new', .48 + n * .02)) lit[t] = 1; });
+    /* the transformation: the hub's bar comes down and its rail grows over Print Beat's; the press's page docks into
+       Production; each team's item (the bell, the messages icon) lights as its tool lands; the teams no tool held last */
+    function pum(r) { return b < B('new', 0) ? 0 : GLIDE(seg(b, B('new', r[0]), B('new', r[1]))); }
+    var frame = pum(BAR), rail = pum(RAIL_IN), page = pum(PAGE);
+    var lit = [0, 0, page >= 1 ? 1 : 0, 0, 0, 0], msg = 0, bellLit = 0;
+    for (i = 0; i < NT; i++) if (b >= pumAt(i) + WIN_D) { if (DOCK_TO[i] === -1) msg = 1; else if (DOCK_TO[i] === 'bell') bellLit = 1; else lit[DOCK_TO[i]] = 1; }
+    [3, 4, 5].forEach(function (t, n) { if (past(b, 'new', LIT_REST + n * .02)) lit[t] = 1; });
     VEH = vehiclesAt(J, pa.p);
     VEH.list = VEH.list.concat(namesAt(b, pa.p));
     var pum = pumVehicles(b);
     if (pum.length) { VEH.list = pum.concat(VEH.list); VEH.hide.push('acc'); }
-    if (b >= B('new', 0) && b < B('new', ACC_IN + ACC_D)) VEH.hide.push('acc');
-    return { introT: introT, mode: hub ? 'hub' : 'old', pane: pa.p, hide: VEH.hide, frame: frame, lit: lit, msg: msg, pb: printBeatAt(b),
-             old: b < B('new', 0) ? 0 : GLIDE(seg(b, pumAt(0), pumAt(0) + WIN_D)),
-             rail: { on: pa.on, press: pa.press, told: told, bell: bell }, now: now, cls: c.map(function (l) { return l.join(' '); }) };
+    if (b >= B('new', 0) && b < B('accounts', ACC_HOP)) VEH.hide.push('acc');
+    CLS = c.map(function (l) { return l.join(' '); });
+    return { introT: introT, mode: hub ? 'hub' : 'old', pane: pa.p, hide: VEH.hide, frame: frame, wipe: rail, old: page, lit: lit, msg: msg, bellLit: bellLit, pb: printBeatAt(b),
+             rail: { on: pa.on, press: pa.press, told: told, bell: bell }, now: now, cls: CLS };
   }
 
   /* --- the engine ------------------------------------------------------------------ */
@@ -295,7 +310,12 @@
     camAt: function (b, F) { return { cx: 0, cy: 0, k: F.k }; },
     stateAt: stateAt,
     build: function (e) { BRW = BR.create(e.stage); DESK = DK.create(e.stage); VHC = window.PHVehicle.create(e.stage); },
-    seek: function () { if (BRW && CHROME) BRW.set(CHROME); if (DESK && DESK_ST) DESK.set(DESK_ST); if (VHC && VEH) VHC.set(VEH.list); return null; },
+    seek: function () {
+      if (BRW && CHROME) BRW.set(CHROME); if (DESK && DESK_ST) DESK.set(DESK_ST);
+      var R = SC.cur(); if (R && CLS) R.classes(CLS);   /* (seek runs before draw: the vehicles copy this frame's states) */
+      if (VHC && VEH) VHC.set(VEH.list);
+      return null;
+    },
     destroy: function () { BRW = null; DESK = null; VHC = null; },
     narrator: 'card', card: function (k) { return BEATS[k].corner; }, cardBox: function (G) { return G.V; },
     marks: 'none'

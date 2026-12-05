@@ -574,8 +574,8 @@ window.PHScreens = (function () {
   }
 
   var BUILD = [accounts, prepress, production, operations, shipping, owner];
-  var RAIL = ['notes', 'hex', 'devices', 'people', 'list', 'chart'];   /* each team's rail item, in the hub */
-  var RAIL_Y = { notes: 318, hex: 485, devices: 538, people: 643, list: 432, chart: 697 };   /* their centres (x 39); the messages icon is at 1429, 56 */
+  var RAIL = ['notes', 'hex', 'devices', 'people', 'list', 'home'];   /* each team's rail item, in the hub (the Overview is Home) */
+  var RAIL_Y = { notes: 318, hex: 485, devices: 538, people: 643, list: 432, home: 212, bell: 371 };   /* their centres (x 39); the messages icon is at 1429, 56 */
   function build(i, mode) {
     var s = document.createElement('section');
     PANE = mode === 'pane';
@@ -617,18 +617,6 @@ window.PHScreens = (function () {
   function buildOld() {
     var s = document.createElement('section');
     s.className = 'ph-scr ph-old';
-    var h = '';
-    /* the top bar: PrintOS, the light/dark toggle, the store, notifications, help, who's signed in */
-    h += '<div class="ph-a pb-top" style="' + at(0, 0, 1600, 51) + '">' + t('pb-brand', 62, 26, 17, 'PrintOS');
-    h += div('pb-tog', 1170, 15, 44, 22, pbIn('moon', 14, 'pb-tog__m') + '<i></i>');
-    h += pbIc('store', 1254, 26, 24, 'pb-ic') + ic('bell', 1304, 26, 24, 'pb-ic') + div('pb-bellb', 1309, 8, 17, 17, '1') + ic('help', 1355, 26, 24, 'pb-ic');
-    h += tr('pb-ink', 1542, 19, 15, 'Jordi Mas') + tr('pb-ink', 1542, 37, 11.5, 'Sant Cugat Print · Large Format');
-    h += div('pb-me', 1555, 9, 35, 35, 'JM') + '</div>' + HPW;
-    /* the app's bar, the rail */
-    h += '<div class="ph-a pb-sub" style="' + at(0, 51, 1600, 34) + '">' + ic('menu', 27, 17, 22, 'pb-ic') + t('pb-ink', 68, 17, 15.5, 'Print Beat') + '</div>';
-    h += '<div class="ph-a pb-rail" style="' + at(0, 85, 59, 927) + '">' + div('pb-rail__on', 0, 5, 59, 46);
-    [['gauge', 28, 'pb-ic--on'], ['bars', 78], ['easel', 128], ['stack', 179], ['gears', 229]].forEach(function (r) { h += pbIc(r[0], 29, r[1], 26, 'pb-ic ' + (r[2] || '')); });
-    h += '</div>';
     /* the page: the press, its substrate, its day, its supplies */
     var b = '';
     b += ic('left', 104, 168, 28, 'pb-ic--blue') + img(U + 'pr-printer.webp', 124, 121, 140, 88, 'pb-photo') + '<span class="ph-a pb-pwarn" style="' + at(246, 124, 22, 20) + '">' + PBWARN + '</span>';
@@ -674,7 +662,19 @@ window.PHScreens = (function () {
     o += t('pb-ink pb-sb', 86, 212, 15, 'Printhead cleaning roll') + t('pb-l', 86, 236, 14, 'Remaining capacity:&nbsp; <b class="pb-ink">62%</b>');
     b += pbCard('', 1088, 520, 469, 280, 'Other supplies', o);
     b += div('pb-rate', 38, 774, 232, 38, pbIn('smile', 22) + 'Rate your experience');
-    h += '<div class="ph-a pb-body" style="' + at(0, 0, 1600, 1012) + '">' + b + '</div>';
+    /* the page under the bars (the transformation docks it away and the bars stay, under the hub's) */
+    var h = '<div class="ph-a pb-body" style="' + at(0, 0, 1600, 1012) + '">' + b + '</div>';
+    /* the top bar: PrintOS, the light/dark toggle, the store, notifications, help, who's signed in */
+    h += '<div class="ph-a pb-top" style="' + at(0, 0, 1600, 51) + '">' + t('pb-brand', 62, 26, 17, 'PrintOS');
+    h += div('pb-tog', 1170, 15, 44, 22, pbIn('moon', 14, 'pb-tog__m') + '<i></i>');
+    h += pbIc('store', 1254, 26, 24, 'pb-ic') + ic('bell', 1304, 26, 24, 'pb-ic') + div('pb-bellb', 1309, 8, 17, 17, '1') + ic('help', 1355, 26, 24, 'pb-ic');
+    h += tr('pb-ink', 1542, 19, 15, 'Jordi Mas') + tr('pb-ink', 1542, 37, 11.5, 'Sant Cugat Print · Large Format');
+    h += div('pb-me', 1555, 9, 35, 35, 'JM') + '</div>' + HPW;
+    /* the app's bar, the rail */
+    h += '<div class="ph-a pb-sub" style="' + at(0, 51, 1600, 34) + '">' + ic('menu', 27, 17, 22, 'pb-ic') + t('pb-ink', 68, 17, 15.5, 'Print Beat') + '</div>';
+    h += '<div class="ph-a pb-rail" style="' + at(0, 85, 59, 927) + '">' + div('pb-rail__on', 0, 5, 59, 46);
+    [['gauge', 28, 'pb-ic--on'], ['bars', 78], ['easel', 128], ['stack', 179], ['gears', 229]].forEach(function (r) { h += pbIc(r[0], 29, r[1], 26, 'pb-ic ' + (r[2] || '')); });
+    h += '</div>';
     s.innerHTML = h;
     return s;
   }
