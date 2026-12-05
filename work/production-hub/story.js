@@ -44,7 +44,7 @@
     { id: 'shop', w: 1.1, kick: CORE.HP_MARK + 'PrintOS Production Hub', corner: 'bl', tell: 'Every order in a print shop passes from team to team, from the first quote to the van at the door.', hold: [0, .6] },
     { id: 'outside', w: 1.6, label: 'The problem', corner: 'bl', tell: 'PrintOS ran the printers, but the rest of every order lived outside it, in spreadsheets, shared folders, inboxes and chats.', hold: [.1, .9] },
     { id: 'pieces', w: 1.4, label: 'The problem', corner: 'bl', tell: 'So each place told a different story about the same order, and nobody could see the whole job.', hold: [.1, .92] },
-    { id: 'accounts', w: 1.8, label: 'Accounts', corner: 'br', tell: 'Now the order is the platform: a client uploads the files, accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.6, .92] },
+    { id: 'accounts', w: 2.0, label: 'Accounts', corner: 'br', tell: 'Now the order is the platform: a client uploads the files, accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.6, .92] },
     { id: 'prepress', w: 1.3, label: 'Pre-press', corner: 'bl', tell: 'Pre-press approves it for production, and the order splits into the print and the cut it needs.', hold: [.1, .9] },
     { id: 'production', w: 1.4, label: 'Production', corner: 'bl', tell: 'Production sees both land in the free slots of the schedule, the print on one printer and the cut right after it.', hold: [.1, .9] },
     { id: 'operations', w: 1.2, label: 'Operations', corner: 'br', tell: 'Operations call the courier from the same order and mark their task done.', hold: [.1, .9] },
@@ -82,12 +82,43 @@
     ORDER0.forEach(function (w, k) { var t0 = OPEN0 + k * OPEN_DT; open[w] = played ? 1 : ease((introT - t0) / OPEN_D); if (open[w] > 0) key = w; });
     /* the hunt: each comes to the front in turn, its piece of the order selected */
     HUNT.forEach(function (w, n) { if (past(b, 'outside', .1 + n * .1)) { order.splice(order.indexOf(w), 1); order.push(w); key = w; sel[w] = 1; } });
-    /* each place's own name for the order: a tag on each window, one after another (the old PrintOS's last) */
-    HUNT.concat([NW]).forEach(function (w, n) { labels[w] = b >= B('pieces', .1 + n * .06) && b < B('accounts', .02) ? 1 : 0; });
-    /* the pum: they fly into the one window */
-    for (n = 0; n < NW; n++) into[n] = b < B('accounts', 0) ? 0 : GLIDE(seg(b, B('accounts', .03 + n * .012), B('accounts', .19 + n * .012)));
+    /* each place's own name for the order: a tag on each window, one after another (the old PrintOS's last); each
+       stays until, at the pum, it leaves as a piece of the order */
+    HUNT.concat([NW]).forEach(function (w, n) { labels[w] = b >= B('pieces', .1 + n * .06) && b < pumAt(w) ? 1 : 0; });
+    /* the pum: each window docks into its team's place in the hub, one after another */
+    for (n = 0; n < NW; n++) into[n] = b < B('accounts', 0) ? 0 : GLIDE(seg(b, pumAt(n), pumAt(n) + WIN_D));
+    if (past(b, 'accounts', 0)) key = -1;
     return { open: open, order: order, key: key, sel: sel, tags: labels, dock: into };
   }
+
+  /* --- the pum: the tools connect, the old PrintOS becomes the hub, the order assembles ------------- */
+  /* the docking order (the old page first, then the windows), and where each goes: its team's rail item
+     (story-screens.js RAIL), or the messages icon (-1) */
+  var DOCK_SEQ = [NW, 0, 2, 4, 5, 6, 7, 1, 3];
+  var DOCK_TO = [0, -1, 1, -1, 2, 3, 4, 5, 2];   /* sheet, mail, files, chat, planner, board, dispatch, report; the old page */
+  var DOCK0 = .1, DOCK_DT = .03, WIN_D = .12, TAG_D = .16;
+  function pumAt(n) { return B('accounts', DOCK0 + DOCK_SEQ.indexOf(n) * DOCK_DT); }   /* when tool n (NW: the old page) docks */
+  function iconXY(t) {   /* a rail item's (or the messages icon's) centre, on screen */
+    var x = t < 0 ? 1429 : 39, y = t < 0 ? 56 : S.RAIL_Y[S.RAIL[t]];
+    return [VV[0] + x * KV, VV[1] + y * KV];
+  }
+  /* the pieces: each tag reshapes into Brownie's card on the empty work area; the card waits there for Accounts */
+  var ACC_IN = .5, ACC_D = .14;   /* Accounts slides in under the card */
+  function pumVehicles(b) {
+    var R = SC.cur(), list = [];
+    if (!R || !TAGR || b < pumAt(NW) || b >= B('accounts', ACC_IN + ACC_D)) return list;
+    if (!R.docks) R.measure();
+    var d = R.docks.acc[0], card = { key: 'card', rect: [VV[0] + d.x * KV, VV[1] + d.y * KV, d.w * KV, d.h * KV], r: d.r * KV, scale: KV, make: function () { return R.clone('acc', 0); } };
+    var landed = false;
+    DOCK_SEQ.forEach(function (n) {
+      var h = GLIDE(seg(b, pumAt(n), pumAt(n) + TAG_D));
+      if (h >= 1) { landed = true; return; }
+      if (h > 0) list.push({ a: { key: 'tag' + n, rect: TAGR[n], r: 11, scale: 1, make: function () { return DESK.tagNode(n); } }, b: card, h: h, late: true });
+    });
+    if (landed) list.unshift({ a: card, b: card, h: 1 });
+    return list;
+  }
+
 
   /* --- the hub: the order's journey, team to team --------------------------------- */
   /* where the order is on each screen (story-scene.js DOCKS), and which screen that is */
@@ -101,11 +132,11 @@
     [B('shipping', .12), .3, 'ops-done', 'ship'], [B('owner', .12), .3, 'ship', 'own'], [B('one', .1), .38, 'own', 'prod'],
     [B('every', .1), .14, 'prod', 'acc'], [B('every', .3), .1, 'acc', 'pp-info'], [B('every', .46), .1, 'pp-info', 'prod'],
     [B('every', .62), .1, 'prod', 'ops-done'], [B('every', .78), .1, 'ops-done', 'ship']];
-  var MOVES = [[B('accounts', .42), 2, 0, .18]];   /* the hub loads on Production and slides to Accounts */
+  var MOVES = [[B('accounts', ACC_IN), -1, 0, ACC_D]];   /* the hub's work area starts empty: Accounts slides in under the order */
   JOURNEY.forEach(function (j) { var a = DOCK_PANE[j[2]], z = DOCK_PANE[j[3]]; if (a !== z) MOVES.push([j[0], a, z, j[1]]); });
   var TAPR = .06;
   function paneAt(b) {
-    var p = 2, on = 2, press = -1;
+    var p = -1, on = -1, press = -1;
     MOVES.forEach(function (m) {
       if (b >= m[0]) { p = m[1] + (m[2] - m[1]) * GLIDE(seg(b, m[0], m[0] + m[3])); on = m[2]; }
       else if (b >= m[0] - TAPR) press = m[2];
@@ -114,7 +145,7 @@
   }
   /* where the order rests now (a dock), or null mid-hop; and the hops under way */
   function journeyAt(b) {
-    var rest = past(b, 'accounts', .6) ? 'acc' : null, hops = [];
+    var rest = past(b, 'accounts', ACC_IN + ACC_D) ? 'acc' : null, hops = [];
     JOURNEY.forEach(function (j, n) {
       var h = GLIDE(seg(b, j[0], j[0] + j[1]));
       if (h >= 1) rest = j[3]; else if (h > 0) { rest = null; hops.push({ n: n, from: j[2], to: j[3], h: h }); }
@@ -146,7 +177,7 @@
   var TOLD = [3, 4, 0, 1, 5];   /* the teams Printer 2 stopping touches, in the order they're told */
   var CHROME = null, VEH = null;
   function stateAt(b, F, ctx) {
-    var hub = past(b, 'accounts', .28), all = past(b, 'every', .1), c = [[], [], [], [], [], []], i, introT = ctx.introT;
+    var hub = past(b, 'accounts', .02), all = past(b, 'every', .1), c = [[], [], [], [], [], []], i, introT = ctx.introT;
     /* the order rests on one screen at a time, selected there; at the end, selected on every screen */
     var J = journeyAt(b), at = J.rest;
     if (at === 'acc' || all) c[0].push('is-sel');
@@ -157,8 +188,8 @@
     if (at === 'ship' || all) c[4].push('is-sel');
     if (at === 'own' || all) c[5].push('is-sel');
     /* Accounts: the quote accepted; paid */
-    if (past(b, 'accounts', .7)) c[0].push('is-accepted');
-    if (past(b, 'accounts', .8)) c[0].push('is-paid');
+    if (past(b, 'accounts', .72)) c[0].push('is-accepted');
+    if (past(b, 'accounts', .82)) c[0].push('is-paid');
     /* Pre-press: Approve tapped; approved; it splits into its tasks (present from the hop's start, hidden until the vehicle lands) */
     if (during(b, 'prepress', .5, 'prepress', .56)) c[1].push('is-tap');
     if (past(b, 'prepress', .54)) c[1].push('is-approved');
@@ -187,18 +218,25 @@
     TOLD.forEach(function (t, n) { if (past(b, 'one', .64 + n * .05)) { told.push(t); c[t].push('is-wave'); } });
     var pa = paneAt(b);
     /* the window: idle while another window is in front; in Mission Control it joins the grid; the hub loads in it */
-    var D = desktopAt(b, introT), cx = WIN[0] + WIN[2] / 2, cy = WIN[1] + WIN[3] * .45;
-    D.to = []; for (i = 0; i < NW; i++) D.to.push([cx, cy]);
+    var D = desktopAt(b, introT);
+    D.to = []; for (i = 0; i < NW; i++) D.to.push(iconXY(DOCK_TO[i]));
     DESK_ST = D;
-    var load = introT != null && introT !== Infinity ? seg(introT, 80, 560) : b >= B('accounts', .28) && b < B('accounts', .37) ? seg(b, B('accounts', .28), B('accounts', .36)) : 1;
-    CHROME = { addr: 'printos.com', load: load, idle: D.key >= 0 };
+    CHROME = { addr: 'printos.com', load: introT != null && introT !== Infinity ? seg(introT, 80, 560) : 1, idle: D.key >= 0 };
+    /* the hub's frame slides in over the old page; each team's item (and the messages icon) lights as its tool lands */
+    var frame = b < B('accounts', 0) ? 0 : GLIDE(seg(b, B('accounts', .02), B('accounts', .12)));
+    var lit = [0, 0, 0, 0, 0, 0], msg = 0;
+    DOCK_SEQ.forEach(function (n) { if (b >= pumAt(n) + WIN_D) { if (DOCK_TO[n] < 0) msg = 1; else lit[DOCK_TO[n]] = 1; } });
     VEH = vehiclesAt(J, pa.p);
-    return { introT: introT, mode: hub ? 'hub' : 'old', pane: pa.p, hide: VEH.hide,
+    var pum = pumVehicles(b);
+    if (pum.length) { VEH.list = pum.concat(VEH.list); VEH.hide.push('acc'); }
+    if (b >= B('accounts', 0) && b < B('accounts', ACC_IN + ACC_D)) VEH.hide.push('acc');
+    return { introT: introT, mode: hub ? 'hub' : 'old', pane: pa.p, hide: VEH.hide, frame: frame, lit: lit, msg: msg,
+             old: b < B('accounts', 0) ? 0 : GLIDE(seg(b, pumAt(NW), pumAt(NW) + WIN_D)),
              rail: { on: pa.on, press: pa.press, told: told, bell: told.length }, now: now, cls: c.map(function (l) { return l.join(' '); }) };
   }
 
   /* --- the engine ------------------------------------------------------------------ */
-  var BRW = null, DESK = null, VHC = null, WIN = [0, 0, 1, 1], VV = [0, 0, 1, 1], KV = 1, DESK_ST = null;
+  var BRW = null, DESK = null, VHC = null, WIN = [0, 0, 1, 1], VV = [0, 0, 1, 1], KV = 1, DESK_ST = null, TAGR = null;
   function geometry(g) {
     if (!BRW) return;
     var r = BRW.layout(g.W, g.SH);
@@ -206,6 +244,7 @@
     g.F = { k: g.V[2] / SC.SCR.w };
     WIN = r.win.slice(); VV = g.V.slice(); KV = g.F.k;
     DESK.layout(g.W, g.SH, WIN, [g.V[0] + 690 * g.F.k, g.V[1] + 32 * g.F.k]);   /* the old PrintOS's tag: in its header, beside its nav */
+    TAGR = []; for (var n = 0; n <= NW; n++) TAGR.push(DESK.tagRect(n));   /* where the order's pieces start from */
   }
   CORE.run({
     beats: BEATS,

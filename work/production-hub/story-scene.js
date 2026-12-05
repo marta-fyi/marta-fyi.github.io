@@ -51,6 +51,7 @@ window.PHScene = (function () {
     for (var i = 0; i < 6; i++) { var p = S.build(i, 'pane'); p.style.left = (i * PITCH) + 'px'; this.strip.appendChild(p); this.panes.push(p); }
     this.shell = S.buildShell(); this.hl.appendChild(this.shell);
     this.ri = S.RAIL.map(function (r) { return this.shell.querySelector('.ph-ri--' + r); }, this);
+    this.topw = this.shell.querySelector('.ph-topw'); this.railw = this.shell.querySelector('.ph-railw'); this.msgw = this.shell.querySelector('.ph-msgw');
     this.bell = this.shell.querySelector('.ph-ri__n');
     this.clock = clockOf(this.panes[2]);
     /* the board card that moves to Completed: its height, for the gap it leaves and the one it opens */
@@ -97,8 +98,17 @@ window.PHScene = (function () {
     var tr = 'scale(' + k.toFixed(5) + ')';
     if (tr !== R.last.tr) { R.last.tr = tr; R.w.style.transform = tr; }
     var uk = (1 / k).toFixed(3); if (uk !== R.last.uk) { R.last.uk = uk; R.w.style.setProperty('--uk', uk); }
-    var hub = st.mode === 'hub', p = st.pane == null ? 2 : st.pane;
-    show(R, 'ol', R.ol, !hub); show(R, 'hl', R.hl, hub);
+    var hub = st.mode === 'hub', p = st.pane == null ? 2 : st.pane, old = st.old || 0;
+    show(R, 'ol', R.ol, !hub || old < 1); show(R, 'hl', R.hl, hub);
+    /* the pum: the old page docks into Production's rail item; the hub's top bar and rail slide in over it */
+    var ot = old > 0 ? 'scale(' + Math.max(.001, 1 - old).toFixed(4) + ')' : '';
+    if (ot !== R.last.ot) { R.last.ot = ot; R.ol.style.transform = ot; }
+    var f = st.frame == null ? 1 : st.frame;
+    var ft = (-(1 - f) * 102).toFixed(1) + ',' + (-(1 - f) * 72).toFixed(1);
+    if (ft !== R.last.ft) { R.last.ft = ft; R.topw.style.transform = f < 1 ? 'translate3d(0,' + (-(1 - f) * 102).toFixed(1) + 'px,0)' : ''; R.railw.style.transform = f < 1 ? 'translate3d(' + (-(1 - f) * 72).toFixed(1) + 'px,0,0)' : ''; }
+    var lit = st.lit || [1, 1, 1, 1, 1, 1];
+    R.ri.forEach(function (e, n) { e.classList.toggle('is-off', !lit[n]); });
+    R.msgw.classList.toggle('is-off', st.msg === 0);
     for (i = 0; i < 6; i++) {
       show(R, 'p' + i, R.panes[i], hub && i > p - 1 && i < p + 1);   /* the pane the strip rests on, and its neighbour while it slides */
       flags(R, 'p' + i, R.panes[i], (st.cls && st.cls[i]) || '');

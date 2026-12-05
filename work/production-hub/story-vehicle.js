@@ -14,7 +14,8 @@
  * story-scene.js hides while the vehicle stands in for it.
  *
  * PHVehicle.create(host) -> { set(list) }
- *   list: [{ a: side, b: side, h 0..1 }], side: { key, rect [x, y, w, h], r, scale, make() -> node }
+ *   list: [{ a: side, b: side, h 0..1, late? }], side: { key, rect [x, y, w, h], r, scale, make() -> node }
+ *   late: a piece of the order (the pum) -- it keeps its size on the way and opens into the form as it lands
  */
 window.PHVehicle = (function () {
   'use strict';
@@ -49,14 +50,19 @@ window.PHVehicle = (function () {
         if (!v) { if (s.on) { s.on = false; s.e.style.display = 'none'; } continue; }
         if (!s.on) { s.on = true; s.e.style.display = 'block'; }   /* not '': the stylesheet's display is none */
         fill(s.a, s, v.a, 'ka'); fill(s.b, s, v.b, 'kb');
-        var h = v.h, A = v.a.rect, B = v.b.rect, st = s.e.style;
-        st.left = lerp(A[0], B[0], h).toFixed(1) + 'px'; st.top = lerp(A[1], B[1], h).toFixed(1) + 'px';
-        st.width = lerp(A[2], B[2], h).toFixed(1) + 'px'; st.height = lerp(A[3], B[3], h).toFixed(1) + 'px';
-        st.borderRadius = lerp(v.a.r, v.b.r, h).toFixed(1) + 'px';
+        var h = v.h, A = v.a.rect, B = v.b.rect, st = s.e.style, x, y, w, ht, g = h;
+        if (v.late) {   /* a piece: it travels at its own size, centre to centre, and opens into the form only as it arrives */
+          g = seg(h, .74, 1); g = g * g * (3 - 2 * g);
+          w = lerp(A[2], B[2], g); ht = lerp(A[3], B[3], g);
+          x = lerp(A[0] + A[2] / 2, B[0] + B[2] / 2, h) - w / 2; y = lerp(A[1] + A[3] / 2, B[1] + B[3] / 2, h) - ht / 2;
+        } else { x = lerp(A[0], B[0], h); y = lerp(A[1], B[1], h); w = lerp(A[2], B[2], h); ht = lerp(A[3], B[3], h); }
+        st.left = x.toFixed(1) + 'px'; st.top = y.toFixed(1) + 'px'; st.width = w.toFixed(1) + 'px'; st.height = ht.toFixed(1) + 'px';
+        st.borderRadius = lerp(v.a.r, v.b.r, g).toFixed(1) + 'px';
         var lift = Math.sin(Math.PI * h);
         st.boxShadow = '0 0 0 2.4px #0096D6, 0 1px 5px rgba(0, 0, 0, .09), 0 ' + (16 * lift).toFixed(1) + 'px ' + (36 * lift).toFixed(1) + 'px rgba(22, 20, 29, ' + (.2 * lift).toFixed(3) + ')';
         s.a.style.transform = 'scale(' + v.a.scale.toFixed(5) + ')'; s.b.style.transform = 'scale(' + v.b.scale.toFixed(5) + ')';
-        s.a.style.opacity = (1 - seg(h, .2, .55)).toFixed(3); s.b.style.opacity = seg(h, .45, .8).toFixed(3);
+        var fa = v.late ? [.76, .9] : [.2, .55], fb = v.late ? [.84, 1] : [.45, .8];
+        s.a.style.opacity = (1 - seg(h, fa[0], fa[1])).toFixed(3); s.b.style.opacity = seg(h, fb[0], fb[1]).toFixed(3);
       }
     }
     return { el: layer, set: set };

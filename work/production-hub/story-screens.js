@@ -126,7 +126,7 @@ window.PHScreens = (function () {
     return h;
   }
   function chrome() {
-    var h = '';
+    var h = '<div class="ph-a ph-topw" style="' + at(0, 0, 1600, 102) + '">';
     /* top bar */
     h += div('ph-bar', 0, 0, 1600, 101);
     h += div('ph-menu', 21, 37, 36, 36, icIn('menu', 22));
@@ -134,9 +134,9 @@ window.PHScreens = (function () {
     h += '<div class="ph-a ph-srchw" style="' + at(0, 0, 1600, 101) + '">' + ic('clock', 483, 56, 26, 'ph-ic--ink2');
     h += div('ph-search', 515, 36, 615, 39, '<span>How we can help you?&nbsp; Do you need info about <em>customers?</em></span>');
     h += ic('up', 1110, 55, 24, 'ph-ic--mute') + '</div>';
-    h += ic('chat', 1429, 56, 28, 'ph-ic--ink2') + div('ph-badge', 1430, 38, 18, 18, '12');
+    h += '<div class="ph-a ph-msgw" style="' + at(0, 0, 1600, 101) + '">' + ic('chat', 1429, 56, 28, 'ph-ic--ink2') + div('ph-badge', 1430, 38, 18, 18, '12') + '</div>';
     h += ic('help', 1481, 56, 26, 'ph-ic--ink2');
-    h += img(U + 'top-av.webp', 1520, 38, 36, 36, 'ph-av');
+    h += img(U + 'top-av.webp', 1520, 38, 36, 36, 'ph-av') + '</div>';
     /* rail */
     h += '<div class="ph-a ph-railw" style="' + at(0, 0, 72, 1012) + '">' + div('ph-rail', 0, 102, 71, 910);
     h += div('ph-new', 19, 122, 40, 40, icIn('plus', 26));
@@ -560,6 +560,7 @@ window.PHScreens = (function () {
 
   var BUILD = [accounts, prepress, production, operations, shipping, owner];
   var RAIL = ['notes', 'hex', 'devices', 'people', 'list', 'chart'];   /* each team's rail item, in the hub */
+  var RAIL_Y = { notes: 318, hex: 485, devices: 538, people: 643, list: 432, chart: 697 };   /* their centres (x 39); the messages icon is at 1429, 56 */
   /* where Printer 2 stopping touches each screen: the rows it changes */
   var TOUCH = [[[1046, 805], [1046, 848]], [[1500, 898]], [[1322, 714], [1322, 871]], [[1112, 276], [1112, 483]], [[1000, 614], [1000, 686]], [[250, 360]]];
   function build(i, mode) {
@@ -620,5 +621,5 @@ window.PHScreens = (function () {
     s.innerHTML = chrome();
     return s;
   }
-  return { build: build, buildShell: buildShell, buildOld: buildOld, TEAMS: TEAMS, RAIL: RAIL, ty: ty, hm: hm, COL: COL, OURS: OURS, NOW: NOW };
+  return { build: build, buildShell: buildShell, buildOld: buildOld, TEAMS: TEAMS, RAIL: RAIL, RAIL_Y: RAIL_Y, ty: ty, hm: hm, COL: COL, OURS: OURS, NOW: NOW };
 })();
