@@ -584,52 +584,97 @@ window.PHScreens = (function () {
     PANE = false;
     return s;
   }
-  /* the old PrintOS: one press's status, print and nothing else (the story's opening, in Safari); light, its own legacy look */
-  var HPW = '<svg class="ph-a ph-hp ph-hp--w" viewBox="0 0 100 100" style="' + at(28, 14, 36, 36) + '" aria-hidden="true"><g transform="matrix(1.25,0,0,-1.25,-67.822513,702.43127)"><g transform="matrix(1.5180439,0,0,1.5180439,-28.149474,-249.71011)"><g transform="translate(106.93201,508.32201)"><path d="m 0,0 c 0,14.524 -11.773,26.297 -26.297,26.297 -0.396,0 -0.79,-0.01 -1.182,-0.028 l -5.379,-14.784 4.685,0 c 2.787,0 4.289,-2.146 3.335,-4.767 l -6.635,-18.234 -5.571,10e-4 7.12,19.544 -4.189,0 -7.12,-19.544 -5.573,0 8.372,23 10e-4,0 5.036,13.841 C -44.471,22.228 -52.594,12.063 -52.594,0 c 0,-12.421 8.613,-22.83 20.192,-25.583 l 4.88,13.411 0.004,0 8.609,23.657 10.261,0 c 2.79,0 4.291,-2.146 3.337,-4.767 l -5.83,-16.015 c -0.444,-1.22 -1.869,-2.218 -3.167,-2.218 l -7.396,0 -5.374,-14.77 c 0.259,-0.007 0.52,-0.012 0.781,-0.012 C -11.773,-26.297 0,-14.523 0,0"/></g><g transform="translate(96.546997,516.36501)"><path d="m 0,0 -4.187,0 -5.864,-16.089 4.187,0 L 0,0"/></g></g></g></svg>';
-  /* the old PrintOS's Quotes screen: the quotes as an embedded spreadsheet, statuses typed by hand.
-     Brownie's job is row 8 (Q-2041); its status cell can be selected, typed into, and won (story-scene.js) */
-  var QROWS = [['Q-2034', 'Fundació Miró', 'Banner 3x2 PVC', '8', '71,50', '572,00', 'WON', '02/11', 'LF'],
-               ['Q-2035', 'Banc Sabadell', 'Posters A1', '40', '6,50', '260,00', 'WON', '03/11', 'JM'],
-               ['Q-2036', 'Bezoya', 'Rollup 85x200', '12', '38,00', '456,00', 'WON', '06/11', 'JM'],
-               ['Q-2037', 'Liceu', 'Floor graphics', '4', '112,00', '448,00', 'SENT', '07/11', 'JM'],
-               ['Q-2038', 'CONDIS', 'Banners PVC', '6', '54,00', '324,00', 'LOST', '07/11', 'LF'],
-               ['Q-2039', 'Pans & Co.', 'Vinyl stickers', '500', '0,18', '90,00', 'WON', '08/11', 'LF'],
-               ['Q-2041', 'Brownie', 'Banner 400x300', '10', '21,80', '218,00', 'SENT', '13/11', 'LF', 'ours'],
-               ['Q-2041 rev', 'Brownie banners', 'Banner 400x300', '10', '23,50', '235,00', 'pending??', '14/11', 'LF'],
-               ['Q-2042', 'Fundació Miró', 'Posters B1', '25', '9,80', '245,00', 'SENT', '14/11', 'JM'],
-               ['Q-2043', 'Correos', 'Window decal', '3', '64,00', '192,00', '???', '', 'JM'],
-               ['Q-2044', 'CardCraft', 'Business cards', '1000', '0,07', '70,00', 'WON', '15/11', 'LF'],
-               ['Q-2045', 'Pans & Co.', 'Box sleeves', '200', '0,95', '190,00', 'SENT', '15/11', 'JM'],
-               ['Q-2046', 'Condis', 'Stickers', '1000', '0,42', '420,00', '', '', 'LF']];
-  var QCOLS = [56, 170, 250, 270, 90, 120, 140, 170, 120, 90], QX = 24, QY = 266, QH = 38;   /* row numbers, then A..I */
-  var QCELL = (function () { var x = QX; for (var c = 0; c < 7; c++) x += QCOLS[c]; return [x, QY + 6 * QH, QCOLS[7], QH]; })();   /* Brownie's status cell, G8 */
+  /* the old PrintOS: Print Beat, one press's page and nothing else (the story's opening, in Safari). Marta's
+     reference (5 Dec), every position read from it at x 0.8, its content the story's: Printer 2, the order's
+     vinyl loaded, today's status, the inks (cyan about to warn, story.js: pb-low). No job anywhere: the press
+     is all it knows. Its parts carry classes for the transformation (story-scene.js): pb-top, pb-sub, pb-rail,
+     pb-body, and the HP mark (pb-hp) that travels to the hub's */
+  var HPW = '<svg class="ph-a ph-hp pb-hp" viewBox="0 0 100 100" style="' + at(14, 8, 34, 34) + '" aria-hidden="true"><g transform="matrix(1.25,0,0,-1.25,-67.822513,702.43127)"><g transform="matrix(1.5180439,0,0,1.5180439,-28.149474,-249.71011)"><g transform="translate(106.93201,508.32201)"><path d="m 0,0 c 0,14.524 -11.773,26.297 -26.297,26.297 -0.396,0 -0.79,-0.01 -1.182,-0.028 l -5.379,-14.784 4.685,0 c 2.787,0 4.289,-2.146 3.335,-4.767 l -6.635,-18.234 -5.571,10e-4 7.12,19.544 -4.189,0 -7.12,-19.544 -5.573,0 8.372,23 10e-4,0 5.036,13.841 C -44.471,22.228 -52.594,12.063 -52.594,0 c 0,-12.421 8.613,-22.83 20.192,-25.583 l 4.88,13.411 0.004,0 8.609,23.657 10.261,0 c 2.79,0 4.291,-2.146 3.337,-4.767 l -5.83,-16.015 c -0.444,-1.22 -1.869,-2.218 -3.167,-2.218 l -7.396,0 -5.374,-14.77 c 0.259,-0.007 0.52,-0.012 0.781,-0.012 C -11.773,-26.297 0,-14.523 0,0"/></g><g transform="translate(96.546997,516.36501)"><path d="m 0,0 -4.187,0 -5.864,-16.089 4.187,0 L 0,0"/></g></g></g></svg>';
+  var PBI = {   /* Print Beat's own line icons, on the same 24 grid */
+    gauge: '<path d="M3.4 17.2a8.8 8.8 0 1 1 17.2 0"/><path d="M12 16l4.6-5"/><circle cx="12" cy="16.2" r="1.5" class="f"/><path d="M6.6 6.4l1.2 1.2M17.4 6.4l-1.2 1.2M12 3.6v1.8"/>',
+    bars: '<path d="M3.5 20.5h17M6.4 20.5v-6.6M9.8 20.5V7.8M13.2 20.5V11M16.6 20.5V5.4"/>',
+    easel: '<rect x="3.2" y="3.4" width="17.6" height="12.2" rx=".8"/><path d="M6.6 12.4l3.4-3.6 2.8 2.4 4.4-4.8M12 15.6v2.8M8 21.2l4-2.8 4 2.8"/>',
+    stack: '<path d="M3.4 14.6l8.6 3.8 8.6-3.8M3.4 17.8l8.6 3.8 8.6-3.8"/><circle cx="12" cy="8.2" r="4.8"/><path d="M9.8 8.3l1.6 1.6 2.9-3.1"/>',
+    gears: '<circle cx="9" cy="9" r="2.6"/><path d="M9 2.8v2M9 13.2v2M2.8 9h2M13.2 9h2M4.6 4.6L6 6M12 12l1.4 1.4M4.6 13.4L6 12M12 6l1.4-1.4"/><circle cx="16.6" cy="16.6" r="2"/><path d="M16.6 12.4v1.4M16.6 19.4v1.4M12.4 16.6h1.4M19.4 16.6h1.4M13.6 13.6l1 1M18.6 18.6l1 1M13.6 19.6l1-1M18.6 14.6l1-1"/>',
+    store: '<path d="M3.6 9.4L5 4h14l1.4 5.4"/><path d="M3.6 9.4a2.8 2.8 0 0 0 5.6 0 2.8 2.8 0 0 0 5.6 0 2.8 2.8 0 0 0 5.6 0"/><path d="M5 11.8V20h14v-8.2M9.6 20v-4.6h4.8V20"/>',
+    moon: '<path d="M15.6 15.4A6.4 6.4 0 0 1 8.6 5.2a6.6 6.6 0 1 0 7 10.2z"/>',
+    ext: '<path d="M13.4 3.6h7v7M20.4 3.6l-9 9"/><path d="M17.6 13.6v6.8H3.6V6.4h6.8"/>',
+    info: '<circle cx="12" cy="12" r="9.6"/><path d="M12 10.8v6"/><circle cx="12" cy="7.6" r="1.1" class="f"/>',
+    dl: '<path d="M12 3.4v12M7 10.6l5 5 5-5M4 15.4v4.8h16v-4.8"/>',
+    smile: '<path d="M4.4 4.6h15.2v11.6H13l-4.4 3.6v-3.6H4.4z" class="f"/><path d="M9 9.2v.4M15 9.2v.4M9 12.2a3.6 3.6 0 0 0 6 0" class="w"/>'
+  };
+  function pbIc(name, cx, cy, s, cls) { return '<svg class="ph-a ph-ic ' + (cls || '') + '" viewBox="0 0 24 24" style="' + at(cx - s / 2, cy - s / 2, s, s) + '" aria-hidden="true">' + PBI[name] + '</svg>'; }
+  function pbIn(name, s, cls) { return '<svg class="ph-ic ph-ic--in ' + (cls || '') + '" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" aria-hidden="true">' + PBI[name] + '</svg>'; }
+  var PBWARN = '<svg class="pb-warn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6L23 21.4H1z"/><path d="M12 9.4v6.2M12 17.8v.6"/></svg>';
+  /* a card: the grey title band over its body (warn: the yellow top it gets when something on it warns) */
+  function pbCard(cls, x, y, w, h, title, inner) {
+    return div('pb-card ' + (cls || ''), x, y, w, h, '<div class="pb-card__h">' + title + '</div>' + inner);
+  }
+  /* the inks: [label, colour, level before, level once cyan warns] */
+  var INKS = [['C', '#249ED1', 16, 12], ['M', '#ED0973', 55], ['Y', '#FFD100', 35], ['K', '#231F20', 31], ['LC', '#90D7EC', 30], ['LM', '#F9C5DB', 46], ['OP', '#C9CDD2', 69]];
+  /* the printheads: the two colours each carries, and whether it warns */
+  var HEADS = [['#249ED1', '#90D7EC'], ['#ED0973', '#F9C5DB', 1], ['#231F20', '#FFD100'], ['#C9CDD2', '#C9CDD2'], ['#249ED1', '#ED0973'], ['#FFD100', '#231F20']];
   function buildOld() {
     var s = document.createElement('section');
     s.className = 'ph-scr ph-old';
-    var h = div('ph-old__top', 0, 0, 1600, 64) + HPW + t('ph-old__brand', 76, 32, 21, 'PrintOS');
-    ['Quotes', 'Jobs', 'Presses', 'Reports'].forEach(function (n, k) { h += t('ph-old__nav' + (k ? '' : ' is-on'), 232 + k * 116, 32, 15, n); });
-    h += div('ph-old__me', 1540, 14, 36, 36, 'LF');
-    h += div('ph-old__sub', 0, 64, 1600, 72) + t('ph-old__h', 32, 100, 24, 'Quotes') + div('ph-old__file', 140, 86, 360, 28, 'Quotes_MASTER_2023 (2).xls');
-    ['New quote', 'Import', 'Export to Excel'].forEach(function (b, n) { h += div('ph-old__btn ph-old__btn--s', 1150 + n * 140, 82, 128, 36, b); });
-    /* the formula bar */
-    h += div('ph-q__fx', QX, 150, 1552, 40, '<span class="ph-q__ref">A1</span><i>fx</i><span class="ph-q__val">Quote #</span>');
-    /* column letters, the header row, the rows */
-    var g = '<table class="ph-a ph-q" style="left:' + QX + 'px;top:198px"><colgroup>' + QCOLS.map(function (w) { return '<col style="width:' + w + 'px">'; }).join('') + '</colgroup>';
-    g += '<tr class="ph-q__c"><th></th>' + 'ABCDEFGHI'.split('').map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>';
-    g += '<tr class="ph-q__h"><td>1</td>' + ['Quote #', 'Customer', 'Description', 'Qty', 'Unit €', 'Total €', 'Status', 'Sent', 'Rep'].map(function (c, k) { return '<td' + (k > 2 && k < 6 ? ' class="ph-q__r"' : '') + '>' + c + '</td>'; }).join('') + '</tr>';
-    QROWS.forEach(function (r, n) {
-      g += '<tr' + (r[9] ? ' class="ph-q__ours"' : '') + '><td>' + (n + 2) + '</td>' + r.slice(0, 9).map(function (c, k) {
-        var cls = k > 2 && k < 6 ? 'ph-q__r' : '', st = r[6];
-        if (k === 6) cls += st === 'WON' ? ' ph-q--won' : st === 'LOST' ? ' ph-q--lost' : st === 'SENT' ? ' ph-q--sent' : st ? ' ph-q--q' : '';
-        if (k === 6 && r[9]) return '<td class="ph-q__cell ph-q--sent"><span class="ph-q__was">SENT</span><span class="ph-q__typed"></span><span class="ph-q__won">WON</span></td>';
-        return '<td class="' + cls + '">' + c.replace('&', '&amp;') + '</td>';
-      }).join('') + '</tr>';
+    var h = '';
+    /* the top bar: PrintOS, the light/dark toggle, the store, notifications, help, who's signed in */
+    h += '<div class="ph-a pb-top" style="' + at(0, 0, 1600, 51) + '">' + t('pb-brand', 62, 26, 17, 'PrintOS');
+    h += div('pb-tog', 1170, 15, 44, 22, pbIn('moon', 14, 'pb-tog__m') + '<i></i>');
+    h += pbIc('store', 1254, 26, 24, 'pb-ic') + ic('bell', 1304, 26, 24, 'pb-ic') + div('pb-bellb', 1309, 8, 17, 17, '1') + ic('help', 1355, 26, 24, 'pb-ic');
+    h += tr('pb-ink', 1542, 19, 15, 'Jordi Mas') + tr('pb-ink', 1542, 37, 11.5, 'Sant Cugat Print · Large Format');
+    h += div('pb-me', 1555, 9, 35, 35, 'JM') + '</div>' + HPW;
+    /* the app's bar, the rail */
+    h += '<div class="ph-a pb-sub" style="' + at(0, 51, 1600, 34) + '">' + ic('menu', 27, 17, 22, 'pb-ic') + t('pb-ink', 68, 17, 15.5, 'Print Beat') + '</div>';
+    h += '<div class="ph-a pb-rail" style="' + at(0, 85, 59, 927) + '">' + div('pb-rail__on', 0, 5, 59, 46);
+    [['gauge', 28, 'pb-ic--on'], ['bars', 78], ['easel', 128], ['stack', 179], ['gears', 229]].forEach(function (r) { h += pbIc(r[0], 29, r[1], 26, 'pb-ic ' + (r[2] || '')); });
+    h += '</div>';
+    /* the page: the press, its substrate, its day, its supplies */
+    var b = '';
+    b += ic('left', 104, 168, 28, 'pb-ic--blue') + img(U + 'pr-printer.webp', 124, 121, 140, 88, 'pb-photo') + '<span class="ph-a pb-pwarn" style="' + at(246, 124, 22, 20) + '">' + PBWARN + '</span>';
+    b += t('pb-name', 290, 151, 19, '<b>Printer 2</b>&nbsp; HP Latex 800W') + t('pb-ink', 290, 180, 15.5, 'Printing');
+    b += div('pb-vr', 505, 138, 1, 64) + t('pb-ink', 527, 160, 15, '<span class="pb-l">Site:</span> Sant Cugat');
+    b += tr('pb-ink', 1576, 160, 15, '<span class="pb-l">Printed today:</span> 38/120 m²') + tr('pb-ink', 1576, 185, 15, '<span class="pb-l">Last update:</span> 5 minutes ago');
+    /* loaded substrates: the order's own vinyl */
+    var c = div('pb-roll', 31, 76, 44, 44, '<i>1</i>') + t('pb-ink pb-sb', 107, 98, 18, 'Generic Self-Adhesive Vinyl');
+    c += t('pb-l', 33, 144, 14, 'Width') + t('pb-ink', 33, 165, 15, '1,625.6 mm') + div('pb-hr', 0, 196, 476, 1);
+    c += t('pb-ink', 12, 222, 14.5, 'Deploy and backup') + t('pb-ink', 12, 240, 14.5, 'substrates installed');
+    c += div('pb-obtn', 257, 207, 202, 46, 'Configuration Center' + pbIn('ext', 20));
+    b += pbCard('', 96, 222, 476, 278, 'Loaded substrates', c);
+    /* today's status: ready overnight, printing since the morning */
+    var HX = 78.2, d = '';
+    d += t('pb-ink', 12, 72, 15, 'Status distribution Nov 14, 2023 12:00 AM - 10:52 AM') + t('pb-l', 12, 104, 15, 'Select relevant time to zoom in and report');
+    d += pbIc('dl', 929, 74, 26, 'pb-ic--blue') + pbIc('info', 935, 26, 24, 'pb-ic--blue');
+    d += div('pb-sbar', 38, 152, Math.round(10.87 * HX), 30, '<i class="pb-s--ready" style="width:' + (7.67 / 10.87 * 100).toFixed(2) + '%"></i><i class="pb-s--opt" style="width:' + (.25 / 10.87 * 100).toFixed(2) + '%"></i><i class="pb-s--print"></i>');
+    for (var k = 0; k <= 5; k++) d += t('pb-ink', 38 + k * 2 * HX - 2, 204, 14, '0'.slice(k > 4 ? 1 : 0) + (2 * k) + ':00');
+    d += '<div class="ph-a pb-leg" style="' + at(0, 236, 962, 22) + '">' + [['dis', 'DISCONNECTED (0%)'], ['err', 'ERROR (0%)'], ['opt', 'OPTIMIZING (2%)'], ['print', 'PRINTING (28%)'], ['ready', 'READY (70%)']]
+      .map(function (l) { return '<span class="pb-leg--' + l[0] + '"><i></i>' + l[1] + '</span>'; }).join('') + '</div>';
+    b += pbCard('', 595, 222, 962, 278, 'Status Distribution', d);
+    /* the inks: cyan low once the press warns (pb-low) */
+    var n = t('pb-ink pb-sb', 21, 74, 15, 'Estimated Ink Levels');
+    INKS.forEach(function (ink, i) {
+      var x = 22 + i * 48, cy = i ? '' : ' pb-cy';
+      n += '<span class="ph-a pb-inkl' + cy + '" style="' + at(x - 6, 106, 48, 20) + '"><span class="pb-inkw">' + PBWARN + '</span><b style="background:' + ink[1] + (ink[0] === 'K' ? ';color:#fff' : '') + '">' + ink[0] + '</b></span>';
+      n += '<div class="ph-a pb-cart' + cy + '" style="' + at(x, 130, 36, 94) + '--c:' + ink[1] + ';--l:' + ink[2] + '%;--l2:' + (ink[3] || ink[2]) + '%"><i></i></div>';
+      n += '<span class="ph-a pb-pct' + cy + '" style="' + at(x - 6, 232, 48, 18) + '"><span>' + ink[2] + '%</span><span>' + (ink[3] || ink[2]) + '%</span></span>';
     });
-    g += '<tr><td>15</td>' + QCOLS.slice(1).map(function () { return '<td></td>'; }).join('') + '</tr>';
-    g += '<tr class="ph-q__tot"><td>16</td><td>TOTAL WON</td><td></td><td class="ph-q__m">=SUMIF(G2:G14;"WON";F2:F14)</td><td></td><td></td><td class="ph-q__r">1.866,00</td><td></td><td></td><td></td></tr></table>';
-    h += g;
-    h += div('ph-q__tabs', QX, 878, 1552, 34, '<span class="is-on">Quotes 2023</span><span>Quotes 2022 (old)</span><span>Prices</span><span>Rep codes</span><span>Sheet3</span>');
-    h += div('ph-q__st', QX, 912, 1552, 30, '<span>Ready</span><span>Last saved by JM, 13/11 17:20</span>');
+    b += pbCard('pb-card--ink', 96, 520, 486, 280, 'Inks', n);
+    /* the printheads */
+    var p = '';
+    HEADS.forEach(function (hd, i) {
+      var x = 83 + i * 53;
+      p += '<span class="ph-a pb-inkl" style="' + at(x - 6, 106, 50, 20) + '">' + (hd[2] ? '<span class="pb-inkw is-on">' + PBWARN + '</span>' : '') + '<b class="pb-hn">' + (i + 1) + '</b></span>';
+      p += div('pb-head' + (hd[2] ? ' is-warn' : ''), x, 130, 37, 98, '<i style="background:' + hd[0] + '"></i><i style="background:' + hd[1] + '"></i>');
+    });
+    b += pbCard('pb-card--warn', 596, 520, 468, 280, 'Printheads', p);
+    /* other supplies */
+    var o = div('pb-thumb', 16, 70, 64, 54, '<i></i>') + '<span class="ph-a pb-inkw is-on" style="' + at(86, 88, 20, 18) + '">' + PBWARN + '</span>';
+    o += t('pb-ink pb-sb', 112, 97, 15, 'Maintenance cartridge') + t('pb-l', 86, 122, 14, 'Remaining capacity:&nbsp; <b class="pb-ink">8%</b>');
+    o += div('pb-hr', 16, 168, 437, 1) + div('pb-thumb pb-thumb--roll', 16, 192, 64, 54, '<i></i>');
+    o += t('pb-ink pb-sb', 86, 212, 15, 'Printhead cleaning roll') + t('pb-l', 86, 236, 14, 'Remaining capacity:&nbsp; <b class="pb-ink">62%</b>');
+    b += pbCard('', 1088, 520, 469, 280, 'Other supplies', o);
+    b += div('pb-rate', 38, 774, 232, 38, pbIn('smile', 22) + 'Rate your experience');
+    h += '<div class="ph-a pb-body" style="' + at(0, 0, 1600, 1012) + '">' + b + '</div>';
     s.innerHTML = h;
     return s;
   }
@@ -640,5 +685,5 @@ window.PHScreens = (function () {
     s.innerHTML = chrome();
     return s;
   }
-  return { build: build, buildShell: buildShell, buildOld: buildOld, QCELL: QCELL, CL_SLOTS: CL_SLOTS, TEAMS: TEAMS, RAIL: RAIL, RAIL_Y: RAIL_Y, ty: ty, hm: hm, COL: COL, OURS: OURS, NOW: NOW };
+  return { build: build, buildShell: buildShell, buildOld: buildOld, CL_SLOTS: CL_SLOTS, TEAMS: TEAMS, RAIL: RAIL, RAIL_Y: RAIL_Y, ty: ty, hm: hm, COL: COL, OURS: OURS, NOW: NOW };
 })();

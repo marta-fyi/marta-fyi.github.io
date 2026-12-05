@@ -1,14 +1,15 @@
 /* HP PrintOS Production Hub -- the scroll story's intro: the old PrintOS and
  * everything around it (Marta's script, 5 Dec).
  *
- * The old PrintOS (story-screens.js buildOld, in Safari) is on its Quotes
- * screen. Around it, the tools where the rest of the order lives come and go:
- * Mail slides in from the left with the payment, Files from the right with
- * its versions, the scheduler up from the bottom where the job number is
- * typed in again; the press and the customer only as notifications. At the
- * problem every window pulls back to its edge and each tool shows its own
- * name for the job. Mac windows and banners, the legacy in their content; no
- * product's names or marks.
+ * The old PrintOS (story-screens.js buildOld, in Safari) is Print Beat: one
+ * press, nothing about orders. Around it, the tools where the rest of the
+ * order lives come and go: Mail slides in from the left with the payment, the
+ * quotes spreadsheet after it, where Won is typed by hand; Files from the
+ * right with its versions, the scheduler up from the bottom where the job
+ * number is typed in again; the press and the customer only as notifications.
+ * At the problem every window pulls back to its edge and each tool shows its
+ * own name for the job. Mac windows and banners, the legacy in their content;
+ * no product's names or marks.
  *
  * PHDesktop.create(host) -> { layout(W, H, win, quotesTag), set(st), tagRect(n), tagNode(n) }
  * At the transformation (story.js) each window and banner docks into its
@@ -44,6 +45,45 @@ window.PHDesktop = (function () {
   function face(src) { return '<span class="d-face"><img src="' + U + src + '.webp" alt=""></span>'; }
   function esc(s) { return String(s).replace(/&/g, '&amp;'); }
 
+
+  /* --- the quotes: a spreadsheet, every status typed by hand; Brownie's quote is row 8, its status G8 --------- */
+  var QROWS = [['Q-2034', 'Fundació Miró', 'Banner 3x2 PVC', '8', '71,50', '572,00', 'WON', '02/11', 'LF'],
+               ['Q-2035', 'Banc Sabadell', 'Posters A1', '40', '6,50', '260,00', 'WON', '03/11', 'JM'],
+               ['Q-2036', 'Bezoya', 'Rollup 85x200', '12', '38,00', '456,00', 'WON', '06/11', 'JM'],
+               ['Q-2037', 'Liceu', 'Floor graphics', '4', '112,00', '448,00', 'SENT', '07/11', 'JM'],
+               ['Q-2038', 'CONDIS', 'Banners PVC', '6', '54,00', '324,00', 'LOST', '07/11', 'LF'],
+               ['Q-2039', 'Pans & Co.', 'Vinyl stickers', '500', '0,18', '90,00', 'WON', '08/11', 'LF'],
+               ['Q-2041', 'Brownie', 'Banner 400x300', '10', '21,80', '218,00', 'SENT', '13/11', 'LF', 'ours'],
+               ['Q-2041 rev', 'Brownie banners', 'Banner 400x300', '10', '23,50', '235,00', 'pending??', '14/11', 'LF'],
+               ['Q-2042', 'Fundació Miró', 'Posters B1', '25', '9,80', '245,00', 'SENT', '14/11', 'JM'],
+               ['Q-2043', 'Correos', 'Window decal', '3', '64,00', '192,00', '???', '', 'JM'],
+               ['Q-2044', 'CardCraft', 'Business cards', '1000', '0,07', '70,00', 'WON', '15/11', 'LF'],
+               ['Q-2045', 'Pans & Co.', 'Box sleeves', '200', '0,95', '190,00', 'SENT', '15/11', 'JM'],
+               ['Q-2046', 'Condis', 'Stickers', '1000', '0,42', '420,00', '', '', 'LF']];
+  var QCOLS = [26, 64, 104, 112, 34, 50, 56, 64, 42, 32];   /* the row numbers, then A..I */
+  function sheet() {
+    var h = title('Quotes_MASTER_2023 (2).xls');
+    h += '<div class="d-sh__tb"><span class="d-sel3">Arial ▾</span><span class="d-sel3">10 ▾</span><span class="d-btn3"><b>B</b></span><span class="d-btn3"><i>I</i></span>' +
+         '<span class="d-btn3"><u>U</u></span><span class="d-btn3">€</span><span class="d-btn3">%</span><span class="d-btn3">Σ</span><span class="d-btn3">Sort A–Z</span></div>';
+    h += '<div class="d-sh__fx"><span class="d-sh__ref">A1</span><i>fx</i><span class="d-sh__val">Quote #</span></div>';
+    var g = '<table class="d-sh"><colgroup>' + QCOLS.map(function (w) { return '<col style="width:' + w + 'px">'; }).join('') + '</colgroup>';
+    g += '<tr class="d-sh__c"><th></th>' + 'ABCDEFGHI'.split('').map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>';
+    g += '<tr class="d-sh__h"><td>1</td>' + ['Quote #', 'Customer', 'Description', 'Qty', 'Unit €', 'Total €', 'Status', 'Sent', 'Rep'].map(function (c, k) { return '<td' + (k > 2 && k < 6 ? ' class="d-r"' : '') + '>' + c + '</td>'; }).join('') + '</tr>';
+    QROWS.forEach(function (r, n) {
+      g += '<tr' + (r[9] ? ' class="d-sh__ours"' : '') + '><td>' + (n + 2) + '</td>' + r.slice(0, 9).map(function (c, k) {
+        var cls = k > 2 && k < 6 ? 'd-r' : '', st = r[6];
+        if (k === 6) cls += st === 'WON' ? ' d-sh--won' : st === 'LOST' ? ' d-sh--lost' : st === 'SENT' ? ' d-sh--sent' : st ? ' d-sh--q' : '';
+        if (k === 6 && r[9]) return '<td class="d-sh__cell d-sh--sent"><span class="d-sh__was">SENT</span><span class="d-sh__typed"></span><span class="d-sh__won">WON</span></td>';
+        return '<td class="' + cls + '">' + esc(c) + '</td>';
+      }).join('') + '</tr>';
+    });
+    g += '<tr><td>15</td>' + QCOLS.slice(1).map(function () { return '<td></td>'; }).join('') + '</tr>';
+    g += '<tr class="d-sh__tot"><td>16</td><td>TOTAL WON</td><td></td><td class="d-mute">=SUMIF(G2:G14;"WON";F2:F14)</td><td></td><td></td><td class="d-r">1.866,00</td><td></td><td></td><td></td></tr></table>';
+    h += '<div class="d-sh__g">' + g + '</div>';
+    h += '<div class="d-sh__tabs"><span class="is-on">Quotes 2023</span><span>Quotes 2022 (old)</span><span>Prices</span><span>Rep codes</span><span>Sheet3</span></div>';
+    h += '<div class="d-st3"><span>Ready</span><span>Last saved by JM, 13/11 17:20</span></div>';
+    return h;
+  }
 
   /* --- Mail: the inbox; the payment is yesterday's, under today's mail --------- */
   var MAILS = [['Fundació Miró', '10:52', 'Re: Banner sizes', 'The three sizes are confirmed, please go ahead with…'],
@@ -118,10 +158,12 @@ window.PHDesktop = (function () {
       (from ? '<p class="d-toast__f">' + from + '</p>' : '') + '<p class="d-toast__t">' + text + '</p></div>';
   }
 
-  /* the windows: [key, builder, design width, height, the edge it comes from ('l' 'r' 'b'), at rest: x, y as fractions of the Safari window] */
-  var WINS = [['mail', mail, 720, 440, 'l', .03, .12], ['files', files, 760, 420, 'r', .97, .14], ['sched', planner, 880, 370, 'b', .3, .97]];
+  /* the windows, back to front: [key, builder, design width, height, the edge it comes from ('l' 'r' 'b'), at rest: x, y as
+     fractions of the Safari window, and (if it differs) y when it has pulled back to its edge] -- the spreadsheet peeks
+     under Mail */
+  var WINS = [['sheet', sheet, 600, 478, 'l', .04, .2, .6], ['mail', mail, 720, 440, 'l', .03, .12], ['files', files, 760, 420, 'r', .97, .14], ['sched', planner, 880, 370, 'b', .3, .97]];
   var TOASTS = [['ink', 380, 84], ['chat', 380, 96], ['sent', 380, 96]];   /* the press, the customer's question, and (at Shipping) the answer going out */
-  /* each tool's own name for the job: the old PrintOS (Quotes), Mail, Files, the scheduler, the press, the chat */
+  /* each tool's own name for the job: the spreadsheet, Mail, Files, the scheduler, the press, the chat */
   var TAGS = ['Q-2041', 'PO 4471-B', 'Brownie_Autumn_FINAL_2.pdf', '8812', 'Job n/a', 'our banners'];
   var PEEK = 150;   /* px of a window still in view once it has pulled back to its edge */
 
@@ -147,31 +189,34 @@ window.PHDesktop = (function () {
     });
     var tags = TAGS.map(function (t) { var e = document.createElement('div'); e.className = 'd-tag'; e.innerHTML = '<span>' + esc(t) + '</span>'; root.appendChild(e); return e; });
     host.appendChild(root);
+    var SH = 0, ML = 1, FL = 2, PL = 3;   /* the windows, by place in WINS */
     var q = function (n, sel) { return els[n].querySelector(sel); };
-    var mailScroll = q(0, '.d-ml__scroll'), mailItems = els[0].querySelectorAll('.d-ml__i'), fileRows = els[1].querySelectorAll('.d-fl__r'), typed = q(2, '.d-pl__typed');
+    var mailScroll = q(ML, '.d-ml__scroll'), fileRows = els[FL].querySelectorAll('.d-fl__r'), typed = q(PL, '.d-pl__typed');
+    var shRef = q(SH, '.d-sh__ref'), shVal = q(SH, '.d-sh__val'), shTyped = q(SH, '.d-sh__typed');
     var L = null, last = {};
 
     /* each window's three places: beyond its edge, at rest, pulled back so it only peeks in; the toasts' corners */
-    function layout(W, H, win, quotesTag) {
+    function layout(W, H, win) {
       var s = win[2] / BASE;
       L = { s: s, W: W, H: H, win: [], toast: [] };
       WINS.forEach(function (w, n) {
         var ww = w[2] * s, hh = w[3] * s, e = w[4];
         var rx = e === 'r' ? win[0] + w[5] * win[2] - ww : win[0] + w[5] * win[2], ry = e === 'b' ? win[1] + w[6] * win[3] - hh : win[1] + w[6] * win[3];
         var off = e === 'l' ? [-ww - 40, ry] : e === 'r' ? [W + 40, ry] : [rx, H + 40];
-        var peek = e === 'l' ? [win[0] + PEEK - ww, ry] : e === 'r' ? [win[0] + win[2] - PEEK, ry] : [win[0] + win[2] * .3, H - PEEK * .8];   /* the scheduler peeks clear of both corners' cards */
+        var py = w[7] != null ? win[1] + w[7] * win[3] : ry;
+        var peek = e === 'l' ? [win[0] + PEEK - ww, py] : e === 'r' ? [win[0] + win[2] - PEEK, py] : [win[0] + win[2] * .38, H - PEEK * .8];   /* the scheduler peeks clear of both corners' cards (and its tag of the narration's) */
         L.win.push({ w: ww, h: hh, off: off, rest: [rx, ry], peek: peek });
       });
       TOASTS.forEach(function (t, n) {
         var ww = t[1] * s, hh = t[2] * s, x = W - 16 - ww, y = n ? H - 16 - hh : 16;
         L.toast.push({ w: ww, h: hh, rest: [x, y], above: [x, -hh - 20], right: [W + 20, y] });
       });
-      /* the tags, where each tool is at the problem: on the peeks' visible part, beside the toasts, on Brownie's cell */
+      /* the tags, where each tool is at the problem: on the peeks' visible part (the spreadsheet's under Mail's), beside the toasts */
       var P = L.win.map(function (v) { return v.peek; }), T = L.toast;
-      var at = [quotesTag || [win[0] + win[2] * .5, win[1] + win[3] * .5, 'l'],
-                [P[0][0] + L.win[0].w - 12, P[0][1] + 44 * s, 'r'],
-                [W - 12, P[1][1] + 44 * s, 'r'],
-                [P[2][0] + 14, P[2][1] + 4, 'l'],
+      var at = [[P[SH][0] + L.win[SH].w - 12, Math.max(P[SH][1] + 44 * s, P[ML][1] + L.win[ML].h + 22 * s), 'r'],
+                [P[ML][0] + L.win[ML].w - 12, P[ML][1] + 44 * s, 'r'],
+                [W - 12, P[FL][1] + 44 * s, 'r'],
+                [P[PL][0] + 14, P[PL][1] + 4, 'l'],
                 [T[0].rest[0] + 16, T[0].rest[1] + T[0].h + 4, 'l'],
                 [T[1].rest[0] + 16, T[1].rest[1] - 4, 'l']];
       tags.forEach(function (e, n) {
@@ -193,8 +238,9 @@ window.PHDesktop = (function () {
       var cx = lerp(x + w / 2, to[0], f), cy = lerp(y + h / 2, to[1], f), k1 = k * lerp(1, .02, f);
       return [cx - w / k * k1 / 2, cy - h / k * k1 / 2, k1];
     }
-    /* st: { win[3] {in, peek}, key, mail {scroll, open}, file (hop index, -1), sched {text, caret, block},
-             toast[2] {in, out}, tags[6], dock[5] 0..1 (mail, files, sched, ink, chat), to[5] [x, y] } */
+    /* st: { win[4] {in, peek} (the spreadsheet, Mail, Files, the scheduler), key, sheet {sel, text, won}, mail {scroll, open},
+             file (hop index, -1), sched {text, caret, block}, toast[3] {in, out}, tags[6],
+             dock[6] 0..1 (the four windows, the press, the chat), to[6] [x, y] } */
     function set(st) {
       if (!L) return;
       els.forEach(function (e, n) {
@@ -206,19 +252,28 @@ window.PHDesktop = (function () {
       });
       tst.forEach(function (e, n) {
         var v = L.toast[n], t = st.toast[n], p = n === 0 ? lerp2(lerp2(v.above, v.rest, t.in), v.right, t.out) : lerp2(v.right, v.rest, t.in), k = L.s;
-        var f = (st.dock && st.dock[3 + n]) || 0;
-        if (f > 0) { var d = docked(p[0], p[1], v.w, v.h, k, f, st.to[3 + n]); p = [d[0], d[1]]; k = d[2]; }
+        var f = (st.dock && st.dock[4 + n]) || 0;
+        if (f > 0) { var d = docked(p[0], p[1], v.w, v.h, k, f, st.to[4 + n]); p = [d[0], d[1]]; k = d[2]; }
         place(e, 't' + n, p[0], p[1], k, t.in > 0 && t.out < 1 && f < 1);
       });
+      /* the spreadsheet: Brownie's status cell selected, typed into by hand, won */
+      var q = st.sheet || {}, qk = [q.sel ? 1 : 0, q.text || '', q.won ? 1 : 0].join('|');
+      if (last.q !== qk) {
+        last.q = qk;
+        var e = els[SH].classList; e.toggle('q-sel', !!q.sel); e.toggle('q-typing', !!q.text && !q.won); e.toggle('q-won', !!q.won);
+        shRef.textContent = q.sel ? 'G8' : 'A1';
+        shVal.textContent = q.won ? 'Won' : q.text ? q.text : q.sel ? 'SENT' : 'Quote #';
+        shTyped.textContent = q.text || '';
+      }
       /* Mail: the list scrolls to the payment, which is selected and opens */
       var sc = (st.mail.scroll * MAIL_OURS * 64).toFixed(1);
       if (last.sc !== sc) { last.sc = sc; mailScroll.style.transform = 'translate3d(0,' + (-sc) + 'px,0)'; }
-      if (last.mo !== st.mail.open) { last.mo = st.mail.open; els[0].classList.toggle('is-open', !!st.mail.open); }
+      if (last.mo !== st.mail.open) { last.mo = st.mail.open; els[ML].classList.toggle('is-open', !!st.mail.open); }
       /* Files: the selection hops through the versions */
-      if (last.fh !== st.file) { last.fh = st.file; Array.prototype.forEach.call(fileRows, function (r, n) { r.classList.toggle('is-hop', n === st.file); }); els[1].classList.toggle('is-dated', st.file === 7); }
+      if (last.fh !== st.file) { last.fh = st.file; Array.prototype.forEach.call(fileRows, function (r, n) { r.classList.toggle('is-hop', n === st.file); }); els[FL].classList.toggle('is-dated', st.file === 7); }
       /* the scheduler: the job number typed into the free slot; the block */
       if (last.ty !== st.sched.text) { last.ty = st.sched.text; typed.textContent = st.sched.text; }
-      els[2].classList.toggle('is-typing', !!st.sched.caret); els[2].classList.toggle('is-planned', !!st.sched.block);
+      els[PL].classList.toggle('is-typing', !!st.sched.caret); els[PL].classList.toggle('is-planned', !!st.sched.block);
       tags.forEach(function (e, n) { e.classList.toggle('is-on', !!(st.tags && st.tags[n])); });
     }
     function tagRect(n) { var r = tags[n].firstChild.getBoundingClientRect(), h = host.getBoundingClientRect(); return [r.left - h.left, r.top - h.top, r.width, r.height]; }

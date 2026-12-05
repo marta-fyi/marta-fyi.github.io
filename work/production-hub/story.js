@@ -78,35 +78,37 @@
   function slide(b, id, x0, x1) { return GLIDE(seg(b, B(id, x0), B(id, x1))); }
   function typed(text, b, id, x0, dx) { var n = 0; for (var i = 0; i < text.length; i++) if (b >= B(id, x0 + i * dx)) n = i + 1; return text.slice(0, n); }
   var FILE_HOPS = DK.FILE_HOPS;
-  /* the old PrintOS's Quotes: Brownie's status cell selected, Won typed in by hand, Enter */
-  function quotesAt(b) {
-    return { sel: past(b, 'won', .3) && !past(b, 'new', .1), text: typed('Won', b, 'won', .4, .08), won: past(b, 'won', .7) };
-  }
+  /* the old PrintOS, Print Beat: the cyan cartridge drops and warns as the press's banner comes in */
+  function printBeatAt(b) { return { low: past(b, 'ink', .14) }; }
   function desktopAt(b) {
     var key = -1, n;
-    /* Mail slides in from the left, scrolls to the payment, opens it; slides back out */
+    /* Mail slides in from the left, scrolls to the payment, opens it; slides back out as the quotes come in */
     var mail = { in: past(b, 'won', 0) ? 1 - slide(b, 'won', .04, .24) : slide(b, 'mail', .04, .3), peek: 0 };
     var mst = { scroll: ease(seg(b, B('mail', .36), B('mail', .6))), open: past(b, 'mail', .66) };
-    if (past(b, 'mail', .04) && !past(b, 'won', .04)) key = 0;
+    if (past(b, 'mail', .04)) key = 1;
+    /* the quotes spreadsheet slides in from the left after it: Brownie's status cell selected, Won typed in by hand, Enter */
+    var sheet = { in: slide(b, 'won', .1, .34), peek: 0 };
+    var sh = { sel: past(b, 'won', .38) && !past(b, 'new', .1), text: typed('Won', b, 'won', .46, .07), won: past(b, 'won', .74) };
+    if (past(b, 'won', .1)) key = 0;
     /* Files slides in from the right; the selection hops through the versions, settles on the newest */
     var files = { in: slide(b, 'files', .04, .3), peek: 0 }, hop = -1;
     FILE_HOPS.forEach(function (r, k) { if (past(b, 'files', .36 + k * .07)) hop = r; });
-    if (past(b, 'files', .04)) key = 1;
+    if (past(b, 'files', .04)) key = 2;
     /* the scheduler slides up from the bottom; the job number typed into a free slot; the block */
     var sched = { in: slide(b, 'sched', .04, .3), peek: 0 };
     var sst = { caret: past(b, 'sched', .36) && !past(b, 'sched', .72), text: past(b, 'sched', .72) ? '' : typed('8812', b, 'sched', .42, .06), block: past(b, 'sched', .72) };
-    if (past(b, 'sched', .04)) key = 2;
+    if (past(b, 'sched', .04)) key = 3;
     /* the press: a banner drops in, holds, leaves right; the customer: a banner that stays */
     var ink = { in: slide(b, 'ink', .1, .26), out: past(b, 'problem', 0) ? 1 - slide(b, 'problem', .05, .3) : slide(b, 'ink', .62, .8) };
     var chat = { in: slide(b, 'chat', .1, .28), out: 0 };
     /* the problem: every window pulls back to its edge; each tool's own name for the job, one after another */
     var pull = slide(b, 'problem', .05, .3);
-    if (pull > 0) { mail.in = pull; mail.peek = 1; files.peek = pull; sched.peek = pull; key = -1; }   /* Mail, gone since the quote was won, comes back to its edge */
+    if (pull > 0) { mail.in = pull; mail.peek = 1; sheet.peek = pull; files.peek = pull; sched.peek = pull; key = -1; }   /* Mail, gone since the quotes came in, comes back to its edge */
     var tags = [];
     for (n = 0; n < 6; n++) tags[n] = past(b, 'problem', .32 + n * .06) && b < pumAt(n) ? 1 : 0;
     /* the transformation: each docks into its team's place in the hub */
-    var dock = [1, 2, 3, 4, 5].map(function (t) { return b < B('new', 0) ? 0 : GLIDE(seg(b, pumAt(t), pumAt(t) + WIN_D)); });
-    return { win: [mail, files, sched], key: key, mail: mst, file: hop, sched: sst, toast: [ink, chat], tags: tags, dock: dock };
+    var dock = [0, 1, 2, 3, 4, 5].map(function (t) { return b < B('new', 0) ? 0 : GLIDE(seg(b, pumAt(t), pumAt(t) + WIN_D)); });
+    return { win: [sheet, mail, files, sched], key: key, sheet: sh, mail: mst, file: hop, sched: sst, toast: [ink, chat], tags: tags, dock: dock };
   }
 
   /* --- the transformation: the tools connect, the old PrintOS becomes the hub, the order assembles ------------- */
@@ -253,7 +255,7 @@
     var pa = paneAt(b);
     /* the window: idle while another window is in front; in Mission Control it joins the grid; the hub loads in it */
     var D = desktopAt(b);
-    D.to = [1, 2, 3, 4, 5].map(function (t) { return iconXY(DOCK_TO[t]); });
+    D.to = [0, 1, 2, 3, 4, 5].map(function (t) { return iconXY(DOCK_TO[t]); });
     /* Shipping: where the customer's question sat unanswered, the answer goes out */
     D.toast.push({ in: b < B('story', 0) ? slide(b, 'shipping', .62, .8) : 1 - slide(b, 'story', .02, .12), out: 0 });
     DESK_ST = D;
@@ -269,7 +271,7 @@
     var pum = pumVehicles(b);
     if (pum.length) { VEH.list = pum.concat(VEH.list); VEH.hide.push('acc'); }
     if (b >= B('new', 0) && b < B('new', ACC_IN + ACC_D)) VEH.hide.push('acc');
-    return { introT: introT, mode: hub ? 'hub' : 'old', pane: pa.p, hide: VEH.hide, frame: frame, lit: lit, msg: msg, q: quotesAt(b),
+    return { introT: introT, mode: hub ? 'hub' : 'old', pane: pa.p, hide: VEH.hide, frame: frame, lit: lit, msg: msg, pb: printBeatAt(b),
              old: b < B('new', 0) ? 0 : GLIDE(seg(b, pumAt(0), pumAt(0) + WIN_D)),
              rail: { on: pa.on, press: pa.press, told: told, bell: bell }, now: now, cls: c.map(function (l) { return l.join(' '); }) };
   }
@@ -282,8 +284,7 @@
     g.frame = r.win.slice(); g.V = r.content.slice();   /* the page: the window under its toolbar */
     g.F = { k: g.V[2] / SC.SCR.w };
     WIN = r.win.slice(); VV = g.V.slice(); KV = g.F.k;
-    var qc = S.QCELL;   /* the old PrintOS's tag: on Brownie's row, beside the customer (Mail's peek covers column A) */
-    DESK.layout(g.W, g.SH, WIN, [g.V[0] + 360 * g.F.k, g.V[1] + (qc[1] + qc[3] / 2) * g.F.k, 'l']);
+    DESK.layout(g.W, g.SH, WIN);
     TAGR = []; for (var n = 0; n < NT; n++) TAGR.push(DESK.tagRect(n));   /* where the order's pieces start from */
   }
   CORE.run({

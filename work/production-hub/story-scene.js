@@ -47,7 +47,6 @@ window.PHScene = (function () {
     this.ol = el('ph-ol'); this.hl = el('ph-hl'); this.strip = el('ph-strip');
     this.w.appendChild(this.ol); this.w.appendChild(this.hl); this.hl.appendChild(this.strip);
     this.old = S.buildOld(); this.ol.appendChild(this.old);
-    this.qref = this.old.querySelector('.ph-q__ref'); this.qval = this.old.querySelector('.ph-q__val'); this.qtyped = this.old.querySelector('.ph-q__typed');
     this.panes = [];
     for (var i = 0; i < 6; i++) { var p = S.build(i, 'pane'); p.style.left = (i * PITCH) + 'px'; this.strip.appendChild(p); this.panes.push(p); }
     this.shell = S.buildShell(); this.hl.appendChild(this.shell);
@@ -101,15 +100,9 @@ window.PHScene = (function () {
     var uk = (1 / k).toFixed(3); if (uk !== R.last.uk) { R.last.uk = uk; R.w.style.setProperty('--uk', uk); }
     var hub = st.mode === 'hub', p = st.pane == null ? 2 : st.pane, old = st.old || 0;
     show(R, 'ol', R.ol, !hub || old < 1); show(R, 'hl', R.hl, hub);
-    /* the old PrintOS's Quotes: Brownie's status cell selected, typed into by hand, won */
-    var q = st.q || {}, qk = [q.sel ? 1 : 0, q.text || '', q.won ? 1 : 0].join('|');
-    if (qk !== R.last.q) {
-      R.last.q = qk;
-      R.old.classList.toggle('q-sel', !!q.sel); R.old.classList.toggle('q-typing', !!q.text && !q.won); R.old.classList.toggle('q-won', !!q.won);
-      R.qref.textContent = q.sel ? 'G8' : 'A1';
-      R.qval.textContent = q.won ? 'Won' : q.text ? q.text : q.sel ? 'SENT' : 'Quote #';
-      R.qtyped.textContent = q.text || '';
-    }
+    /* the old PrintOS, Print Beat: cyan low once the press warns */
+    var low = !!(st.pb && st.pb.low);
+    if (low !== R.last.low) { R.last.low = low; R.old.classList.toggle('pb-low', low); }
     /* the transformation: the old page docks into Accounts' rail item; the hub's top bar and rail slide in over it */
     var ot = old > 0 ? 'scale(' + Math.max(.001, 1 - old).toFixed(4) + ')' : '';
     if (ot !== R.last.ot) { R.last.ot = ot; R.ol.style.transform = ot; }
