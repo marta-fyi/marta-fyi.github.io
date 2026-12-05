@@ -241,9 +241,8 @@
 .is-approved .ph-ap__go { transform: scale(.94); opacity: 0; }
 .is-approved .ph-ap__st > :first-child { transform: translateY(-110%); }
 .is-approved .ph-ap__st > :nth-child(2) { transform: none; }
-.ph-rel__row { clip-path: inset(0 0 100% 0 round 8px); transform: translateY(-10px); transition: clip-path 420ms cubic-bezier(.2, 0, 0, 1), transform 420ms cubic-bezier(.2, 0, 0, 1); }
-.ph-rel__row + .ph-rel__row { transition-delay: 160ms; }
-.is-split .ph-rel__row { clip-path: inset(-4px round 8px); transform: none; }
+.ph-scr .ph-rel__row { display: none; } .is-split .ph-rel__row { display: flex; }   /* the vehicle brings them (story-vehicle.js) */
+.is-sel2 .ph-rel__row { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 4px rgba(0, 0, 0, .06); }
 .ph-rel__none { transition: transform 300ms cubic-bezier(.65, 0, .35, 1); }
 .ph-relc { overflow: hidden; }
 .is-split .ph-rel__none { transform: translateY(140px); }
@@ -254,10 +253,8 @@
 .ph-slot { transition: border-color 300ms, background-color 300ms; }
 .is-lit .ph-slot { border-color: var(--blue); background: var(--tint); }
 .ph-job { transition: background-color 400ms, box-shadow 300ms, transform 700ms cubic-bezier(.65, 0, .35, 1); }
-.ph-job--ours { clip-path: inset(0 0 100% 0 round 6px); transform: translateY(-14px); transition: clip-path 460ms cubic-bezier(.2, 0, 0, 1), transform 460ms cubic-bezier(.2, 0, 0, 1), background-color 400ms, box-shadow 300ms; }
-.ph-job--cut { transition-delay: 200ms; }
-.is-landed .ph-job--ours { clip-path: inset(-6px round 6px); transform: none; }
-.is-landed .ph-slot { border-color: transparent; background: none; }
+.ph-scr .ph-job--ours { display: none; } .is-landed .ph-job--ours { display: block; }   /* the vehicle lands them in their slots */
+.is-landed:not(.is-lit) .ph-slot { visibility: hidden; }
 .is-sel .ph-job--ours, .is-all .ph-job--ours { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 4px rgba(0, 0, 0, .07); }
 .ph-job__ok { transform: scale(0); transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
 .ph-job--ours.is-past .ph-job__ok { transform: none; }
@@ -273,7 +270,7 @@
    On Going closing up behind it and Completed making room */
 .ph-bc--ours { display: none; position: relative; z-index: 2; transition: transform 700ms cubic-bezier(.65, 0, .35, 1), margin 700ms cubic-bezier(.65, 0, .35, 1), box-shadow 300ms; }
 .is-ours .ph-bc--ours { display: block; }
-.is-sel .ph-bc--ours, .is-all .ph-bc--ours { border-color: var(--blue); box-shadow: 0 0 0 calc(var(--ring) - 1px) var(--blue); }
+.is-sel .ph-bc--ours, .is-all .ph-bc--ours { box-shadow: 0 0 0 var(--ring) var(--blue); }
 .is-ours .ph-col--on .ph-col__n > :first-child { transform: translateY(-110%); } .is-ours .ph-col--on .ph-col__n > :nth-child(2) { transform: none; }
 .ph-bc__gap { display: block; height: 0; margin-bottom: -22px; transition: height 700ms cubic-bezier(.65, 0, .35, 1); }
 .is-moved .ph-bc--ours { transform: translateX(372px); margin-bottom: calc(-1 * var(--oh) - 22px); }
@@ -317,7 +314,7 @@
 .is-offered .ph-slide__r > :first-child { transform: translateY(-110%); } .is-offered .ph-slide__r > :nth-child(2) { transform: none; }
 .is-filled .ph-wk > .ph-wk__free { border-style: solid; border-color: transparent; background: #7CC6E8; }
 .ph-wk__ours { transition: box-shadow 300ms, background-color 300ms; }
-.is-all .ph-wk > .ph-wk__ours { z-index: 1; box-shadow: 0 0 0 var(--ring) var(--blue); background: var(--blue); }
+.is-sel .ph-wk > .ph-wk__ours, .is-all .ph-wk > .ph-wk__ours { z-index: 1; box-shadow: 0 0 0 var(--ring) var(--blue); background: var(--blue); }
 .ph-dev .ph-roll > :nth-child(2) { color: #B3261E; }
 .ph-dev i { transition: background-color 300ms; }
 .is-stop .ph-dev--p2 i { background: #FF3B30; }
@@ -562,3 +559,9 @@
 .ph-old__pct { color: #1F2A37; } .ph-old__low { color: #B86E00 !important; }
 .ph-old__foot { background: #F7F8FA; border-top: 1px solid #DADDE3; }
 .ph-old__btn { display: grid; place-items: center; border: 1px solid #C3C7CE; border-radius: 3px; background: linear-gradient(#fff, #ECEEF1); color: #1F2A37; font-size: 16px; }
+
+/* === the order as the vehicle (story-vehicle.js): morphing cards on the stage, between the order's forms === */
+.ph-veh { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; }
+.ph-v { position: absolute; left: 0; top: 0; display: none; overflow: hidden; background: #fff; }
+.ph-v__c { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.ph-scr.ph-vc { position: absolute; left: 0; top: 0; width: auto; height: auto; overflow: visible; background: none; }

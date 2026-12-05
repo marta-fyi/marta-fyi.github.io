@@ -33,7 +33,7 @@
   'use strict';
 
   var SC = window.PHScene, CORE = window.StoryCore, BR = window.PHBrowser, S = window.PHScreens, DK = window.PHDesktop;
-  if (!document.querySelector('.st-run') || !SC || !CORE || !BR || !S || !DK) return;
+  if (!document.querySelector('.st-run') || !SC || !CORE || !BR || !S || !DK || !window.PHVehicle) return;
 
   /* --- beats ------------------------------------------------------------ */
   /* tell: the beat's sentence, said as the scroll reaches it; label: the small
@@ -89,11 +89,20 @@
     return { open: open, order: order, key: key, sel: sel, tags: labels, dock: into };
   }
 
-  /* --- the hub: its work area, team to team ------------------------------------ */
-  /* [when the slide starts, from, to, how long] -- the rail item is pressed just before */
-  var MOVES = [[B('accounts', .42), 2, 0, .18], [B('prepress', .12), 0, 1, .3], [B('production', .12), 1, 2, .3], [B('operations', .12), 2, 3, .3], [B('shipping', .12), 3, 4, .3],
-               [B('owner', .12), 4, 5, .3], [B('one', .1), 5, 2, .38],
-               [B('every', .1), 2, 0, .14], [B('every', .3), 0, 1, .1], [B('every', .46), 1, 2, .1], [B('every', .62), 2, 3, .1], [B('every', .78), 3, 4, .1]];
+  /* --- the hub: the order's journey, team to team --------------------------------- */
+  /* where the order is on each screen (story-scene.js DOCKS), and which screen that is */
+  var DOCK_PANE = { acc: 0, 'pp-info': 1, 'pp-tasks': 1, prod: 2, ops: 3, 'ops-done': 3, ship: 4, own: 5 };
+  /* the journey: [when the hop starts, how long, from, to]. Each hop is the vehicle reshaping from one of the
+     order's forms into the next; where they're on different screens, the work area slides with it, the same
+     length, so the vehicle travels a straight line while the screens move underneath (the rail item pressed first) */
+  var JOURNEY = [
+    [B('prepress', .12), .3, 'acc', 'pp-info'], [B('prepress', .62), .16, 'pp-info', 'pp-tasks'],
+    [B('production', .12), .3, 'pp-tasks', 'prod'], [B('operations', .12), .3, 'prod', 'ops'],
+    [B('shipping', .12), .3, 'ops-done', 'ship'], [B('owner', .12), .3, 'ship', 'own'], [B('one', .1), .38, 'own', 'prod'],
+    [B('every', .1), .14, 'prod', 'acc'], [B('every', .3), .1, 'acc', 'pp-info'], [B('every', .46), .1, 'pp-info', 'prod'],
+    [B('every', .62), .1, 'prod', 'ops-done'], [B('every', .78), .1, 'ops-done', 'ship']];
+  var MOVES = [[B('accounts', .42), 2, 0, .18]];   /* the hub loads on Production and slides to Accounts */
+  JOURNEY.forEach(function (j) { var a = DOCK_PANE[j[2]], z = DOCK_PANE[j[3]]; if (a !== z) MOVES.push([j[0], a, z, j[1]]); });
   var TAPR = .06;
   function paneAt(b) {
     var p = 2, on = 2, press = -1;
@@ -103,44 +112,74 @@
     });
     return { p: p, on: on, press: press };
   }
+  /* where the order rests now (a dock), or null mid-hop; and the hops under way */
+  function journeyAt(b) {
+    var rest = past(b, 'accounts', .6) ? 'acc' : null, hops = [];
+    JOURNEY.forEach(function (j, n) {
+      var h = GLIDE(seg(b, j[0], j[0] + j[1]));
+      if (h >= 1) rest = j[3]; else if (h > 0) { rest = null; hops.push({ n: n, from: j[2], to: j[3], h: h }); }
+    });
+    return { rest: rest, hops: hops };
+  }
+  /* the vehicles: one per piece of each hop under way, in screen px (the strip at p) */
+  function vehiclesAt(J, p) {
+    var R = SC.cur(), list = [], hide = [];
+    if (!R || !J.hops.length) return { list: list, hide: hide };
+    if (!R.docks) R.measure();
+    var k = KV, V0 = VV[0], V1 = VV[1];
+    function side(name, i, n, ab) {
+      var d = R.docks[name][i];
+      return { key: n + ab + name + i, rect: [V0 + (d.x + (d.pane - p) * SC.PITCH) * k, V1 + d.y * k, d.w * k, d.h * k], r: d.r * k, scale: k,
+               make: function () { return R.clone(name, i); } };
+    }
+    J.hops.forEach(function (hp) {
+      var A = R.docks[hp.from], Z = R.docks[hp.to], m = Math.max(A.length, Z.length);
+      for (var j = 0; j < m; j++) list.push({ a: side(hp.from, Math.min(j, A.length - 1), hp.n, 'a'), b: side(hp.to, Math.min(j, Z.length - 1), hp.n, 'b'), h: hp.h });
+      hide.push(hp.to);   /* the source stays on its screen (that team keeps its form of the order); the destination waits for the vehicle */
+    });
+    return { list: list, hide: hide };
+  }
 
   /* --- the state, beat by beat ----------------------------------------------------- */
   function past(b, id, x) { return b >= B(id, x); }
   function during(b, id0, x0, id1, x1) { return b >= B(id0, x0) && b < B(id1, x1); }
   var TOLD = [3, 4, 0, 1, 5];   /* the teams Printer 2 stopping touches, in the order they're told */
-  var CHROME = null;
+  var CHROME = null, VEH = null;
   function stateAt(b, F, ctx) {
     var hub = past(b, 'accounts', .28), all = past(b, 'every', .1), c = [[], [], [], [], [], []], i, introT = ctx.introT;
-    /* Accounts: Brownie's card selected; the quote accepted; paid */
-    if (during(b, 'accounts', .6, 'prepress', .12) || all) c[0].push('is-sel');
+    /* the order rests on one screen at a time, selected there; at the end, selected on every screen */
+    var J = journeyAt(b), at = J.rest;
+    if (at === 'acc' || all) c[0].push('is-sel');
+    if (at === 'pp-info' || all) c[1].push('is-sel');
+    if (at === 'pp-tasks') c[1].push('is-sel2');
+    if (at === 'prod' || all) c[2].push('is-sel');
+    if (at === 'ops' || at === 'ops-done' || all) c[3].push('is-sel');
+    if (at === 'ship' || all) c[4].push('is-sel');
+    if (at === 'own' || all) c[5].push('is-sel');
+    /* Accounts: the quote accepted; paid */
     if (past(b, 'accounts', .7)) c[0].push('is-accepted');
     if (past(b, 'accounts', .8)) c[0].push('is-paid');
-    /* Pre-press: the approval request selected; Approve tapped; approved; split into its tasks */
-    if (during(b, 'prepress', .42, 'production', .12) || all) c[1].push('is-sel');
+    /* Pre-press: Approve tapped; approved; it splits into its tasks (present from the hop's start, hidden until the vehicle lands) */
     if (during(b, 'prepress', .5, 'prepress', .56)) c[1].push('is-tap');
     if (past(b, 'prepress', .54)) c[1].push('is-approved');
-    if (past(b, 'prepress', .64)) c[1].push('is-split');
-    /* Production: the free slots light; the runs land; the clock runs on and each one is done */
-    if (during(b, 'production', .46, 'production', .56)) c[2].push('is-lit');
-    if (past(b, 'production', .56)) c[2].push('is-landed');
-    if (during(b, 'production', .56, 'operations', .12) || all) c[2].push('is-sel');
-    var now = b < B('production', .62) ? 9.5 : b < B('production', .92) ? 9.5 + 2.1 * seg(b, B('production', .62), B('production', .92)) : 11.6;
-    /* Operations: #39208's card in On Going, selected; its actions; Notify courier; to Completed */
-    if (past(b, 'production', .95)) c[3].push('is-ours');
-    if (during(b, 'operations', .44, 'shipping', .12) || all) c[3].push('is-sel');
+    if (past(b, 'prepress', .62)) c[1].push('is-split');
+    /* Production: the free slots light as the runs arrive; they land; the clock runs on and each one is done */
+    if (during(b, 'production', .12, 'production', .42)) c[2].push('is-lit');
+    if (past(b, 'production', .12)) c[2].push('is-landed');
+    var now = b < B('production', .5) ? 9.5 : b < B('production', .85) ? 9.5 + 2.1 * seg(b, B('production', .5), B('production', .85)) : 11.6;
+    /* Operations: #39208's card in On Going (from the hop's start); its actions; Notify courier; to Completed */
+    if (past(b, 'operations', .12)) c[3].push('is-ours');
     if (during(b, 'operations', .5, 'operations', .74)) c[3].push('is-menu');
     if (during(b, 'operations', .62, 'operations', .74)) c[3].push('is-tapnc');
     if (past(b, 'operations', .78)) c[3].push('is-moved');
-    /* Shipping: its row selected; Ordered, then Printed once Production is done, then Shipped */
-    if (during(b, 'shipping', .42, 'owner', .12) || all) c[4].push('is-sel');
+    /* Shipping: Ordered, then Printed once Production is done, then Shipped */
     if (past(b, 'production', .95)) c[4].push('is-printed');
     if (past(b, 'shipping', .56)) c[4].push('is-shipped');
     /* the owner: Thursday's free Printer 2 slot; offered; filled */
-    if (past(b, 'owner', .46)) c[5].push('is-free');
-    if (past(b, 'owner', .6)) c[5].push('is-offered');
-    if (past(b, 'owner', .74)) c[5].push('is-filled');
-    if (all) c[5].push('is-all');
-    if (all) c[1].push('is-all');
+    if (past(b, 'owner', .5)) c[5].push('is-free');
+    if (past(b, 'owner', .62)) c[5].push('is-offered');
+    if (past(b, 'owner', .76)) c[5].push('is-filled');
+    if (all) { c[5].push('is-all'); c[1].push('is-all'); }
     /* every team: Printer 2 stops and its later jobs move to Printer 3; each team it touches is told, one after another */
     if (past(b, 'one', .52)) { c[2].push('is-stop'); c[5].push('is-stop'); }
     if (past(b, 'one', .58)) c[2].push('is-wave');
@@ -153,18 +192,19 @@
     DESK_ST = D;
     var load = introT != null && introT !== Infinity ? seg(introT, 80, 560) : b >= B('accounts', .28) && b < B('accounts', .37) ? seg(b, B('accounts', .28), B('accounts', .36)) : 1;
     CHROME = { addr: 'printos.com', load: load, idle: D.key >= 0 };
-    return { introT: introT, mode: hub ? 'hub' : 'old', pane: pa.p,
+    VEH = vehiclesAt(J, pa.p);
+    return { introT: introT, mode: hub ? 'hub' : 'old', pane: pa.p, hide: VEH.hide,
              rail: { on: pa.on, press: pa.press, told: told, bell: told.length }, now: now, cls: c.map(function (l) { return l.join(' '); }) };
   }
 
   /* --- the engine ------------------------------------------------------------------ */
-  var BRW = null, DESK = null, WIN = [0, 0, 1, 1], DESK_ST = null;
+  var BRW = null, DESK = null, VHC = null, WIN = [0, 0, 1, 1], VV = [0, 0, 1, 1], KV = 1, DESK_ST = null;
   function geometry(g) {
     if (!BRW) return;
     var r = BRW.layout(g.W, g.SH);
     g.frame = r.win.slice(); g.V = r.content.slice();   /* the page: the window under its toolbar */
     g.F = { k: g.V[2] / SC.SCR.w };
-    WIN = r.win.slice();
+    WIN = r.win.slice(); VV = g.V.slice(); KV = g.F.k;
     DESK.layout(g.W, g.SH, WIN, [g.V[0] + 690 * g.F.k, g.V[1] + 32 * g.F.k]);   /* the old PrintOS's tag: in its header, beside its nav */
   }
   CORE.run({
@@ -174,9 +214,9 @@
     geometry: geometry,
     camAt: function (b, F) { return { cx: 0, cy: 0, k: F.k }; },
     stateAt: stateAt,
-    build: function (e) { BRW = BR.create(e.stage); DESK = DK.create(e.stage); },
-    seek: function () { if (BRW && CHROME) BRW.set(CHROME); if (DESK && DESK_ST) DESK.set(DESK_ST); return null; },
-    destroy: function () { BRW = null; DESK = null; },
+    build: function (e) { BRW = BR.create(e.stage); DESK = DK.create(e.stage); VHC = window.PHVehicle.create(e.stage); },
+    seek: function () { if (BRW && CHROME) BRW.set(CHROME); if (DESK && DESK_ST) DESK.set(DESK_ST); if (VHC && VEH) VHC.set(VEH.list); return null; },
+    destroy: function () { BRW = null; DESK = null; VHC = null; },
     narrator: 'card', card: function (k) { return BEATS[k].corner; }, cardBox: function (G) { return G.V; },
     marks: 'none'
   });

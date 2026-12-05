@@ -1,0 +1,65 @@
+/* HP PrintOS Production Hub -- the order as the vehicle (story.js).
+ *
+ * Between two of the order's forms -- Brownie's client card, the approval's
+ * Order Info, its two tasks, its two jobs on the calendar, its board card, its
+ * shipping row, its two blocks in the owner's week -- the order lifts off one
+ * screen and reshapes into the next while the screens slide underneath it.
+ * One vehicle per piece: it splits into two for print and cut, and joins back.
+ *
+ * Each vehicle is a card in screen px on the stage: its rect and corner
+ * interpolated, the selection ring, a lift mid-flight. Inside it the two forms
+ * (copies of the real elements, story-scene.js clone) at their own size,
+ * anchored top-left and clipped by it; the first dissolves out as the second
+ * dissolves in. At both ends it looks exactly like the real one, which
+ * story-scene.js hides while the vehicle stands in for it.
+ *
+ * PHVehicle.create(host) -> { set(list) }
+ *   list: [{ a: side, b: side, h 0..1 }], side: { key, rect [x, y, w, h], r, scale, make() -> node }
+ */
+window.PHVehicle = (function () {
+  'use strict';
+
+  function clamp(v) { return Math.max(0, Math.min(1, v)); }
+  function seg(x, a, b) { return clamp((x - a) / (b - a)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function create(host) {
+    var layer = document.createElement('div');
+    layer.className = 'ph-veh';
+    host.appendChild(layer);
+    var pool = [];
+    function slot(i) {
+      if (pool[i]) return pool[i];
+      var e = document.createElement('div'); e.className = 'ph-v';
+      var a = document.createElement('div'); a.className = 'ph-v__c';
+      var b = document.createElement('div'); b.className = 'ph-v__c';
+      e.appendChild(a); e.appendChild(b); layer.appendChild(e);
+      return (pool[i] = { e: e, a: a, b: b, ka: null, kb: null, on: false });
+    }
+    function fill(wrap, s, side, key) {
+      if (s[key] === side.key) return;
+      s[key] = side.key;
+      wrap.innerHTML = '';
+      wrap.appendChild(side.make());
+    }
+    function set(list) {
+      var n = Math.max(pool.length, list.length);
+      for (var i = 0; i < n; i++) {
+        var v = list[i], s = slot(i);
+        if (!v) { if (s.on) { s.on = false; s.e.style.display = 'none'; } continue; }
+        if (!s.on) { s.on = true; s.e.style.display = 'block'; }   /* not '': the stylesheet's display is none */
+        fill(s.a, s, v.a, 'ka'); fill(s.b, s, v.b, 'kb');
+        var h = v.h, A = v.a.rect, B = v.b.rect, st = s.e.style;
+        st.left = lerp(A[0], B[0], h).toFixed(1) + 'px'; st.top = lerp(A[1], B[1], h).toFixed(1) + 'px';
+        st.width = lerp(A[2], B[2], h).toFixed(1) + 'px'; st.height = lerp(A[3], B[3], h).toFixed(1) + 'px';
+        st.borderRadius = lerp(v.a.r, v.b.r, h).toFixed(1) + 'px';
+        var lift = Math.sin(Math.PI * h);
+        st.boxShadow = '0 0 0 2.4px #0096D6, 0 1px 5px rgba(0, 0, 0, .09), 0 ' + (16 * lift).toFixed(1) + 'px ' + (36 * lift).toFixed(1) + 'px rgba(22, 20, 29, ' + (.2 * lift).toFixed(3) + ')';
+        s.a.style.transform = 'scale(' + v.a.scale.toFixed(5) + ')'; s.b.style.transform = 'scale(' + v.b.scale.toFixed(5) + ')';
+        s.a.style.opacity = (1 - seg(h, .2, .55)).toFixed(3); s.b.style.opacity = seg(h, .45, .8).toFixed(3);
+      }
+    }
+    return { el: layer, set: set };
+  }
+  return { create: create };
+})();

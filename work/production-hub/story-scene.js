@@ -24,16 +24,24 @@ window.PHScene = (function () {
   var SCR = { w: 1600, h: 1012 }, PITCH = 1528;   /* pane n's x 72 meets pane n-1's x 1600: the strip is seamless */
   var TEAMS = ['Accounts', 'Pre-press', 'Production', 'Operations', 'Shipping', 'Owner'];
   /* every class a screen's state can carry (story.css) */
-  var FLAGS = ['is-sel', 'is-accepted', 'is-paid', 'is-tap', 'is-approved', 'is-split', 'is-lit', 'is-landed', 'is-ours', 'is-menu', 'is-tapnc',
+  var FLAGS = ['is-sel', 'is-sel2', 'is-accepted', 'is-paid', 'is-tap', 'is-approved', 'is-split', 'is-lit', 'is-landed', 'is-ours', 'is-menu', 'is-tapnc',
                'is-moved', 'is-printed', 'is-shipped', 'is-free', 'is-offered', 'is-filled', 'is-stop', 'is-wave', 'is-all'];
 
   function el(cls) { var e = document.createElement('div'); e.className = cls; return e; }
+  /* the order's place on each screen (its docks), for the vehicle (story-vehicle.js): [pane, selector, corner radius, dx] --
+     two elements where it is two pieces (its tasks, its jobs, its week blocks) */
+  var DOCKS = { acc: [0, '.ph-cl--brownie', 6], 'pp-info': [1, '.ph-oi', 12], 'pp-tasks': [1, '.ph-rel__row', 8], prod: [2, '.ph-job--ours', 6],
+                ops: [3, '.ph-bc--ours', 8], 'ops-done': [3, '.ph-bc--ours', 8, 372], ship: [4, '.ph-lr--ours', 8], own: [5, '.ph-wk__ours', 4] };
+  var SHOW = ['is-ours', 'is-split', 'is-landed'];   /* the classes that make every dock's element present, while measuring */
+  function offsetIn(e, root) { var x = 0, y = 0; while (e && e !== root) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; }
+  var CUR = null;
   function clockOf(s) {
     return { line: s.querySelector('.ph-now'), pill: s.querySelector('.ph-nowp'), now: null,
              jobs: Array.prototype.map.call(s.querySelectorAll('.ph-job[data-end]'), function (e) { return [e, +e.getAttribute('data-end')]; }) };
   }
 
   function Renderer(cv) {
+    CUR = this;
     cv.style.display = 'none';
     this.w = el('ph-world'); cv.parentNode.insertBefore(this.w, cv.nextSibling);
     this.ol = el('ph-ol'); this.hl = el('ph-hl'); this.strip = el('ph-strip');
@@ -48,9 +56,35 @@ window.PHScene = (function () {
     /* the board card that moves to Completed: its height, for the gap it leaves and the one it opens */
     var O = this.panes[3]; O.classList.add('is-ours');
     var oc = O.querySelector('.ph-bc--ours'); O.style.setProperty('--oh', (oc ? oc.offsetHeight : 306) + 'px'); O.classList.remove('is-ours');
-    this.last = {}; this.on = {}; this.vis = {};
+    this.last = {}; this.on = {}; this.vis = {}; this.docks = null; this.hidden = [];
   }
-  Renderer.prototype.size = function () { this.last = {}; };
+  Renderer.prototype.size = function () { this.last = {}; this.docks = null; };
+  /* the docks, in each pane's own px (layout offsets: no transforms), measured with every element present */
+  Renderer.prototype.measure = function () {
+    var R = this, D = {};
+    R.panes.forEach(function (p) { p.setAttribute('data-c', p.className); SHOW.forEach(function (c) { p.classList.add(c); }); p.classList.remove('is-moved'); });
+    Object.keys(DOCKS).forEach(function (name) {
+      var d = DOCKS[name], pane = R.panes[d[0]];
+      D[name] = Array.prototype.map.call(pane.querySelectorAll(d[1]), function (e) {
+        var o = offsetIn(e, pane), cs = getComputedStyle(e);
+        return { pane: d[0], el: e, x: o[0] + (d[3] || 0), y: o[1], w: e.offsetWidth, h: e.offsetHeight, r: d[2], disp: cs.display === 'none' ? 'block' : cs.display };
+      });
+    });
+    R.panes.forEach(function (p) { p.className = p.getAttribute('data-c'); });
+    R.on = {};   /* the panes' classes were reset: set them again on the next draw */
+    R.docks = D;
+    return D;
+  };
+  /* a copy of a dock's element, in its screen's classes (so it shows the same states), at its own size, present */
+  Renderer.prototype.clone = function (name, i) {
+    var d = this.docks[name][i], w = document.createElement('div');
+    w.className = this.panes[d.pane].className.replace(/\bis-(sel2?|all|moved)\b/g, '') + ' ph-vc';
+    var c = d.el.cloneNode(true), st = c.style;
+    st.position = 'absolute'; st.left = '0px'; st.top = '0px'; st.margin = '0'; st.width = d.w + 'px'; st.height = d.h + 'px';
+    st.transform = 'none'; st.clipPath = 'none'; st.visibility = 'visible'; st.display = d.disp; st.boxShadow = 'none'; st.transition = 'none';
+    w.appendChild(c);
+    return w;
+  };
   function show(R, key, e, v) { if (R.vis[key] !== v) { R.vis[key] = v; e.style.visibility = v ? 'visible' : 'hidden'; } }
   function flags(R, key, s, on) {
     if (R.on[key] === on) return;
@@ -68,6 +102,14 @@ window.PHScene = (function () {
     for (i = 0; i < 6; i++) {
       show(R, 'p' + i, R.panes[i], hub && i > p - 1 && i < p + 1);   /* the pane the strip rests on, and its neighbour while it slides */
       flags(R, 'p' + i, R.panes[i], (st.cls && st.cls[i]) || '');
+    }
+    /* while the vehicle stands in for the order, its real forms are hidden ('' falls back to the pane's own visibility) */
+    if (R.docks) {
+      var hide = [];
+      (st.hide || []).forEach(function (name) { (R.docks[name] || []).forEach(function (d) { hide.push(d.el); }); });
+      R.hidden.forEach(function (e) { if (hide.indexOf(e) < 0) e.style.visibility = ''; });
+      hide.forEach(function (e) { e.style.visibility = 'hidden'; });
+      R.hidden = hide;
     }
     var sx = 'translate3d(' + (-p * PITCH).toFixed(1) + 'px,0,0)';
     if (sx !== R.last.sx) { R.last.sx = sx; R.strip.style.transform = sx; }
@@ -99,5 +141,6 @@ window.PHScene = (function () {
     setTimeout(go, 3000);
   }
 
-  return { Renderer: Renderer, whenReady: whenReady, load: function () {}, SCR: SCR, TEAMS: TEAMS, PITCH: PITCH };
+  return { Renderer: Renderer, whenReady: whenReady, load: function () {}, SCR: SCR, TEAMS: TEAMS, PITCH: PITCH,
+           cur: function () { return CUR; } };
 })();
