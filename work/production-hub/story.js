@@ -55,7 +55,7 @@
     { id: 'production', w: 1.6, label: 'Production', corner: 'bl', tell: 'Production sees both planned automatically, and the jobs around them move to make room, each one updated for its team.', hold: [.1, .9] },
     { id: 'operations', w: 1.2, label: 'Operations', corner: 'br', tell: 'Operations call the courier from the same order and mark their task done.', hold: [.1, .9] },
     { id: 'shipping', w: 1.4, label: 'Shipping', corner: 'bl', tell: 'When the courier picks it up, the client is told automatically, with a link to follow it.', hold: [.1, .9] },
-    { id: 'story', w: 1.9, label: 'One order', corner: 'bl', tell: 'Six tools, six names, now one order: one name and its whole story, from first request to delivery.', hold: [.1, .97] }
+    { id: 'overview', w: 2.0, label: 'Overview', corner: 'br', tell: 'Every team meets on one page: every order, where it is and what comes next, from the first quote to the van at the door.', hold: [.1, .97] }
   ];
   var BI = {}; BEATS.forEach(function (bt, i) { BI[bt.id] = i; });
 
@@ -157,17 +157,21 @@
 
   /* --- the hub: the order's journey, team to team --------------------------------- */
   /* where the order is on each screen (story-scene.js DOCKS), and which screen that is */
-  var DOCK_PANE = { hero: -1, acc: 0, 'pp-info': 1, 'pp-tasks': 1, prod: 2, ops: 3, 'ops-done': 3, ship: 4, rec: 4 };
+  var DOCK_PANE = { hero: -1, acc: 0, 'pp-info': 1, 'pp-tasks': 1, prod: 2, ops: 3, 'ops-done': 3, ship: 4, 'ship-all': 4, 'ov-ship': 5, 'ov-row': 5, 'ov-order': 5 };
   /* the journey: [when the hop starts, how long, from, to]. Each hop is the vehicle reshaping from one of the
      order's forms into the next; where they're on different screens, the work area slides with it, the same
      length, so the vehicle travels a straight line while the screens move underneath (the rail item pressed first) */
+  var ZOOM = [.1, .36];   /* the end: the zoom out to the Overview, [start, length] (the rail's Home pressed just before) */
   var JOURNEY = [
     [B('accounts', ACC_HOP), .3, 'hero', 'acc'],   /* Accounts slides in under the order, which settles into its column */
     [B('prepress', .12), .3, 'acc', 'pp-info'], [B('prepress', .62), .16, 'pp-info', 'pp-tasks'],
     [B('production', .12), .3, 'pp-tasks', 'prod'], [B('operations', .12), .3, 'prod', 'ops'],
-    [B('shipping', .12), .3, 'ops-done', 'ship'], [B('story', .1), .2, 'ship', 'rec']];
+    [B('shipping', .12), .3, 'ops-done', 'ship'],
+    /* the end: Shipping, the whole screen, shrinks into its tile on the Overview (the strip jumps there under it; the
+       order rests on its row in the tile), then the order hops up into Orders' Shipped column */
+    [B('overview', ZOOM[0]), ZOOM[1], 'ship-all', 'ov-ship', 'fit', 'ov-row'], [B('overview', .54), .24, 'ov-row', 'ov-order']];
   var MOVES = [];   /* the hub's work area starts empty (-1) */
-  JOURNEY.forEach(function (j) { var a = DOCK_PANE[j[2]], z = DOCK_PANE[j[3]]; if (a !== z) MOVES.push([j[0], a, z, j[1]]); });
+  JOURNEY.forEach(function (j) { var a = DOCK_PANE[j[2]], z = DOCK_PANE[j[3]]; if (a !== z) MOVES.push([j[0], a, z, j[4] === 'fit' ? 1e-6 : j[1]]); });
   var TAPR = .06;
   function paneAt(b) {
     var p = -1, on = -1, press = -1;
@@ -182,7 +186,7 @@
     var rest = null, hops = [];
     JOURNEY.forEach(function (j, n) {
       var h = GLIDE(seg(b, j[0], j[0] + j[1]));
-      if (h >= 1) rest = j[3]; else if (h > 0) { rest = null; hops.push({ n: n, from: j[2], to: j[3], h: h }); }
+      if (h >= 1) rest = j[5] || j[3]; else if (h > 0) { rest = null; hops.push({ n: n, from: j[2], to: j[3], h: h, fit: j[4] === 'fit' }); }
     });
     return { rest: rest, hops: hops };
   }
@@ -193,6 +197,10 @@
     if (!R.docks) R.measure();
     var k = KV, V0 = VV[0], V1 = VV[1];
     function side(name, i, n, ab) {
+      if (name === 'ship-all') {   /* Shipping's whole work area, where it was (what's visible of it) */
+        var vis = Math.min(1012, VV[3] / KV);
+        return { key: n + ab + name, rect: [V0 + 72 * k, V1 + 102 * k, 1528 * k, (vis - 102) * k], r: 0, scale: k, make: function () { return R.clonePane(4); } };
+      }
       if (name === 'hero') {   /* the order as the transformation left it, in the middle */
         var hr = heroRect(R), d0 = R.docks.acc[0];
         return { key: n + ab + name, rect: [V0 + hr[0] * k, V1 + hr[1] * k, hr[2] * k, hr[3] * k], r: d0.r * k * HERO_K, scale: k * HERO_K, make: function () { return R.clone('acc', 0); } };
@@ -203,27 +211,10 @@
     }
     J.hops.forEach(function (hp) {
       var A = R.docks[hp.from] || [0], Z = R.docks[hp.to] || [0], m = Math.max(A.length, Z.length);
-      for (var j = 0; j < m; j++) list.push({ a: side(hp.from, Math.min(j, A.length - 1), hp.n, 'a'), b: side(hp.to, Math.min(j, Z.length - 1), hp.n, 'b'), h: hp.h });
+      for (var j = 0; j < m; j++) list.push({ a: side(hp.from, Math.min(j, A.length - 1), hp.n, 'a'), b: side(hp.to, Math.min(j, Z.length - 1), hp.n, 'b'), h: hp.h, fit: hp.fit });
       hide.push(hp.to);   /* the source stays on its screen (that team keeps its form of the order); the destination waits for the vehicle */
     });
     return { list: list, hide: hide };
-  }
-
-  /* the end: the six names the tools gave the job come back from where each tool was, and become the record's one name */
-  var NAMES0 = .44, NAMES_DT = .05, NAMES_D = .22, REC_H = [1108, 231, 80, 26];   /* the record's heading, #39208 (story-screens.js shipping) */
-  function namesAt(b, p) {
-    var list = [];
-    if (!TAGR || b < B('story', NAMES0)) return list;
-    var X = VV[0] + (REC_H[0] + (4 - p) * SC.PITCH) * KV, Y = VV[1] + REC_H[1] * KV;
-    for (var t = 0; t < NT; t++) (function (t) {
-      var h = GLIDE(seg(b, B('story', NAMES0 + t * NAMES_DT), B('story', NAMES0 + t * NAMES_DT + NAMES_D)));
-      if (!(h > 0) || h >= 1) return;
-      list.push({ a: { key: 'name' + t, rect: TAGR[t], r: 11, scale: 1, make: function () { return DESK.tagNode(t); } },
-                  b: { key: 'one', rect: [X, Y, REC_H[2] * KV, REC_H[3] * KV], r: 4 * KV, scale: KV,
-                       make: function () { var e = document.createElement('span'); e.className = 'ph-vname'; e.textContent = '#39208'; return e; } },
-                  h: h, late: true });
-    })(t);
-    return list;
   }
 
   /* --- the state, beat by beat ----------------------------------------------------- */
@@ -239,8 +230,10 @@
     if (at === 'pp-tasks') c[1].push('is-sel2');
     if (at === 'prod') c[2].push('is-sel');
     if (at === 'ops' || at === 'ops-done') c[3].push('is-sel');
-    if (at === 'ship') c[4].push('is-sel');
-    if (at === 'rec') c[4].push('is-selrec');
+    var zoom = J.hops.some(function (hp) { return hp.fit; });   /* the end's zoom: the order stays selected on both sides of it */
+    if (at === 'ship' || zoom) c[4].push('is-sel');
+    if (at === 'ov-row' || zoom) c[5].push('is-selrow');
+    if (at === 'ov-order') c[5].push('is-sel');
     /* Accounts: the order is built with what each tool knew: the quote won, paid */
     if (past(b, 'new', 0)) { c[0].push('is-accepted'); c[0].push('is-paid'); }
     /* Pre-press: Approve tapped; approved; it splits into its tasks (present from the hop's start, hidden until the vehicle lands) */
@@ -262,16 +255,15 @@
     /* Shipping: Ordered, then Printed once Production is done, then Shipped */
     if (past(b, 'production', .95)) c[4].push('is-printed');
     if (past(b, 'shipping', .56)) c[4].push('is-shipped');
-    /* the end: the order's record grows to hold its whole story (tall from the hop's start, its lines once it lands) */
-    if (past(b, 'story', .1)) c[4].push('is-story');
-    if (past(b, 'story', .32)) c[4].push('is-story2');
+    /* the end, the Overview: Shipped makes room for the order from its hop's start (hidden until it lands) */
+    if (past(b, 'overview', .54)) c[5].push('is-shipped2');
     var told = [];
     var pa = paneAt(b);
     /* the window: idle while another window is in front; in Mission Control it joins the grid; the hub loads in it */
     var D = desktopAt(b);
     D.to = [0, 1, 2, 3, 4, 5].map(function (t) { return iconXY(DOCK_TO[t]); });
     /* Shipping: where the customer's question sat unanswered, the answer goes out */
-    D.toast.push({ in: b < B('story', 0) ? slide(b, 'shipping', .62, .8) : 1 - slide(b, 'story', .02, .12), out: 0 });
+    D.toast.push({ in: b < B('overview', 0) ? slide(b, 'shipping', .62, .8) : 1 - slide(b, 'overview', .0, .1), out: 0 });
     DESK_ST = D;
     CHROME = { addr: 'printos.com', load: introT != null && introT !== Infinity ? seg(introT, 80, 560) : 1, idle: D.key >= 0 };
     /* the transformation: the hub's bar comes down and its rail grows over Print Beat's; the press's page docks into
@@ -282,7 +274,6 @@
     for (i = 0; i < NT; i++) if (b >= pumAt(i) + WIN_D) { if (DOCK_TO[i] === -1) msg = 1; else if (DOCK_TO[i] === 'bell') bellLit = 1; else lit[DOCK_TO[i]] = 1; }
     [3, 4, 5].forEach(function (t, n) { if (past(b, 'new', LIT_REST + n * .02)) lit[t] = 1; });
     VEH = vehiclesAt(J, pa.p);
-    VEH.list = VEH.list.concat(namesAt(b, pa.p));
     var pum = pumVehicles(b);
     if (pum.length) { VEH.list = pum.concat(VEH.list); VEH.hide.push('acc'); }
     if (b >= B('new', 0) && b < B('accounts', ACC_HOP)) VEH.hide.push('acc');

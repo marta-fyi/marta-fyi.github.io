@@ -22,17 +22,18 @@ window.PHScene = (function () {
 
   var S = window.PHScreens;
   var SCR = { w: 1600, h: 1012 }, PITCH = 1528;   /* pane n's x 72 meets pane n-1's x 1600: the strip is seamless */
-  var TEAMS = ['Accounts', 'Pre-press', 'Production', 'Operations', 'Shipping', 'Owner'];
+  var TEAMS = ['Accounts', 'Pre-press', 'Production', 'Operations', 'Shipping', 'Overview'];
   /* every class a screen's state can carry (story.css) */
-  var FLAGS = ['is-sel', 'is-sel2', 'is-selrec', 'is-replan', 'is-story', 'is-story2', 'is-accepted', 'is-paid', 'is-tap', 'is-approved', 'is-split', 'is-lit', 'is-landed', 'is-ours', 'is-menu', 'is-tapnc',
-               'is-moved', 'is-printed', 'is-shipped', 'is-free', 'is-offered', 'is-filled', 'is-stop', 'is-wave', 'is-all'];
+  var FLAGS = ['is-sel', 'is-sel2', 'is-selrow', 'is-replan', 'is-accepted', 'is-paid', 'is-tap', 'is-approved', 'is-split', 'is-lit', 'is-landed', 'is-ours', 'is-menu', 'is-tapnc',
+               'is-moved', 'is-printed', 'is-shipped', 'is-shipped2'];
 
   function el(cls) { var e = document.createElement('div'); e.className = cls; return e; }
   /* the order's place on each screen (its docks), for the vehicle (story-vehicle.js): [pane, selector, corner radius, dx] --
      two elements where it is two pieces (its tasks, its jobs, its week blocks) */
   var DOCKS = { acc: [0, '.ph-cl--brownie', 6], 'pp-info': [1, '.ph-oi', 12], 'pp-tasks': [1, '.ph-rel__row', 8], prod: [2, '.ph-job--ours', 6],
-                ops: [3, '.ph-bc--ours', 8], 'ops-done': [3, '.ph-bc--ours', 8, 372], ship: [4, '.ph-lr--ours', 8], rec: [4, '.ph-trkc', 6] };
-  var SHOW = ['is-ours', 'is-split', 'is-landed', 'is-story'];   /* the classes that make every dock's element present, while measuring */
+                ops: [3, '.ph-bc--ours', 8], 'ops-done': [3, '.ph-bc--ours', 8, 372], ship: [4, '.ph-lr--ours', 8],
+                'ov-ship': [5, '.ph-ov__ship', 6], 'ov-row': [5, '.ph-ov__ours', 8], 'ov-order': [5, '.ph-ov__chip--ours', 6] };
+  var SHOW = ['is-ours', 'is-split', 'is-landed', 'is-shipped2'];   /* the classes that make every dock's element present, while measuring */
   function offsetIn(e, root) { var x = 0, y = 0; while (e && e !== root) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; }
   var CUR = null;
   function clockOf(s) {
@@ -86,6 +87,13 @@ window.PHScene = (function () {
     st.transform = 'none'; st.clipPath = 'none'; st.visibility = 'visible'; st.display = d.disp; st.boxShadow = 'none'; st.transition = 'none';
     w.appendChild(c);
     return w;
+  };
+  /* a copy of a whole team's screen, its work area at 0, 0 (the ending's zoom: Shipping shrinks into its Overview tile) */
+  Renderer.prototype.clonePane = function (i) {
+    var c = this.panes[i].cloneNode(true), st = c.style;
+    c.className = this.panes[i].className + ' ph-vc--pane';
+    st.left = '-72px'; st.top = '-102px'; st.visibility = 'visible'; st.transform = 'none';
+    return c;
   };
   function show(R, key, e, v) { if (R.vis[key] !== v) { R.vis[key] = v; e.style.visibility = v ? 'visible' : 'hidden'; } }
   function flags(R, key, s, on) {

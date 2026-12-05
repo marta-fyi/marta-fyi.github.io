@@ -20,7 +20,7 @@ window.PHScreens = (function () {
   'use strict';
 
   var U = '/assets/story-ph/ui/';
-  var TEAMS = ['accounts', 'prepress', 'production', 'operations', 'shipping', 'owner'];
+  var TEAMS = ['accounts', 'prepress', 'production', 'operations', 'shipping', 'overview'];
 
   /* --- little builders -------------------------------------------------- */
   function px(v) { return v == null ? '' : v + 'px'; }
@@ -503,77 +503,77 @@ window.PHScreens = (function () {
   }
 
   /* ======================================================================= */
-  /* The owner: the week, the goals, the data */
-  var WEEK = ['Mon 13', 'Tue 14', 'Wed 15', 'Thu 16', 'Fri 17'];
-  /* each station's days: [start, end] booked spans on an 8:00-18:00 day, as fractions */
-  var LOAD = [
-    ['Printer 1', 'pr-printer', [[[0, .55], [.6, 1]], [[0, 1]], [[0, .4], [.45, .95]], [[0, .7], [.75, 1]], [[0, .9]]]],
-    ['Printer 2', 'pr-printer', [[[0, .5], [.55, 1]], [[0, .175], [.175, .275, 1], [.275, .85]], [[0, 1]], [[0, .45], [.85, 1]], [[0, .6], [.65, 1]]]],   /* Tuesday: #39208's print, 09:45-10:45; Thursday 12:30-16:30 free */
-    ['Printer 3', 'pr-printer', [[[0, .8]], [[0, .45], [.5, 1]], [[0, .9]], [[0, 1]], [[0, .7]]]],
-    ['Cutter 1', 'pr-cutter', [[[.1, .7]], [[0, .275], [.275, .35, 1], [.35, .6], [.7, 1]], [[0, .8]], [[.05, .9]], [[0, .5], [.55, .9]]]]
-  ];
-  function owner() {
-    var h = shell('overview', outlineBtn(1366, 190, 'Customize dashboard'));
-    /* the week */
-    var w = t('ph-black ph-m', 24, 38, 18, 'This week') + t('ph-faint', 120, 38, 15, '13 – 17 Nov');
-    WEEK.forEach(function (d, n) { w += t('ph-black ph-m ph-c', 170 + n * 152, 80, 12, d.toUpperCase(), 'width:140px'); });
-    LOAD.forEach(function (s, r) {
-      var cy = 120 + r * 54;
-      w += div('ph-wk__im', 24, cy - 17, 54, 34, img(U + s[1] + '.webp', 0, 0, 54, 34, '', 'object-fit:contain')) + t('ph-ink', 88, cy, 14, s[0]);
-      s[2].forEach(function (spans, d) {
-        var x = 170 + d * 152, cell = '';
-        spans.forEach(function (p) { cell += '<i' + (p[2] ? ' class="ph-wk__ours"' : '') + ' style="left:' + (p[0] * 100).toFixed(1) + '%;width:' + ((p[1] - p[0]) * 100).toFixed(1) + '%"></i>'; });
-        if (r === 1 && d === 3) cell += '<i class="ph-wk__free" style="left:45%;width:40%"></i>';
-        w += div('ph-wk' + (r === 1 && d === 3 ? ' ph-wk--free' : ''), x, cy - 14, 140, 28, cell);
+  /* The Overview (the rail's Home): the page every team meets on -- the shop's orders by stage, what waits for
+     pre-press, the stations now, today's pick-ups, the week's insights. The story's ending: Shipping shrinks into its
+     tile here, and #39208 hops into Orders' Shipped column (story.js). Laid out to fit what stays visible of the
+     page at 1280 x 720 (to y 820). Counts and figures are placeholders, in the product's own style */
+  var STAGES = [
+    ['Quote', [['sh-pans', 'Pans &amp; Co.', '#39220'], ['ac-miro', 'Fundació Miró', '#39213'], ['sh-bezoya', 'Bezoya', '#39231']]],
+    ['Paid', [['sh-condis', 'Condis', '#39164'], ['sh-correos', 'Correos', '#39124']]],
+    ['Pre-press', [['sh-liceu', 'Liceu', '#39226'], ['ac-circuit', 'Circuit de Catalunya', '#39229']]],
+    ['Production', [['ac-miro', 'Fundació Miró', '#39184'], ['sh-pans', 'Pans &amp; Co.', '#39191'], ['sh-bezoya', 'Bezoya', '#39153']]],
+    ['Shipped', [['ours', 'Brownie', '#39208'], ['ac-circuit', 'Circuit de Catalunya', '#39163'], ['sh-liceu', 'Liceu', '#39187']]]];
+  function logo(src, cls) {
+    return src === 'ours' ? '<span class="ph-logo ph-logo--b ph-logo--xs ' + (cls || '') + '">B</span>'
+         : src === 'sh-correos' ? '<span class="ph-logo ph-logo--correos ph-logo--xs"><img src="' + U + src + '.webp" alt=""></span>'
+         : '<img class="ph-im ph-ov__lg" src="' + U + src + '.webp" alt="">';
+  }
+  function overview() {
+    var h = t('ph-black ph-m', 88, 143, 22, 'Overview') + t('ph-faint', 202, 144, 16, 'Tuesday, 14 Nov');
+    h += outlineBtn(1366, 190, 'Customize dashboard');
+    /* orders, by stage: #39208's chip waits at the top of Shipped (story: it lands), its count rolls */
+    var o = t('ph-black ph-m', 24, 30, 18, 'Orders') + t('ph-faint', 92, 30, 15, '(13)');
+    STAGES.forEach(function (st, n) {
+      var x = 24 + n * 286, ours = n === 4;
+      o += '<div class="ph-a ph-ov__st" style="' + at(x, 56, 270, 30) + '"><span>' + st[0] + '</span>' +
+           (ours ? '<span class="ph-roll ph-ov__n"><b>2</b><b>3</b></span>' : '<b class="ph-ov__n">' + st[1].length + '</b>') + '</div>';
+      if (n) o += div('ph-ov__vr', x - 9, 60, 1, 140);
+      st[1].forEach(function (c, k) {
+        o += '<div class="ph-a ph-ov__chip' + (c[0] === 'ours' ? ' ph-ov__chip--ours' : ours ? ' ph-ov__chip--below' : '') + '" style="' + at(x, 94 + k * 38, 262, 32) + '">' + logo(c[0]) + '<b>' + c[2] + '</b><span>' + c[1] + '</span></div>';
       });
-      if (r < 3) w += div('ph-hr', 24, cy + 27, 922, 1);
     });
-    w += '<div class="ph-a ph-slide" style="' + at(606, 318, 340, 48) + '"><span class="ph-slide__k">' + icIn('check', 18) + '</span><span class="ph-roll ph-slide__r"><span class="ph-slide__l">Offer rush slots</span><span class="ph-slide__d">Offered</span></span>' + icIn('chevs', 22, 'ph-slide__c') + '</div>';
-    w += t('ph-mute ph-wk__note', 24, 342, 14, 'Thursday · Printer 2 · 12:30 – 16:30 free');
-    h += card('', 88, 186, 970, 381, w);
-    /* the status ring */
-    var s = ic('gauge', 36, 38, 20, 'ph-ic--blue') + t('ph-black ph-m', 56, 38, 15, 'Status') + ic('kebab', 448, 38, 18, 'ph-ic--mute2');
-    s += '<svg class="ph-a ph-ring" viewBox="0 0 200 200" style="' + at(136, 92, 200, 200) + '"><circle cx="100" cy="100" r="88" class="ph-ring__t"/><circle cx="100" cy="100" r="88" class="ph-ring__v" style="stroke-dasharray:' + (2 * Math.PI * 88 * .75).toFixed(1) + ' 999"/></svg>';
-    s += '<span class="ph-t ph-ring__n" style="' + at(136, 160, 200, null) + '">75<sup>%</sup></span>';
-    s += t('ph-mute ph-c', 136, 322, 14, 'of this week’s capacity booked', 'width:200px');
-    h += card('', 1084, 186, 472, 381, s);
-    /* goals */
-    var g = div('ph-goal__ic', 24, 24, 32, 32, icIn('rocket', 18, 'ph-ic--blue')) + t('ph-mute', 68, 30, 11, 'Goals') + t('ph-black ph-m', 68, 48, 15, 'Setup training protocols for the team');
-    g += t('ph-ink', 24, 92, 14, 'This goal is on track') + div('ph-btn ph-btn--s', 386, 80, 62, 24, 'Update');
-    g += div('ph-prog ph-prog--ok', 24, 116, 424, 8, '<i style="width:70%"></i>') + t('ph-mute', 24, 140, 12, '70% complete');
-    g += '<span class="ph-t ph-mute" style="right:24px;top:132px;font-size:12px;line-height:16px">0/3</span>';
-    g += t('ph-black ph-m', 24, 180, 14, 'Sub-goals') + ic('plus', 98, 180, 16, 'ph-ic--ink2');
-    [['Improve operation margins by 30%', 80, 'ok', 'On track', 'op-av0'], ['Reduce ink waste by 40%', 20, 'risk', 'At risk', 'ow-av2'], ['Develop brand strategy', 55, 'ok', 'On track', 'ow-av1']].forEach(function (r, n) {
-      var cy = 218 + n * 46;
-      g += div('ph-hr', 24, cy - 23, 424, 1) + t('ph-ink', 24, cy, 13, r[0]) + div('ph-prog ph-prog--' + r[2] + ' ph-prog--s', 250, cy - 3, 60, 6, '<i style="width:' + r[1] + '%"></i>');
-      g += t('ph-mute', 318, cy, 12, r[1] + '%') + pill('ph-pill--' + r[2] + ' ph-pill--dot', 356, cy - 11, 70, 22, '<i></i>' + r[3]);
-      g += img(U + r[4] + '.webp', 430, cy - 9, r[4] === 'op-av0' ? 31 : 29, 18, '', 'object-fit:cover;object-position:left');
+    h += card('ph-ov', 88, 186, 1468, 214, o);
+    /* pre-press: what waits to be approved */
+    var p = t('ph-black ph-m', 24, 30, 18, 'Pre-press') + t('ph-faint', 118, 30, 15, 'To approve (3)');
+    [['pr-j3', 'Liceu_floor_v2.pdf', 'Liceu · #39226'], ['pr-j6', 'Circuit_cards_print.pdf', 'Circuit de Catalunya · #39229'], ['pr-j10', 'Condis_stickers_FINAL.pdf', 'Condis · #39164']].forEach(function (r, n) {
+      var cy = 82 + n * 62;
+      if (n) p += div('ph-hr', 24, cy - 31, 424, 1);
+      p += img(U + r[0] + '.webp', 24, cy - 22, 44, 44, 'ph-ov__art') + t('ph-ink', 82, cy - 9, 14, r[1]) + t('ph-mute', 82, cy + 11, 12, r[2]);
+      p += div('ph-btn ph-btn--s ph-ov__go', 380, cy - 13, 68, 26, 'Approve');
     });
-    h += card('', 88, 600, 472, 360, g);
-    /* ink */
-    var k = ic('drop', 36, 38, 20, 'ph-ic--blue') + t('ph-black ph-m', 56, 38, 15, 'Ink consumption') + div('ph-sel', 352, 22, 96, 32, 'Weekly' + icIn('down', 14, 'ph-ic--ink2'));
-    ['1.0%', '0.7%', '0.4%'].forEach(function (v, n) { k += t('ph-mute', 24, 100 + n * 72, 12, v); k += div('ph-hr ph-hr--d', 64, 100 + n * 72, 384, 1); });
-    var pts = [[86, 120], [150, 128], [214, 108], [278, 96], [342, 116], [406, 104]], lo = [[86, 190], [150, 182], [214, 198], [278, 188], [342, 176], [406, 186]];
-    k += '<svg class="ph-a ph-inkc" viewBox="0 0 472 312" style="' + at(0, 0, 472, 312) + '"><path class="ph-inkc__a" d="M' + pts.map(function (p) { return p.join(' '); }).join(' L') + ' L' + lo.slice().reverse().map(function (p) { return p.join(' '); }).join(' L') + 'Z"/>' +
-         pts.concat(lo).map(function (p) { return '<path class="ph-inkc__d" d="M' + (p[0] - 13) + ' ' + p[1] + 'h26"/>'; }).join('') + '</svg>';
-    ['13 nov', '14 nov', '15 nov', '16 nov', '17 nov', '18 nov'].forEach(function (d, n) { k += t('ph-mute ph-c', pts[n][0] - 30, 272, 12, d, 'width:60px'); });
-    h += card('', 586, 600, 472, 312, k);
-    /* print jobs */
-    var j = ic('trophy', 36, 36, 20, 'ph-ic--blue') + t('ph-black ph-m', 56, 36, 15, 'Print jobs') + ic('kebab', 448, 36, 18, 'ph-ic--mute2');
-    j += t('ph-black', 24, 90, 34, '4.729') + div('ph-upb', 360, 78, 24, 24, icIn('arrowup', 14)) + t('ph-ink ph-m', 392, 90, 14, '20%');
-    h += card('', 1084, 600, 472, 130, j);
-    /* the printers */
-    var d = t('ph-black ph-m', 24, 32, 15, 'Stations');
-    [['Printer 1', 'pr-printer', 'Printing'], ['Printer 2', 'pr-printer', 'Printing'], ['Printer 3', 'pr-printer', 'Idle']].forEach(function (r, n) {
-      var cy = 74 + n * 46;
-      d += div('ph-wk__im', 24, cy - 17, 54, 34, img(U + r[1] + '.webp', 0, 0, 54, 34, '', 'object-fit:contain')) + t('ph-ink', 90, cy, 14, r[0]);
-      d += '<span class="ph-t ph-dev' + (n === 1 ? ' ph-dev--p2' : '') + (r[2] === 'Idle' ? ' is-idle' : '') + '" style="right:24px;top:' + px(cy - 9) + ';font-size:13px;line-height:18px"><i></i>' + (n === 1 ? '<span class="ph-roll"><span>' + r[2] + '</span><span>Stopped</span></span>' : '<span>' + r[2] + '</span>') + '</span>';
+    h += card('', 88, 418, 472, 281, p);
+    /* production: the stations, now -- Printer 2's ink warning names the job it's running */
+    var d = t('ph-black ph-m', 24, 30, 18, 'Production') + t('ph-faint', 128, 30, 15, 'Now');
+    [['Printer 1', 'pr-printer', 'Printing', '#39184 Fundació Miró'], ['Printer 2', 'pr-printer', 'Printing', '#39191 Pans &amp; Co.', 1], ['Printer 3', 'pr-printer', 'Idle', ''], ['Cutter 1', 'pr-cutter', 'Cutting', '#39153 Bezoya']].forEach(function (r, n) {
+      var cy = 78 + n * 50;
+      if (n) d += div('ph-hr', 24, cy - 25, 424, 1);
+      d += div('ph-wk__im', 24, cy - 16, 50, 32, img(U + r[1] + '.webp', 0, 0, 50, 32, '', 'object-fit:contain')) + t('ph-ink', 86, cy - 8, 14, r[0]);
+      d += '<span class="ph-t ph-dev' + (r[2] === 'Idle' ? ' is-idle' : '') + '" style="left:86px;top:' + px(cy + 2) + ';font-size:12px;line-height:16px"><i></i>' + r[2] + '</span>';
+      if (r[3]) d += tr('ph-ink2', 448, cy - 8, 13, r[3], 472);
+      if (r[4]) d += '<span class="ph-t ph-ov__warn" style="right:24px;top:' + px(cy + 3) + ';font-size:12px;line-height:16px">' + icIn('warn', 14, 'ph-ic--warn2') + 'Cyan 12%</span>';
     });
-    h += card('', 1084, 754, 472, 206, d);
+    h += card('', 586, 418, 472, 281, d);
+    /* shipping, today: the courier's pick-ups, #39208's among them (the order rests here once Shipping lands) */
+    var s = t('ph-black ph-m', 24, 30, 18, 'Shipping') + t('ph-faint', 112, 30, 15, 'Today') + ic('truck', 448, 30, 22, 'ph-ic--ink2');
+    s += t('ph-mute', 24, 62, 13, 'SEUR · pick-up 17:30 – 18:30');
+    [['ours', 'Brownie', '#39208', 'Picked up', 1], ['ac-circuit', 'Circuit de Catalunya', '#39163', 'Picked up', 1], ['sh-liceu', 'Liceu', '#39187', 'Ready', 0]].forEach(function (r, n) {
+      s += '<div class="ph-a ph-ov__row' + (r[0] === 'ours' ? ' ph-ov__ours' : '') + '" style="' + at(16, 84 + n * 58, 440, 50) + '">' + logo(r[0]) +
+           '<b>' + r[2] + '</b><span>' + r[1] + '</span><em class="' + (r[4] ? 'is-ok' : '') + '">' + (r[4] ? icIn('check', 13) : '') + r[3] + '</em></div>';
+    });
+    h += card('ph-ov__ship', 1084, 418, 472, 281, s);
+    /* insights: the week */
+    var k = '';
+    [['On time', 'this week', '96%', ''], ['Capacity booked', 'this week', '75%', ''], ['Jobs printed', 'this week', '42', '+12%'], ['Ink per m²', 'vs last week', '−8%', '']].forEach(function (r, n) {
+      var x = 24 + n * 367;
+      if (n) k += div('ph-ov__vr', x - 18, 18, 1, 60);
+      k += t('ph-mute', x, 28, 13, r[0] + ' · ' + r[1]) + t('ph-black ph-ov__kpi', x, 62, 30, r[2]);
+      if (r[3]) k += '<span class="ph-a ph-pill ph-ov__up" style="' + at(x + 52, 50, null, 24) + '">' + icIn('arrowup', 12) + r[3] + '</span>';
+    });
+    h += card('', 88, 717, 1468, 96, k);
     return h;
   }
 
-  var BUILD = [accounts, prepress, production, operations, shipping, owner];
+  var BUILD = [accounts, prepress, production, operations, shipping, overview];
   var RAIL = ['notes', 'hex', 'devices', 'people', 'list', 'home'];   /* each team's rail item, in the hub (the Overview is Home) */
   var RAIL_Y = { notes: 318, hex: 485, devices: 538, people: 643, list: 432, home: 212, bell: 371 };   /* their centres (x 39); the messages icon is at 1429, 56 */
   function build(i, mode) {

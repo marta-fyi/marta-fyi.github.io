@@ -186,31 +186,31 @@
 .ph-upd { display: flex; flex-direction: column; }
 .ph-upd__r { display: grid; grid-template-columns: 176px 160px 1fr; align-items: center; height: 42px; border-bottom: 1px solid var(--hr); font-size: 13px; color: var(--ink2); }
 
-/* the owner */
-.ph-wk { overflow: hidden; border-radius: 4px; background: #F0F0F0; }
-.ph-wk > i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: #7CC6E8; }
-.ph-wk > i + i { border-left: 2px solid #fff; }
-.ph-wk > .ph-wk__free { border: 1.5px dashed var(--blue); border-radius: 4px; background: var(--tint); }
+/* the Overview (the rail's Home): the page every team meets on */
 .ph-wk__im { overflow: hidden; border-radius: 3px; background: #F5F5F5; }
-.ph-slide { display: flex; align-items: center; padding: 4px; border-radius: 24px; background: var(--tint2); }
-.ph-slide__k { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--link); }
-.ph-slide__k .ph-ic { color: #fff; stroke-width: 2; }
-.ph-slide__r { margin-left: 14px; color: var(--navy); font-size: 15px; font-weight: 500; }
-.ph-slide__c { margin: 0 12px 0 auto; color: #7CC6E8; }
-.ph-ring circle { fill: none; stroke-width: 12; }
-.ph-ring__t { stroke: #F0F0F0; } .ph-ring__v { stroke: var(--blue); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 100px 100px; }
-.ph-ring__n { font-size: 56px; line-height: 70px; text-align: center; color: var(--navy); }
-.ph-ring__n sup { font-size: 22px; vertical-align: 24px; }
-.ph-goal__ic { display: grid; place-items: center; border-radius: 6px; background: var(--tint); }
-.ph-sel { display: flex; align-items: center; justify-content: space-between; padding: 0 10px; border: 1px solid #E0E0E0; border-radius: 6px; font-size: 13px; color: var(--ink2); }
-.ph-hr--d { background: repeating-linear-gradient(90deg, #E4E4E4 0 4px, transparent 4px 8px); }
-.ph-inkc__a { fill: rgba(0, 150, 214, .07); } .ph-inkc__d { stroke: var(--blue); stroke-width: 4; stroke-linecap: round; fill: none; }
-.ph-upb { display: grid; place-items: center; border-radius: 50%; background: #E6FAF1; }
-.ph-upb .ph-ic { color: var(--ok); stroke-width: 2; }
 .ph-dev { display: flex; align-items: center; gap: 6px; color: var(--ink2); }
 .ph-dev i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); } .ph-dev.is-idle i { background: #C8C8C8; }
 .ph-row { display: flex; gap: 9px; } .ph-row > .ph-pill { height: 100%; }
 .ph-pill--due { padding: 0 13px; }
+.ph-ov__st { display: flex; align-items: center; gap: 8px; color: var(--mute); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.ph-ov__n { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 10px; background: #F0F0F0; color: var(--ink2); font-size: 12px; font-weight: 500; letter-spacing: 0; }
+.ph-ov__n.ph-roll > * { justify-self: center; }
+.ph-ov__vr { background: var(--hr); }
+.ph-ov__chip { display: flex; align-items: center; gap: 8px; padding: 0 10px 0 6px; overflow: hidden; border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px #EDEDED;
+               font-size: 13px; color: var(--ink2); white-space: nowrap; }
+.ph-ov__chip b, .ph-ov__row b { font-weight: 500; color: var(--ink); } .ph-ov__chip span:not(.ph-logo) { overflow: hidden; text-overflow: ellipsis; color: var(--mute); }
+.ph-ov__lg { flex: none; width: 22px; height: 22px; border-radius: 3px; object-fit: contain; }
+.ph-logo--xs { position: static; flex: none; width: 22px; height: 22px; border-radius: 3px; font-size: 12px; }
+.ph-logo--correos.ph-logo--xs img { width: 18px; }
+.ph-ov__art { border-radius: 4px; }
+.ph-ov__warn { display: flex; align-items: center; gap: 5px; color: #A35F00; }
+.ph-ic--warn2 .f { fill: #F3AB00; } .ph-ic--warn2 .w { stroke: #fff; stroke-width: 1.8; }
+.ph-ov__row { display: grid; grid-template-columns: 22px 62px 1fr auto; align-items: center; gap: 10px; padding: 0 14px 0 12px; border-radius: 8px; background: #fff;
+              box-shadow: 0 0 0 1px #EDEDED; font-size: 13px; color: var(--ink2); }
+.ph-ov__row em { display: flex; align-items: center; gap: 4px; font-style: normal; color: var(--mute); }
+.ph-ov__row em.is-ok, .ph-ov__row em .ph-ic { color: #1E7B34; } .ph-ov__row em .ph-ic { stroke-width: 2.2; }
+.ph-ov__kpi { font-weight: 500; }
+.ph-ov__up { gap: 3px; padding: 0 8px; border-radius: 12px; background: #E6FAF1; color: #1E7B34; font-size: 12px; } .ph-ov__up .ph-ic { color: #1E7B34; stroke-width: 2; }
 
 /* --- the screens' story states (classes on .ph-scr; story-scene.js sets them from story.js) ---
    Each change is a short move, as the product would make it; scrolled back,
@@ -301,26 +301,13 @@
 .ph-upd__r--new { height: 0; overflow: hidden; border-bottom-color: transparent; transition: height 420ms cubic-bezier(.2, 0, 0, 1) 500ms, border-color 420ms 500ms; }
 .is-shipped .ph-upd__r--new { height: 42px; border-bottom-color: var(--hr); }
 
-/* the owner: Thursday's free Printer 2 slot opens in the week, with the slide to
-   sell it; the knob slides, Offered rolls in; the slot fills */
-.ph-wk { overflow: visible; }
-.ph-wk > .ph-wk__free { transform: scaleX(0); transform-origin: left center; transition: transform 460ms cubic-bezier(.2, 0, 0, 1), background-color 400ms, border-color 400ms; }
-.is-free .ph-wk > .ph-wk__free { transform: none; }
-.ph-wk__note { clip-path: inset(0 0 100% 0); transform: translateY(8px); transition: clip-path 420ms cubic-bezier(.2, 0, 0, 1) 200ms, transform 420ms cubic-bezier(.2, 0, 0, 1) 200ms; }
-.ph-slide { clip-path: inset(0 0 100% 0 round 24px); transform: translateY(8px); transition: clip-path 420ms cubic-bezier(.2, 0, 0, 1) 200ms, transform 420ms cubic-bezier(.2, 0, 0, 1) 200ms; }
-.is-free .ph-wk__note { clip-path: inset(-4px); transform: none; }
-.is-free .ph-slide { clip-path: inset(0 round 24px); transform: none; }
-.ph-slide__k { position: relative; z-index: 1; transition: transform 520ms cubic-bezier(.65, 0, .35, 1); }
-.ph-slide__c { transition: opacity 200ms; }
-.is-offered .ph-slide__k { transform: translateX(292px); }
-.is-offered .ph-slide__c { opacity: 0; }
-.is-offered .ph-slide__r > :first-child { transform: translateY(-110%); } .is-offered .ph-slide__r > :nth-child(2) { transform: none; }
-.is-filled .ph-wk > .ph-wk__free { border-style: solid; border-color: transparent; background: #7CC6E8; }
-.ph-wk__ours { transition: box-shadow 300ms, background-color 300ms; }
-.is-sel .ph-wk > .ph-wk__ours, .is-all .ph-wk > .ph-wk__ours { z-index: 1; box-shadow: 0 0 0 var(--ring) var(--blue); background: var(--blue); }
-.ph-dev .ph-roll > :nth-child(2) { color: #B3261E; }
-.ph-dev i { transition: background-color 300ms; }
-
+/* the Overview: once Shipping has shrunk into its tile, the order rests on its row there; as it hops to Orders, the
+   chips in Shipped move down to make room, the count rolls, and it lands at the top, selected */
+.is-selrow .ph-ov__ours { box-shadow: 0 0 0 var(--ring) var(--blue), 0 0 0 1px #EDEDED; }
+.ph-ov__chip--ours { visibility: hidden; } .is-shipped2 .ph-ov__chip--ours { visibility: visible; }
+.ph-ov__chip--below { transform: translateY(-38px); transition: transform var(--move); } .is-shipped2 .ph-ov__chip--below { transform: none; }
+.is-shipped2 .ph-ov__n.ph-roll > :first-child { transform: translateY(-110%); } .is-shipped2 .ph-ov__n.ph-roll > :nth-child(2) { transform: none; }
+.is-sel .ph-ov__chip--ours { box-shadow: 0 0 0 var(--ring) var(--blue); }
 
 /* === the window: a simplified macOS Safari, light (story-browser.js) ===
    Its own face is the system's, as Safari's chrome is. */
