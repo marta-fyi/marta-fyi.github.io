@@ -304,7 +304,7 @@
 /* the Overview: once Shipping has shrunk into its tile, the order rests on its row there; as it hops to Orders, the
    chips in Shipped move down to make room, the count rolls, and it lands at the top, selected */
 .is-selrow .ph-ov__ours { box-shadow: 0 0 0 var(--ring) var(--blue), 0 0 0 1px #EDEDED; }
-.ph-ov__chip--ours { visibility: hidden; } .is-shipped2 .ph-ov__chip--ours { visibility: visible; }
+.ph-ov__chip--ours { visibility: hidden; } .is-shipped2 .ph-ov__chip--ours { visibility: inherit; }
 .ph-ov__chip--below { transform: translateY(-38px); transition: transform var(--move); } .is-shipped2 .ph-ov__chip--below { transform: none; }
 .is-shipped2 .ph-ov__n.ph-roll > :first-child { transform: translateY(-110%); } .is-shipped2 .ph-ov__n.ph-roll > :nth-child(2) { transform: none; }
 .is-sel .ph-ov__chip--ours { box-shadow: 0 0 0 var(--ring) var(--blue); }
@@ -448,17 +448,18 @@
 .d-sh__tabs { display: flex; gap: 2px; height: 20px; margin-top: 6px; padding: 0 8px; background: #E8EBF0; border-top: .5px solid #C8CCD3; font-size: 10px; }
 .d-sh__tabs span { padding: 4px 10px 0; color: #4D4D52; } .d-sh__tabs .is-on { background: #fff; font-weight: 700; color: #1F2A37; }
 .d-win--sheet .d-st3 { position: absolute; left: 0; right: 0; bottom: 0; }
-/* Brownie's status cell: selected, typed into by hand, won */
+/* Brownie's status cell: selected, typed into by hand, won. (State toggles show with visibility: inherit, never
+   visible -- an explicit visible paints through a hidden window, and the window hides once a vehicle carries it) */
 .d-sh__cell { position: relative; }
 .d-sh__cell > span { position: absolute; left: 5px; top: 0; line-height: 20px; }
 .d-sh__typed, .d-sh__won { visibility: hidden; }
 .q-sel .d-sh__cell { box-shadow: inset 0 0 0 2px #1F6E43; }
 .q-sel .d-sh__ours td:first-child { background: #F6C994; }
 .q-typing .d-sh__cell { background: #fff; color: #1F2A37 !important; }
-.q-typing .d-sh__was { visibility: hidden; } .q-typing .d-sh__typed { visibility: visible; }
+.q-typing .d-sh__was { visibility: hidden; } .q-typing .d-sh__typed { visibility: inherit; }
 .d-sh__typed::after { content: ''; display: inline-block; width: 1.5px; height: 12px; margin-left: 1px; vertical-align: -2px; background: #1F2A37; }
 .q-won .d-sh__cell { background: #D7F0D9; color: #1E6B2A !important; }
-.q-won .d-sh__was, .q-won .d-sh__typed { visibility: hidden; } .q-won .d-sh__won { visibility: visible; }
+.q-won .d-sh__was, .q-won .d-sh__typed { visibility: hidden; } .q-won .d-sh__won { visibility: inherit; }
 
 /* the tags: each place's own name for the order, pinned on its window */
 .d-tag { position: absolute; z-index: 30; transform: translate(0, -50%); } .d-tag--r { transform: translate(-100%, -50%); }
@@ -516,7 +517,7 @@
 .pb-cart i { position: absolute; left: 0; right: 0; bottom: 0; height: var(--l); background: linear-gradient(rgba(255, 255, 255, 0), var(--c) 14px); transition: height 600ms cubic-bezier(.2, 0, 0, 1); }
 .pb-low .pb-cart.pb-cy { border-color: #F3AB00; } .pb-low .pb-cart.pb-cy i { height: var(--l2); }
 .pb-pct { display: grid; text-align: center; font-size: 13px; line-height: 18px; color: #000; } .pb-pct span { grid-area: 1 / 1; }
-.pb-pct span + span, .pb-low .pb-pct.pb-cy span:first-child { visibility: hidden; } .pb-low .pb-pct.pb-cy span + span { visibility: visible; }
+.pb-pct span + span, .pb-low .pb-pct.pb-cy span:first-child { visibility: hidden; } .pb-low .pb-pct.pb-cy span + span { visibility: inherit; }
 /* the printheads: hatched, their two colours at the foot */
 .pb-head { display: flex; align-items: flex-end; justify-content: center; gap: 3px; padding-bottom: 5px; border: 2px solid #5E5E5E; border-radius: 4px;
            background: repeating-linear-gradient(-55deg, #9C9C9C 0 1.5px, #BDBDBD 1.5px 7px); }
@@ -552,7 +553,7 @@
 .is-open .d-ml__ours { background: #0A84FF; } .is-open .d-ml__ours p, .is-open .d-ml__ours span { color: #fff; } .is-open .d-ml__ours .d-ml__dot { background: #fff; }
 .d-fl__r.is-hop { background: #0A84FF !important; } .d-fl__r.is-hop span { color: #fff !important; }
 .d-fl__date i { visibility: hidden; font-style: normal; color: #0A84FF; }
-.is-dated .d-fl__date { color: #0A84FF; font-weight: 600; } .is-dated .d-fl__date i { visibility: visible; }
+.is-dated .d-fl__date { color: #0A84FF; font-weight: 600; } .is-dated .d-fl__date i { visibility: inherit; }
 .d-pl__slot { position: absolute; top: 6px; bottom: 6px; display: flex; align-items: center; padding: 0 5px; border: 1px dashed #8A8F98; font-style: normal; font-size: 10px; }
 .is-typing .d-pl__slot { border: 1.5px solid #3F6FCC; background: #fff; }
 .is-typing .d-pl__typed::after { content: ''; display: inline-block; width: 1.5px; height: 12px; margin-left: 1px; vertical-align: -2px; background: #1D1D1F; }
