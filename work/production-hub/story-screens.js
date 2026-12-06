@@ -158,18 +158,21 @@ window.PHScreens = (function () {
   /* Accounts: Overview -- the clients, my tasks, the month, printing, messages */
   var CLIENTS = [
     { cls: 'ph-cl--brownie', logo: null, name: 'Brownie', who: 'Laia Ferrer', st: ['ph-pill--quote', 'Quote sent'], pr: ['ph-pill--high', 'High'],
-      done: '0', of: '4', fill: 0, tags: ['Banner', 'Lamination'], av: 'pp-people', due: 'DUE DATE: 19 NOV' },
+      done: '0', of: '4', fill: 0, tags: ['Banner', 'Lamination'], vinyl: 1, av: 'pp-people', due: 'DUE DATE: 19 NOV' },
     { logo: 'ac-miro', name: 'Fundació Miró', who: 'Georgina Montmeló', st: ['ph-pill--on', 'Ongoing'], pr: ['ph-pill--high', 'High'],
       done: '25', of: '50', fill: 233, tags: ['Banner', 'Lamination'], av: 'ac-av1', due: 'DUE DATE: 20 JUNE' },
     { logo: 'ac-circuit', name: 'Circuit de Catalunya', who: 'Jordi Arràs', st: ['ph-pill--done', 'Done'], pr: ['ph-pill--med', 'Medium'],
       done: '20', of: '30', fill: 300, tags: ['Printing', 'Packaging'], av: 'ac-av2', due: 'DUE DATE: 15 JULY' }
   ];
-  /* a client's card. Its parts carry the tool each one came from (ph-cl__s0..s5), so the order can be built
-     piece by piece at the transformation (story.js): s0 the order (Quotes), s1 paid (Mail), s2 what's printed
-     (Files), s3 the due date (the scheduler), s4 the progress (the press), s5 who's on it (the chat) */
-  var CL_SLOTS = [[25, 24, 190, 53], [328, 104, 72, 30], [25, 214, 190, 30], [25, 312, 152, 32], [24, 148, 440, 52], [25, 258, 150, 40]];
+  /* a client's card. Brownie's parts carry where each came from (ph-cl__s0..s7), so the order can be built piece by
+     piece (story.js): at the transformation, from the tools -- s0 the order (the spreadsheet), s1 paid (Mail), s2
+     what's printed (Files), s3 the due date (the planner), s4 its substrate (the press), s5 who asked (the chat);
+     at Accounts, from the order itself -- s6 its tasks, counted, s7 the people they're assigned to */
+  var VINYL_X = 216;   /* Brownie's substrate tag, after Banner and Lamination */
+  var CL_SLOTS = [[25, 24, 190, 53], [328, 104, 72, 30], [25, 214, 182, 30], [25, 312, 152, 32], [VINYL_X, 214, 58, 30], [95, 57, 82, 18], [24, 148, 440, 52], [25, 262, 61, 32]];
   function clientCard(c) {
     var h = '';
+    var of = c.vinyl ? '<span class="ph-roll ph-cl__of"><b>1</b><b>2</b><b>3</b><b>4</b></span>' : c.of;   /* Brownie's tasks, counted as the order makes them */
     h += c.logo ? img(U + c.logo + '.webp', 25, 24, 53, 53, 'ph-logo ph-cl__s0') : div('ph-logo ph-logo--b ph-cl__s0', 25, 24, 53, 53, 'B');
     h += t('ph-ink ph-m ph-cl__s0', 95, 41, 18, c.name) + t('ph-mute ph-cl__s5', 95, 66, 14, c.who);
     h += div('ph-star ph-cl__s0', 377, 32, 36, 36, icIn('star', 21));
@@ -177,10 +180,11 @@ window.PHScreens = (function () {
     h += '<div class="ph-a ph-roll ph-cl__st ph-cl__s0" style="' + at(24, 104, null, 30) + '"><span class="ph-pill ' + c.st[0] + '">' + c.st[1] + '</span><span class="ph-pill ph-pill--acc">Accepted</span></div>';
     h += '<span class="ph-a ph-pill ph-pill--paid ph-cl__s1" style="' + at(null, 104, null, 30) + 'right:' + px(472 - 400) + '">' + icIn('check', 14) + 'Paid</span>';
     h += pill(c.pr[0] + ' ph-cl__s0', c.pr[1] === 'High' ? 410 : 389, 104, c.pr[1] === 'High' ? 55 : 76, 30, c.pr[1]);
-    h += '<span class="ph-t ph-mute2 ph-cl__s4" style="' + at(24, 152, null, 20) + 'font-size:16px;line-height:20px">Task Done&nbsp;<b class="ph-colon">:</b>&nbsp;<span class="ph-black">' + c.done + '</span>/' + c.of + '</span>';
-    h += div('ph-prog ph-cl__s4', 24, 190, 440, 7, '<i style="width:' + px(c.fill) + '"></i>');
+    h += '<span class="ph-t ph-mute2 ph-cl__s6" style="' + at(24, 152, null, 20) + 'font-size:16px;line-height:20px">Task Done&nbsp;<b class="ph-colon">:</b>&nbsp;<span class="ph-black">' + c.done + '</span>/' + of + '</span>';
+    h += div('ph-prog ph-cl__s6', 24, 190, 440, 7, '<i style="width:' + px(c.fill) + '"></i>');
     h += '<div class="ph-a ph-row ph-cl__s2" style="' + at(25, 214, null, 30) + '">' + c.tags.map(function (g) { return '<span class="ph-pill ph-pill--tag">' + g + '</span>'; }).join('') + '</div>';
-    h += c.av === 'pp-people' ? img(U + 'pp-people.webp', 25, 262, 61, 32, 'ph-cl__s5') : img(U + c.av + '.webp', 25, 262, 147, 36, 'ph-cl__s5');
+    if (c.vinyl) h += '<span class="ph-a ph-pill ph-pill--tag ph-cl__s4" style="' + at(VINYL_X, 214, null, 30) + '">Vinyl</span>';
+    h += c.av === 'pp-people' ? img(U + 'pp-people.webp', 25, 262, 61, 32, 'ph-cl__s7') : img(U + c.av + '.webp', 25, 262, 147, 36, 'ph-cl__s7');
     h += '<div class="ph-a ph-row ph-cl__s3" style="' + at(25, 312, null, 32) + '"><span class="ph-pill ph-pill--due">' + c.due + '</span></div>';
     return h;
   }
@@ -196,20 +200,26 @@ window.PHScreens = (function () {
     h += '<div class="ph-a ph-clw" style="' + at(80, 178, 492, 834) + '"><div class="ph-a ph-clients" style="' + at(8, 8, 472, null) + '">';
     CLIENTS.forEach(function (c, n) { h += '<div class="ph-card ph-cl ' + (c.cls || '') + '">' + clientCard(c) + '</div>'; });
     h += '</div></div>';
-    /* my tasks */
-    var m = '';
-    m += t('ph-black ph-m', 16, 38, 18, 'My Tasks') + t('ph-faint', 97, 38, 15, '(05)');
+    /* my tasks: the shop's rows; the order's -- the file checked (from Files, at the transformation) and its four
+       tasks with their people (from the order, at Accounts) -- arrive at the top and the rest move down */
+    var m = '', TK = 51;
+    m += t('ph-black ph-m', 16, 38, 18, 'My Tasks') + '<span class="ph-a ph-roll ph-tk__n" style="' + at(97, 29, null, 19) + '"><span class="ph-faint">(05)</span><span class="ph-faint">(06)</span><span class="ph-faint">(10)</span></span>';
     m += ic('plus', 440, 38, 26, 'ph-ic--mute2');
+    function row(cls, slot, inner) { return '<div class="ph-a ph-tk ' + cls + '" style="' + at(0, 61 + slot * TK, 472, TK) + '">' + inner + div('ph-hr', 0, TK - 1, 472, 1) + '</div>'; }
     TASKS.forEach(function (r, n) {
-      var cy = [86, 139, 191, 241, 290, 340][n], done = r[2] === 'done';
-      if (n) m += div('ph-hr', 0, cy - 28 + (n === 1 ? 0 : 0), 472, 1);
-      m += t('ph-mute2', 16, cy, 15, r[0]);
-      m += t(done ? 'ph-struck' : 'ph-ink', n ? 52 : 50, cy, 18, r[1]);
-      if (r[2] === 'cs') m += t('ph-mute2', 317, cy, 16, '3') + ic('comment', 346, cy, 19, 'ph-ic--mute2') + t('ph-mute2', 366, cy, 16, '5') + ic('subtask', 395, cy, 19, 'ph-ic--mute2');
-      if (r[2] === 's') m += t('ph-mute2', 317, cy, 16, '5') + ic('subtask', 346, cy, 19, 'ph-ic--mute2');
-      m += done ? div('ph-okc', 428, cy - 12, 24, 24, icIn('check', 15)) : ic('checkc', 440, cy, 26, 'ph-ic--ink');
+      var cy = 25, done = r[2] === 'done', x = '';
+      x += t('ph-mute2', 16, cy, 15, r[0]) + t(done ? 'ph-struck' : 'ph-ink', n ? 52 : 50, cy, 18, r[1]);
+      if (r[2] === 'cs') x += t('ph-mute2', 317, cy, 16, '3') + ic('comment', 346, cy, 19, 'ph-ic--mute2') + t('ph-mute2', 366, cy, 16, '5') + ic('subtask', 395, cy, 19, 'ph-ic--mute2');
+      if (r[2] === 's') x += t('ph-mute2', 317, cy, 16, '5') + ic('subtask', 346, cy, 19, 'ph-ic--mute2');
+      x += done ? div('ph-okc', 428, cy - 12, 24, 24, icIn('check', 15)) : ic('checkc', 440, cy, 26, 'ph-ic--ink');
+      m += row('ph-tk--shop', n, x);
     });
-    m += div('ph-hr', 0, 364, 472, 1);
+    function mine(title, extra, end) { return div('ph-logo ph-logo--b ph-tk__b', 16, 14, 22, 22, 'B') + t(extra || 'ph-ink', 52, 25, 18, title) + end; }
+    m += row('ph-tk--o0', 0, mine('File checked', 'ph-struck', div('ph-okc', 428, 13, 24, 24, icIn('check', 15))));
+    [['Approve for production', 'pp-people', 0], ['Print · Printer 2', 'pp-people', 1], ['Cut · Cutter 1', 'op-av3', 0], ['Notify courier', 'op-av5', 0]].forEach(function (r, j) {
+      var face = '<span class="ph-a ph-face" style="' + at(388, 12, 26, 26) + '"><img src="' + U + r[1] + '.webp" alt="" style="height:26px;margin-left:' + (r[2] ? -26 : 0) + 'px"></span>';
+      m += row('ph-tk--task ph-tk--o' + (j + 1), j, mine(r[0], '', face + ic('checkc', 440, 25, 26, 'ph-ic--ink')));
+    });
     h += card('ph-acw ph-acw--tasks', 586, 186, 472, 381, m);
     /* printing, queued */
     var p = '';
@@ -217,11 +227,13 @@ window.PHScreens = (function () {
     p += div('ph-run', 4, 43, 463, 54, '<b></b>') + ic('timer', 34, 70, 20, 'ph-ic--blue') + t('ph-black', 53, 70, 13, 'FundMiro Banners');
     p += tr('ph-black ph-sb', 976 - 586, 70, 16, '25m 20s', 472) + div('ph-pause', 401, 58, 24, 24, icIn('pause', 16)) + ic('kebab', 441, 70, 18, 'ph-ic--mute2');
     p += t('ph-black ph-m', 28, 120, 18, 'Queued') + ic('play', 415, 119, 24, 'ph-ic--ink2');
-    QUEUED.forEach(function (q, n) {
-      var cy = 162 + n * 43;
-      p += div('ph-hr', 4, cy - 22, 463, 1) + ic('timer', 30, cy, 18, 'ph-ic--mute2') + t('ph-mute2', 48, cy, 13, q[0]);
-      p += tr('ph-mute2', 979 - 586, cy, 13, q[1], 472) + ic('play', 415, cy, 24, 'ph-ic--ink2') + ic('kebab', 441, cy, 18, 'ph-ic--mute2');
-    });
+    /* queued: Brownie's print arrives at the top (from the press, at the transformation: the job type's printer) */
+    function qrow(cls, n, name, time) {
+      return '<div class="ph-a ph-qr ' + cls + '" style="' + at(0, 140.5 + n * 43, 472, 43) + '">' + div('ph-hr', 4, 0, 463, 1) + ic('timer', 30, 21.5, 18, 'ph-ic--mute2') + t('ph-mute2', 48, 21.5, 13, name) +
+             tr('ph-mute2', 979 - 586, 21.5, 13, time, 472) + ic('play', 415, 21.5, 24, 'ph-ic--ink2') + ic('kebab', 441, 21.5, 18, 'ph-ic--mute2') + '</div>';
+    }
+    QUEUED.forEach(function (q, n) { p += qrow('ph-qr--shop', n, q[0], q[1]); });
+    p += qrow('ph-qr--ours', 0, 'Brownie Banners · Printer 2', '1h 5m');
     h += card('ph-acw ph-acw--print', 586, 600, 472, 312, p);
     /* the month: November 2023, the story's -- today the 14th, the order due on the 19th */
     var c = '';
@@ -229,10 +241,11 @@ window.PHScreens = (function () {
     c += div('ph-nav', 392, 27, 22, 22, icIn('left', 16)) + div('ph-nav', 429, 27, 22, 22, icIn('right', 16));
     var DX = [46, 109, 172, 236, 299, 362, 425];
     ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].forEach(function (d, n) { c += t('ph-black ph-m ph-c', DX[n] - 30, 87, 12, d, 'width:60px'); });
-    var DOTS = { 9: ['#FD7B38'], 16: ['#FBBC04', '#007AFF'], 19: ['#FD7B38'], 22: ['#007AFF'] };
+    var DOTS = { 9: ['#FD7B38'], 16: ['#FBBC04', '#007AFF'], 22: ['#007AFF'] };   /* the 19th's is the order's due date: it arrives (ph-cal19) */
     for (var r = 0; r < 6; r++) for (var n = 0; n < 7; n++) {
       var k = r * 7 + n - 3, lab = k < 0 ? 31 + k + 1 : k < 30 ? k + 1 : k - 29, out = k < 0 || k >= 30, cy = 124 + r * 38, cx = DX[n], today = !out && lab === 14;   /* 1 Nov 2023 is a Wednesday */
       if (today) c += div('ph-mday', cx - 15, cy - 15, 30, 30);
+      if (!out && lab === 19) c += div('ph-cal19', cx - 16, cy - 16, 32, 32, '<i></i>' + t('ph-c ph-mute2', -4, 16, 13, '19', 'width:40px'));   /* its own number: the marker lands with it */
       c += t('ph-c ' + (today ? 'ph-white' : out ? 'ph-out' : 'ph-mute2'), cx - 20, cy, 13, (lab < 10 ? '0' : '') + lab, 'width:40px');
       (!out && DOTS[lab] || []).forEach(function (col, i, all) { c += div('ph-dot', cx - (all.length * 10 - 5) / 2 + i * 10, cy + 9.5, 5, 5, '', 'background:' + col); });
     }

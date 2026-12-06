@@ -25,13 +25,13 @@ window.PHScene = (function () {
   var TEAMS = ['Accounts', 'Pre-press', 'Production', 'Operations', 'Shipping', 'Overview'];
   /* every class a screen's state can carry (story.css) */
   var FLAGS = ['is-sel', 'is-sel2', 'is-selrow', 'is-replan', 'is-accepted', 'is-paid', 'is-tap', 'is-approved', 'is-split', 'is-lit', 'is-landed', 'is-ours', 'is-menu', 'is-tapnc',
-               'is-moved', 'is-printed', 'is-shipped', 'is-shipped2', 'is-w0', 'is-w1', 'is-w2', 'is-w3', 'is-w4', 'is-w5', 'is-wp'];
+               'is-moved', 'is-printed', 'is-shipped', 'is-shipped2', 'is-o', 'is-t0', 'is-t1', 'is-t2', 'is-t3', 'is-t4', 'is-d1', 'is-d2', 'is-d3', 'is-d4', 'is-q', 'is-c', 'is-m'];
 
   function el(cls) { var e = document.createElement('div'); e.className = cls; return e; }
   /* the order's place on each screen (its docks), for the vehicle (story-vehicle.js): [pane, selector, corner radius, dx] --
      two elements where it is two pieces (its tasks, its jobs, its week blocks) */
-  var DOCKS = { acc: [0, '.ph-cl--brownie', 6], 'w-clients': [0, '.ph-cl', 6], 'w-msg': [0, '.ph-acw--msg', 6], 'w-tasks': [0, '.ph-acw--tasks', 6],
-                'w-cal': [0, '.ph-acw--cal', 6], 'w-print': [0, '.ph-acw--print', 6], 'w-laia': [0, '.ph-msg--laia', 8], 'pp-info': [1, '.ph-oi', 12], 'pp-tasks': [1, '.ph-rel__row', 8], prod: [2, '.ph-job--ours', 6],
+  var DOCKS = { acc: [0, '.ph-cl--brownie', 6], 'o-checked': [0, '.ph-tk--o0', 0], 'o-tasks': [0, '.ph-tk--task', 0], 'q-ours': [0, '.ph-qr--ours', 0],
+                'cal-19': [0, '.ph-cal19', 16], 'w-laia': [0, '.ph-msg--laia', 8], 'pp-info': [1, '.ph-oi', 12], 'pp-tasks': [1, '.ph-rel__row', 8], prod: [2, '.ph-job--ours', 6],
                 ops: [3, '.ph-bc--ours', 8], 'ops-done': [3, '.ph-bc--ours', 8, 372], ship: [4, '.ph-lr--ours', 8],
                 'ov-ship': [5, '.ph-ov__ship', 6], 'ov-row': [5, '.ph-ov__ours', 8], 'ov-order': [5, '.ph-ov__chip--ours', 6] };
   var SHOW = ['is-ours', 'is-split', 'is-landed', 'is-shipped2'];   /* the classes that make every dock's element present, while measuring */
@@ -53,11 +53,14 @@ window.PHScene = (function () {
     for (var i = 0; i < 6; i++) { var p = S.build(i, 'pane'); p.style.left = (i * PITCH) + 'px'; this.strip.appendChild(p); this.panes.push(p); }
     this.shell = S.buildShell(); this.hl.appendChild(this.shell);
     this.ri = S.RAIL.map(function (r) { return this.shell.querySelector('.ph-ri--' + r); }, this);
-    this.hp = this.shell.querySelector('.ph-hp'); this.pbhp = this.old.querySelector('.pb-hp'); this.bellri = this.shell.querySelector('.ph-ri--bell');
+    this.hp = this.shell.querySelector('.ph-hp'); this.pbhp = this.old.querySelector('.pb-hp');
     this.topw = this.shell.querySelector('.ph-topw'); this.railw = this.shell.querySelector('.ph-railw'); this.msgw = this.shell.querySelector('.ph-msgw');
     this.bell = this.shell.querySelector('.ph-ri__n');
     this.clock = clockOf(this.panes[2]);
     /* the board card that moves to Completed: its height, for the gap it leaves and the one it opens */
+    /* the clients' column: how far the others move down to make room for Brownie's card (the transformation) */
+    var bc = this.panes[0].querySelector('.ph-cl--brownie'), nx = bc && bc.nextElementSibling;
+    if (nx) this.panes[0].style.setProperty('--bh', (nx.offsetTop - bc.offsetTop) + 'px');
     var O = this.panes[3]; O.classList.add('is-ours');
     var oc = O.querySelector('.ph-bc--ours'); O.style.setProperty('--oh', (oc ? oc.offsetHeight : 306) + 'px'); O.classList.remove('is-ours');
     this.last = {}; this.on = {}; this.vis = {}; this.docks = null; this.hidden = [];
@@ -88,15 +91,6 @@ window.PHScene = (function () {
     st.transform = 'none'; st.clipPath = 'none'; st.visibility = 'visible'; st.display = d.disp; st.boxShadow = 'none'; st.transition = 'none';
     w.appendChild(c);
     return w;
-  };
-  /* a copy of the old PrintOS's page without its bars, its content where the hub's work area starts at 0, 0 (the
-     transformation: Print Beat shrinks into Accounts' Printing) */
-  Renderer.prototype.clonePage = function () {
-    var c = this.old.cloneNode(true), st = c.style;
-    ['.pb-top', '.pb-sub', '.pb-rail', '.pb-hp'].forEach(function (q) { var e = c.querySelector(q); if (e) e.parentNode.removeChild(e); });
-    c.querySelector('.pb-body').style.transform = 'none';
-    st.left = '-72px'; st.top = '-102px'; st.visibility = 'visible'; st.transform = 'none';
-    return c;
   };
   /* a copy of a whole team's screen, its work area at 0, 0 (the ending's zoom: Shipping shrinks into its Overview tile) */
   Renderer.prototype.clonePane = function (i) {
@@ -138,13 +132,19 @@ window.PHScene = (function () {
     show(R, 'pbhp', R.pbhp, !hub);   /* the old mark hands over to the hub's, which starts where it was */
     var lit = st.lit || [1, 1, 1, 1, 1, 1];
     R.ri.forEach(function (e, n) { e.classList.toggle('is-off', !lit[n]); });
-    R.msgw.classList.toggle('is-off', st.msg === 0); R.bellri.classList.toggle('is-off', st.bellLit === 0);
+    R.msgw.classList.toggle('is-off', st.msg === 0);
+    /* Accounts' dashboard grows down over the old page, after the bar and the rail */
+    var dk = st.dash == null || st.dash >= 1 ? '' : 'inset(0 0 ' + ((1 - st.dash) * 100).toFixed(2) + '% 0)';
+    if (dk !== R.last.dk) { R.last.dk = dk; R.panes[0].style.clipPath = dk; }
     for (i = 0; i < 6; i++) show(R, 'p' + i, R.panes[i], hub && i > p - 1 && i < p + 1);   /* the pane the strip rests on, and its neighbour while it slides */
     R.classes(st.cls);
     /* while the vehicle stands in for the order, its real forms are hidden ('' falls back to the pane's own visibility) */
     if (R.docks) {
       var hide = [];
-      (st.hide || []).forEach(function (name) { (R.docks[name] || []).forEach(function (d) { hide.push(d.el); }); });
+      (st.hide || []).forEach(function (name) {   /* a dock, or one of its elements (name:i) */
+        var i = name.indexOf(':'), list = R.docks[i < 0 ? name : name.slice(0, i)] || [];
+        (i < 0 ? list : [list[+name.slice(i + 1)]]).forEach(function (d) { if (d) hide.push(d.el); });
+      });
       R.hidden.forEach(function (e) { if (hide.indexOf(e) < 0) e.style.visibility = ''; });
       hide.forEach(function (e) { e.style.visibility = 'hidden'; });
       R.hidden = hide;

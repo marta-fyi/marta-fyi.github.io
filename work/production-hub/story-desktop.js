@@ -12,9 +12,9 @@
  * no product's names or marks.
  *
  * PHDesktop.create(host) -> { layout(W, H, win, quotesTag), set(st), tagRect(n), tagNode(n) }
- * At the transformation (story.js) each window becomes its widget on the hub's
- * Accounts screen (a vehicle carries a copy, side(t); the window itself hides),
- * the press's banner docks into the bell, and each tag leaves as a piece of the order.
+ * At the transformation (story.js) each tool gives up its facts -- its tag
+ * leaves, splitting where it feeds a widget as well as the order -- and then
+ * leaves itself, past its edge (the banners slide out right).
  */
 window.PHDesktop = (function () {
   'use strict';
@@ -234,29 +234,23 @@ window.PHDesktop = (function () {
       if (last[key] !== tr) { last[key] = tr; e.style.transform = tr; }
       if (last['v' + key] !== vis) { last['v' + key] = vis; e.style.visibility = vis ? 'visible' : 'hidden'; }
     }
-    /* the docking: a centre to its place in the hub, shrinking to nothing */
-    function docked(x, y, w, h, k, f, to) {
-      var cx = lerp(x + w / 2, to[0], f), cy = lerp(y + h / 2, to[1], f), k1 = k * lerp(1, .02, f);
-      return [cx - w / k * k1 / 2, cy - h / k * k1 / 2, k1];
-    }
     /* st: { win[4] {in, peek} (the spreadsheet, Mail, Files, the scheduler), key, sheet {sel, text, won}, mail {scroll, open},
              file (hop index, -1), sched {text, caret, block}, toast[3] {in, out}, tags[6],
-             dock[6] 0..1 (the four windows, the press, the chat), to[6] [x, y] (where a docking one shrinks to),
-             gone[6] (a vehicle carries it now: hidden) } */
+             dock[6] 0..1 (the four windows, the press, the chat): emptied, leaving past its edge } */
     function set(st) {
       if (!L) return;
       els.forEach(function (e, n) {
         var v = L.win[n], w = st.win[n], p = lerp2(lerp2(v.off, v.rest, w.in), v.peek, w.peek), k = L.s;
-        var f = st.dock ? st.dock[n] : 0, gone = !!(st.gone && st.gone[n]);
-        if (f > 0 && !gone) { var d = docked(p[0], p[1], v.w, v.h, k, f, st.to[n]); p = [d[0], d[1]]; k = d[2]; }
-        place(e, 'w' + n, p[0], p[1], k, w.in > 0 && f < 1 && !gone);
+        var f = (st.dock && st.dock[n]) || 0;
+        if (f > 0) p = lerp2(p, v.off, f);
+        place(e, 'w' + n, p[0], p[1], k, w.in > 0 && f < 1);
         e.classList.toggle('is-key', st.key === n);
       });
       tst.forEach(function (e, n) {
         var v = L.toast[n], t = st.toast[n], p = n === 0 ? lerp2(lerp2(v.above, v.rest, t.in), v.right, t.out) : lerp2(v.right, v.rest, t.in), k = L.s;
-        var f = (st.dock && st.dock[4 + n]) || 0, gone = !!(st.gone && st.gone[4 + n]);
-        if (f > 0 && !gone) { var d = docked(p[0], p[1], v.w, v.h, k, f, st.to[4 + n]); p = [d[0], d[1]]; k = d[2]; }
-        place(e, 't' + n, p[0], p[1], k, t.in > 0 && t.out < 1 && f < 1 && !gone);
+        var f = (st.dock && st.dock[4 + n]) || 0;
+        if (f > 0) p = lerp2(p, v.right, f);
+        place(e, 't' + n, p[0], p[1], k, t.in > 0 && t.out < 1 && f < 1);
       });
       /* the spreadsheet: Brownie's status cell selected, typed into by hand, won */
       var q = st.sheet || {}, qk = [q.sel ? 1 : 0, q.text || '', q.won ? 1 : 0].join('|');
@@ -280,17 +274,7 @@ window.PHDesktop = (function () {
     }
     function tagRect(n) { var r = tags[n].firstChild.getBoundingClientRect(), h = host.getBoundingClientRect(); return [r.left - h.left, r.top - h.top, r.width, r.height]; }
     function tagNode(n) { var c = tags[n].firstChild.cloneNode(true); c.className = 'd-tag__c'; return c; }
-    /* tool t (the four windows, then the press's and the chat's banners) as a vehicle's side: where it rests at the
-       problem (pulled back to its edge, or the banner in its corner) and a copy of it as it is now, at the windows' scale */
-    function side(t, key) {
-      var w = t < 4, v = w ? L.win[t] : L.toast[t - 4], p = w ? v.peek : v.rest, src = w ? els[t] : tst[t - 4];
-      return { key: key, rect: [p[0], p[1], v.w, v.h], r: (w ? 10 : 16) * L.s, scale: L.s, make: function () {
-        var c = src.cloneNode(true), st = c.style;
-        st.transform = 'none'; st.left = '0px'; st.top = '0px'; st.visibility = 'visible'; st.boxShadow = 'none'; st.borderRadius = '0';
-        return c;
-      } };
-    }
-    return { el: root, layout: layout, set: set, tagRect: tagRect, tagNode: tagNode, side: side, NT: tags.length, FILE_HOPS: FILE_HOPS };
+    return { el: root, layout: layout, set: set, tagRect: tagRect, tagNode: tagNode, NT: tags.length, FILE_HOPS: FILE_HOPS };
   }
   return { create: create, TAGS: TAGS, FILE_HOPS: FILE_HOPS };
 })();
