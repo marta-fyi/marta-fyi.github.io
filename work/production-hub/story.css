@@ -197,7 +197,7 @@
 .ph-ov__n.ph-roll > * { justify-self: center; }
 .ph-ov__vr { background: var(--hr); }
 .ph-ov__chip { display: flex; align-items: center; gap: 8px; padding: 0 10px 0 6px; overflow: hidden; border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px #EDEDED;
-               font-size: 13px; color: var(--ink2); white-space: nowrap; }
+               font-size: 14px; color: var(--ink2); white-space: nowrap; }
 .ph-ov__chip b, .ph-ov__row b { font-weight: 500; color: var(--ink); } .ph-ov__chip span:not(.ph-logo) { overflow: hidden; text-overflow: ellipsis; color: var(--mute); }
 .ph-ov__lg { flex: none; width: 22px; height: 22px; border-radius: 3px; object-fit: contain; }
 .ph-logo--xs { position: static; flex: none; width: 22px; height: 22px; border-radius: 3px; font-size: 12px; }
@@ -206,7 +206,7 @@
 .ph-ov__warn { display: flex; align-items: center; gap: 5px; color: #A35F00; }
 .ph-ic--warn2 .f { fill: #F3AB00; } .ph-ic--warn2 .w { stroke: #fff; stroke-width: 1.8; }
 .ph-ov__row { display: grid; grid-template-columns: 22px 62px 1fr auto; align-items: center; gap: 10px; padding: 0 14px 0 12px; border-radius: 8px; background: #fff;
-              box-shadow: 0 0 0 1px #EDEDED; font-size: 13px; color: var(--ink2); }
+              box-shadow: 0 0 0 1px #EDEDED; font-size: 14px; color: var(--ink2); }
 .ph-ov__row em { display: flex; align-items: center; gap: 4px; font-style: normal; color: var(--mute); }
 .ph-ov__row em.is-ok, .ph-ov__row em .ph-ic { color: #1E7B34; } .ph-ov__row em .ph-ic { stroke-width: 2.2; }
 .ph-ov__kpi { font-weight: 500; }
@@ -252,7 +252,7 @@
    the clock runs on (story-scene.js): a job turns grey once it's done; ours get their check */
 .ph-slot { transition: border-color 300ms, background-color 300ms; }
 .is-lit .ph-slot { border-color: var(--blue); background: var(--tint); }
-.ph-job { transition: background-color 400ms, box-shadow 300ms, transform 700ms cubic-bezier(.65, 0, .35, 1); }
+.ph-job { transition: background-color 400ms, box-shadow 300ms; }
 .ph-scr .ph-job--ours { display: none; } .is-landed .ph-job--ours { display: block; }   /* the vehicle lands them in their slots */
 .is-landed:not(.is-lit) .ph-slot { visibility: hidden; }
 .is-sel .ph-job--ours { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 4px rgba(0, 0, 0, .07); }
@@ -261,8 +261,8 @@
 /* the replan: to make room for the order, the planner moves the jobs in its way (later, or to another printer);
    each moved job gets a dot -- it was updated, and its team told */
 .ph-scr:not(.is-replan) .ph-slot { visibility: hidden; }   /* the order's slots aren't free until the planner makes room */
-.is-replan .ph-job--mv { transform: translate(var(--mx, 0), var(--my, 0)); }
-.ph-job--mv:nth-of-type(odd) { transition-delay: 80ms; }
+.ph-job--mv { transform: translate(calc(var(--mx, 0px) * var(--rpa, 0)), calc(var(--my, 0px) * var(--rpa, 0))); }   /* with the scroll (story.js --rpa, --rpb) */
+.ph-job--mv:nth-of-type(odd) { transform: translate(calc(var(--mx, 0px) * var(--rpb, 0)), calc(var(--my, 0px) * var(--rpb, 0))); }
 .ph-jdot { position: absolute; right: 8px; top: 9px; width: 12px; height: 12px; border-radius: 50%; background: #4759F5; box-shadow: 0 0 0 2px #fff;
            transform: scale(0); transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1) 400ms; }
 .is-replan .ph-jdot { transform: none; }
@@ -271,13 +271,12 @@
 /* Operations: #39208's card first in On Going (its count with it), selected; its
    actions open from its ⋯; Notify courier tapped; the card slides to Completed,
    On Going closing up behind it and Completed making room */
-.ph-bc--ours { display: none; position: relative; z-index: 2; transition: transform 700ms cubic-bezier(.65, 0, .35, 1), margin 700ms cubic-bezier(.65, 0, .35, 1), box-shadow 300ms; }
+.ph-bc--ours { display: none; position: relative; z-index: 2; transition: box-shadow 300ms;   /* to Completed with the scroll (story.js --mv) */
+               transform: translateX(calc(var(--mv, 0) * 372px)); margin-bottom: calc(var(--mv, 0) * (-1 * var(--oh, 306px) - 22px)); }
 .is-ours .ph-bc--ours { display: block; }
 .is-sel .ph-bc--ours { box-shadow: 0 0 0 var(--ring) var(--blue); }
 .is-ours .ph-col--on .ph-col__n > :first-child { transform: translateY(-110%); } .is-ours .ph-col--on .ph-col__n > :nth-child(2) { transform: none; }
-.ph-bc__gap { display: block; height: 0; margin-bottom: -22px; transition: height 700ms cubic-bezier(.65, 0, .35, 1); }
-.is-moved .ph-bc--ours { transform: translateX(372px); margin-bottom: calc(-1 * var(--oh) - 22px); }
-.is-moved .ph-bc__gap { height: var(--oh); }
+.ph-bc__gap { display: block; height: calc(var(--mv, 0) * var(--oh, 306px)); margin-bottom: -22px; }
 .is-moved .ph-col--on .ph-col__n > :first-child { transform: none; } .is-moved .ph-col--on .ph-col__n > :nth-child(2) { transform: translateY(110%); }
 .is-moved .ph-col--done .ph-col__n > :first-child { transform: translateY(-110%); } .is-moved .ph-col--done .ph-col__n > :nth-child(2) { transform: none; }
 .ph-col { z-index: 1; } .ph-col--on { z-index: 2; }
@@ -292,20 +291,17 @@
 .ph-roll > :nth-child(3) { transform: translateY(110%); }
 .is-printed .ph-lr--ours .ph-lr__st > :first-child { transform: translateY(-110%); } .is-printed .ph-lr--ours .ph-lr__st > :nth-child(2) { transform: none; }
 .is-shipped .ph-lr--ours .ph-lr__st > :nth-child(2) { transform: translateY(-110%); } .is-shipped .ph-lr--ours .ph-lr__st > :nth-child(3) { transform: none; }
-.ph-trk > i, .ph-trk__k { transition: width 700ms cubic-bezier(.65, 0, .35, 1), left 700ms cubic-bezier(.65, 0, .35, 1); }
-.ph-trk > i { width: 0; } .ph-trk__k { left: -8px; }
-.is-printed .ph-trk > i { width: 50%; } .is-printed .ph-trk__k { left: calc(50% - 8px); }
-.is-shipped .ph-trk > i { width: 100%; } .is-shipped .ph-trk__k { left: calc(100% - 8px); }
+.ph-trk > i { width: calc(var(--tk, 0) * 100%); } .ph-trk__k { left: calc(var(--tk, 0) * 100% - 8px); }   /* with the scroll (story.js --tk) */
 .ph-upd__r--pr { height: 0; overflow: hidden; border-bottom-color: transparent; }
 .is-printed .ph-upd__r--pr { height: 42px; border-bottom-color: var(--hr); }
-.ph-upd__r--new { height: 0; overflow: hidden; border-bottom-color: transparent; transition: height 420ms cubic-bezier(.2, 0, 0, 1) 500ms, border-color 420ms 500ms; }
-.is-shipped .ph-upd__r--new { height: 42px; border-bottom-color: var(--hr); }
+.ph-upd__r--new { height: calc(var(--up, 0) * 42px); overflow: hidden; border-bottom-color: transparent; }   /* with the scroll (story.js --up) */
+.is-shipped .ph-upd__r--new { border-bottom-color: var(--hr); }
 
 /* the Overview: once Shipping has shrunk into its tile, the order rests on its row there; as it hops to Orders, the
    chips in Shipped move down to make room, the count rolls, and it lands at the top, selected */
 .is-selrow .ph-ov__ours { box-shadow: 0 0 0 var(--ring) var(--blue), 0 0 0 1px #EDEDED; }
 .ph-ov__chip--ours { visibility: hidden; } .is-shipped2 .ph-ov__chip--ours { visibility: inherit; }
-.ph-ov__chip--below { transform: translateY(-38px); transition: transform var(--move); } .is-shipped2 .ph-ov__chip--below { transform: none; }
+.ph-ov__chip--below { transform: translateY(calc((var(--s2, 1) - 1) * 38px)); }   /* with the scroll (story.js --s2) */
 .is-shipped2 .ph-ov__n.ph-roll > :first-child { transform: translateY(-110%); } .is-shipped2 .ph-ov__n.ph-roll > :nth-child(2) { transform: none; }
 .is-sel .ph-ov__chip--ours { box-shadow: 0 0 0 var(--ring) var(--blue); }
 
@@ -560,6 +556,42 @@
 .d-pl__ours { display: none; } .is-planned .d-pl__ours { display: flex; box-shadow: 0 0 0 2px #3F6FCC; } .is-planned .d-pl__slot { visibility: hidden; }
 .d-win--sched { background: #ECECEF; }
 .d-win--sched .d-st3 { position: absolute; left: 0; right: 0; bottom: 0; }
+/* Laia's portal (story-desktop.js): her iPhone, iOS's own parts and face -- a large title, an inset grouped list, a
+   tinted and a filled button; the touch where she taps; Accepted and Paid roll in */
+.d-ph { position: absolute; left: 0; top: 0; transform-origin: 0 0; padding: 10px; border-radius: 52px; background: #1C1C1E;
+        box-shadow: 0 30px 70px -12px rgba(0, 0, 0, .4), 0 0 0 1.5px #3A3A3C inset; font: 400 15px/1.3 -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #000; letter-spacing: -.01em; }
+.d-ph * { box-sizing: border-box; margin: 0; }
+.d-ph__scr { position: relative; height: 100%; overflow: hidden; border-radius: 42px; background: #F2F2F7; padding: 0 16px; }
+.d-ph__sb { display: flex; justify-content: space-between; align-items: center; height: 46px; padding: 0 14px 0 22px; font-size: 15px; }
+.d-ph__sb b { font-weight: 600; } .d-ph__ic { display: flex; gap: 4px; align-items: flex-end; } .d-ph__ic i { width: 4px; border-radius: 1px; background: #000; }
+.d-ph__ic i:nth-child(1) { height: 5px; } .d-ph__ic i:nth-child(2) { height: 7px; } .d-ph__ic i:nth-child(3) { height: 9px; } .d-ph__ic i:nth-child(4) { width: 22px; height: 11px; margin-left: 4px; border-radius: 3px; }
+.d-ph__di { position: absolute; left: 50%; top: 11px; width: 92px; height: 26px; margin-left: -46px; border-radius: 13px; background: #000; }
+.d-ph__back { margin-top: 6px; color: #007AFF; font-size: 16px; }
+.d-ph__t { margin-top: 10px; font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: .01em; }
+.d-ph__s { margin-top: 2px; color: #8E8E93; font-size: 14px; }
+.d-ph__grp { margin-top: 18px; border-radius: 12px; background: #fff; }
+.d-ph__row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px; box-shadow: 0 .5px 0 #E5E5EA; }
+.d-ph__row:last-child { box-shadow: none; }
+.d-ph__fn { display: flex; flex-direction: column; flex: 1; min-width: 0; } .d-ph__fn b { overflow: hidden; font-weight: 500; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
+.d-ph__fn small { color: #8E8E93; font-size: 13px; }
+.d-ph__doc { flex: none; width: 22px; height: 28px; border-radius: 3px; background: #fff; box-shadow: inset 0 0 0 1px #C7C7CC, inset 0 -8px 0 #FF3B30; }
+.d-ph__bar { display: block; height: 4px; margin-top: 6px; border-radius: 2px; background: #E5E5EA; } .d-ph__bar > i { display: block; width: 0; height: 100%; border-radius: 2px; background: #007AFF; }
+.d-ph__file em { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #34C759; visibility: hidden; } .is-up .d-ph__file em { visibility: inherit; }
+.is-up .d-ph__bar { visibility: hidden; height: 0; margin: 0; }
+.d-ph__ck { display: block; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.d-ph__amt { font-weight: 600; font-size: 15px; }
+.d-ph__row--btn { justify-content: stretch; }
+.d-ph__btn { position: relative; display: flex; justify-content: center; align-items: center; flex: 1; height: 44px; overflow: hidden; border-radius: 22px; font-size: 16px; font-weight: 600; transition: background-color 200ms, color 200ms; }
+.d-ph__btn--t { background: rgba(0, 122, 255, .12); color: #007AFF; } .is-acc .d-ph__btn--t { background: rgba(52, 199, 89, .14); color: #248A3D; }
+.d-ph__pay { margin-top: 18px; display: flex; } .d-ph__btn--f { height: 50px; border-radius: 25px; background: #007AFF; color: #fff; } .is-pay .d-ph__btn--f { background: #34C759; }
+.d-ph__roll { display: inline-grid; overflow: hidden; } .d-ph__roll > * { grid-area: 1 / 1; display: flex; align-items: center; gap: 6px; transition: transform 380ms cubic-bezier(.65, 0, .35, 1); }
+.d-ph__roll > :nth-child(2) { transform: translateY(120%); } .d-ph__roll .d-ph__ck { width: 18px; height: 18px; stroke: currentColor; }
+.is-acc .d-ph__btn--t .d-ph__roll > :first-child, .is-pay .d-ph__btn--f .d-ph__roll > :first-child { transform: translateY(-120%); }
+.is-acc .d-ph__btn--t .d-ph__roll > :nth-child(2), .is-pay .d-ph__btn--f .d-ph__roll > :nth-child(2) { transform: none; }
+.d-ph__tap { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(0, 0, 0, .14); transform: scale(.4); opacity: 0; transition: transform 180ms, opacity 180ms; }
+.is-tapa .d-ph__btn--t .d-ph__tap, .is-tapp .d-ph__btn--f .d-ph__tap { transform: none; opacity: 1; }
+.d-ph__home { position: absolute; left: 50%; bottom: 8px; width: 120px; height: 5px; margin-left: -60px; border-radius: 3px; background: #000; }
+
 /* the notifications: macOS banners, no window */
 .d-toast { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; align-items: flex-start; gap: 11px; padding: 12px 14px 13px 12px; border-radius: 16px;
            background: rgba(246, 246, 248, .94); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
@@ -577,28 +609,31 @@
    the clients' column for the new order (is-o, by its measured height --bh), My Tasks for the file checked (is-t0) and
    the order's four tasks (is-t1..t4; is-d1..d4 once each has landed), Queued for its print (is-q), the month for its
    due date (is-c), Messages for Laia's question (is-m). Arrivals show with visibility: inherit (see the sheet's cell) */
-.ph-scr--accounts { --sh: 0; }
-.ph-scr--accounts.is-t0 { --sh: 1; } .ph-scr--accounts.is-t1 { --sh: 2; } .ph-scr--accounts.is-t2 { --sh: 3; } .ph-scr--accounts.is-t3 { --sh: 4; } .ph-scr--accounts.is-t4 { --sh: 5; }
-.ph-cl:not(.ph-cl--brownie) { transition: transform var(--move), box-shadow 300ms; }
-.ph-scr--accounts:not(.is-o) .ph-cl:not(.ph-cl--brownie) { transform: translateY(calc(-1 * var(--bh, 0px))); }
+/* ...the room itself is made with the scroll: story.js sets --o (the column), --sh (My Tasks, in rows), --q (Queued) and
+   --m (Messages) on the screen each frame */
+.ph-cl:not(.ph-cl--brownie) { transform: translateY(calc((var(--o, 1) - 1) * var(--bh, 0px))); }
 .ph-acw--tasks, .ph-acw--print { overflow: hidden; }
-.ph-tk--shop { transform: translateY(calc(var(--sh) * 51px)); transition: transform var(--move); }
-.ph-tk--o0 { transform: translateY(calc((var(--sh) - 1) * 51px)); transition: transform var(--move); }
+.ph-tk--shop { transform: translateY(calc(var(--sh, 0) * 51px)); }
+.ph-tk--o0 { transform: translateY(calc((var(--sh, 1) - 1) * 51px)); }
 .ph-tk--o0, .ph-tk--task { visibility: hidden; }
 .is-t0 .ph-tk--o0, .is-t1 .ph-tk--o1, .is-t2 .ph-tk--o2, .is-t3 .ph-tk--o3, .is-t4 .ph-tk--o4 { visibility: inherit; }
 .ph-tk--o0, .ph-tk--task { background: #fff; }
+/* the order's one name, wherever it is */
+.ph-cl__id, .ph-tk__id { margin-left: 8px; color: var(--mute); font-weight: 400; } .ph-cl__id { font-size: 14px; } .ph-tk__id { font-size: 14px; }
+.ph-st__ink { display: flex; align-items: center; gap: 4px; color: #A35F00; }
 .ph-tk__b { display: grid; place-items: center; border-radius: 4px; font-size: 12px; }
 .ph-face { overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 2px #fff; } .ph-face img { display: block; max-width: none; }
 .ph-tk__n > :nth-child(3) { transform: translateY(110%); }
 .is-t0 .ph-tk__n > :first-child { transform: translateY(-110%); } .is-t0 .ph-tk__n > :nth-child(2) { transform: none; }
 .is-d4 .ph-tk__n > :nth-child(2) { transform: translateY(-110%); } .is-d4 .ph-tk__n > :nth-child(3) { transform: none; }
-.ph-qr--shop { transition: transform var(--move); } .is-q .ph-qr--shop { transform: translateY(43px); }
+.ph-qr--shop { transform: translateY(calc(var(--q, 0) * 43px)); }
 .ph-qr--ours { visibility: hidden; background: #fff; } .is-q .ph-qr--ours { visibility: inherit; }
 .ph-cal19 { visibility: hidden; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px #FD7B38; } .is-c .ph-cal19 { visibility: inherit; }
 .ph-cal19 i { position: absolute; left: 13.5px; top: 30.5px; width: 5px; height: 5px; border-radius: 50%; background: #FD7B38; }
 .ph-msg__ini { display: grid; place-items: center; border-radius: 50%; background: #6B4330; color: #fff; font-size: 15px; font-weight: 500; }
 .ph-msg--laia { visibility: hidden; } .is-m .ph-msg--laia { visibility: inherit; }
-.ph-msg--below { transform: translateY(-56px); transition: transform var(--move); } .is-m .ph-msg--below { transform: none; }
+.ph-msg--below { transform: translateY(calc((var(--m, 1) - 1) * 56px)); }
+.is-m2 .ph-msg__pv > :first-child { transform: translateY(-110%); } .is-m2 .ph-msg__pv > :nth-child(2) { transform: none; }   /* the chat's question updates her thread */
 /* Brownie's card at Accounts: its tasks counted as each lands (0/1 .. 0/4), the people with the last */
 .ph-scr--accounts:not(.is-d1) .ph-cl--brownie .ph-cl__s6, .ph-scr--accounts:not(.is-d4) .ph-cl--brownie .ph-cl__s7 { visibility: hidden; }
 .ph-cl__of > :nth-child(3), .ph-cl__of > :nth-child(4) { transform: translateY(110%); }

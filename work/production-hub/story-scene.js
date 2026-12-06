@@ -25,7 +25,7 @@ window.PHScene = (function () {
   var TEAMS = ['Accounts', 'Pre-press', 'Production', 'Operations', 'Shipping', 'Overview'];
   /* every class a screen's state can carry (story.css) */
   var FLAGS = ['is-sel', 'is-sel2', 'is-selrow', 'is-replan', 'is-accepted', 'is-paid', 'is-tap', 'is-approved', 'is-split', 'is-lit', 'is-landed', 'is-ours', 'is-menu', 'is-tapnc',
-               'is-moved', 'is-printed', 'is-shipped', 'is-shipped2', 'is-o', 'is-t0', 'is-t1', 'is-t2', 'is-t3', 'is-t4', 'is-d1', 'is-d2', 'is-d3', 'is-d4', 'is-q', 'is-c', 'is-m'];
+               'is-moved', 'is-printed', 'is-shipped', 'is-shipped2', 'is-o', 'is-t0', 'is-t1', 'is-t2', 'is-t3', 'is-t4', 'is-d1', 'is-d2', 'is-d3', 'is-d4', 'is-q', 'is-c', 'is-m', 'is-m2'];
 
   function el(cls) { var e = document.createElement('div'); e.className = cls; return e; }
   /* the order's place on each screen (its docks), for the vehicle (story-vehicle.js): [pane, selector, corner radius, dx] --
@@ -63,7 +63,7 @@ window.PHScene = (function () {
     if (nx) this.panes[0].style.setProperty('--bh', (nx.offsetTop - bc.offsetTop) + 'px');
     var O = this.panes[3]; O.classList.add('is-ours');
     var oc = O.querySelector('.ph-bc--ours'); O.style.setProperty('--oh', (oc ? oc.offsetHeight : 306) + 'px'); O.classList.remove('is-ours');
-    this.last = {}; this.on = {}; this.vis = {}; this.docks = null; this.hidden = [];
+    this.last = {}; this.on = {}; this.vis = {}; this.docks = null; this.hidden = []; this.lv = [];
   }
   Renderer.prototype.size = function () { this.last = {}; this.docks = null; };
   /* the docks, in each pane's own px (layout offsets: no transforms), measured with every element present */
@@ -138,6 +138,11 @@ window.PHScene = (function () {
     if (dk !== R.last.dk) { R.last.dk = dk; R.panes[0].style.clipPath = dk; }
     for (i = 0; i < 6; i++) show(R, 'p' + i, R.panes[i], hub && i > p - 1 && i < p + 1);   /* the pane the strip rests on, and its neighbour while it slides */
     R.classes(st.cls);
+    /* the places that move with the scroll: each screen's custom properties (story.js vars) */
+    (st.vars || []).forEach(function (o, n) {
+      var L = R.lv[n] || (R.lv[n] = {});
+      for (var key in o) { var v = o[key].toFixed(4); if (L[key] !== v) { L[key] = v; R.panes[n].style.setProperty(key, v); } }
+    });
     /* while the vehicle stands in for the order, its real forms are hidden ('' falls back to the pane's own visibility) */
     if (R.docks) {
       var hide = [];

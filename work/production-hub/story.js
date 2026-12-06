@@ -39,21 +39,21 @@
      hold: where in its beat the page rests. index.html's plain read captions
      its stills with the same sentences. */
   var BEATS = [
-    { id: 'quotes', w: 1.1, kick: CORE.HP_MARK + 'PrintOS Production Hub', corner: 'bl', tell: 'Every order in a print shop passes from team to team, from the first quote to the van at the door.', hold: [0, .6] },
-    { id: 'mail', w: 1.2, label: 'Mail', corner: 'br', tell: 'It starts with a payment. The only proof is an email.', hold: [.1, .9] },
-    { id: 'won', w: 1.1, label: 'Quotes', corner: 'bl', tell: 'Then someone updates the quote by hand, in a spreadsheet.', hold: [.1, .9] },
-    { id: 'files', w: 1.2, label: 'Files', corner: 'bl', tell: 'Which file is the last one? The names don’t say, so people check dates.', hold: [.1, .9] },
-    { id: 'sched', w: 1.2, label: 'Scheduler', corner: 'bl', tell: 'The job is planned in a separate planner, and its number is typed in again.', hold: [.1, .9] },
-    { id: 'ink', w: 1.0, label: 'Press', corner: 'bl', tell: 'The press warns that ink is low, but it doesn’t know which job is running.', hold: [.1, .9] },
-    { id: 'chat', w: 1.0, label: 'Chat', corner: 'bl', tell: 'Meanwhile the customer asks where their banners are. The answer is in yet another tool.', hold: [.1, .9] },
-    { id: 'problem', w: 1.3, label: 'The problem', corner: 'bl', tell: 'Six tools, six names for the same job. None of them has the whole story.', hold: [.1, .92] },
-    { id: 'new', w: 3.0, label: 'The new PrintOS', corner: 'bl', tell: 'In the new PrintOS, one order carries its whole story, from first request to delivery.', hold: [.92, .99] },
-    { id: 'accounts', w: 1.6, label: 'Accounts', corner: 'bl', tell: 'Now the order is the platform: a client uploads the files, accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.06, .95] },
-    { id: 'prepress', w: 1.3, label: 'Pre-press', corner: 'bl', tell: 'Pre-press approves it for production, and the order splits into the print and the cut it needs.', hold: [.1, .9] },
-    { id: 'production', w: 1.6, label: 'Production', corner: 'bl', tell: 'Production sees both planned automatically, and the jobs around them move to make room, each one updated for its team.', hold: [.1, .9] },
-    { id: 'operations', w: 1.2, label: 'Operations', corner: 'br', tell: 'Operations call the courier from the same order and mark their task done.', hold: [.1, .9] },
-    { id: 'shipping', w: 1.4, label: 'Shipping', corner: 'bl', tell: 'When the courier picks it up, the client is told automatically, with a link to follow it.', hold: [.1, .9] },
-    { id: 'overview', w: 2.0, label: 'Overview', corner: 'br', tell: 'Every team meets on one page: every order, where it is and what comes next, from the first quote to the van at the door.', hold: [.1, .97] }
+    { id: 'quotes', w: .9, kick: CORE.HP_MARK + 'PrintOS Production Hub', corner: 'br', tell: 'Every order in a print shop passes from team to team, from the first quote to the van at the door.', hold: [0, .6] },
+    { id: 'mail', w: .9, label: 'Mail', corner: 'br', tell: 'It starts with a payment. The only proof is an email.', hold: [.1, .9] },
+    { id: 'won', w: .8, label: 'Quotes', corner: 'bl', tell: 'Then someone updates the quote by hand, in a spreadsheet.', hold: [.1, .9] },
+    { id: 'files', w: .9, label: 'Files', corner: 'bl', tell: 'Which file is the last one? The names don’t say, so people check dates.', hold: [.1, .9] },
+    { id: 'sched', w: .8, label: 'Planner', corner: 'bl', tell: 'The job is planned in a separate planner, and its number is typed in again.', hold: [.1, .9] },
+    { id: 'ink', w: .6, label: 'Press', corner: 'bl', tell: 'The press warns that ink is low, but it doesn’t know which job is running.', hold: [.1, .9] },
+    { id: 'chat', w: .6, label: 'Chat', corner: 'bl', tell: 'Meanwhile the customer asks where their banners are. The answer is in yet another tool.', hold: [.1, .9] },
+    { id: 'problem', w: 1.1, label: 'The problem', corner: 'bl', tell: 'Six tools, six names for the same job. None of them has the whole story.', hold: [.1, .92] },
+    { id: 'new', w: 3.6, label: 'The new PrintOS', corner: 'bl', tell: 'In the new PrintOS, one order carries its whole story, from first request to delivery.', hold: [.14, .99] },
+    { id: 'accounts', w: 2.2, label: 'Accounts', corner: 'bl', tell: 'Now the order is the platform: a client uploads the files, accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.06, .95] },
+    { id: 'prepress', w: 1.1, label: 'Pre-press', corner: 'bl', tell: 'Pre-press approves it for production, and the order splits into the print and the cut it needs.', hold: [.1, .9] },
+    { id: 'production', w: 1.4, label: 'Production', corner: 'bl', tell: 'Production gets the print and the cut planned automatically, and the jobs in their way move, each team told.', hold: [.1, .9] },
+    { id: 'operations', w: 1.0, label: 'Operations', corner: 'br', tell: 'Operations call the courier from the same order and mark their task done.', hold: [.1, .9] },
+    { id: 'shipping', w: 1.2, label: 'Shipping', corner: 'bl', tell: 'When the courier picks it up, the client is told automatically, with a link to follow it.', hold: [.1, .9] },
+    { id: 'overview', w: 1.8, label: 'Overview', corner: 'tl', tell: 'One page for every team: every order, from the first quote to the van at the door.', hold: [.1, .97] }
   ];
   var BI = {}; BEATS.forEach(function (bt, i) { BI[bt.id] = i; });
 
@@ -106,7 +106,7 @@
     for (n = 0; n < 6; n++) tags[n] = past(b, 'problem', .32 + n * .06) && b < pumAt(n) ? 1 : 0;
     /* the transformation: each docks into its team's place in the hub */
     /* the transformation: each tool, emptied of its facts, leaves past its edge */
-    var dock = [0, 1, 2, 3, 4, 5].map(function (t) { return b < B('new', 0) ? 0 : GLIDE(seg(b, pumAt(t) + .03, pumAt(t) + .03 + WIN_D)); });
+    var dock = [0, 1, 2, 3, 4, 5].map(function (t) { return b < B('new', 0) ? 0 : GLIDE(seg(b, pumAt(t) + .03, pumAt(t) + .03 + WIN_D)); });   /* .03 after its facts leave */
     return { win: [sheet, mail, files, sched], key: key, sheet: sh, mail: mst, file: hop, sched: sst, toast: [ink, chat], tags: tags, dock: dock };
   }
 
@@ -115,15 +115,17 @@
      rail, then Accounts' dashboard over the old page -- live, the shop's other work in its widgets. The clients' column
      makes room at the top and Brownie's card unfolds there, empty.
      B, the tools give up their facts, one at a time, in the intro's order: each tag flies into its part of the order
-     (story-screens.js CL_SLOTS: the order, paid, what's printed, the due date, its substrate, who asked) and, where the
-     tool also holds something for a widget, splits in flight -- Files' check to My Tasks, the planner's date to the
-     month, the press's printer to Queued, the chat's question to Messages, each making room as it comes. Then the
-     emptied tool leaves past its edge. C, the order rests, built from the tools, in its slot; Accounts (below) adds
-     what only the order knows */
-  var BAR = [.03, .13], RAIL_IN = [.09, .2], DASH = [.16, .3], ROOM = [.28, .36];
-  var NT = 6, STEP0 = .32, STEP_DT = .085, WIN_D = .1, TAG_D = .16, LIT_REST = STEP0 + 5 * STEP_DT + TAG_D + .02;
-  var SPLIT = [null, null, 'o-checked', 'cal-19', 'q-ours', 'w-laia'];   /* where each tool's other piece goes */
-  var MAKES = [null, null, 'is-t0', 'is-c', 'is-q', 'is-m'];              /* ...and the room it makes there (from its start) */
+     (story-screens.js CL_SLOTS: the order and its one name, what's printed, the due date, its substrate, who asked) and,
+     where the tool also holds something for a widget, splits in flight -- Mail's payment email starts Laia's thread in
+     Messages, Files' check goes to My Tasks, the planner's date to the month, the press's printer to Queued, the chat's
+     question updates Laia's thread. Then the emptied tool leaves past its edge. C, the order rests in its slot, its
+     quote sent and not yet paid; at Accounts (below) the client accepts and pays, and the order adds its tasks */
+  var BAR = [.02, .10], RAIL_IN = [.07, .16], DASH = [.13, .24], ROOM = [.22, .29];
+  var NT = 6, STEP0 = .30, STEP_DT = .10, WIN_D = .08, TAG_D = .10, LIT_REST = STEP0 + 5 * STEP_DT + TAG_D + .02;   /* one tool at a time */
+  var CARD = [0, null, 2, 3, 4, 5];   /* the order's part each tool fills (the payment is the client's to make, at Accounts) */
+  var SPLIT = [null, 'w-laia', 'o-checked', 'cal-19', 'q-ours', 'w-laia'];   /* where each tool's other piece goes */
+  var MAKES = [null, 'is-m', 'is-t0', 'is-c', 'is-q', null];   /* first arrivals make room there (and stay hidden until they land);
+                                                                   the chat lands on Laia's thread, which Mail started, and updates it */
   function pumAt(t) { return B('new', STEP0 + t * STEP_DT); }   /* when tool t gives up its facts (and starts to leave) */
   function cardOf(R, parts) {   /* Brownie's card, showing only these parts */
     var w = R.clone('acc', 0); w.classList.add('is-build'); parts.forEach(function (t) { w.classList.add('b' + t); }); return w;
@@ -137,12 +139,12 @@
     function tag(t, key) { return { key: key, rect: TAGR[t], r: 11, scale: 1, make: function () { return DESK.tagNode(t); } }; }
     var pieces = [];
     for (var t = 0; t < NT; t++) (function (t) {
-      var h = GLIDE(seg(b, pumAt(t), pumAt(t) + TAG_D)), sl = S.CL_SLOTS[t];
-      if (h >= 1) { mask.push(t); return; }
+      var h = GLIDE(seg(b, pumAt(t), pumAt(t) + TAG_D)), p = CARD[t], sl = p == null ? null : S.CL_SLOTS[p];
+      if (h >= 1) { if (p != null) mask.push(p); return; }
       if (!(h > 0)) return;
-      pieces.push({ a: tag(t, 'tag' + t), b: { key: 'part' + t, rect: [X + sl[0] * k, Y + sl[1] * k, sl[2] * k, sl[3] * k], r: 4 * k, scale: k,
-                    make: function () { var c = cardOf(R, [t]); c.style.left = -sl[0] + 'px'; c.style.top = -sl[1] + 'px'; return c; } }, h: h, late: true });
-      if (SPLIT[t]) { pieces.push({ a: tag(t, 'tagw' + t), b: at(SPLIT[t], 0, 'w' + t), h: h, late: true }); hide.push(SPLIT[t]); }   /* the split */
+      if (sl) pieces.push({ a: tag(t, 'tag' + t), b: { key: 'part' + p, rect: [X + sl[0] * k, Y + sl[1] * k, sl[2] * k, sl[3] * k], r: 4 * k, scale: k,
+                    make: function () { var c = cardOf(R, [p]); c.style.left = -sl[0] + 'px'; c.style.top = -sl[1] + 'px'; return c; } }, h: h, late: true });
+      if (SPLIT[t]) { pieces.push({ a: tag(t, 'tagw' + t), b: at(SPLIT[t], 0, 'w' + t), h: h, late: true }); if (MAKES[t]) hide.push(SPLIT[t]); }   /* the split */
     })(t);
     /* the card: it unfolds as the column makes room, then fills part by part (plain: not selected yet) */
     var u = GLIDE(seg(b, B('new', ROOM[0]), B('new', ROOM[1]))), cd = { key: 'card' + mask.join(''), rect: [X, Y, d.w * k, d.h * k * u], r: d.r * k, scale: k, make: function () { return cardOf(R, mask); } };
@@ -152,7 +154,11 @@
 
   /* --- Accounts: the order adds what only it knows -- its dependencies: four tasks, each with its person, from the card
      into My Tasks one after another; the card counts them (Task Done 0/1..0/4) and shows the people with the last ---- */
-  var ACC_SEL = .06, TASK0 = .14, TASK_DT = .13, TASK_D = .16;
+  /* first the client acts, on her own side of the order: Laia's portal comes up on her iPhone (story-desktop.js), her
+     file uploads, she accepts the quote and pays -- and the card's Quote sent rolls to Accepted, Paid slides in, as it
+     happens; the phone goes. Then the order makes its tasks */
+  var ACC_SEL = .04, PHONE_IN = [.08, .2], UPLOAD = [.22, .3], ACCEPT = .32, PAY = .42, PHONE_OUT = [.5, .6], TAP_D = .035;
+  var TASK0 = .6, TASK_DT = .09, TASK_D = .09;
   var TASKS = ['Approve for production', 'Print · Printer 2', 'Cut · Cutter 1', 'Notify courier'];
   function taskAt(j) { return B('accounts', TASK0 + j * TASK_DT); }
   function accountsVehicles(b) {
@@ -223,7 +229,8 @@
     }
     J.hops.forEach(function (hp) {
       var A = R.docks[hp.from] || [0], Z = R.docks[hp.to] || [0], m = Math.max(A.length, Z.length);
-      for (var j = 0; j < m; j++) list.push({ a: side(hp.from, Math.min(j, A.length - 1), hp.n, 'a'), b: side(hp.to, Math.min(j, Z.length - 1), hp.n, 'b'), h: hp.h, fit: hp.fit });
+      for (var j = 0; j < m; j++) list.push({ a: side(hp.from, Math.min(j, A.length - 1), hp.n, 'a'), b: side(hp.to, Math.min(j, Z.length - 1), hp.n, 'b'), h: hp.h, fit: hp.fit,
+                                              fade: hp.fit ? [.84, .97, .8, .95] : null });   /* the zoom: the screen stays itself until it's tile-sized */
       hide.push(hp.to);   /* the source stays on its screen (that team keeps its form of the order); the destination waits for the vehicle */
     });
     return { list: list, hide: hide };
@@ -251,8 +258,10 @@
     if (past(b, 'new', ROOM[0])) c[0].push('is-o');
     for (i = 0; i < NT; i++) if (MAKES[i] && b >= pumAt(i)) c[0].push(MAKES[i]);
     for (i = 0; i < 4; i++) { if (b >= taskAt(i)) c[0].push('is-t' + (i + 1)); if (b >= taskAt(i) + TASK_D) c[0].push('is-d' + (i + 1)); }
-    /* Accounts: the order is built with what each tool knew: the quote won, paid */
-    if (past(b, 'new', 0)) { c[0].push('is-accepted'); c[0].push('is-paid'); }
+    /* Accounts: the chat's question updates Laia's thread once it lands; the client accepts and pays in her portal */
+    if (b >= pumAt(5) + TAG_D) c[0].push('is-m2');
+    if (past(b, 'accounts', ACCEPT + .02)) c[0].push('is-accepted');
+    if (past(b, 'accounts', PAY + .02)) c[0].push('is-paid');
     /* Pre-press: Approve tapped; approved; it splits into its tasks (present from the hop's start, hidden until the vehicle lands) */
     if (during(b, 'prepress', .5, 'prepress', .56)) c[1].push('is-tap');
     if (past(b, 'prepress', .54)) c[1].push('is-approved');
@@ -285,14 +294,32 @@
     /* the transformation: the hub's bar comes down, its rail grows, then Accounts' dashboard, over Print Beat; the
        messages icon lights as Laia's question lands; Accounts' item lights at Accounts */
     function part(r) { return b < B('new', 0) ? 0 : GLIDE(seg(b, B('new', r[0]), B('new', r[1]))); }
-    var frame = part(BAR), rail = part(RAIL_IN), dash = part(DASH), msg = b >= pumAt(5) + TAG_D ? 1 : 0;
+    var frame = part(BAR), rail = part(RAIL_IN), dash = part(DASH), msg = b >= pumAt(1) + TAG_D ? 1 : 0;
+    /* Laia's portal (Accounts) */
+    D.phone = { in: b < B('accounts', PHONE_OUT[0]) ? GLIDE(seg(b, B('accounts', PHONE_IN[0]), B('accounts', PHONE_IN[1]))) : 1 - GLIDE(seg(b, B('accounts', PHONE_OUT[0]), B('accounts', PHONE_OUT[1]))),
+                up: seg(b, B('accounts', UPLOAD[0]), B('accounts', UPLOAD[1])), acc: past(b, 'accounts', ACCEPT + .02), pay: past(b, 'accounts', PAY + .02),
+                tap: during(b, 'accounts', ACCEPT, 'accounts', ACCEPT + TAP_D) ? 'a' : during(b, 'accounts', PAY, 'accounts', PAY + TAP_D) ? 'p' : '' };
+    /* the moves that are places, not states, follow the scroll (CSS custom properties per screen; story.css): Accounts'
+       column, My Tasks, Queued and Messages making room; Production's replan; Operations' card to Completed; Shipping's
+       tracking and its Picked up row; the Overview's Shipped making room */
+    function room(t0, d) { return GLIDE(seg(b, t0, t0 + d)); }
+    var V = [{}, {}, {}, {}, {}, {}];
+    V[0]['--o'] = part(ROOM);
+    V[0]['--sh'] = room(pumAt(2), .06) + [0, 1, 2, 3].reduce(function (a, j) { return a + room(taskAt(j), .05); }, 0);
+    V[0]['--q'] = room(pumAt(4), .06);
+    V[0]['--m'] = room(pumAt(1), .06);
+    V[2]['--rpa'] = room(B('production', .16), .1); V[2]['--rpb'] = room(B('production', .175), .1);
+    V[3]['--mv'] = room(B('operations', .78), .1);
+    V[4]['--tk'] = .5 * room(B('production', .95), .03) + .5 * room(B('shipping', .56), .08);
+    V[4]['--up'] = room(B('shipping', .64), .06);
+    V[5]['--s2'] = room(B('overview', .54), .1);
     VEH = vehiclesAt(J, pa.p);
     [pumVehicles(b), accountsVehicles(b)].forEach(function (V) { VEH.list = V.list.concat(VEH.list); VEH.hide = VEH.hide.concat(V.hide); });
     if (b >= B('new', 0) && b < B('new', LIT_REST)) VEH.hide.push('acc');   /* the card is the vehicle's while it's built */
     var on = pa.on, press = pa.press;
-    if (b < B('accounts', ACC_SEL)) { on = -1; press = past(b, 'accounts', ACC_SEL - TAPR) ? 0 : -1; }
+    if (b < B('accounts', ACC_SEL)) { on = -1; press = past(b, 'accounts', ACC_SEL - .03) ? 0 : -1; }
     CLS = c.map(function (l) { return l.join(' '); });
-    return { introT: introT, mode: hub ? 'hub' : 'old', pane: pa.p, hide: VEH.hide, frame: frame, wipe: rail, dash: dash, old: dash >= 1 ? 1 : 0, msg: msg, pb: printBeatAt(b),
+    return { introT: introT, mode: hub ? 'hub' : 'old', pane: pa.p, hide: VEH.hide, frame: frame, wipe: rail, dash: dash, old: dash >= 1 ? 1 : 0, msg: msg, pb: printBeatAt(b), vars: V,
              rail: { on: on, press: press, told: told, bell: bell }, now: now, cls: CLS };
   }
 

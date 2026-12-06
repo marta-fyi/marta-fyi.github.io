@@ -62,7 +62,8 @@ window.PHVehicle = (function () {
         st.left = x.toFixed(1) + 'px'; st.top = y.toFixed(1) + 'px'; st.width = w.toFixed(1) + 'px'; st.height = ht.toFixed(1) + 'px';
         st.borderRadius = lerp(v.a.r, v.b.r, g).toFixed(1) + 'px';
         var lift = Math.sin(Math.PI * h);
-        st.boxShadow = (fit ? '0 0 0 1px rgba(0, 0, 0, .035)' : '0 0 0 2.4px #0096D6') + ', 0 1px 5px rgba(0, 0, 0, .09), 0 ' + (16 * lift).toFixed(1) + 'px ' + (36 * lift).toFixed(1) + 'px rgba(22, 20, 29, ' + (.2 * lift).toFixed(3) + ')';
+        var ring = v.late ? 2.4 * (1 - seg(h, .88, 1)) : 2.4;   /* a piece's ring goes as it lands (its place has none) */
+        st.boxShadow = (fit ? '0 0 0 1px rgba(0, 0, 0, .035)' : '0 0 0 ' + ring.toFixed(2) + 'px #0096D6') + ', 0 1px 5px rgba(0, 0, 0, .09), 0 ' + (16 * lift).toFixed(1) + 'px ' + (36 * lift).toFixed(1) + 'px rgba(22, 20, 29, ' + (.2 * lift).toFixed(3) + ')';
         s.a.style.transform = 'scale(' + (v.a.scale * (fit ? w / A[2] : 1)).toFixed(5) + ')'; s.b.style.transform = 'scale(' + (v.b.scale * (fit ? w / B[2] : 1)).toFixed(5) + ')';
         var fa = v.fade ? v.fade.slice(0, 2) : v.late ? [.76, .9] : fit ? [.72, .94] : [.2, .55], fb = v.fade ? v.fade.slice(2) : v.late ? [.84, 1] : fit ? [.62, .9] : [.45, .8];
         s.a.style.opacity = (1 - seg(h, fa[0], fa[1])).toFixed(3); s.b.style.opacity = seg(h, fb[0], fb[1]).toFixed(3);

@@ -168,13 +168,12 @@ window.PHScreens = (function () {
      piece (story.js): at the transformation, from the tools -- s0 the order (the spreadsheet), s1 paid (Mail), s2
      what's printed (Files), s3 the due date (the planner), s4 its substrate (the press), s5 who asked (the chat);
      at Accounts, from the order itself -- s6 its tasks, counted, s7 the people they're assigned to */
-  var VINYL_X = 216;   /* Brownie's substrate tag, after Banner and Lamination */
-  var CL_SLOTS = [[25, 24, 190, 53], [328, 104, 72, 30], [25, 214, 182, 30], [25, 312, 152, 32], [VINYL_X, 214, 58, 30], [95, 57, 82, 18], [24, 148, 440, 52], [25, 262, 61, 32]];
+  var CL_SLOTS = [[25, 24, 196, 53], [328, 104, 72, 30], [25, 214, 172, 30], [25, 312, 152, 32], [205, 214, 55, 30], [95, 57, 82, 18], [24, 148, 440, 52], [25, 262, 61, 32]];
   function clientCard(c) {
     var h = '';
     var of = c.vinyl ? '<span class="ph-roll ph-cl__of"><b>1</b><b>2</b><b>3</b><b>4</b></span>' : c.of;   /* Brownie's tasks, counted as the order makes them */
     h += c.logo ? img(U + c.logo + '.webp', 25, 24, 53, 53, 'ph-logo ph-cl__s0') : div('ph-logo ph-logo--b ph-cl__s0', 25, 24, 53, 53, 'B');
-    h += t('ph-ink ph-m ph-cl__s0', 95, 41, 18, c.name) + t('ph-mute ph-cl__s5', 95, 66, 14, c.who);
+    h += t('ph-ink ph-m ph-cl__s0', 95, 41, 18, c.name + (c.vinyl ? '<span class="ph-cl__id">#39208</span>' : '')) + t('ph-mute ph-cl__s5', 95, 66, 14, c.who);
     h += div('ph-star ph-cl__s0', 377, 32, 36, 36, icIn('star', 21));
     h += ic('kebab', 444, 50, 22, 'ph-ic--mute2 ph-cl__s0');
     h += '<div class="ph-a ph-roll ph-cl__st ph-cl__s0" style="' + at(24, 104, null, 30) + '"><span class="ph-pill ' + c.st[0] + '">' + c.st[1] + '</span><span class="ph-pill ph-pill--acc">Accepted</span></div>';
@@ -182,8 +181,8 @@ window.PHScreens = (function () {
     h += pill(c.pr[0] + ' ph-cl__s0', c.pr[1] === 'High' ? 410 : 389, 104, c.pr[1] === 'High' ? 55 : 76, 30, c.pr[1]);
     h += '<span class="ph-t ph-mute2 ph-cl__s6" style="' + at(24, 152, null, 20) + 'font-size:16px;line-height:20px">Task Done&nbsp;<b class="ph-colon">:</b>&nbsp;<span class="ph-black">' + c.done + '</span>/' + of + '</span>';
     h += div('ph-prog ph-cl__s6', 24, 190, 440, 7, '<i style="width:' + px(c.fill) + '"></i>');
-    h += '<div class="ph-a ph-row ph-cl__s2" style="' + at(25, 214, null, 30) + '">' + c.tags.map(function (g) { return '<span class="ph-pill ph-pill--tag">' + g + '</span>'; }).join('') + '</div>';
-    if (c.vinyl) h += '<span class="ph-a ph-pill ph-pill--tag ph-cl__s4" style="' + at(VINYL_X, 214, null, 30) + '">Vinyl</span>';
+    h += '<div class="ph-a ph-row ph-cl__s2" style="' + at(25, 214, null, 30) + '">' + c.tags.map(function (g) { return '<span class="ph-pill ph-pill--tag">' + g + '</span>'; }).join('') +
+         (c.vinyl ? '<span class="ph-pill ph-pill--tag ph-cl__s4">Vinyl</span>' : '') + '</div>';
     h += c.av === 'pp-people' ? img(U + 'pp-people.webp', 25, 262, 61, 32, 'ph-cl__s7') : img(U + c.av + '.webp', 25, 262, 147, 36, 'ph-cl__s7');
     h += '<div class="ph-a ph-row ph-cl__s3" style="' + at(25, 312, null, 32) + '"><span class="ph-pill ph-pill--due">' + c.due + '</span></div>';
     return h;
@@ -214,7 +213,7 @@ window.PHScreens = (function () {
       x += done ? div('ph-okc', 428, cy - 12, 24, 24, icIn('check', 15)) : ic('checkc', 440, cy, 26, 'ph-ic--ink');
       m += row('ph-tk--shop', n, x);
     });
-    function mine(title, extra, end) { return div('ph-logo ph-logo--b ph-tk__b', 16, 14, 22, 22, 'B') + t(extra || 'ph-ink', 52, 25, 18, title) + end; }
+    function mine(title, extra, end) { return div('ph-logo ph-logo--b ph-tk__b', 16, 14, 22, 22, 'B') + t(extra || 'ph-ink', 52, 25, 18, title + '<span class="ph-tk__id">#39208</span>') + end; }
     m += row('ph-tk--o0', 0, mine('File checked', 'ph-struck', div('ph-okc', 428, 13, 24, 24, icIn('check', 15))));
     [['Approve for production', 'pp-people', 0], ['Print · Printer 2', 'pp-people', 1], ['Cut · Cutter 1', 'op-av3', 0], ['Notify courier', 'op-av5', 0]].forEach(function (r, j) {
       var face = '<span class="ph-a ph-face" style="' + at(388, 12, 26, 26) + '"><img src="' + U + r[1] + '.webp" alt="" style="height:26px;margin-left:' + (r[2] ? -26 : 0) + 'px"></span>';
@@ -224,16 +223,16 @@ window.PHScreens = (function () {
     /* printing, queued */
     var p = '';
     p += t('ph-black ph-m', 28, 22, 18, 'Printing') + ic('play', 415, 21, 24, 'ph-ic--ink2');
-    p += div('ph-run', 4, 43, 463, 54, '<b></b>') + ic('timer', 34, 70, 20, 'ph-ic--blue') + t('ph-black', 53, 70, 13, 'FundMiro Banners');
+    p += div('ph-run', 4, 43, 463, 54, '<b></b>') + ic('timer', 34, 70, 20, 'ph-ic--blue') + t('ph-black', 53, 70, 14, 'FundMiro Banners');
     p += tr('ph-black ph-sb', 976 - 586, 70, 16, '25m 20s', 472) + div('ph-pause', 401, 58, 24, 24, icIn('pause', 16)) + ic('kebab', 441, 70, 18, 'ph-ic--mute2');
     p += t('ph-black ph-m', 28, 120, 18, 'Queued') + ic('play', 415, 119, 24, 'ph-ic--ink2');
     /* queued: Brownie's print arrives at the top (from the press, at the transformation: the job type's printer) */
     function qrow(cls, n, name, time) {
-      return '<div class="ph-a ph-qr ' + cls + '" style="' + at(0, 140.5 + n * 43, 472, 43) + '">' + div('ph-hr', 4, 0, 463, 1) + ic('timer', 30, 21.5, 18, 'ph-ic--mute2') + t('ph-mute2', 48, 21.5, 13, name) +
-             tr('ph-mute2', 979 - 586, 21.5, 13, time, 472) + ic('play', 415, 21.5, 24, 'ph-ic--ink2') + ic('kebab', 441, 21.5, 18, 'ph-ic--mute2') + '</div>';
+      return '<div class="ph-a ph-qr ' + cls + '" style="' + at(0, 140.5 + n * 43, 472, 43) + '">' + div('ph-hr', 4, 0, 463, 1) + ic('timer', 30, 21.5, 18, 'ph-ic--mute2') + t('ph-mute2', 48, 21.5, 14, name) +
+             tr('ph-mute2', 979 - 586, 21.5, 14, time, 472) + ic('play', 415, 21.5, 24, 'ph-ic--ink2') + ic('kebab', 441, 21.5, 18, 'ph-ic--mute2') + '</div>';
     }
     QUEUED.forEach(function (q, n) { p += qrow('ph-qr--shop', n, q[0], q[1]); });
-    p += qrow('ph-qr--ours', 0, 'Brownie Banners · Printer 2', '1h 5m');
+    p += qrow('ph-qr--ours', 0, '#39208 Autumn banners · Printer 2', '1h 5m');
     h += card('ph-acw ph-acw--print', 586, 600, 472, 312, p);
     /* the month: November 2023, the story's -- today the 14th, the order due on the 19th */
     var c = '';
@@ -253,7 +252,8 @@ window.PHScreens = (function () {
     /* messages: the customer's question arrives at the top (the transformation: the chat lands there), the rest move down */
     var g = t('ph-black', 24, 43, 18, 'Message');
     g += '<div class="ph-a ph-msg ph-msg--laia" style="' + at(12, 66, 448, 54) + '"><span class="ph-a ph-msg__ini" style="' + at(12, 5, 44, 44) + '">LF</span>' +
-         t('ph-black ph-m', 76, 20, 16, 'Laia Ferrer - Brownie') + t('ph-mute2', 76, 40, 12, 'Any news on our banners? Could you send the…') + '</div>';
+         t('ph-black ph-m', 76, 20, 16, 'Laia Ferrer - Brownie') +
+         t('ph-mute2', 76, 40, 12, '<span class="ph-roll ph-msg__pv"><span>Payment received, PO 4471-B</span><span>Any news on our banners? Could you send the…</span></span>') + '</div>';   /* her thread: Mail starts it, the chat's question updates it (is-m2) */
     MSGS.forEach(function (s, n) {
       var cy = 148 + n * 56;
       g += '<div class="ph-a ph-msg ph-msg--below" style="' + at(0, 0, 472, 347) + '">' + img(U + s[0] + '.webp', 24, cy - 22, 44, 44) + t('ph-black ph-m', 88, cy - 7, 16, s[1]) + t('ph-mute2', 88, cy + 13, 12, s[2]) + '</div>';
@@ -321,7 +321,7 @@ window.PHScreens = (function () {
   function ourJob(o) {
     var c = COL[o[0]], x = c[0], w = c[1] - c[0], y = ty(o[1]), hgt = ty(o[2]) - y, h = '';
     h += '<b></b>' + img(U + 'pr-j9.webp', 8, 0, 55, Math.min(hgt, 100), 'ph-job__art');
-    h += t('ph-mute', 71, 17, 14, '#39208') + t('ph-black', 71, 37, 14, 'Brownie_Autumn');
+    h += t('ph-mute', 71, 17, 14, '#39208') + t('ph-black', 71, 37, 14, 'Autumn banners');
     h += o[3] === 'print' ? t('ph-mute', 71, 57, 14, 'Generic_Vinyl_400x300') : '';
     h += img(U + 'pp-people.webp', 69, hgt - 26, 34, 18);
     h += '<i class="ph-job__ok">' + icIn('check', 14) + '</i>';
@@ -357,7 +357,8 @@ window.PHScreens = (function () {
       var inner = n === 0 ? img(U + s[2] + '.webp', 5, 2, iw, 83) : div('ph-st__im', 5, 4, iw, 81, img(U + s[2] + '.webp', 0, n === 4 ? 4 : 10, iw, n === 4 ? 75 : 61, '', 'object-fit:contain'));
       inner += t('ph-ink', tx0, 14, 15, s[3]) + t('ph-mute', tx0, 34, 13, s[4]);
       inner += div('ph-hr ph-hr--st', tx0 - 4, 47, w - tx0, 1);
-      inner += ic('pencil', n === 4 ? 217 : w - 62, 67, 22, 'ph-ic--link') + (n === 4 ? '' : ic('down', w - 23, 67, 22, 'ph-ic--link'));
+      if (n === 2) inner += t('ph-st__ink', tx0, 61, 12, icIn('warn', 13, 'ph-ic--warn2') + 'Cyan 12%') + t('ph-mute', tx0, 78, 11, 'enough for #39208');   /* the press knows its job now */
+      else inner += ic('pencil', n === 4 ? 217 : w - 62, 67, 22, 'ph-ic--link') + (n === 4 ? '' : ic('down', w - 23, 67, 22, 'ph-ic--link'));
       h += div('ph-st', s[0], 226, w, 91, inner);
     });
     h += div('ph-sticky', 150, 317, 1450, 4);
@@ -382,14 +383,14 @@ window.PHScreens = (function () {
     INFO.forEach(function (r, n) { var cy = 71 + n * 26.6; o += t('ph-ink2', 18, cy, 15, r[0]) + t('ph-mute', 95, cy, 15, r[1]) + t('ph-ink2', 290, cy, 15, r[2]) + t('ph-mute', 367, cy, 15, r[3]); });
     p += card('ph-card--r12 ph-oi', 26, 90, 606, 179, o);
     var f = div('ph-file__bar', 10, 10, 9, 190) + img(U + 'pp-bulb.webp', 25, 9, 147, 183);
-    [['File name', 'Brownie_Autumn'], ['Print mode', '600dpi-6P-Bidi-&amp;=ips-INK100'], ['Substrate', 'Generic Self-Adhesive Vinyl']].forEach(function (r, n) {
+    [['File name', 'Brownie_Autumn_FINAL_2.pdf'], ['Print mode', '600dpi-6P-Bidi-&amp;=ips-INK100'], ['Substrate', 'Generic Self-Adhesive Vinyl']].forEach(function (r, n) {
       var cy = [29, 66, 102][n]; f += t('ph-ink2', 190, cy, 15, r[0]) + t('ph-mute', 287, cy, 15, r[1]);
     });
     f += t('ph-ink2', 190, 142, 15, 'Assigned People') + img(U + 'pp-people.webp', 327, 126, 61, 32);
     var cx = 190; [['Print', 47], ['Lamination', 85], ['Cutting', 64], ['Packaging', 81]].forEach(function (c) { f += pill('ph-pill--proc', cx, 175, c[1], 24, c[0]); cx += c[1] + 9; });
     p += card('ph-card--r12', 26, 296, 606, 209, f);
     var r = t('ph-ink', 13, 23, 15, 'Related tasks') + t('ph-faint ph-rel__none', 13, 68, 14, 'Tasks appear here once the order is approved.') + '<div class="ph-a ph-rel" style="' + at(13, 46, 580, null) + '">';
-    [['#39208-01', 'Print - Brownie_Autumn'], ['#39208-02', 'Cutting - Brownie_Autumn']].forEach(function (k) {
+    [['#39208-01', 'Print · Autumn banners'], ['#39208-02', 'Cut · Autumn banners']].forEach(function (k) {
       r += '<div class="ph-rel__row"><b></b><span class="ph-ink">' + k[0] + '</span><span class="ph-mute">' + k[1] + '</span></div>';
     });
     r += '</div>';
@@ -406,7 +407,7 @@ window.PHScreens = (function () {
   /* Operations: the board -- on going, completed, upcoming, paused */
   var BOARD = [
     ['On Going', '#3C79D6', 'ph-col--on', [
-      { cls: 'ph-bc--ours', title: 'Autumn Banners - Brownie', desc: 'Ten banners on self-adhesive vinyl, laminated and cut to size.', tags: ['Banner', 'Lamination', '!High'], date: 'November 19, 2023', who: 'Brownie', prog: 90, av: ['pp-people', 61, 32], clip: 1 },
+      { cls: 'ph-bc--ours', title: '#39208 · Autumn banners', desc: 'Ten banners on self-adhesive vinyl, laminated and cut to size.', tags: ['Banner', 'Lamination', '!High'], date: 'November 19, 2023', who: 'Brownie', prog: 90, av: ['pp-people', 61, 32], clip: 1 },
       { title: 'Banner Bliss Fundació Miró', desc: 'Transforming ideas into impressive banners and large-format prints for a bold visual impact.', tags: ['Banner', 'Lamination', '!High'], date: 'September 28, 2023', who: 'Fundació Miró', prog: 90, av: ['op-av0', 44, 26], clip: 1 },
       { title: 'CardCraft Creations - Circuit Catalunya', desc: 'Makers of professional and memorable business cards and greeting cards.', tags: ['Card', 'Cutter', '~Low'], date: 'September 28, 2023', who: 'Circuit de Catalunya', prog: 30, av: ['op-av1', 44, 26], clip: 3 },
       { title: 'Chupa-Chups - Design', desc: 'Expressing personality through vibrant window graphics and custom decals.', tags: ['Window', 'Decals', '~Low'], date: 'September 29, 2023', who: 'Chupa Chups', prog: 60, av: ['op-av0', 44, 26], clip: 2 }]],
@@ -484,7 +485,7 @@ window.PHScreens = (function () {
     h += div('ph-list', 88, 186, 970, 800, l);
     /* the tracking: the selected order's */
     var k = '';
-    k += t('ph-mute', 24, 34, 13, 'Order') + t('ph-black', 24, 58, 21, '#39208') + t('ph-mute2', 24, 84, 14, 'Brownie · Banner · 400 x 300 mm');
+    k += t('ph-mute', 24, 34, 13, 'Order') + t('ph-black', 24, 58, 21, '#39208') + t('ph-mute2', 24, 84, 14, 'Autumn banners · Brownie · 400 x 300 mm');
     k += div('ph-hr', 0, 110, 472, 1);
     k += ic('pin', 36, 141, 22, 'ph-ic--blue') + t('ph-black ph-m', 56, 141, 15, 'Tracking');
     k += div('ph-trk', 24, 178, 424, 6, '<i></i><span class="ph-trk__k">' + icIn('check', 10) + '</span>');
@@ -545,7 +546,7 @@ window.PHScreens = (function () {
     [['pr-j3', 'Liceu_floor_v2.pdf', 'Liceu · #39226'], ['pr-j6', 'Circuit_cards_print.pdf', 'Circuit de Catalunya · #39229'], ['pr-j10', 'Condis_stickers_FINAL.pdf', 'Condis · #39164']].forEach(function (r, n) {
       var cy = 82 + n * 62;
       if (n) p += div('ph-hr', 24, cy - 31, 424, 1);
-      p += img(U + r[0] + '.webp', 24, cy - 22, 44, 44, 'ph-ov__art') + t('ph-ink', 82, cy - 9, 14, r[1]) + t('ph-mute', 82, cy + 11, 12, r[2]);
+      p += img(U + r[0] + '.webp', 24, cy - 22, 44, 44, 'ph-ov__art') + t('ph-ink', 82, cy - 9, 15, r[1]) + t('ph-mute', 82, cy + 11, 13, r[2]);
       p += div('ph-btn ph-btn--s ph-ov__go', 380, cy - 13, 68, 26, 'Approve');
     });
     h += card('', 88, 418, 472, 281, p);
@@ -555,14 +556,14 @@ window.PHScreens = (function () {
       var cy = 78 + n * 50;
       if (n) d += div('ph-hr', 24, cy - 25, 424, 1);
       d += div('ph-wk__im', 24, cy - 16, 50, 32, img(U + r[1] + '.webp', 0, 0, 50, 32, '', 'object-fit:contain')) + t('ph-ink', 86, cy - 8, 14, r[0]);
-      d += '<span class="ph-t ph-dev' + (r[2] === 'Idle' ? ' is-idle' : '') + '" style="left:86px;top:' + px(cy + 2) + ';font-size:12px;line-height:16px"><i></i>' + r[2] + '</span>';
-      if (r[3]) d += tr('ph-ink2', 448, cy - 8, 13, r[3], 472);
+      d += '<span class="ph-t ph-dev' + (r[2] === 'Idle' ? ' is-idle' : '') + '" style="left:86px;top:' + px(cy + 2) + ';font-size:13px;line-height:16px"><i></i>' + r[2] + '</span>';
+      if (r[3]) d += tr('ph-ink2', 448, cy - 8, 14, r[3], 472);
       if (r[4]) d += '<span class="ph-t ph-ov__warn" style="right:24px;top:' + px(cy + 3) + ';font-size:12px;line-height:16px">' + icIn('warn', 14, 'ph-ic--warn2') + 'Cyan 12%</span>';
     });
     h += card('', 586, 418, 472, 281, d);
     /* shipping, today: the courier's pick-ups, #39208's among them (the order rests here once Shipping lands) */
     var s = t('ph-black ph-m', 24, 30, 18, 'Shipping') + t('ph-faint', 112, 30, 15, 'Today') + ic('truck', 448, 30, 22, 'ph-ic--ink2');
-    s += t('ph-mute', 24, 62, 13, 'SEUR · pick-up 17:30 – 18:30');
+    s += t('ph-mute', 24, 62, 14, 'SEUR · pick-up 17:30 – 18:30');
     [['ours', 'Brownie', '#39208', 'Picked up', 1], ['ac-circuit', 'Circuit de Catalunya', '#39163', 'Picked up', 1], ['sh-liceu', 'Liceu', '#39187', 'Ready', 0]].forEach(function (r, n) {
       s += '<div class="ph-a ph-ov__row' + (r[0] === 'ours' ? ' ph-ov__ours' : '') + '" style="' + at(16, 84 + n * 58, 440, 50) + '">' + logo(r[0]) +
            '<b>' + r[2] + '</b><span>' + r[1] + '</span><em class="' + (r[4] ? 'is-ok' : '') + '">' + (r[4] ? icIn('check', 13) : '') + r[3] + '</em></div>';
@@ -573,7 +574,7 @@ window.PHScreens = (function () {
     [['On time', 'this week', '96%', ''], ['Capacity booked', 'this week', '75%', ''], ['Jobs printed', 'this week', '42', '+12%'], ['Ink per m²', 'vs last week', '−8%', '']].forEach(function (r, n) {
       var x = 24 + n * 367;
       if (n) k += div('ph-ov__vr', x - 18, 18, 1, 60);
-      k += t('ph-mute', x, 28, 13, r[0] + ' · ' + r[1]) + t('ph-black ph-ov__kpi', x, 62, 30, r[2]);
+      k += t('ph-mute', x, 28, 14, r[0] + ' · ' + r[1]) + t('ph-black ph-ov__kpi', x, 62, 30, r[2]);
       if (r[3]) k += '<span class="ph-a ph-pill ph-ov__up" style="' + at(x + 52, 50, null, 24) + '">' + icIn('arrowup', 12) + r[3] + '</span>';
     });
     h += card('', 88, 717, 1468, 96, k);
@@ -629,7 +630,7 @@ window.PHScreens = (function () {
     b += ic('left', 104, 168, 28, 'pb-ic--blue') + img(U + 'pr-printer.webp', 124, 121, 140, 88, 'pb-photo') + '<span class="ph-a pb-pwarn" style="' + at(246, 124, 22, 20) + '">' + PBWARN + '</span>';
     b += t('pb-name', 290, 151, 19, '<b>Printer 2</b>&nbsp; HP Latex 800W') + t('pb-ink', 290, 180, 15.5, 'Printing');
     b += div('pb-vr', 505, 138, 1, 64) + t('pb-ink', 527, 160, 15, '<span class="pb-l">Site:</span> Sant Cugat');
-    b += tr('pb-ink', 1576, 160, 15, '<span class="pb-l">Printed today:</span> 38/120 m²') + tr('pb-ink', 1576, 185, 15, '<span class="pb-l">Last update:</span> 5 minutes ago');
+    b += tr('pb-ink', 1576, 160, 15, '<span class="pb-l">Printed today:</span> 6/120 m²') + tr('pb-ink', 1576, 185, 15, '<span class="pb-l">Last update:</span> 2 minutes ago');
     /* loaded substrates: the order's own vinyl */
     var c = div('pb-roll', 31, 76, 44, 44, '<i>1</i>') + t('pb-ink pb-sb', 107, 98, 18, 'Generic Self-Adhesive Vinyl');
     c += t('pb-l', 33, 144, 14, 'Width') + t('pb-ink', 33, 165, 15, '1,625.6 mm') + div('pb-hr', 0, 196, 476, 1);
@@ -638,11 +639,12 @@ window.PHScreens = (function () {
     b += pbCard('', 96, 222, 476, 278, 'Loaded substrates', c);
     /* today's status: ready overnight, printing since the morning */
     var HX = 78.2, d = '';
-    d += t('pb-ink', 12, 72, 15, 'Status distribution Nov 14, 2023 12:00 AM - 10:52 AM') + t('pb-l', 12, 104, 15, 'Select relevant time to zoom in and report');
+    d += t('pb-ink', 12, 72, 15, 'Status distribution Nov 14, 2023 12:00 AM - 7:28 AM') + t('pb-l', 12, 104, 15, 'Select relevant time to zoom in and report');
     d += pbIc('dl', 929, 74, 26, 'pb-ic--blue') + pbIc('info', 935, 26, 24, 'pb-ic--blue');
-    d += div('pb-sbar', 38, 152, Math.round(10.87 * HX), 30, '<i class="pb-s--ready" style="width:' + (7.67 / 10.87 * 100).toFixed(2) + '%"></i><i class="pb-s--opt" style="width:' + (.25 / 10.87 * 100).toFixed(2) + '%"></i><i class="pb-s--print"></i>');
-    for (var k = 0; k <= 5; k++) d += t('pb-ink', 38 + k * 2 * HX - 2, 204, 14, '0'.slice(k > 4 ? 1 : 0) + (2 * k) + ':00');
-    d += '<div class="ph-a pb-leg" style="' + at(0, 236, 962, 22) + '">' + [['dis', 'DISCONNECTED (0%)'], ['err', 'ERROR (0%)'], ['opt', 'OPTIMIZING (2%)'], ['print', 'PRINTING (28%)'], ['ready', 'READY (70%)']]
+    var NOWH = 7.47;   /* 7:28: ready overnight, optimizing, printing since 6:33 */
+    d += div('pb-sbar', 38, 152, Math.round(NOWH * HX), 30, '<i class="pb-s--ready" style="width:' + (6.4 / NOWH * 100).toFixed(2) + '%"></i><i class="pb-s--opt" style="width:' + (.15 / NOWH * 100).toFixed(2) + '%"></i><i class="pb-s--print"></i>');
+    for (var k = 0; k <= 3; k++) d += t('pb-ink', 38 + k * 2 * HX - 2, 204, 14, '0'.slice(k > 4 ? 1 : 0) + (2 * k) + ':00');
+    d += '<div class="ph-a pb-leg" style="' + at(0, 236, 962, 22) + '">' + [['dis', 'DISCONNECTED (0%)'], ['err', 'ERROR (0%)'], ['opt', 'OPTIMIZING (2%)'], ['print', 'PRINTING (12%)'], ['ready', 'READY (86%)']]
       .map(function (l) { return '<span class="pb-leg--' + l[0] + '"><i></i>' + l[1] + '</span>'; }).join('') + '</div>';
     b += pbCard('', 595, 222, 962, 278, 'Status Distribution', d);
     /* the inks: cyan low once the press warns (pb-low) */
@@ -676,7 +678,7 @@ window.PHScreens = (function () {
     h += div('pb-tog', 1170, 15, 44, 22, pbIn('moon', 14, 'pb-tog__m') + '<i></i>');
     h += pbIc('store', 1254, 26, 24, 'pb-ic') + ic('bell', 1304, 26, 24, 'pb-ic') + div('pb-bellb', 1309, 8, 17, 17, '1') + ic('help', 1355, 26, 24, 'pb-ic');
     h += tr('pb-ink', 1542, 19, 15, 'Jordi Mas') + tr('pb-ink', 1542, 37, 11.5, 'Sant Cugat Print · Large Format');
-    h += div('pb-me', 1555, 9, 35, 35, 'JM') + '</div>' + HPW;
+    h += img(U + 'top-av.webp', 1555, 9, 35, 35, 'pb-me') + '</div>' + HPW;   /* the shop user, the same in the new PrintOS */
     /* the app's bar, the rail */
     h += '<div class="ph-a pb-sub" style="' + at(0, 51, 1600, 34) + '">' + ic('menu', 27, 17, 22, 'pb-ic') + t('pb-ink', 68, 17, 15.5, 'Print Beat') + '</div>';
     h += '<div class="ph-a pb-rail" style="' + at(0, 85, 59, 927) + '">' + div('pb-rail__on', 0, 5, 59, 46);

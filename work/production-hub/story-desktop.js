@@ -87,12 +87,12 @@ window.PHDesktop = (function () {
   }
 
   /* --- Mail: the inbox; the payment is yesterday's, under today's mail --------- */
-  var MAILS = [['Fundació Miró', '10:52', 'Re: Banner sizes', 'The three sizes are confirmed, please go ahead with…'],
-               ['Correos', '10:31', 'Pick-up confirmed', 'Your pick-up is booked for Thursday between 17:00…'],
-               ['Condis', '10:05', 'Re: Stickers proof', 'The colours look great, but could the logo be a…'],
-               ['Bezoya', '09:47', 'Invoice 2023-118', 'Please find attached the invoice for the rollups…'],
-               ['Pans & Co.', '09:12', 'Artwork for box sleeves', 'Here is the artwork for the two hundred sleeves…'],
-               ['Banc Sabadell', '08:30', 'Posters A1, delivery', 'Could the posters arrive before Friday? We…'],
+  var MAILS = [['Fundació Miró', '07:20', 'Re: Banner sizes', 'The three sizes are confirmed, please go ahead with…'],
+               ['Correos', '07:02', 'Pick-up confirmed', 'Your pick-up is booked for Thursday between 17:00…'],
+               ['Condis', '06:41', 'Re: Stickers proof', 'The colours look great, but could the logo be a…'],
+               ['Bezoya', '06:25', 'Invoice 2023-118', 'Please find attached the invoice for the rollups…'],
+               ['Pans & Co.', '06:08', 'Artwork for box sleeves', 'Here is the artwork for the two hundred sleeves…'],
+               ['Banc Sabadell', '05:50', 'Posters A1, delivery', 'Could the posters arrive before Friday? We…'],
                ['Laia Ferrer', 'Yesterday', 'Payment received, PO 4471-B', 'Hi! We’ve just paid PO 4471-B for the autumn banners…', 'ours'],
                ['Liceu', 'Yesterday', 'Floor graphics', 'Thanks for the quote. We would like to change…'],
                ['CardCraft', 'Monday', 'Business cards reprint', 'The last batch had a cut line visible on…']];
@@ -153,6 +153,21 @@ window.PHDesktop = (function () {
     return h;
   }
 
+  /* --- the client's side: Laia's portal on her iPhone (Accounts, story.js) -- her file uploads, she accepts the quote,
+     she pays. iOS's own parts: the status bar and island, a large title, an inset grouped list, a tinted and a filled
+     button; a touch shows where she taps ---------------------------------------------------------------------------- */
+  var PH = [300, 620];   /* the phone's design size (at the windows' scale) */
+  function portal() {
+    var ok = '<svg class="d-ph__ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>';
+    var h = '<div class="d-ph__scr"><div class="d-ph__sb"><b>9:41</b><span class="d-ph__ic"><i></i><i></i><i></i><i></i></span></div><div class="d-ph__di"></div>';
+    h += '<p class="d-ph__back">‹ Orders</p><p class="d-ph__t">Autumn banners</p><p class="d-ph__s">#39208 · Sant Cugat Print</p>';
+    h += '<div class="d-ph__grp"><div class="d-ph__row d-ph__file"><i class="d-ph__doc"></i><span class="d-ph__fn"><b>Brownie_Autumn_FINAL_2.pdf</b><i class="d-ph__bar"><i></i></i></span><em>' + ok + '</em></div>' +
+         '<div class="d-ph__row"><span class="d-ph__fn"><b>Quote Q-2041</b><small>10 × Banner 400×300</small></span><span class="d-ph__amt">€218,00</span></div>' +
+         '<div class="d-ph__row d-ph__row--btn"><span class="d-ph__btn d-ph__btn--t"><span class="d-ph__roll"><span>Accept quote</span><span>' + ok + 'Accepted</span></span><i class="d-ph__tap"></i></span></div></div>';
+    h += '<div class="d-ph__pay"><span class="d-ph__btn d-ph__btn--f"><span class="d-ph__roll"><span>Pay €218,00</span><span>' + ok + 'Paid</span></span><i class="d-ph__tap"></i></span></div>';
+    return h + '<i class="d-ph__home"></i></div>';
+  }
+
   /* --- the notifications: the press, and the customer in the chat ------------------- */
   function toast(cls, icon, app, from, text) {
     return '<span class="d-toast__ic d-toast__ic--' + cls + '">' + g(icon) + '</span><div class="d-toast__b"><p class="d-toast__h"><b>' + app + '</b><span>now</span></p>' +
@@ -189,6 +204,8 @@ window.PHDesktop = (function () {
       return e;
     });
     var tags = TAGS.map(function (t) { var e = document.createElement('div'); e.className = 'd-tag'; e.innerHTML = '<span>' + esc(t) + '</span>'; root.appendChild(e); return e; });
+    var ph = document.createElement('div'); ph.className = 'd-ph'; ph.style.width = PH[0] + 'px'; ph.style.height = PH[1] + 'px'; ph.innerHTML = portal(); root.appendChild(ph);
+    var phBar = ph.querySelector('.d-ph__bar > i');
     host.appendChild(root);
     var SH = 0, ML = 1, FL = 2, PL = 3;   /* the windows, by place in WINS */
     var q = function (n, sel) { return els[n].querySelector(sel); };
@@ -224,6 +241,9 @@ window.PHDesktop = (function () {
         e.style.left = at[n][0].toFixed(1) + 'px'; e.style.top = at[n][1].toFixed(1) + 'px';
         e.classList.toggle('d-tag--r', at[n][2] === 'r');
       });
+      /* the phone: up from the stage's bottom edge, at the right, over Safari's corner */
+      var pw = PH[0] * s, phh = PH[1] * s, px0 = W - Math.max(24, W * .03) - pw;
+      L.ph = { rest: [px0, Math.max(16, H - phh - Math.max(20, H * .03))], off: [px0, H + 30] };
       last = {};
       return L;
     }
@@ -271,6 +291,16 @@ window.PHDesktop = (function () {
       if (last.ty !== st.sched.text) { last.ty = st.sched.text; typed.textContent = st.sched.text; }
       els[PL].classList.toggle('is-typing', !!st.sched.caret); els[PL].classList.toggle('is-planned', !!st.sched.block);
       tags.forEach(function (e, n) { e.classList.toggle('is-on', !!(st.tags && st.tags[n])); });
+      /* Laia's portal: in, the upload, her taps, accepted, paid */
+      var q = st.phone || { in: 0 }, pp = lerp2(L.ph.off, L.ph.rest, q.in || 0);
+      place(ph, 'ph', pp[0], pp[1], L.s, (q.in || 0) > 0);
+      var up = ((q.up || 0) * 100).toFixed(1) + '%';
+      if (last.up !== up) { last.up = up; phBar.style.width = up; }
+      var pk = [q.up >= 1 ? 1 : 0, q.acc ? 1 : 0, q.pay ? 1 : 0, q.tap || ''].join('|');
+      if (last.pk !== pk) {
+        last.pk = pk; var c = ph.classList;
+        c.toggle('is-up', q.up >= 1); c.toggle('is-acc', !!q.acc); c.toggle('is-pay', !!q.pay); c.toggle('is-tapa', q.tap === 'a'); c.toggle('is-tapp', q.tap === 'p');
+      }
     }
     function tagRect(n) { var r = tags[n].firstChild.getBoundingClientRect(), h = host.getBoundingClientRect(); return [r.left - h.left, r.top - h.top, r.width, r.height]; }
     function tagNode(n) { var c = tags[n].firstChild.cloneNode(true); c.className = 'd-tag__c'; return c; }
