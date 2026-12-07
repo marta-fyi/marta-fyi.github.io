@@ -111,13 +111,13 @@ window.PHScreens = (function () {
 
   /* --- the shell: top bar, rail, views ------------------------------------ */
   var VIEWS = [['overview', 'Overview', 113, 136], ['listv', 'List', 243, 265], ['board', 'Board', 330, 353], ['cal', 'Calendar', 436, 459], ['gant', 'Gant', 565, 588]];
-  function views(view) {
-    var h = div('ph-views', 88, 119, 548, 49);
+  function views(view) {   /* in one box (88, 119), so the pum's reflow can carry it whole */
+    var h = div('ph-views', 0, 0, 548, 49);
     VIEWS.forEach(function (v) {
       var on = v[0] === view;
-      h += ic(v[0], v[2], 143.5, 22, on ? '' : 'ph-ic--ink2') + t('ph-view' + (on ? ' is-on' : ''), v[3], 143.5, 16, v[1]);
+      h += ic(v[0], v[2] - 88, 24.5, 22, on ? '' : 'ph-ic--ink2') + t('ph-view' + (on ? ' is-on' : ''), v[3] - 88, 24.5, 16, v[1]);
     });
-    return h;
+    return div('ph-viewsw', 88, 119, 548, 49, h);
   }
   var PANE = false;   /* building a hub pane: the work area only (the hub's one top bar and rail are buildShell's) */
   function shell(view, right) {
@@ -136,8 +136,8 @@ window.PHScreens = (function () {
     h += div('ph-search', 515, 36, 615, 39, '<span>How we can help you?&nbsp; Do you need info about <em>customers?</em></span>');
     h += ic('up', 1110, 55, 24, 'ph-ic--mute') + '</div>';
     h += '<div class="ph-a ph-msgw" style="' + at(0, 0, 1600, 101) + '">' + ic('chat', 1429, 56, 28, 'ph-ic--ink2') + div('ph-badge', 1430, 38, 18, 18, '12') + '</div>';
-    h += ic('help', 1481, 56, 26, 'ph-ic--ink2');
-    h += img(U + 'top-av.webp', 1520, 38, 36, 36, 'ph-av') + '</div>';
+    h += ic('help', 1481, 56, 26, 'ph-ic--ink2 ph-helpi');
+    h += img(U + 'top-av.webp', 1520, 38, 36, 36, 'ph-av ph-topav') + '</div>';
     /* rail */
     h += '<div class="ph-a ph-railw" style="' + at(0, 0, 72, 1012) + '">' + div('ph-rail', 0, 102, 71, 910);
     h += div('ph-new', 19, 122, 40, 40, icIn('plus', 26));
@@ -165,15 +165,15 @@ window.PHScreens = (function () {
       done: '20', of: '30', fill: 300, tags: ['Printing', 'Packaging'], av: 'ac-av2', due: 'DUE DATE: 15 JULY' }
   ];
   /* a client's card. Brownie's parts carry where each came from (ph-cl__s0..s7), so the order can be built piece by
-     piece (story.js): at the transformation, from the tools -- s0 the order (the spreadsheet), s1 paid (Mail), s2
-     what's printed (Files), s3 the due date (the planner), s4 its substrate (the press), s5 who asked (the chat);
+     piece (story.js): at the transformation, from the tools -- s0 the order and who it's for (the spreadsheet), s2
+     what's printed (Files), s3 the due date (the planner), s4 its substrate (the press); s1, paid, arrives at Accounts;
      at Accounts, from the order itself -- s6 its tasks, counted, s7 the people they're assigned to */
   var CL_SLOTS = [[25, 24, 196, 53], [328, 104, 72, 30], [25, 214, 172, 30], [25, 312, 152, 32], [205, 214, 55, 30], [95, 57, 82, 18], [24, 148, 440, 52], [25, 262, 61, 32]];
   function clientCard(c) {
     var h = '';
     var of = c.vinyl ? '<span class="ph-roll ph-cl__of"><b>1</b><b>2</b><b>3</b><b>4</b></span>' : c.of;   /* Brownie's tasks, counted as the order makes them */
     h += c.logo ? img(U + c.logo + '.webp', 25, 24, 53, 53, 'ph-logo ph-cl__s0') : div('ph-logo ph-logo--b ph-cl__s0', 25, 24, 53, 53, 'B');
-    h += t('ph-ink ph-m ph-cl__s0', 95, 41, 18, c.name + (c.vinyl ? '<span class="ph-cl__id">#39208</span>' : '')) + t('ph-mute ph-cl__s5', 95, 66, 14, c.who);
+    h += t('ph-ink ph-m ph-cl__s0', 95, 41, 18, c.name + (c.vinyl ? '<span class="ph-cl__id">#39208</span>' : '')) + t('ph-mute ph-cl__s0', 95, 66, 14, c.who);
     h += div('ph-star ph-cl__s0', 377, 32, 36, 36, icIn('star', 21));
     h += ic('kebab', 444, 50, 22, 'ph-ic--mute2 ph-cl__s0');
     h += '<div class="ph-a ph-roll ph-cl__st ph-cl__s0" style="' + at(24, 104, null, 30) + '"><span class="ph-pill ' + c.st[0] + '">' + c.st[1] + '</span><span class="ph-pill ph-pill--acc">Accepted</span></div>';
@@ -226,13 +226,12 @@ window.PHScreens = (function () {
     p += div('ph-run', 4, 43, 463, 54, '<b></b>') + ic('timer', 34, 70, 20, 'ph-ic--blue') + t('ph-black', 53, 70, 14, 'FundMiro Banners');
     p += tr('ph-black ph-sb', 976 - 586, 70, 16, '25m 20s', 472) + div('ph-pause', 401, 58, 24, 24, icIn('pause', 16)) + ic('kebab', 441, 70, 18, 'ph-ic--mute2');
     p += t('ph-black ph-m', 28, 120, 18, 'Queued') + ic('play', 415, 119, 24, 'ph-ic--ink2');
-    /* queued: Brownie's print arrives at the top (from the press, at the transformation: the job type's printer) */
+    /* queued: the shop's prints (#39208's is planned at Production, from the timeline) */
     function qrow(cls, n, name, time) {
       return '<div class="ph-a ph-qr ' + cls + '" style="' + at(0, 140.5 + n * 43, 472, 43) + '">' + div('ph-hr', 4, 0, 463, 1) + ic('timer', 30, 21.5, 18, 'ph-ic--mute2') + t('ph-mute2', 48, 21.5, 14, name) +
              tr('ph-mute2', 979 - 586, 21.5, 14, time, 472) + ic('play', 415, 21.5, 24, 'ph-ic--ink2') + ic('kebab', 441, 21.5, 18, 'ph-ic--mute2') + '</div>';
     }
     QUEUED.forEach(function (q, n) { p += qrow('ph-qr--shop', n, q[0], q[1]); });
-    p += qrow('ph-qr--ours', 0, '#39208 Autumn banners · Printer 2', '1h 5m');
     h += card('ph-acw ph-acw--print', 586, 600, 472, 312, p);
     /* the month: November 2023, the story's -- today the 14th, the order due on the 19th */
     var c = '';
@@ -253,7 +252,7 @@ window.PHScreens = (function () {
     var g = t('ph-black', 24, 43, 18, 'Message');
     g += '<div class="ph-a ph-msg ph-msg--laia" style="' + at(12, 66, 448, 54) + '"><span class="ph-a ph-msg__ini" style="' + at(12, 5, 44, 44) + '">LF</span>' +
          t('ph-black ph-m', 76, 20, 16, 'Laia Ferrer - Brownie') +
-         t('ph-mute2', 76, 40, 12, '<span class="ph-roll ph-msg__pv"><span>Payment received, PO 4471-B</span><span>Any news on our banners? Could you send the…</span></span>') + '</div>';   /* her thread: Mail starts it, the chat's question updates it (is-m2) */
+         t('ph-mute2', 76, 40, 12, '<span class="ph-roll ph-msg__pv"><span>PO 4471-B for the autumn banners</span><span>Any news on our banners? Could you send the…</span></span>') + '</div>';   /* her thread: Mail starts it, the chat's question updates it (is-m2) */
     MSGS.forEach(function (s, n) {
       var cy = 148 + n * 56;
       g += '<div class="ph-a ph-msg ph-msg--below" style="' + at(0, 0, 472, 347) + '">' + img(U + s[0] + '.webp', 24, cy - 22, 44, 44) + t('ph-black ph-m', 88, cy - 7, 16, s[1]) + t('ph-mute2', 88, cy + 13, 12, s[2]) + '</div>';
@@ -671,27 +670,32 @@ window.PHScreens = (function () {
     o += t('pb-ink pb-sb', 86, 212, 15, 'Printhead cleaning roll') + t('pb-l', 86, 236, 14, 'Remaining capacity:&nbsp; <b class="pb-ink">62%</b>');
     b += pbCard('', 1088, 520, 469, 280, 'Other supplies', o);
     b += div('pb-rate', 38, 774, 232, 38, pbIn('smile', 22) + 'Rate your experience');
-    /* the page under the bars (the transformation docks it away and the bars stay, under the hub's) */
-    var h = '<div class="ph-a pb-body" style="' + at(0, 0, 1600, 1012) + '">' + b + '</div>';
-    /* the top bar: PrintOS, the light/dark toggle, the store, notifications, help, who's signed in */
-    h += '<div class="ph-a pb-top" style="' + at(0, 0, 1600, 51) + '">' + t('pb-brand', 62, 26, 17, 'PrintOS');
-    h += div('pb-tog', 1170, 15, 44, 22, pbIn('moon', 14, 'pb-tog__m') + '<i></i>');
-    h += pbIc('store', 1254, 26, 24, 'pb-ic') + ic('bell', 1304, 26, 24, 'pb-ic') + div('pb-bellb', 1309, 8, 17, 17, '1') + ic('help', 1355, 26, 24, 'pb-ic');
-    h += tr('pb-ink', 1542, 19, 15, 'Jordi Mas') + tr('pb-ink', 1542, 37, 11.5, 'Sant Cugat Print · Large Format');
-    h += img(U + 'top-av.webp', 1555, 9, 35, 35, 'pb-me') + '</div>' + HPW;   /* the shop user, the same in the new PrintOS */
-    /* the app's bar, the rail */
-    h += '<div class="ph-a pb-sub" style="' + at(0, 51, 1600, 34) + '">' + ic('menu', 27, 17, 22, 'pb-ic') + t('pb-ink', 68, 17, 15.5, 'Print Beat') + '</div>';
-    h += '<div class="ph-a pb-rail" style="' + at(0, 85, 59, 927) + '">' + div('pb-rail__on', 0, 5, 59, 46);
-    [['gauge', 28, 'pb-ic--on'], ['bars', 78], ['easel', 128], ['stack', 179], ['gears', 229]].forEach(function (r) { h += pbIc(r[0], 29, r[1], 26, 'pb-ic ' + (r[2] || '')); });
-    h += '</div>';
-    s.innerHTML = h;
+    /* the page under the bars: its boxes (pb-head, the cards, pb-rate) are what the pum's reflow carries into the hub's
+       widgets (story.js), the bars stay, under the hub's */
+    s.innerHTML = '<div class="ph-a pb-body" style="' + at(0, 0, 1600, 1012) + '">' + b + '</div>' + oldBars(true);
     return s;
   }
-  /* the hub's one top bar and rail, over its panes */
+  /* Print Beat's bars and rail. The hub's shell carries a copy of them (without the HP mark, the shell's own travels) and
+     the pum turns that copy into the hub's: what only the old bar has slides out sideways (pb-lft, pb-rgt), help and
+     the avatar travel to their new places, the rail slides out as the hub's slides in (story-scene.js) */
+  function oldBars(mark) {
+    /* the top bar: PrintOS, the light/dark toggle, the store, notifications, help, who's signed in */
+    var h = '<div class="ph-a pb-top" style="' + at(0, 0, 1600, 51) + '">' + t('pb-brand pb-lft', 62, 26, 17, 'PrintOS');
+    h += div('pb-tog pb-rgt', 1170, 15, 44, 22, pbIn('moon', 14, 'pb-tog__m') + '<i></i>');
+    h += pbIc('store', 1254, 26, 24, 'pb-ic pb-rgt') + ic('bell', 1304, 26, 24, 'pb-ic pb-rgt') + div('pb-bellb pb-rgt', 1309, 8, 17, 17, '1') + ic('help', 1355, 26, 24, 'pb-ic pb-help');
+    h += tr('pb-ink pb-rgt', 1542, 19, 15, 'Jordi Mas') + tr('pb-ink pb-rgt', 1542, 37, 11.5, 'Sant Cugat Print · Large Format');
+    h += img(U + 'top-av.webp', 1555, 9, 35, 35, 'pb-me') + '</div>' + (mark ? HPW : '');   /* the shop user, the same in the new PrintOS */
+    /* the app's bar, the rail */
+    h += '<div class="ph-a pb-sub" style="' + at(0, 51, 1600, 34) + '">' + ic('menu', 27, 17, 22, 'pb-ic pb-lft') + t('pb-ink pb-lft', 68, 17, 15.5, 'Print Beat') + '</div>';
+    h += '<div class="ph-a pb-rail" style="' + at(0, 85, 59, 927) + '">' + div('pb-rail__on', 0, 5, 59, 46);
+    [['gauge', 28, 'pb-ic--on'], ['bars', 78], ['easel', 128], ['stack', 179], ['gears', 229]].forEach(function (r) { h += pbIc(r[0], 29, r[1], 26, 'pb-ic ' + (r[2] || '')); });
+    return h + '</div>';
+  }
+  /* the hub's one top bar and rail, over its panes; under them, the copy of Print Beat's that the pum turns into them */
   function buildShell() {
     var s = document.createElement('section');
     s.className = 'ph-scr ph-shell';
-    s.innerHTML = chrome();
+    s.innerHTML = '<div class="ph-a ph-pbw ph-old pb-low" style="' + at(0, 0, 1600, 1012) + '">' + oldBars(false) + '</div>' + chrome();
     return s;
   }
   return { build: build, buildShell: buildShell, buildOld: buildOld, CL_SLOTS: CL_SLOTS, TEAMS: TEAMS, RAIL: RAIL, RAIL_Y: RAIL_Y, ty: ty, hm: hm, COL: COL, OURS: OURS, NOW: NOW };

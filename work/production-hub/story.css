@@ -17,6 +17,8 @@
 .ph-strip { position: absolute; left: 0; top: 0; }
 .ph-scr.ph-shell { position: absolute; left: 0; top: 0; z-index: 2; background: none; pointer-events: none; }
 .ph-pane { background: #FAFAFA; }
+/* Accounts' page tone: from Print Beat's white as the pum's reflow turns its page into the hub's (story.js --wb) */
+.ph-pane.ph-scr--accounts { background: rgb(calc(255 - 5 * var(--wb, 1)), calc(255 - 5 * var(--wb, 1)), calc(255 - 5 * var(--wb, 1))); }
 /* the bell's count, the product's own dark badge */
 .ph-ri__n { position: absolute; right: 2px; top: 3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #333; box-shadow: 0 0 0 1.5px #fff;
             color: #fff; font-size: 10px; font-weight: 500; line-height: 18px; text-align: center; transform: scale(0); transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
@@ -527,16 +529,19 @@
 
 /* === the order as the vehicle (story-vehicle.js): morphing cards on the stage, between the order's forms === */
 .ph-veh { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; }
+.ph-veh.ph-veh--mo { z-index: 1; }   /* the pum's reflow: Print Beat's boxes, in the page, under the shell */
 .ph-v { position: absolute; left: 0; top: 0; display: none; overflow: hidden; background: #fff; }
 .ph-v__c { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .ph-scr.ph-vc { position: absolute; left: 0; top: 0; width: auto; height: auto; overflow: visible; background: none; }
 
-/* the pum: the hub's frame over the old PrintOS; its team items and messages unlit until each tool docks into them */
+/* the pum: the shell's copy of Print Beat's bars and rail turns into the hub's (story-scene.js); the messages icon unlit
+   until Mail's piece lands in Messages */
+.ph-pbw { display: none; }
 .ph-ri.is-off .ph-ic { color: #C9CDD3; }
 .ph-ri .ph-ic { transition: color 240ms; }
 .ph-msgw.is-off .ph-ic { color: #C9CDD3; } .ph-msgw.is-off .ph-badge { transform: scale(0); }
 .ph-msgw .ph-badge { transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
-.ph-topw .ph-hp { transform-origin: 0 0; }   /* the HP mark travels from Print Beat's corner */
+.ph-topw .ph-hp, .ph-topw .ph-helpi, .ph-topw .ph-topav { transform-origin: 0 0; }   /* the HP mark, help and the avatar travel from Print Beat's places */
 .d-tag__c { display: block; padding: 3px 10px; white-space: nowrap; font: 600 12px/1.3 -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #1D1D1F; letter-spacing: 0; }
 
 /* the intro's motion states (story-desktop.js): Mail's list scrolls to the payment, which opens; Files' selection hops;
@@ -607,10 +612,10 @@
 
 /* the transformation and Accounts, on a live dashboard (story.js): the order's things arrive and the rest make room --
    the clients' column for the new order (is-o, by its measured height --bh), My Tasks for the file checked (is-t0) and
-   the order's four tasks (is-t1..t4; is-d1..d4 once each has landed), Queued for its print (is-q), the month for its
-   due date (is-c), Messages for Laia's question (is-m). Arrivals show with visibility: inherit (see the sheet's cell) */
-/* ...the room itself is made with the scroll: story.js sets --o (the column), --sh (My Tasks, in rows), --q (Queued) and
-   --m (Messages) on the screen each frame */
+   the order's two tasks (is-t1, is-t2; is-d1, is-d2 once each has landed), the month for its due date (is-c), Messages
+   for Laia's thread (is-m). Arrivals show with visibility: inherit (see the sheet's cell) */
+/* ...the room itself is made with the scroll: story.js sets --o (the column), --sh (My Tasks, in rows) and --m (Messages)
+   on the screen each frame */
 .ph-cl:not(.ph-cl--brownie) { transform: translateY(calc((var(--o, 1) - 1) * var(--bh, 0px))); }
 .ph-acw--tasks, .ph-acw--print { overflow: hidden; }
 .ph-tk--shop { transform: translateY(calc(var(--sh, 0) * 51px)); }
@@ -626,8 +631,6 @@
 .ph-tk__n > :nth-child(3) { transform: translateY(110%); }
 .is-t0 .ph-tk__n > :first-child { transform: translateY(-110%); } .is-t0 .ph-tk__n > :nth-child(2) { transform: none; }
 .is-d4 .ph-tk__n > :nth-child(2) { transform: translateY(-110%); } .is-d4 .ph-tk__n > :nth-child(3) { transform: none; }
-.ph-qr--shop { transform: translateY(calc(var(--q, 0) * 43px)); }
-.ph-qr--ours { visibility: hidden; background: #fff; } .is-q .ph-qr--ours { visibility: inherit; }
 .ph-cal19 { visibility: hidden; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px #FD7B38; } .is-c .ph-cal19 { visibility: inherit; }
 .ph-cal19 i { position: absolute; left: 13.5px; top: 30.5px; width: 5px; height: 5px; border-radius: 50%; background: #FD7B38; }
 .ph-msg__ini { display: grid; place-items: center; border-radius: 50%; background: #6B4330; color: #fff; font-size: 15px; font-weight: 500; }
@@ -641,9 +644,13 @@
 .is-d3 .ph-cl__of > :nth-child(2) { transform: translateY(-110%); } .is-d3 .ph-cl__of > :nth-child(3) { transform: none; }
 .is-d4 .ph-cl__of > :nth-child(3) { transform: translateY(-110%); } .is-d4 .ph-cl__of > :nth-child(4) { transform: none; }
 
-/* the order, built at the transformation (story.js): a part of the card shows only once its piece has landed (b0..b7) */
+/* the order, built at the transformation (story.js): on Accounts' screen while it's built (is-bld), a part of Brownie's
+   card shows only once its piece has landed (is-b0..is-b4); in a piece's copy (is-build), only that piece's part (b0..b7) */
+.is-bld:not(.is-b0) .ph-cl--brownie .ph-cl__s0, .is-bld:not(.is-b2) .ph-cl--brownie .ph-cl__s2,
+.is-bld:not(.is-b3) .ph-cl--brownie .ph-cl__s3, .is-bld:not(.is-b4) .ph-cl--brownie .ph-cl__s4 { visibility: hidden; }
 .is-build:not(.b0) .ph-cl__s0, .is-build:not(.b1) .ph-cl__s1, .is-build:not(.b2) .ph-cl__s2,
 .is-build:not(.b3) .ph-cl__s3, .is-build:not(.b4) .ph-cl__s4, .is-build:not(.b5) .ph-cl__s5,
 .is-build:not(.b6) .ph-cl__s6, .is-build:not(.b7) .ph-cl__s7 { visibility: hidden; }
+.is-build.b4 .ph-cl__s4 { visibility: visible; }   /* Vinyl sits in what's printed's row: the press's piece shows it alone */
 
 .d-toast__ic--sent { background: linear-gradient(#19A7E0, #0086C3); } .d-toast__ic--sent .d-g { stroke: #fff; stroke-width: 2; }

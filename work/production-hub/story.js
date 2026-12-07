@@ -111,45 +111,77 @@
   }
 
   /* --- the transformation (the pum): the old PrintOS becomes the new one; the tools' facts build the order ------ */
-  /* A, under the tools, everything coming down: the hub's top bar over Print Beat's (the HP mark travels into it), its
-     rail, then Accounts' dashboard over the old page -- live, the shop's other work in its widgets. The clients' column
-     makes room at the top and Brownie's card unfolds there, empty.
+  /* A, under the tools, Print Beat reflows into the hub, sideways: the shell's copy of its bars and rail turns into the
+     hub's (story-scene.js), and its page's boxes glide into Accounts' widgets, left to right (REFLOW) -- live, the
+     shop's other work in them; Loaded substrates becomes Brownie's card, empty. Accounts' rail item lights as it lands.
      B, the tools give up their facts, one at a time, in the intro's order: each tag flies into its part of the order
-     (story-screens.js CL_SLOTS: the order and its one name, what's printed, the due date, its substrate, who asked) and,
-     where the tool also holds something for a widget, splits in flight -- Mail's payment email starts Laia's thread in
-     Messages, Files' check goes to My Tasks, the planner's date to the month, the press's printer to Queued, the chat's
-     question updates Laia's thread. Then the emptied tool leaves past its edge. C, the order rests in its slot, its
-     quote sent and not yet paid; at Accounts (below) the client accepts and pays, and the order adds its tasks */
-  var BAR = [.02, .10], RAIL_IN = [.07, .16], DASH = [.13, .24], ROOM = [.22, .29];
+     (story-screens.js CL_SLOTS: the order, its one name and who it's for; what's printed; the due date; its substrate)
+     or its widget, and where it holds both, splits in flight -- Mail's email starts Laia's thread in Messages, the
+     spreadsheet names the order, Files' check also goes to My Tasks, the planner's date also to the month, the press
+     gives its substrate, the chat's question updates Laia's thread. Then the emptied tool leaves past its edge. C, the
+     order rests in its slot, its quote sent and not yet paid; at Accounts (below) it's accepted and paid, and it adds
+     its tasks. (The printer is Production's to choose, from its timeline) */
+  var SHELL = [.02, .14], MO_D = .11, LAND = .25;
+  /* Print Beat's boxes and the widgets they become: [from, to (a dock on Accounts), when it starts, (a region of the page:
+     its rect)]. The printer's row splits into the views and Customize, Status Distribution into My Tasks and the month;
+     Inks becomes the next client, Printheads Printing, Other supplies Messages; Rate leaves under the rail */
+  var REFLOW = [['head', 'w-views', .06, [88, 116, 612, 98]], ['card0', 'acc', .06], ['card2', 'cl-2', .06], ['rate', null, .06],
+                ['card1L', 'w-tasks', .09], ['card3', 'w-print', .09],
+                ['card1R', 'w-cal', .12], ['card4', 'w-msg', .12], ['headR', 'w-cust', .12, [1356, 116, 226, 98]]];
   var NT = 6, STEP0 = .30, STEP_DT = .10, WIN_D = .08, TAG_D = .10, LIT_REST = STEP0 + 5 * STEP_DT + TAG_D + .02;   /* one tool at a time */
-  var CARD = [0, null, 2, 3, 4, 5];   /* the order's part each tool fills (the payment is the client's to make, at Accounts) */
-  var SPLIT = [null, 'w-laia', 'o-checked', 'cal-19', 'q-ours', 'w-laia'];   /* where each tool's other piece goes */
-  var MAKES = [null, 'is-m', 'is-t0', 'is-c', 'is-q', null];   /* first arrivals make room there (and stay hidden until they land);
-                                                                   the chat lands on Laia's thread, which Mail started, and updates it */
-  function pumAt(t) { return B('new', STEP0 + t * STEP_DT); }   /* when tool t gives up its facts (and starts to leave) */
+  var ORD = [1, 0, 2, 3, 4, 5];   /* each tool's turn (tools by story-desktop.js TAGS: the spreadsheet, Mail, ...): Mail first */
+  var CARD = [0, null, 2, 3, 4, null];   /* the order's part each tool fills (the payment is made at Accounts) */
+  var SPLIT = [null, 'w-laia', 'o-checked', 'cal-19', null, 'w-laia'];   /* where each tool's widget piece goes */
+  var MAKES = [null, 'is-m', 'is-t0', 'is-c', null, null];   /* first arrivals make room there (and stay hidden until they land);
+                                                                 the chat lands on Laia's thread, which Mail started, and updates it */
+  function pumAt(t) { return B('new', STEP0 + ORD[t] * STEP_DT); }   /* when tool t gives up its facts (and starts to leave) */
+  function reflowAt(b) {
+    var R = SC.cur(), list = [], hide = [];
+    if (!R || b < B('new', 0) || b >= B('new', LAND)) return { list: list, hide: hide };
+    if (!R.docks) R.measure();
+    var O = R.docks.old;
+    REFLOW.forEach(function (r) {
+      var h = GLIDE(seg(b, B('new', r[2]), B('new', r[2] + MO_D)));
+      if (h >= 1) return;
+      var A, mk;
+      if (r[3]) { A = r[3]; mk = function () { return R.cloneOld(O.body, A[0], A[1], 215); }; }
+      else if (r[0] === 'rate') { var e = O.rate; A = [e.x, e.y, e.w, e.h]; mk = function () { return R.cloneOld(e, e.x, e.y); }; }
+      else {
+        var c = O.cards[+r[0].charAt(4)], hw = Math.round(c.w / 2), dx = r[0] === 'card1R' ? hw : 0;
+        A = [c.x + dx, c.y, r[0].length > 5 ? (dx ? c.w - hw : hw) : c.w, c.h];
+        mk = function () { return R.cloneOld(c, c.x + dx, c.y); };
+      }
+      var z;
+      if (r[1]) {
+        var d = R.docks[r[1]][0];
+        z = { key: 'n' + r[0], rect: [d.x, d.y, d.w, d.h], r: d.r, scale: 1, make: r[1] === 'acc' ? function () { return cardOf(R, []); } : function () { return R.clone(r[1], 0); } };
+        hide.push(r[1]);
+      } else z = { key: 'n' + r[0], rect: [-A[2] - 24, A[1], A[2], A[3]], r: 4, scale: 1, make: function () { return document.createElement('i'); } };   /* Rate, out under the rail */
+      list.push({ a: { key: 'o' + r[0], rect: A, r: 0, scale: 1, make: mk }, b: z, h: h, plain: true, sh: /^card/.test(r[0]),
+                  bg: r[0] === 'headR' || r[0] === 'rate' ? '' : null, fade: r[1] ? [.25, .55, .4, .75] : [2, 3, 2, 3] });
+    });
+    return { list: list, hide: hide };
+  }
   function cardOf(R, parts) {   /* Brownie's card, showing only these parts */
     var w = R.clone('acc', 0); w.classList.add('is-build'); parts.forEach(function (t) { w.classList.add('b' + t); }); return w;
   }
   function pumVehicles(b) {
     var R = SC.cur(), list = [], hide = [];
-    if (!R || !TAGR || b < B('new', ROOM[0]) || b >= B('new', LIT_REST)) return { list: list, hide: hide };
+    if (!R || !TAGR || b < B('new', STEP0) || b >= B('new', LIT_REST)) return { list: list, hide: hide };
     if (!R.docks) R.measure();
-    var k = KV, V0 = VV[0], V1 = VV[1], d = R.docks.acc[0], X = V0 + d.x * k, Y = V1 + d.y * k, mask = [];
+    var k = KV, V0 = VV[0], V1 = VV[1], d = R.docks.acc[0], X = V0 + d.x * k, Y = V1 + d.y * k;
     function at(name, i, key) { var e = R.docks[name][i]; return { key: key, rect: [V0 + e.x * k, V1 + e.y * k, e.w * k, e.h * k], r: e.r * k, scale: k, make: function () { return R.clone(name, i); } }; }
     function tag(t, key) { return { key: key, rect: TAGR[t], r: 11, scale: 1, make: function () { return DESK.tagNode(t); } }; }
     var pieces = [];
     for (var t = 0; t < NT; t++) (function (t) {
       var h = GLIDE(seg(b, pumAt(t), pumAt(t) + TAG_D)), p = CARD[t], sl = p == null ? null : S.CL_SLOTS[p];
-      if (h >= 1) { if (p != null) mask.push(p); return; }
-      if (!(h > 0)) return;
+      if (!(h > 0) || h >= 1) return;
       if (sl) pieces.push({ a: tag(t, 'tag' + t), b: { key: 'part' + p, rect: [X + sl[0] * k, Y + sl[1] * k, sl[2] * k, sl[3] * k], r: 4 * k, scale: k,
                     make: function () { var c = cardOf(R, [p]); c.style.left = -sl[0] + 'px'; c.style.top = -sl[1] + 'px'; return c; } }, h: h, late: true });
       if (SPLIT[t]) { pieces.push({ a: tag(t, 'tagw' + t), b: at(SPLIT[t], 0, 'w' + t), h: h, late: true }); if (MAKES[t]) hide.push(SPLIT[t]); }   /* the split */
     })(t);
-    /* the card: it unfolds as the column makes room, then fills part by part (plain: not selected yet) */
-    var u = GLIDE(seg(b, B('new', ROOM[0]), B('new', ROOM[1]))), cd = { key: 'card' + mask.join(''), rect: [X, Y, d.w * k, d.h * k * u], r: d.r * k, scale: k, make: function () { return cardOf(R, mask); } };
-    list.push({ a: cd, b: cd, h: 1, fit: true });
-    return { list: list.concat(pieces), hide: hide };
+    /* the card itself is Accounts' own, built part by part as each piece lands (stateAt: is-bld, is-b0..) */
+    return { list: pieces, hide: hide };
   }
 
   /* --- Accounts: the order adds what only it knows -- its dependencies: four tasks, each with its person, from the card
@@ -192,7 +224,7 @@
     /* the end: Shipping, the whole screen, shrinks into its tile on the Overview (the strip jumps there under it; the
        order rests on its row in the tile), then the order hops up into Orders' Shipped column */
     [B('overview', ZOOM[0]), ZOOM[1], 'ship-all', 'ov-ship', 'fit', 'ov-row'], [B('overview', .54), .24, 'ov-row', 'ov-order']];
-  var MOVES = [[B('new', DASH[0]), -1, 0, 1e-6]];   /* the work area: none (-1) until Accounts' dashboard grows over the old page */
+  var MOVES = [[B('new', 0), -1, 0, 1e-6]];   /* the work area: none (-1) until the transformation, then Accounts' (its widgets hidden until the reflow lands them) */
   JOURNEY.forEach(function (j) { var a = DOCK_PANE[j[2]], z = DOCK_PANE[j[3]]; if (a !== z) MOVES.push([j[0], a, z, j[4] === 'fit' ? 1e-6 : j[1]]); });
   var TAPR = .06;
   function paneAt(b) {
@@ -239,7 +271,7 @@
   /* --- the state, beat by beat ----------------------------------------------------- */
   function past(b, id, x) { return b >= B(id, x); }
   function during(b, id0, x0, id1, x1) { return b >= B(id0, x0) && b < B(id1, x1); }
-  var CHROME = null, VEH = null, CLS = null;
+  var CHROME = null, VEH = null, CLS = null, MO = null;
   function stateAt(b, F, ctx) {
     var hub = past(b, 'new', 0), c = [[], [], [], [], [], []], i, introT = ctx.introT;
     /* the order rests on one screen at a time, selected there */
@@ -255,7 +287,10 @@
     if (at === 'ov-order') c[5].push('is-sel');
     /* Accounts: the column makes room for the order; each tool's widget piece makes its room from the tool's step (the
        piece hidden until it lands); the order's tasks from each one's start (is-t), counted once landed (is-d) */
-    if (past(b, 'new', ROOM[0])) c[0].push('is-o');
+    if (hub) c[0].push('is-o');
+    /* Brownie's card, built at the transformation: each part once its piece has landed */
+    if (hub && b < B('new', LIT_REST)) c[0].push('is-bld');
+    for (i = 0; i < NT; i++) if (CARD[i] != null && b >= pumAt(i) + TAG_D) c[0].push('is-b' + CARD[i]);
     for (i = 0; i < NT; i++) if (MAKES[i] && b >= pumAt(i)) c[0].push(MAKES[i]);
     for (i = 0; i < 4; i++) { if (b >= taskAt(i)) c[0].push('is-t' + (i + 1)); if (b >= taskAt(i) + TASK_D) c[0].push('is-d' + (i + 1)); }
     /* Accounts: the chat's question updates Laia's thread once it lands; the client accepts and pays in her portal */
@@ -291,10 +326,9 @@
     D.toast.push({ in: b < B('overview', 0) ? slide(b, 'shipping', .62, .8) : 1 - slide(b, 'overview', .0, .1), out: 0 });
     DESK_ST = D;
     CHROME = { addr: 'printos.com', load: introT != null && introT !== Infinity ? seg(introT, 80, 560) : 1, idle: D.key >= 0 };
-    /* the transformation: the hub's bar comes down, its rail grows, then Accounts' dashboard, over Print Beat; the
-       messages icon lights as Laia's question lands; Accounts' item lights at Accounts */
-    function part(r) { return b < B('new', 0) ? 0 : GLIDE(seg(b, B('new', r[0]), B('new', r[1]))); }
-    var frame = part(BAR), rail = part(RAIL_IN), dash = part(DASH), msg = b >= pumAt(1) + TAG_D ? 1 : 0;
+    /* the transformation: Print Beat's bars and rail turn into the hub's (story-scene.js, mf), its page reflows into
+       Accounts' (REFLOW); the messages icon lights as Mail's piece lands; Accounts' item lights as the reflow lands */
+    var mf = b < B('new', 0) ? 0 : seg(b, B('new', SHELL[0]), B('new', SHELL[1])), msg = b >= pumAt(1) + TAG_D ? 1 : 0;
     /* Laia's portal (Accounts) */
     D.phone = { in: b < B('accounts', PHONE_OUT[0]) ? GLIDE(seg(b, B('accounts', PHONE_IN[0]), B('accounts', PHONE_IN[1]))) : 1 - GLIDE(seg(b, B('accounts', PHONE_OUT[0]), B('accounts', PHONE_OUT[1]))),
                 up: seg(b, B('accounts', UPLOAD[0]), B('accounts', UPLOAD[1])), acc: past(b, 'accounts', ACCEPT + .02), pay: past(b, 'accounts', PAY + .02),
@@ -304,9 +338,9 @@
        tracking and its Picked up row; the Overview's Shipped making room */
     function room(t0, d) { return GLIDE(seg(b, t0, t0 + d)); }
     var V = [{}, {}, {}, {}, {}, {}];
-    V[0]['--o'] = part(ROOM);
+    V[0]['--o'] = 1;
+    V[0]['--wb'] = seg(b, B('new', .06), B('new', .23));   /* Accounts' page tone, from Print Beat's white */
     V[0]['--sh'] = room(pumAt(2), .06) + [0, 1, 2, 3].reduce(function (a, j) { return a + room(taskAt(j), .05); }, 0);
-    V[0]['--q'] = room(pumAt(4), .06);
     V[0]['--m'] = room(pumAt(1), .06);
     V[2]['--rpa'] = room(B('production', .16), .1); V[2]['--rpb'] = room(B('production', .175), .1);
     V[3]['--mv'] = room(B('operations', .78), .1);
@@ -315,11 +349,11 @@
     V[5]['--s2'] = room(B('overview', .54), .1);
     VEH = vehiclesAt(J, pa.p);
     [pumVehicles(b), accountsVehicles(b)].forEach(function (V) { VEH.list = V.list.concat(VEH.list); VEH.hide = VEH.hide.concat(V.hide); });
-    if (b >= B('new', 0) && b < B('new', LIT_REST)) VEH.hide.push('acc');   /* the card is the vehicle's while it's built */
+    MO = reflowAt(b); VEH.hide = VEH.hide.concat(MO.hide);
     var on = pa.on, press = pa.press;
-    if (b < B('accounts', ACC_SEL)) { on = -1; press = past(b, 'accounts', ACC_SEL - .03) ? 0 : -1; }
+    if (b < B('new', LAND)) { on = -1; press = past(b, 'new', LAND - .03) ? 0 : -1; }   /* Accounts' item: pressed, then on, as the reflow lands */
     CLS = c.map(function (l) { return l.join(' '); });
-    return { introT: introT, mode: hub ? 'hub' : 'old', pane: pa.p, hide: VEH.hide, frame: frame, wipe: rail, dash: dash, old: dash >= 1 ? 1 : 0, msg: msg, pb: printBeatAt(b), vars: V,
+    return { introT: introT, mode: hub ? 'hub' : 'old', pane: pa.p, hide: VEH.hide, mf: mf, old: hub ? 1 : 0, msg: msg, pb: printBeatAt(b), vars: V,
              rail: { on: on, press: press, told: told, bell: bell }, now: now, cls: CLS };
   }
 
@@ -346,6 +380,7 @@
       if (BRW && CHROME) BRW.set(CHROME); if (DESK && DESK_ST) DESK.set(DESK_ST);
       var R = SC.cur(); if (R && CLS) R.classes(CLS);   /* (seek runs before draw: the vehicles copy this frame's states) */
       if (VHC && VEH) VHC.set(VEH.list);
+      if (R && MO) R.mo.set(MO.list);
       return null;
     },
     destroy: function () { BRW = null; DESK = null; VHC = null; },

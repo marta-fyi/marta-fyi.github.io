@@ -25,16 +25,22 @@ window.PHScene = (function () {
   var TEAMS = ['Accounts', 'Pre-press', 'Production', 'Operations', 'Shipping', 'Overview'];
   /* every class a screen's state can carry (story.css) */
   var FLAGS = ['is-sel', 'is-sel2', 'is-selrow', 'is-replan', 'is-accepted', 'is-paid', 'is-tap', 'is-approved', 'is-split', 'is-lit', 'is-landed', 'is-ours', 'is-menu', 'is-tapnc',
-               'is-moved', 'is-printed', 'is-shipped', 'is-shipped2', 'is-o', 'is-t0', 'is-t1', 'is-t2', 'is-t3', 'is-t4', 'is-d1', 'is-d2', 'is-d3', 'is-d4', 'is-q', 'is-c', 'is-m', 'is-m2'];
+               'is-moved', 'is-printed', 'is-shipped', 'is-shipped2', 'is-o', 'is-t0', 'is-t1', 'is-t2', 'is-t3', 'is-t4', 'is-d1', 'is-d2', 'is-d3', 'is-d4', 'is-c', 'is-m', 'is-m2',
+               'is-bld', 'is-b0', 'is-b2', 'is-b3', 'is-b4'];
 
   function el(cls) { var e = document.createElement('div'); e.className = cls; return e; }
   /* the order's place on each screen (its docks), for the vehicle (story-vehicle.js): [pane, selector, corner radius, dx] --
      two elements where it is two pieces (its tasks, its jobs, its week blocks) */
-  var DOCKS = { acc: [0, '.ph-cl--brownie', 6], 'o-checked': [0, '.ph-tk--o0', 0], 'o-tasks': [0, '.ph-tk--task', 0], 'q-ours': [0, '.ph-qr--ours', 0],
+  var DOCKS = { acc: [0, '.ph-cl--brownie', 6], 'o-checked': [0, '.ph-tk--o0', 0], 'o-tasks': [0, '.ph-tk--task', 0],
+                /* Accounts' widgets: where the pum's reflow carries Print Beat's boxes */
+                'w-views': [0, '.ph-viewsw', 4], 'w-cust': [0, '.ph-obtn', 6], 'w-tasks': [0, '.ph-acw--tasks', 6], 'w-cal': [0, '.ph-acw--cal', 6],
+                'w-print': [0, '.ph-acw--print', 6], 'w-msg': [0, '.ph-acw--msg', 6], 'cl-2': [0, '.ph-clients > .ph-cl:nth-child(2)', 6],
                 'cal-19': [0, '.ph-cal19', 16], 'w-laia': [0, '.ph-msg--laia', 8], 'pp-info': [1, '.ph-oi', 12], 'pp-tasks': [1, '.ph-rel__row', 8], prod: [2, '.ph-job--ours', 6],
                 ops: [3, '.ph-bc--ours', 8], 'ops-done': [3, '.ph-bc--ours', 8, 372], ship: [4, '.ph-lr--ours', 8],
                 'ov-ship': [5, '.ph-ov__ship', 6], 'ov-row': [5, '.ph-ov__ours', 8], 'ov-order': [5, '.ph-ov__chip--ours', 6] };
   var SHOW = ['is-ours', 'is-split', 'is-landed', 'is-shipped2'];   /* the classes that make every dock's element present, while measuring */
+  function seg(x, a, b) { return Math.max(0, Math.min(1, (x - a) / (b - a))); }
+  function ez(x) { return x * x * (3 - 2 * x); }
   function offsetIn(e, root) { var x = 0, y = 0; while (e && e !== root) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; }
   var CUR = null;
   function clockOf(s) {
@@ -51,10 +57,17 @@ window.PHScene = (function () {
     this.old = S.buildOld(); this.ol.appendChild(this.old);
     this.panes = [];
     for (var i = 0; i < 6; i++) { var p = S.build(i, 'pane'); p.style.left = (i * PITCH) + 'px'; this.strip.appendChild(p); this.panes.push(p); }
+    this.mo = window.PHVehicle.create(this.hl, 'ph-veh--mo');   /* the pum's reflow: Print Beat's boxes into Accounts' widgets */
     this.shell = S.buildShell(); this.hl.appendChild(this.shell);
     this.ri = S.RAIL.map(function (r) { return this.shell.querySelector('.ph-ri--' + r); }, this);
     this.hp = this.shell.querySelector('.ph-hp'); this.pbhp = this.old.querySelector('.pb-hp');
     this.topw = this.shell.querySelector('.ph-topw'); this.railw = this.shell.querySelector('.ph-railw'); this.msgw = this.shell.querySelector('.ph-msgw');
+    /* the pum: the shell's copy of Print Beat's bars and rail, and the hub's own pieces that come in as it goes */
+    var sh = this.shell, all = function (q) { return Array.prototype.slice.call(sh.querySelectorAll(q)); };
+    this.pb = { w: sh.querySelector('.ph-pbw'), l: all('.ph-pbw .pb-lft'), r: all('.ph-pbw .pb-rgt'), keep: all('.ph-pbw .pb-help, .ph-pbw .pb-me'),
+                sub: sh.querySelector('.ph-pbw .pb-sub'), rail: sh.querySelector('.ph-pbw .pb-rail'),
+                bar: sh.querySelector('.ph-bar'), menu: sh.querySelector('.ph-menu'), srch: sh.querySelector('.ph-srchw'),
+                help: sh.querySelector('.ph-helpi'), av: sh.querySelector('.ph-topav') };
     this.bell = this.shell.querySelector('.ph-ri__n');
     this.clock = clockOf(this.panes[2]);
     /* the board card that moves to Completed: its height, for the gap it leaves and the one it opens */
@@ -79,13 +92,27 @@ window.PHScene = (function () {
     });
     R.panes.forEach(function (p) { p.className = p.getAttribute('data-c'); });
     R.on = {};   /* the panes' classes were reset: set them again on the next draw */
+    /* Print Beat's boxes, for the pum's reflow: its page (the printer's row is a region of it), its five cards, Rate */
+    var O = R.old, box = function (e) { var o = offsetIn(e, O); return { el: e, x: o[0], y: o[1], w: e.offsetWidth, h: e.offsetHeight }; };
+    D.old = { body: box(O.querySelector('.pb-body')), cards: Array.prototype.map.call(O.querySelectorAll('.pb-card'), box), rate: box(O.querySelector('.pb-rate')) };
     R.docks = D;
     return D;
+  };
+  /* a copy of a region of Print Beat's page, its (x, y) at the copy's top left: one of its boxes (a card, Rate), or of the
+     page itself, only what's above y `top` (the printer's row) */
+  Renderer.prototype.cloneOld = function (b, x, y, top) {
+    var w = document.createElement('div'); w.className = this.old.className + ' ph-vc';
+    var c = b.el.cloneNode(!top);
+    if (top) Array.prototype.forEach.call(b.el.children, function (k) { if (k.offsetTop < top) c.appendChild(k.cloneNode(true)); });
+    var st = c.style; st.left = (b.x - x) + 'px'; st.top = (b.y - y) + 'px'; st.visibility = 'visible'; st.transform = 'none';
+    w.appendChild(c);
+    return w;
   };
   /* a copy of a dock's element, in its screen's classes (so it shows the same states), at its own size, present */
   Renderer.prototype.clone = function (name, i) {
     var d = this.docks[name][i], w = document.createElement('div');
-    w.className = this.panes[d.pane].className.replace(/\bis-(sel2?|all|moved)\b/g, '') + ' ph-vc';
+    w.className = this.panes[d.pane].className.replace(/\bis-(sel2?|all|moved|bld|b\d)\b/g, '') + ' ph-vc';
+    var L = this.lv[d.pane] || {}; for (var key in L) w.style.setProperty(key, L[key]);   /* the places that move with the scroll, as they are now */
     var c = d.el.cloneNode(true), st = c.style;
     st.position = 'absolute'; st.left = '0px'; st.top = '0px'; st.margin = '0'; st.width = d.w + 'px'; st.height = d.h + 'px';
     st.transform = 'none'; st.clipPath = 'none'; st.visibility = 'visible'; st.display = d.disp; st.boxShadow = 'none'; st.transition = 'none';
@@ -118,24 +145,36 @@ window.PHScene = (function () {
     /* the old PrintOS, Print Beat: cyan low once the press warns */
     var low = !!(st.pb && st.pb.low);
     if (low !== R.last.low) { R.last.low = low; R.old.classList.toggle('pb-low', low); }
-    /* the transformation: the hub's top bar comes down over Print Beat's, the HP mark travelling from the old corner to
-       its place in it; the hub's rail grows down over the old one; then the page itself leaves as a vehicle (old: 1) */
-    var f = st.frame == null ? 1 : st.frame, rl = st.wipe == null ? 1 : st.wipe, ft = f.toFixed(4) + '|' + rl.toFixed(4);
-    if (ft !== R.last.ft) {
-      R.last.ft = ft;
-      var ty = -(1 - f) * 102;
-      R.topw.style.transform = f < 1 ? 'translate3d(0,' + ty.toFixed(1) + 'px,0)' : '';
-      /* the mark: from Print Beat's (14, 8, 34 px) to the hub's own (83, 35, 40 px), net of the bar's move */
-      R.hp.style.transform = f < 1 ? 'translate3d(' + (14 + 69 * f - 83).toFixed(2) + 'px,' + (8 + 27 * f - 35 - ty).toFixed(2) + 'px,0) scale(' + (.85 + .15 * f).toFixed(4) + ')' : '';
-      R.railw.style.clipPath = rl < 1 ? 'inset(0 0 ' + ((1 - rl) * 100).toFixed(2) + '% 0)' : '';
+    /* the transformation: the shell's copy of Print Beat's bars and rail turns into the hub's, sideways -- what only the
+       old bar has slides out (its name and Print Beat's left, the toggle, store, bell and who's signed in right), the
+       grey app bar whitens into the taller top bar, the HP mark, help and the avatar travel to their places, the hub's
+       menu and messages come in from the sides, the search opens from its middle; the old rail slides out as the
+       hub's slides in. Print Beat's page itself is the reflow's (story.js), so the old page is gone (old: 1) */
+    var f = st.mf == null ? 1 : st.mf, mk = f.toFixed(4);
+    if (mk !== R.last.mf) {
+      R.last.mf = mk;
+      var P = R.pb, m = f < 1, go = ez(seg(f, 0, .5)), come = ez(seg(f, .4, 1)), op = ez(seg(f, .5, 1)), tv = ez(f);
+      var tx = function (e, dx) { e.style.transform = m && dx ? 'translate3d(' + dx.toFixed(1) + 'px,0,0)' : ''; };
+      P.w.style.display = m ? 'block' : 'none';
+      P.l.forEach(function (e) { tx(e, -300 * go); }); P.r.forEach(function (e) { tx(e, 440 * go); });
+      P.keep.forEach(function (e) { e.style.visibility = m ? 'hidden' : ''; });   /* the hub's help and avatar stand in for them */
+      var bt = seg(f, .2, .65), g = Math.round(235 + 20 * bt);
+      P.sub.style.background = m ? 'rgb(' + g + ',' + g + ',' + g + ')' : ''; P.sub.style.borderBottomColor = m ? 'rgba(222,222,222,' + (1 - bt).toFixed(3) + ')' : '';
+      P.bar.style.opacity = m ? seg(f, .5, .9).toFixed(3) : '';
+      tx(P.rail, -64 * go); tx(R.railw, -74 * (1 - come)); tx(P.menu, -110 * (1 - come)); tx(R.msgw, 260 * (1 - come));
+      /* travellers, from Print Beat's place and size to the hub's: the mark (14, 8, 34 px to 83, 35, 40), help (1343, 14,
+         24 to 1468, 43, 26), the avatar (1555, 9, 35 to 1520, 38, 36) */
+      var trv = function (e, x0, y0, s0, x1, y1, s1) {
+        e.style.transform = m ? 'translate3d(' + ((x0 - x1) * (1 - tv)).toFixed(2) + 'px,' + ((y0 - y1) * (1 - tv)).toFixed(2) + 'px,0) scale(' + ((s0 + (s1 - s0) * tv) / s1).toFixed(4) + ')' : '';
+      };
+      trv(R.hp, 14, 8, 34, 83, 35, 40); trv(P.help, 1343, 14, 24, 1468, 43, 26); trv(P.av, 1555, 9, 35, 1520, 38, 36);
+      var L0 = 470 + 331 * (1 - op), R0 = 468 + 331 * (1 - op);   /* the clock to the arrow, 470..1132, from its middle */
+      P.srch.style.clipPath = m ? 'inset(0 ' + R0.toFixed(1) + 'px 0 ' + L0.toFixed(1) + 'px)' : '';
     }
     show(R, 'pbhp', R.pbhp, !hub);   /* the old mark hands over to the hub's, which starts where it was */
     var lit = st.lit || [1, 1, 1, 1, 1, 1];
     R.ri.forEach(function (e, n) { e.classList.toggle('is-off', !lit[n]); });
     R.msgw.classList.toggle('is-off', st.msg === 0);
-    /* Accounts' dashboard grows down over the old page, after the bar and the rail */
-    var dk = st.dash == null || st.dash >= 1 ? '' : 'inset(0 0 ' + ((1 - st.dash) * 100).toFixed(2) + '% 0)';
-    if (dk !== R.last.dk) { R.last.dk = dk; R.panes[0].style.clipPath = dk; }
     for (i = 0; i < 6; i++) show(R, 'p' + i, R.panes[i], hub && i > p - 1 && i < p + 1);   /* the pane the strip rests on, and its neighbour while it slides */
     R.classes(st.cls);
     /* the places that move with the scroll: each screen's custom properties (story.js vars) */

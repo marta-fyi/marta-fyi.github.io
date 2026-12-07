@@ -19,6 +19,10 @@
  *   fit: a whole screen into its tile (the ending's zoom) -- the forms scale with the card instead of being
  *        clipped by it; no selection ring, a card's own shadow (also the transformation: a window into its widget)
  *   fade: [a0, a1, b0, b1], when the first form dissolves out and the second in (as fractions of h)
+ *   plain: a box of the page itself (the pum's reflow: one of Print Beat's boxes into its widget) -- no ring, no lift;
+ *          sh: it gains the widget's card shadow as the widget dissolves in; bg: its own background ('' for none)
+ *
+ * PHVehicle.create(host, cls): cls, an extra class for the layer (the reflow's sits inside the page, under its shell)
  */
 window.PHVehicle = (function () {
   'use strict';
@@ -27,9 +31,9 @@ window.PHVehicle = (function () {
   function seg(x, a, b) { return clamp((x - a) / (b - a)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
 
-  function create(host) {
+  function create(host, cls) {
     var layer = document.createElement('div');
-    layer.className = 'ph-veh';
+    layer.className = 'ph-veh' + (cls ? ' ' + cls : '');
     host.appendChild(layer);
     var pool = [];
     function slot(i) {
@@ -63,6 +67,11 @@ window.PHVehicle = (function () {
         st.borderRadius = lerp(v.a.r, v.b.r, g).toFixed(1) + 'px';
         var lift = Math.sin(Math.PI * h);
         var ring = v.late ? 2.4 * (1 - seg(h, .88, 1)) : 2.4;   /* a piece's ring goes as it lands (its place has none) */
+        if (v.plain) {   /* the page's own box: the widget's card shadow comes in with the widget */
+          var gs = v.sh ? seg(h, .35, .8) : 0;
+          st.boxShadow = gs > 0 ? '0 0 0 1px rgba(0, 0, 0, ' + (.035 * gs).toFixed(4) + '), 0 1px 5px rgba(0, 0, 0, ' + (.09 * gs).toFixed(4) + ')' : 'none';
+          if (s.bg !== v.bg) { s.bg = v.bg; st.background = v.bg == null ? '' : v.bg || 'none'; }
+        } else
         st.boxShadow = (fit ? '0 0 0 1px rgba(0, 0, 0, .035)' : '0 0 0 ' + ring.toFixed(2) + 'px #0096D6') + ', 0 1px 5px rgba(0, 0, 0, .09), 0 ' + (16 * lift).toFixed(1) + 'px ' + (36 * lift).toFixed(1) + 'px rgba(22, 20, 29, ' + (.2 * lift).toFixed(3) + ')';
         s.a.style.transform = 'scale(' + (v.a.scale * (fit ? w / A[2] : 1)).toFixed(5) + ')'; s.b.style.transform = 'scale(' + (v.b.scale * (fit ? w / B[2] : 1)).toFixed(5) + ')';
         var fa = v.fade ? v.fade.slice(0, 2) : v.late ? [.76, .9] : fit ? [.72, .94] : [.2, .55], fb = v.fade ? v.fade.slice(2) : v.late ? [.84, 1] : fit ? [.62, .9] : [.45, .8];
