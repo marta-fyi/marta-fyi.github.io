@@ -631,3 +631,10 @@
 
 /* HP Production Hub's icon: the HP mark, black on a white tile */
 .d-toast__ic--hp { background: #fff; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .18); } .d-hp { display: block; width: 24px; height: 24px; fill: #1D1D1F; }
+
+/* === the portrait stage (story.js): phones and upright tablets ===
+   The desktop at the size its windows are designed at, on one layer the camera moves (its transform); the tools' names
+   for the job drawn larger, as a map's labels are, so they read when the camera shows the whole desktop. */
+.ph-cam { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
+.ph-cam .d-tag { transform: translate(0, -50%) scale(var(--tg, 1)); transform-origin: 0 50%; }
+.ph-cam .d-tag--r { transform: translate(-100%, -50%) scale(var(--tg, 1)); transform-origin: 100% 50%; }

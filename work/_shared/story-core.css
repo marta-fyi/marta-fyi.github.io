@@ -167,3 +167,9 @@ html.st-plain-on .st-close { padding-top: 4vh; }
 .st-say { margin: 0; font-weight: 400; color: var(--st-ink); text-wrap: pretty; }
 .st-words--card.is-snap, .st-words--card.is-still { transition: none; }
 
+/* --- the portrait stage (a story with phones: true; story-core.js) ---------- */
+/* the screen's own height, no floor, and clipped: the world is scaled into it; the card along the bottom, the
+   screen's width less its inset (a corner card on an upright tablet) */
+.st .st-stage.st-stage--portrait { min-height: 0; overflow: clip; }
+.st-stage--portrait .st-words--card { width: min(calc(100% - 24px), 420px); }
+

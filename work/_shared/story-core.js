@@ -22,13 +22,20 @@
  *     marks: 'zones' | 'print' | 'none',             the stage's border: a drawing sheet's zones, a print's marks, or none (full bleed)
  *     narrator: 'column' | 'card', card(k)           the words beside the world, or in one floating card, a sentence at a time
  *                                                    (card(k): its corner for beat k, 'bl' 'br' 'tl' 'tr';
- *     cardBox?(G) -> [x, y, w, h]                     the box whose corners it sits in, by default the stage)
+ *     cardBox?(G) -> [x, y, w, h]                     the box whose corners it sits in, by default the stage;
+ *     cardInset?(G) -> px                             how far in from them, by default 24)
+ *   phones?: true                                    phones and upright tablets play the story too, on a portrait stage
  *   })
  *
- * Modes: the story (desktop), or the plain read (reduced motion, phones for
- * now, ?stage=plain, no canvas): the decision is made before first paint by
- * the inline script in each index.html (it repeats PLAIN_Q) and kept current
- * here.
+ * Modes: the story (desktop), or the plain read (reduced motion, ?stage=plain,
+ * no canvas, and phones unless the story plays on them): the decision is made
+ * before first paint by the inline script in each index.html (it repeats
+ * PLAIN_Q where phones get the plain read) and kept current here.
+ * A story with phones: true plays on them (PLAIN_Q, or ?stage=portrait to try
+ * it on a desktop) on a portrait stage: G.portrait, the screen's own height
+ * with no floor, its small and large viewport heights (G.svh, G.lvh: steady
+ * while iOS's toolbar comes and goes), and els.portrait at build. The story
+ * lays its world out for it; a switch between the two shapes builds the stage again.
  */
 window.StoryCore = (function () {
   'use strict';
@@ -176,8 +183,24 @@ window.StoryCore = (function () {
     function plainMode() {
       var m = window.matchMedia;
       return /[?&]stage=plain/.test(location.search) || !window.CanvasRenderingContext2D ||
-        m('(prefers-reduced-motion: reduce)').matches || m(PLAIN_Q).matches;
+        m('(prefers-reduced-motion: reduce)').matches || (!cfg.phones && m(PLAIN_Q).matches);
     }
+    /* the portrait stage (a story with phones: true): phones and upright tablets */
+    var PORT = false, probes = null, lastVP = '';
+    function portraitMode() { return !!cfg.phones && (window.matchMedia(PLAIN_Q).matches || /[?&]stage=portrait/.test(location.search)); }
+    /* the small and large viewport heights (iOS's toolbar shown, hidden): steady while it comes and goes */
+    function viewport() {
+      var o = window.__stVP;
+      if (o) return { svh: o.svh, lvh: o.lvh };
+      if (!probes) probes = ['svh', 'lvh'].map(function (u) {
+        var e = document.createElement('div');
+        e.style.cssText = 'position:absolute;left:0;top:0;width:0;visibility:hidden;pointer-events:none;height:100' + u;
+        document.body.appendChild(e); return e;
+      });
+      var s = probes[0].offsetHeight || window.innerHeight, l = probes[1].offsetHeight || window.innerHeight;
+      return { svh: s, lvh: Math.max(s, l) };
+    }
+    function vpKey() { var v = viewport(); return v.svh + 'x' + v.lvh; }
 
     function geometry() {
       var W = document.documentElement.clientWidth, H = Math.max(640, window.innerHeight);
@@ -186,6 +209,7 @@ window.StoryCore = (function () {
       var fx = wx + wordsW + 64, fy = Math.round(Math.max(24, H * .05)), fw = W - fx - gut, fh = H - 2 * fy;
       var V = [fx + M, fy + M, fw - 2 * M, fh - 2 * M];
       var g = { W: W, SH: H, gut: gut, wx: wx, wordsW: wordsW, M: M, frame: [fx, fy, fw, fh], V: V };
+      if (PORT) { var vp = viewport(); g.SH = vp.lvh; g.svh = vp.svh; g.lvh = vp.lvh; g.portrait = true; }   /* the screen's own height, no floor */
       if (cfg.geometry) cfg.geometry(g);
       return g;
     }
@@ -227,6 +251,7 @@ window.StoryCore = (function () {
         slots: Array.prototype.slice.call(st.querySelectorAll('.st-beat')), kick: st.querySelector('.st-kick'),
         v: st.querySelector('.st-v'), cv: st.querySelector('.st-cv'), ov: st.querySelector('.st-ov'), tb: st.querySelector('.st-tb')
       };
+      if (PORT) { els.portrait = true; st.classList.add('st-stage--portrait'); }
       els.ovs = overlays.map(function (o) {
         var e = document.createElement('div'); e.className = 'st-o ' + o.cls; e.innerHTML = o.html; els.ov.appendChild(e); return e;
       });
@@ -273,7 +298,8 @@ window.StoryCore = (function () {
     function cardPlace() {
       var c = Math.max(cur, 0), h = CH[c] || 0, a = cfg.card ? cfg.card(c) : 'bl';
       var bx = cfg.cardBox ? cfg.cardBox(G) : [0, 0, G.W, G.SH];   /* the corners it sits in: the stage, or the story's own box */
-      var x = a.charAt(1) === 'r' ? bx[0] + bx[2] - CI - CW : bx[0] + CI, y = a.charAt(0) === 'b' ? bx[1] + bx[3] - CI - h - CPAD[0] - CPAD[1] : bx[1] + CI;
+      var ci = cfg.cardInset ? cfg.cardInset(G) : CI;
+      var x = a.charAt(1) === 'r' ? bx[0] + bx[2] - ci - CW : bx[0] + ci, y = a.charAt(0) === 'b' ? bx[1] + bx[3] - ci - h - CPAD[0] - CPAD[1] : bx[1] + ci;
       if (cur < 0) y = G.SH + 24;   /* before it has anything to say, it waits under the stage's bottom edge, and rises with its first sentence */
       els.col.style.height = px(h);
       els.words.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';
@@ -429,6 +455,9 @@ window.StoryCore = (function () {
       var plain = plainMode();
       root.classList.toggle('st-plain-on', plain);
       root.classList.toggle('st-on', !plain);
+      var port = !plain && portraitMode();
+      if (built && port !== PORT) destroy();   /* the stage is built for one shape: built again for the other */
+      PORT = port;
       if (!plain && !built) build();
       else if (plain && built) destroy();
     }
@@ -441,19 +470,19 @@ window.StoryCore = (function () {
         setMode();
         if (!built) return;
         if (was) {
-          if (document.documentElement.clientWidth === lastW && window.innerHeight === lastH) return;
+          if (document.documentElement.clientWidth === lastW && (PORT ? vpKey() === lastVP : window.innerHeight === lastH)) return;   /* (portrait: iOS's toolbar alone changes nothing) */
           var inside = window.scrollY >= runTop && window.scrollY <= runTop + runH;
           layout();
           if (inside) window.scrollTo(0, runTop + pAt(b) * (runH - G.SH));
         }
-        lastW = document.documentElement.clientWidth; lastH = window.innerHeight;
+        lastW = document.documentElement.clientWidth; lastH = window.innerHeight; if (PORT) lastVP = vpKey();
         lastB = -1; frame();
       });
     }
 
     if (world.load) world.load();
     setMode();
-    lastW = document.documentElement.clientWidth; lastH = window.innerHeight;
+    lastW = document.documentElement.clientWidth; lastH = window.innerHeight; if (PORT) lastVP = vpKey();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
     ['(prefers-reduced-motion: reduce)', PLAIN_Q].forEach(function (q) {

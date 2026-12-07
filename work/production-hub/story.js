@@ -170,7 +170,7 @@
     if (!R.docks) R.measure();
     var k = KV, V0 = VV[0], V1 = VV[1], d = R.docks.acc[0], X = V0 + d.x * k, Y = V1 + d.y * k;
     function at(name, i, key) { var e = R.docks[name][i]; return { key: key, rect: [V0 + e.x * k, V1 + e.y * k, e.w * k, e.h * k], r: e.r * k, scale: k, make: function () { return R.clone(name, i); } }; }
-    function tag(t, key) { return { key: key, rect: TAGR[t], r: 11, scale: 1, make: function () { return DESK.tagNode(t); } }; }
+    function tag(t, key) { return { key: key, rect: TAGR[t], r: 11 * TG, scale: TG, make: function () { return DESK.tagNode(t); } }; }
     var pieces = [];
     for (var t = 0; t < NT; t++) (function (t) {
       var h = GLIDE(seg(b, pumAt(t), pumAt(t) + TAG_D)), p = CARD[t], sl = p == null ? null : S.CL_SLOTS[p];
@@ -367,15 +367,114 @@
              rail: { on: on, press: press, told: told, bell: bell }, now: now, cls: CLS };
   }
 
+  /* --- the portrait stage (phones, upright tablets): the same desktop, seen through a camera -------------------------
+     The world is laid out as on a 1440 x 900 desktop -- the size its windows are designed at -- on one layer (.ph-cam), and
+     a camera frames part of it in the screen above the card: close where the sentence points at a detail, the whole
+     desktop where the change is the whole page, and travelling with a piece that leaves the frame (the screens slide
+     under both). It always moves, never cuts. The tools' names for the job are drawn larger (TG), as a map's labels are,
+     so they read in the wide frame; the pum's pieces start from them at that size */
+  var VW = 1440, VH = 900, TG_P = 2.6, KMAX = 1, PAD = 12;
+  var PORT = false, CAM = null, TG = 1, FA = null, CAMK = '', BOXES = null;
+  function U(a, c) { var x = Math.min(a[0], c[0]), y = Math.min(a[1], c[1]); return [x, y, Math.max(a[0] + a[2], c[0] + c[2]) - x, Math.max(a[1] + a[3], c[1] + c[3]) - y]; }
+  function grow(r, dx, dy) { return [r[0] - dx, r[1] - (dy == null ? dx : dy), r[2] + 2 * dx, r[3] + 2 * (dy == null ? dx : dy)]; }
+  function offsetIn(e, root) { var x = 0, y = 0; while (e && e !== root) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; }
+  /* the boxes the camera frames, in stage px: every dock where it rests (and each of its elements, name:i), a few more parts
+     of the screens, the desktop's windows and parts of them where they rest, its banners, the window, the whole desktop */
+  function boxes() {
+    var R = SC.cur(); if (!R || !DESK) return null;
+    if (!R.docks) R.measure();
+    if (BOXES && BOXES.d === R.docks) return BOXES;
+    var k = KV, V0 = VV[0], V1 = VV[1], X = { d: R.docks };
+    function st(d) { return [V0 + d.x * k, V1 + d.y * k, d.w * k, d.h * k]; }
+    Object.keys(R.docks).forEach(function (n) {
+      if (n === 'old') return;
+      var L = R.docks[n].map(st); L.forEach(function (r, i) { X[n + ':' + i] = r; }); if (L.length) X[n] = L.reduce(U);
+    });
+    /* the review's checks; the two insights the order moves, with their labels */
+    [['pp-rv', 1, '.ph-rv', 0], ['ov-kpi', 5, '.ph-ov__k', 34]].forEach(function (q) {
+      var p = R.panes[q[1]], L = Array.prototype.map.call(p.querySelectorAll(q[2]), function (e) {
+        var o = offsetIn(e, p); return st({ x: o[0], y: o[1], w: e.offsetWidth, h: e.offsetHeight });
+      });
+      if (L.length) X[q[0]] = grow(L.reduce(U), 0, q[3]);
+    });
+    X.all = [0, 0, VW, VH]; X.win = WIN.slice();
+    X['mail-list'] = DESK.rest(1, '.d-ml__list'); X['mail-msg'] = DESK.rest(1, '.d-ml__msg');
+    X['sheet-g8'] = grow(DESK.rest(0, '.d-sh__ours > td:nth-child(n+3):nth-child(-n+8)'), 0, 70);   /* Brownie's row, Customer to Status */
+    X['files-rows'] = DESK.rest(2, '.d-fl__r > span:nth-child(-n+2)');   /* the versions' names and dates */
+    X['sched-slot'] = U(DESK.rest(3, '.d-pl__row > span:first-child, .d-pl__slot'), DESK.rest(3, '.d-pl__hd > span:nth-child(-n+3)'));   /* the presses, the free slot, its days */
+    X.ink = DESK.toastRect(0); X.chat = DESK.toastRect(1); X.sent = DESK.toastRect(2);
+    if (X.ship) X['ship-l'] = [X.ship[0], X.ship[1], 440, X.ship[3]];
+    return (BOXES = X);
+  }
+  /* the camera's moves: [when it starts, how long, what it frames (boxes joined by +)]; it holds between them */
+  var SHOTS = [
+    [0, 0, 'win'],
+    /* Mail comes in, then in on its list as it scrolls to the payment, and over to the message as it opens */
+    [B('mail', .26), .12, 'mail-list'], [B('mail', .6), .12, 'mail-msg'],
+    /* the spreadsheet: Brownie's status cell, and the bar where Won is typed */
+    [B('won', .14), .2, 'sheet-g8'],
+    /* Files, its versions; the planner, the free slot where the number is typed again */
+    [B('files', .08), .22, 'files-rows'], [B('sched', .08), .22, 'sched-slot'],
+    /* the press's banner, then the customer's */
+    [B('ink', .04), .18, 'ink'], [B('chat', .04), .2, 'chat'],
+    /* the problem: the whole desktop, each tool at its edge with its own name for the job; the pum stays wide, and once
+       the order is built, the camera goes in on it */
+    [B('problem', .03), .25, 'all'], [B('new', .9), .09, 'acc'],
+    /* Accounts: each task followed from the part it lifts off into My Tasks, back to the card between them */
+    [taskAt(0), TASK_D, 'w-tasks'], [taskAt(0) + TASK_D + .01, .05, 'acc'], [taskAt(1), TASK_D, 'w-tasks'], [taskAt(1) + TASK_D + .04, .1, 'acc'],
+    /* Pre-press: with the order to its approval, the checks and the two tasks it splits into */
+    [B('prepress', .12), .3, 'pp-info+pp-rv+pp-tasks'],
+    /* Production: with the print and the cut to their stations, the jobs in the way, the slots */
+    [B('production', .12), .3, 'prod-wait+prod'],
+    /* Operations: the board card; with it to Completed */
+    [B('operations', .12), .3, 'ops'], [B('operations', .78), .1, 'ops-done'],
+    /* Shipping: the order's row; the answer going out */
+    [B('shipping', .12), .3, 'ship-l'], [B('shipping', .6), .14, 'sent'],
+    /* the Overview: with Shipping into its tile, the order up to Shipped, the insights; then the whole page, held */
+    [B('overview', .08), .34, 'ov-ship'], [B('overview', .52), .2, 'ov-ship+ov-order'], [B('overview', .76), .08, 'ov-kpi'], [B('overview', .87), .1, 'win']
+  ];
+  /* a box, centred in the screen above the card -- but the view stops at the window's edges (unless the box itself reaches
+     past them, as the banners do), so a frame near the page's bottom doesn't show the desk under the window */
+  function frameOf(r) {
+    var k = Math.min((FA[2] - 2 * PAD) / r[2], (FA[3] - 2 * PAD) / r[3], KMAX), C = U(WIN, r);
+    function keep(c, a, len, v) { return v >= len ? a + len / 2 : Math.min(a + len - v / 2, Math.max(a + v / 2, c)); }
+    return { cx: keep(r[0] + r[2] / 2, C[0], C[2], FA[2] / k), cy: keep(r[1] + r[3] / 2, C[1], C[3], FA[3] / k), k: k };
+  }
+  function shot(name) { var X = BOXES; return frameOf(name.split('+').map(function (n) { return X[n]; }).filter(Boolean).reduce(U)); }
+  function camAt(b) {
+    var f = shot(SHOTS[0][2]);
+    for (var i = 1; i < SHOTS.length; i++) {
+      var m = SHOTS[i]; if (b < m[0]) break;
+      f = CORE.between(f, shot(m[2]), GLIDE(seg(b, m[0], m[0] + m[1])));
+    }
+    return f;
+  }
+  function camSet(b) {
+    if (!CAM || !FA || !boxes()) return;
+    var f = camAt(b), tx = FA[0] + FA[2] / 2 - f.cx * f.k, ty = FA[1] + FA[3] / 2 - f.cy * f.k;
+    var tr = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + f.k.toFixed(4) + ')';
+    if (tr !== CAMK) { CAMK = tr; CAM.style.transform = tr; }
+  }
+  /* the screen above the card: the card's inset and its tallest sentence below, a gap between */
+  function camLayout(G, e) {
+    var cs = getComputedStyle(e.words), pads = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    var hmax = e.slots.reduce(function (m, sl) { return Math.max(m, sl.offsetHeight); }, 0) + pads;
+    FA = [0, 0, G.W, G.svh - 12 - hmax - 12];
+    BOXES = null; CAMK = '';
+  }
+
   /* --- the engine ------------------------------------------------------------------ */
   var BRW = null, DESK = null, VHC = null, WIN = [0, 0, 1, 1], VV = [0, 0, 1, 1], KV = 1, DESK_ST = null, TAGR = null;
   function geometry(g) {
     if (!BRW) return;
-    var r = BRW.layout(g.W, g.SH);
+    PORT = !!g.portrait;
+    var W = PORT ? VW : g.W, H = PORT ? VH : g.SH;   /* a portrait stage: the desktop the camera looks at */
+    if (CAM) { CAM.style.transform = ''; CAMK = ''; }   /* (the tags are measured on screen: unscaled) */
+    var r = BRW.layout(W, H);
     g.frame = r.win.slice(); g.V = r.content.slice();   /* the page: the window under its toolbar */
     g.F = { k: g.V[2] / SC.SCR.w };
     WIN = r.win.slice(); VV = g.V.slice(); KV = g.F.k;
-    DESK.layout(g.W, g.SH, WIN);
+    DESK.layout(W, H, WIN);
     TAGR = []; for (var n = 0; n < NT; n++) TAGR.push(DESK.tagRect(n));   /* where the order's pieces start from */
   }
   CORE.run({
@@ -385,16 +484,29 @@
     geometry: geometry,
     camAt: function (b, F) { return { cx: 0, cy: 0, k: F.k }; },
     stateAt: stateAt,
-    build: function (e) { BRW = BR.create(e.stage); DESK = DK.create(e.stage); VHC = window.PHVehicle.create(e.stage); },
-    seek: function () {
+    build: function (e) {
+      var host = e.stage;
+      if (e.portrait) {   /* the camera's layer: the window, the desktop and the vehicles; the card stays above it */
+        CAM = document.createElement('div'); CAM.className = 'ph-cam';
+        e.stage.insertBefore(CAM, e.words); [e.frame, e.zones, e.v].forEach(function (x) { CAM.appendChild(x); });
+        host = CAM; TG = TG_P;
+      }
+      BRW = BR.create(host); DESK = DK.create(host); VHC = window.PHVehicle.create(host);
+      if (CAM) DESK.el.style.setProperty('--tg', String(TG));
+    },
+    layout: function (G, e) { if (CAM) camLayout(G, e); },
+    seek: function (b) {
       if (BRW && CHROME) BRW.set(CHROME); if (DESK && DESK_ST) DESK.set(DESK_ST);
       var R = SC.cur(); if (R && CLS) R.classes(CLS);   /* (seek runs before draw: the vehicles copy this frame's states) */
       if (VHC && VEH) VHC.set(VEH.list);
       if (R && MO) R.mo.set(MO.list);
+      if (CAM) camSet(b);
       return null;
     },
-    destroy: function () { BRW = null; DESK = null; VHC = null; },
-    narrator: 'card', card: function (k) { return BEATS[k].corner; }, cardBox: function (G) { return G.V; },
+    destroy: function () { BRW = null; DESK = null; VHC = null; CAM = null; TG = 1; FA = null; BOXES = null; },
+    narrator: 'card', card: function (k) { return PORT ? 'bl' : BEATS[k].corner; }, cardBox: function (G) { return PORT ? [0, 0, G.W, G.svh] : G.V; },
+    cardInset: function (G) { return G.portrait ? 12 : 24; },
+    phones: true,
     marks: 'none'
   });
 })();

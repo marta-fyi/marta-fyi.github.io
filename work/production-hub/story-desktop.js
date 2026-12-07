@@ -277,7 +277,21 @@ window.PHDesktop = (function () {
     }
     function tagRect(n) { var r = tags[n].firstChild.getBoundingClientRect(), h = host.getBoundingClientRect(); return [r.left - h.left, r.top - h.top, r.width, r.height]; }
     function tagNode(n) { var c = tags[n].firstChild.cloneNode(true); c.className = 'd-tag__c'; return c; }
-    return { el: root, layout: layout, set: set, tagRect: tagRect, tagNode: tagNode, NT: tags.length, FILE_HOPS: FILE_HOPS };
+    /* where a window rests (or the parts of it a selector finds, as one box) and where a banner rests, in stage px: what
+       the camera frames on a portrait stage (story.js) */
+    function offsetIn(e, root) { var x = 0, y = 0; while (e && e !== root) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; }
+    function rest(n, sel) {
+      var v = L.win[n], r = [v.rest[0], v.rest[1], v.w, v.h];
+      if (!sel) return r;
+      return Array.prototype.map.call(els[n].querySelectorAll(sel), function (p) {
+        var o = offsetIn(p, els[n]); return [r[0] + o[0] * L.s, r[1] + o[1] * L.s, p.offsetWidth * L.s, p.offsetHeight * L.s];
+      }).reduce(function (a, c) {
+        var x = Math.min(a[0], c[0]), y = Math.min(a[1], c[1]);
+        return [x, y, Math.max(a[0] + a[2], c[0] + c[2]) - x, Math.max(a[1] + a[3], c[1] + c[3]) - y];
+      });
+    }
+    function toastRect(n) { var v = L.toast[n]; return [v.rest[0], v.rest[1], v.w, v.h]; }
+    return { el: root, layout: layout, set: set, tagRect: tagRect, tagNode: tagNode, rest: rest, toastRect: toastRect, NT: tags.length, FILE_HOPS: FILE_HOPS };
   }
   return { create: create, TAGS: TAGS, FILE_HOPS: FILE_HOPS };
 })();
