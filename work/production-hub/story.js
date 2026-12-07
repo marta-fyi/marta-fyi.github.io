@@ -7,7 +7,7 @@
  *                     5 sched       Planned again, its number typed in again.
  *                     6 ink         The press warns, not knowing the job.
  *                     7 chat        The customer asks; the answer is somewhere else.
- *                     8 problem     Six tools, six names for the same job.
+ *                     8 problem     Every tool has its own name for the same job.
  *   The PUM           9 new         The old PrintOS turns into the new one; the tools go home; the order is built.
  *   The hub          10 accounts    Accepted and paid, as updates in the order; it adds its tasks.
  *   (order #39208)   11 prepress    Reviewed and approved by the production manager, it splits into its print and its cut.
@@ -47,7 +47,7 @@
     { id: 'sched', w: .8, label: 'Planner', corner: 'bl', tell: 'The job is planned in a separate planner, and its number is typed in again.', hold: [.1, .9] },
     { id: 'ink', w: .6, label: 'Press', corner: 'bl', tell: 'The press warns that ink is low, but it doesn’t know which job is running.', hold: [.1, .9] },
     { id: 'chat', w: .6, label: 'Chat', corner: 'bl', tell: 'Meanwhile the customer asks where their banners are. The answer is in yet another tool.', hold: [.1, .9] },
-    { id: 'problem', w: 1.1, label: 'The problem', corner: 'bl', tell: 'Six tools, six names for the same job. None of them has the whole story.', hold: [.1, .92] },
+    { id: 'problem', w: 1.1, label: 'The problem', corner: 'bl', tell: 'Every tool has its own name for the same job. None of them has the whole story.', hold: [.1, .92] },
     { id: 'new', w: 3.6, label: 'The new PrintOS', corner: 'bl', tell: 'In the new PrintOS, one order carries its whole story, from first request to delivery.', hold: [.14, .99] },
     { id: 'accounts', w: 1.5, label: 'Accounts', corner: 'bl', tell: 'Now the order is the platform: a client accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.06, .95] },
     { id: 'prepress', w: 1.4, label: 'Pre-press', corner: 'bl', tell: 'The production manager reviews it and approves it for production, and the order splits into the print and the cut it needs.', hold: [.1, .9] },
