@@ -49,8 +49,8 @@
     { id: 'problem', w: 1.1, label: 'The problem', corner: 'bl', tell: 'Six tools, six names for the same job. None of them has the whole story.', hold: [.1, .92] },
     { id: 'new', w: 3.6, label: 'The new PrintOS', corner: 'bl', tell: 'In the new PrintOS, one order carries its whole story, from first request to delivery.', hold: [.14, .99] },
     { id: 'accounts', w: 1.5, label: 'Accounts', corner: 'bl', tell: 'Now the order is the platform: a client uploads the files, accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.06, .95] },
-    { id: 'prepress', w: 1.1, label: 'Pre-press', corner: 'bl', tell: 'Pre-press approves it for production, and the order splits into the print and the cut it needs.', hold: [.1, .9] },
-    { id: 'production', w: 1.4, label: 'Production', corner: 'bl', tell: 'Production gets the print and the cut planned automatically, and the jobs in their way move, each team told.', hold: [.1, .9] },
+    { id: 'prepress', w: 1.4, label: 'Pre-press', corner: 'bl', tell: 'Pre-press approves it for production, and the order splits into the print and the cut it needs.', hold: [.1, .9] },
+    { id: 'production', w: 1.7, label: 'Production', corner: 'bl', tell: 'Production gets the print and the cut planned automatically, and the jobs in their way move, each team told.', hold: [.1, .9] },
     { id: 'operations', w: 1.0, label: 'Operations', corner: 'br', tell: 'Operations call the courier from the same order and mark their task done.', hold: [.1, .9] },
     { id: 'shipping', w: 1.2, label: 'Shipping', corner: 'bl', tell: 'When the courier picks it up, the client is told automatically, with a link to follow it.', hold: [.1, .9] },
     { id: 'overview', w: 1.8, label: 'Overview', corner: 'tl', tell: 'One page for every team: every order, from the first quote to the van at the door.', hold: [.1, .97] }
@@ -212,14 +212,16 @@
 
   /* --- the hub: the order's journey, team to team --------------------------------- */
   /* where the order is on each screen (story-scene.js DOCKS), and which screen that is */
-  var DOCK_PANE = { acc: 0, 'pp-info': 1, 'pp-tasks': 1, prod: 2, ops: 3, 'ops-done': 3, ship: 4, 'ship-all': 4, 'ov-ship': 5, 'ov-row': 5, 'ov-order': 5 };
+  var DOCK_PANE = { acc: 0, 'pp-info': 1, 'pp-tasks': 1, 'prod-wait': 2, prod: 2, ops: 3, 'ops-done': 3, ship: 4, 'ship-all': 4, 'ov-ship': 5, 'ov-row': 5, 'ov-order': 5 };
   /* the journey: [when the hop starts, how long, from, to]. Each hop is the vehicle reshaping from one of the
      order's forms into the next; where they're on different screens, the work area slides with it, the same
      length, so the vehicle travels a straight line while the screens move underneath (the rail item pressed first) */
   var ZOOM = [.1, .36];   /* the end: the zoom out to the Overview, [start, length] (the rail's Home pressed just before) */
   var JOURNEY = [
-    [B('prepress', .12), .3, 'acc', 'pp-info'], [B('prepress', .62), .16, 'pp-info', 'pp-tasks'],
-    [B('production', .12), .3, 'pp-tasks', 'prod'], [B('operations', .12), .3, 'prod', 'ops'],
+    [B('prepress', .12), .3, 'acc', 'pp-info'], [B('prepress', .74), .14, 'pp-info', 'pp-tasks'],
+    /* Production: the print and the cut to their stations (the screens slide), and once the jobs in their way have
+       moved, down into their slots (MOVE_AT) */
+    [B('production', .12), .3, 'pp-tasks', 'prod-wait'], [B('production', .64), .14, 'prod-wait', 'prod'], [B('operations', .12), .3, 'prod', 'ops'],
     [B('shipping', .12), .3, 'ops-done', 'ship'],
     /* the end: Shipping, the whole screen, shrinks into its tile on the Overview (the strip jumps there under it; the
        order rests on its row in the tile), then the order hops up into Orders' Shipped column */
@@ -227,6 +229,9 @@
   var MOVES = [[B('new', 0), -1, 0, 1e-6]];   /* the work area: none (-1) until the transformation, then Accounts' (its widgets hidden until the reflow lands them) */
   JOURNEY.forEach(function (j) { var a = DOCK_PANE[j[2]], z = DOCK_PANE[j[3]]; if (a !== z) MOVES.push([j[0], a, z, j[4] === 'fit' ? 1e-6 : j[1]]); });
   var TAPR = .06;
+  /* Production's replan: when each job in the way moves -- MecanoTwins to Printer 3 (making room below), the two Akatsuki
+     jobs down, the lower first (the print's slot clears), Liceu floor down on the cutter (the cut's) -- for MOVE_D each */
+  var MOVE_AT = [.44, .48, .52, .54], MOVE_D = .08;
   function paneAt(b) {
     var p = -1, on = -1, press = -1;
     MOVES.forEach(function (m) {
@@ -280,6 +285,7 @@
     if (at === 'pp-info') c[1].push('is-sel');
     if (at === 'pp-tasks') c[1].push('is-sel2');
     if (at === 'prod') c[2].push('is-sel');
+    if (at === 'prod-wait') c[2].push('is-selw');
     if (at === 'ops' || at === 'ops-done') c[3].push('is-sel');
     var zoom = J.hops.some(function (hp) { return hp.fit; });   /* the end's zoom: the order stays selected on both sides of it */
     if (at === 'ship' || zoom) c[4].push('is-sel');
@@ -298,17 +304,23 @@
     if (past(b, 'accounts', ACCEPT)) c[0].push('is-accepted');
     if (past(b, 'accounts', PAY)) c[0].push('is-paid');
     if (past(b, 'accounts', TOAPP)) c[0].push('is-toapp');
-    /* Pre-press: Approve tapped; approved; it splits into its tasks (present from the hop's start, hidden until the vehicle lands) */
-    if (during(b, 'prepress', .5, 'prepress', .56)) c[1].push('is-tap');
-    if (past(b, 'prepress', .54)) c[1].push('is-approved');
-    if (past(b, 'prepress', .62)) c[1].push('is-split');
-    /* Production: as the order's tasks come, the planner makes room (the jobs in their way move, each with its dot);
-       the slots open and light; the print and cut land; the clock runs on and each one is done */
-    if (past(b, 'production', .16)) c[2].push('is-replan');
-    if (during(b, 'production', .28, 'production', .42)) c[2].push('is-lit');
-    if (past(b, 'production', .12)) c[2].push('is-landed');
-    var now = b < B('production', .5) ? 9.5 : b < B('production', .85) ? 9.5 + 2.1 * seg(b, B('production', .5), B('production', .85)) : 11.6;
-    var bell = past(b, 'production', .42) ? 4 : 0;   /* the teams of the four jobs moved, told */
+    /* Pre-press: the production manager reviews it -- the order, the file, the stations, one check at a time -- taps
+       Approve; approved, it splits into its tasks (present from the hop's start, hidden until the vehicle lands) */
+    for (i = 0; i < 3; i++) if (past(b, 'prepress', .46 + i * .06)) c[1].push('is-rv' + (i + 1));
+    if (during(b, 'prepress', .64, 'prepress', .7)) c[1].push('is-tap');
+    if (past(b, 'prepress', .68)) c[1].push('is-approved');
+    if (past(b, 'prepress', .74)) c[1].push('is-split');
+    /* Production: the print and the cut wait on their stations (Printer 2 tells it has the ink for this job as the print
+       arrives); the jobs in their way move, one at a time (MOVE_AT); each slot opens as its space clears; both light;
+       they drop in; the clock runs on and each one is done */
+    if (past(b, 'production', .12)) c[2].push('is-wait');
+    if (past(b, 'production', .4)) c[2].push('is-p2');
+    if (past(b, 'production', MOVE_AT[2] + MOVE_D)) c[2].push('is-sp');
+    if (past(b, 'production', MOVE_AT[3] + MOVE_D)) c[2].push('is-sc');
+    if (during(b, 'production', .62, 'production', .78)) c[2].push('is-lit');
+    if (past(b, 'production', .64)) c[2].push('is-landed', 'is-placed');
+    var now = b < B('production', .8) ? 9.5 : b < B('production', .94) ? 9.5 + 2.1 * seg(b, B('production', .8), B('production', .94)) : 11.6;
+    var bell = past(b, 'production', .62) ? 4 : 0;   /* the teams of the four jobs moved, told */
     /* Operations: #39208's card in On Going (from the hop's start); its actions; Notify courier; to Completed */
     if (past(b, 'operations', .12)) c[3].push('is-ours');
     if (during(b, 'operations', .5, 'operations', .74)) c[3].push('is-menu');
@@ -339,7 +351,7 @@
     V[0]['--wb'] = seg(b, B('new', .06), B('new', .23));   /* Accounts' page tone, from Print Beat's white */
     V[0]['--sh'] = room(pumAt(2), .06) + [0, 1].reduce(function (a, j) { return a + room(taskAt(j), .05); }, 0);
     V[0]['--m'] = room(pumAt(1), .06);
-    V[2]['--rpa'] = room(B('production', .16), .1); V[2]['--rpb'] = room(B('production', .175), .1);
+    MOVE_AT.forEach(function (t, n) { V[2]['--m' + (n + 1)] = room(B('production', t), MOVE_D); });
     V[3]['--mv'] = room(B('operations', .78), .1);
     V[4]['--tk'] = .5 * room(B('production', .95), .03) + .5 * room(B('shipping', .56), .08);
     V[4]['--up'] = room(B('shipping', .64), .06);

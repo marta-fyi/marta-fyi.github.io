@@ -240,7 +240,7 @@
 .ph-pill--toapp { background: #B3E0F3; }
 .is-toapp .ph-cl--brownie .ph-cl__st > :nth-child(2) { transform: translateY(-110%); } .is-toapp .ph-cl--brownie .ph-cl__st > :nth-child(3) { transform: none; }
 
-/* Pre-press: Approve tapped; Queued rolls to Approved; the order's tasks drop in */
+/* Pre-press: reviewed, Approve tapped; To approve rolls to Approved; the order's tasks drop in */
 .ph-ap__go { transition: transform 140ms, background-color 140ms, opacity 200ms; }
 .is-tap .ph-ap__go { transform: scale(.94); background: var(--navy); }
 .is-approved .ph-ap__go { transform: scale(.94); opacity: 0; }
@@ -252,6 +252,9 @@
 .ph-relc { overflow: hidden; }
 .is-split .ph-rel__none { transform: translateY(140px); }
 .is-sel .ph-oi { box-shadow: 0 0 0 var(--ring) var(--blue), 0 2px 6px rgba(0, 0, 0, .05); }
+/* the production manager's review: a check on each part, one at a time */
+.ph-rv { transform: scale(0); transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
+.is-rv1 .ph-rv--1, .is-rv2 .ph-rv--2, .is-rv3 .ph-rv--3 { transform: none; }
 
 /* Production: the free slots light; the runs land in them (down into the slot);
    the clock runs on (story-scene.js): a job turns grey once it's done; ours get their check */
@@ -259,19 +262,22 @@
 .is-lit .ph-slot { border-color: var(--blue); background: var(--tint); }
 .ph-job { transition: background-color 400ms, box-shadow 300ms; }
 .ph-scr .ph-job--ours { display: none; } .is-landed .ph-job--ours { display: block; }   /* the vehicle lands them in their slots */
-.is-landed:not(.is-lit) .ph-slot { visibility: hidden; }
+.is-landed:not(.is-lit) .ph-slot { visibility: hidden !important; }
 .is-sel .ph-job--ours { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 4px rgba(0, 0, 0, .07); }
 .ph-job__ok { transform: scale(0); transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
 .ph-job--ours.is-past .ph-job__ok { transform: none; }
-/* the replan: to make room for the order, the planner moves the jobs in its way (later, or to another printer);
-   each moved job gets a dot -- it was updated, and its team told */
-.ph-scr:not(.is-replan) .ph-slot { visibility: hidden; }   /* the order's slots aren't free until the planner makes room */
-.ph-job--mv { transform: translate(calc(var(--mx, 0px) * var(--rpa, 0)), calc(var(--my, 0px) * var(--rpa, 0))); }   /* with the scroll (story.js --rpa, --rpb) */
-.ph-job--mv:nth-of-type(odd) { transform: translate(calc(var(--mx, 0px) * var(--rpb, 0)), calc(var(--my, 0px) * var(--rpb, 0))); }
-.ph-jdot { position: absolute; right: 8px; top: 9px; width: 12px; height: 12px; border-radius: 50%; background: #4759F5; box-shadow: 0 0 0 2px #fff;
-           transform: scale(0); transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1) 400ms; }
-.is-replan .ph-jdot { transform: none; }
-.ph-jid { transition: right 300ms 400ms; } .is-replan .ph-job--mv .ph-jid { right: 26px; }
+/* the replan: the order's print and cut wait on their stations (their chips in the band, selected), Printer 2 tells it
+   has the ink for it; the jobs in their way move, one at a time (later, or to another printer); each slot opens as its
+   space clears; they drop in */
+.ph-wait { display: none; align-items: center; gap: 8px; padding-left: 20px; border-radius: 6px; background: #fff; font-size: 13px; color: var(--ink);
+           box-shadow: 0 0 0 1px #ECECEC, 0 1px 3px rgba(0, 0, 0, .06); transition: box-shadow 300ms; }
+.ph-wait b { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 6px; border-radius: 3px; background: var(--ours); }
+.ph-wait span { color: var(--mute); }
+.is-wait .ph-wait { display: flex; } .is-placed .ph-wait { visibility: hidden; }
+.is-selw .ph-wait { box-shadow: 0 0 0 var(--ring) var(--blue), 0 1px 3px rgba(0, 0, 0, .06); }
+.is-p2 .ph-st__job > :first-child { transform: translateY(-110%); } .is-p2 .ph-st__job > :nth-child(2) { transform: none; }
+.ph-slot--print, .ph-slot--cut { visibility: hidden; } .is-sp .ph-slot--print, .is-sc .ph-slot--cut { visibility: inherit; }
+.ph-job--mv { transform: translate(calc(var(--mx, 0px) * var(--mp, 0)), calc(var(--my, 0px) * var(--mp, 0))); }   /* with the scroll (story.js --m1..--m4) */
 
 /* Operations: #39208's card first in On Going (its count with it), selected; its
    actions open from its ⋯; Notify courier tapped; the card slides to Completed,

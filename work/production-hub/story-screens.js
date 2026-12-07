@@ -269,8 +269,8 @@ window.PHScreens = (function () {
   var NOW = 9.5;
   function hy(y) { return 7.5 + (y - T0) / PXH; }
   var COL = { p1: [462, 746], p2: [757, 1041], p3: [1050, 1336], c1: [1348, 1562] };
-  /* [column, top, bottom, bar colour, art, lines, layout, move] -- lines: [id, name, file]; move [dx, dy]: where the
-     planner moves a job to make room for the order (is-replan), its dot showing it was updated */
+  /* [column, top, bottom, bar colour, art, lines, layout, move] -- lines: [id, name, file]; move [dx, dy, n]: where the
+     planner moves a job to make room for the order, the nth to move (story.js --m1..--m4, one at a time) */
   var NEP = 'NEPTUNE_Vinyl_345x543';
   var JOBS = [
     ['p1', 348, 393, '#FFC107', 'pr-j1', ['#83920', 'Casa_Racan'], 'half'],
@@ -279,19 +279,20 @@ window.PHScreens = (function () {
     ['p1', 590, 713, '#95F9CD', 'pr-j4', ['#52310', 'Mecano', NEP]],
     ['p1', 780, 890, '#FFA9FF', 'pr-j5', ['#241561', 'Akatsuki Asuma Mogato', NEP]],
     ['p2', 318, 395, '#83F8C4', 'pr-j6', ['#618716', 'Europeana Mar Rana', NEP], 'done right'],
-    ['p2', 480, 600, '#FFE6FF', 'pr-j11', ['#24156', 'Akatsuki Asuma Mogato', NEP], 'right two', [0, 106]],
-    ['p2', 610, 750, '#FFA9FF', 'pr-j8', ['#241561', 'Akatsuki Asuma Mogato', NEP], 'right two', [0, 106]],
-    ['p2', 760, 848, '#E2BBFB', 'pr-r0', ['#12819', 'MecanoTwins', NEP], 'right', [293, -60]],
+    ['p2', 480, 600, '#FFE6FF', 'pr-j11', ['#24156', 'Akatsuki Asuma Mogato', NEP], 'right two', [0, 106, 3]],
+    ['p2', 610, 750, '#FFA9FF', 'pr-j8', ['#241561', 'Akatsuki Asuma Mogato', NEP], 'right two', [0, 106, 2]],
+    ['p2', 760, 848, '#E2BBFB', 'pr-r0', ['#12819', 'MecanoTwins', NEP], 'right', [293, -60, 1]],
     ['p3', 318, 415, '#FFA9FF', 'pr-j10', ['#241561', 'Akatsuki Asuma Mogato', NEP], 'done'],
     ['p3', 425, 535, '#FFE6FF', 'pr-j11', ['#241561', 'Akatsuki Asuma Mogato', NEP], 'done'],
     ['p3', 578, 690, '#D3FB66', 'pr-j15', ['#61530', 'Akatsuki Asuma Mogato', NEP]],
     ['c1', 318, 357, '#919BF9', 'pr-j14', ['#83920', 'Casa_Racan'], 'done short'],
     ['c1', 365, 455, '#D3FB66', 'pr-j15', ['#24116', 'Akatsuki Asuma', 'Mogato'], 'done'],
-    ['c1', 580, 650, '#FFC9C4', 'pr-j15', ['#83955', 'Liceu floor'], '', [0, 80]],
+    ['c1', 580, 650, '#FFC9C4', 'pr-j15', ['#83955', 'Liceu floor'], '', [0, 80, 4]],
     ['c1', 740, 815, '#95F9CD', 'pr-j4', ['#52310', 'Mecano']]
   ];
-  /* #39208: the print on Printer 2 09:45-10:45, the cut on Cutter 1 10:45-11:30 */
-  var OURS = [['p2', 9.75, 10.75, 'print'], ['c1', 10.75, 11.5, 'cut']];
+  /* #39208: the print on Printer 2 09:45-10:45, the cut on Cutter 1 10:45-11:30 -- each waits first on its station (its
+     chip in the station's band, story.js) while the jobs in its way move */
+  var OURS = [['p2', 9.75, 10.75, 'print', 'Print'], ['c1', 10.75, 11.5, 'cut', 'Cut']];
   var RIP = [['Casa_Racan', '#83920', 'pr-j1'], ['MecanoTwins', '#12819', 'pr-r0'], ['Elephantman sticked', '#90990', 'pr-r1'], ['MicMoussAy_2', '#98192', 'pr-r2'],
              ['SheetFaolch_Pr', '#28374', 'pr-r3'], ['CacktusKlan', '#98274', 'pr-r4'], ['TheFifthOfTheVulture', '#98331', 'pr-r5'], ['MiroBeatMondrian', '#98410', 'pr-r6'],
              ['FindingTremo', '#87281', 'pr-r7'], ['RickyMorti_3.9', '#33450', 'pr-r8'], ['MoriartyWins', '#77892', 'pr-r9'], ['SherlochkHoles', '#74821', 'pr-r10'], ['SheFunk', '#83733', 'pr-r11']];
@@ -315,8 +316,7 @@ window.PHScreens = (function () {
       h += t('ph-mute', tx0, tight ? 15 : 17, 14, L[0]) + t('ph-black', tx0, tight ? 34 : 37, 14, L[1]) + (L[2] ? t(tight ? 'ph-black' : 'ph-mute', tx0, tight ? 52 : 57, 14, L[2]) : '');
     }
     if (hgt > 60 && lay.indexOf('half') < 0) h += img(U + 'pr-av.webp', tx0 - 2, Math.min(hgt - 26, lay.indexOf('narrow') >= 0 ? 74 : lay.indexOf('right') >= 0 && lay.indexOf('two') < 0 ? 52 : 125), 41, 18);
-    if (mv) h += '<i class="ph-jdot"></i>';
-    return div(cls, x, y, w, hgt, h, (mv ? '--mx:' + mv[0] + 'px;--my:' + mv[1] + 'px;' : '') + '" data-end="' + end.toFixed(3));
+    return div(cls, x, y, w, hgt, h, (mv ? '--mx:' + mv[0] + 'px;--my:' + mv[1] + 'px;--mp:var(--m' + mv[2] + ', 0);' : '') + '" data-end="' + end.toFixed(3));
   }
   function ourJob(o) {
     var c = COL[o[0]], x = c[0], w = c[1] - c[0], y = ty(o[1]), hgt = ty(o[2]) - y, h = '';
@@ -326,6 +326,9 @@ window.PHScreens = (function () {
     h += img(U + 'pp-people.webp', 69, hgt - 26, 34, 18);
     h += '<i class="ph-job__ok">' + icIn('check', 14) + '</i>';
     return '<div class="ph-a ph-slot ph-slot--' + o[3] + '" style="' + at(x, y, w, hgt) + '"></div>' + div('ph-job ph-job--ours ph-job--' + o[3], x, y, w, hgt, h, '" data-end="' + o[2]);
+  }
+  function waitChip(o) {   /* where it waits: in its station's band, at the column's right */
+    return '<div class="ph-a ph-wait ph-wait--' + o[3] + '" style="' + at(COL[o[0]][1] - 154, 198, 150, 24) + '"><b></b><span>#39208</span>' + o[4] + '</div>';
   }
   function calendar() {
     var h = '';
@@ -357,10 +360,12 @@ window.PHScreens = (function () {
       var inner = n === 0 ? img(U + s[2] + '.webp', 5, 2, iw, 83) : div('ph-st__im', 5, 4, iw, 81, img(U + s[2] + '.webp', 0, n === 4 ? 4 : 10, iw, n === 4 ? 75 : 61, '', 'object-fit:contain'));
       inner += t('ph-ink', tx0, 14, 15, s[3]) + t('ph-mute', tx0, 34, 13, s[4]);
       inner += div('ph-hr ph-hr--st', tx0 - 4, 47, w - tx0, 1);
-      if (n === 2) inner += t('ph-st__ink', tx0, 61, 12, icIn('warn', 13, 'ph-ic--warn2') + 'Cyan 12%') + t('ph-mute', tx0, 78, 11, 'enough for #39208');   /* the press knows its job now */
+      if (n === 2) inner += t('ph-st__ink', tx0, 61, 12, icIn('warn', 13, 'ph-ic--warn2') + 'Cyan 12%') +
+                            '<span class="ph-t ph-mute ph-roll ph-st__job" style="left:' + tx0 + 'px;top:71px;font-size:11px;line-height:14px"><span>Ink low</span><span>enough for #39208</span></span>';   /* the press knows its job, once it's given it */
       else inner += ic('pencil', n === 4 ? 217 : w - 62, 67, 22, 'ph-ic--link') + (n === 4 ? '' : ic('down', w - 23, 67, 22, 'ph-ic--link'));
       h += div('ph-st', s[0], 226, w, 91, inner);
     });
+    OURS.forEach(function (o) { h += waitChip(o); });
     h += div('ph-sticky', 150, 317, 1450, 4);
     /* now */
     h += div('ph-now', 146, ty(NOW) - 1, 1420, 2) + div('ph-nowp', 98, ty(NOW) - 11, 48, 22, hm(NOW));
@@ -370,25 +375,28 @@ window.PHScreens = (function () {
   function production() { return shell('cal') + '<div class="ph-calw">' + calendar() + '</div>'; }
 
   /* ======================================================================= */
-  /* Pre-press: the approval request, over the calendar */
+  /* Pre-press: the approval request, over the calendar -- its reviewer the production manager (the face on the approval
+     task, at Accounts), who checks the order, the file and the stations one by one, then approves */
   var INFO = [['Client', 'Brownie', 'Order ID', '#39208'], ['Delivery', '19 Nov 2023', 'Job type', 'Banner'], ['Priority', 'High', 'Size', '400 x 300 mm'], ['Quantity', '10', 'Quality', 'High']];
   function prepress() {
     var h = shell(null);
     h += '<div class="ph-a ph-blur"><div class="ph-blur__in">' + views('cal') + calendar() + '</div></div>';
     var p = '';
     p += t('ph-ink ph-m', 26, 45, 26, 'Approval request');
-    p += '<div class="ph-a ph-roll ph-ap__st" style="' + at(null, 33, null, 25) + 'right:28px"><span class="ph-pill ph-pill--q">Queued</span><span class="ph-pill ph-pill--ok">Approved</span></div>';
+    p += '<div class="ph-a ph-roll ph-ap__st" style="' + at(null, 33, null, 25) + 'right:28px"><span class="ph-pill ph-pill--q">To approve</span><span class="ph-pill ph-pill--ok">Approved</span></div>';
+    p += '<span class="ph-a ph-face" style="' + at(290, 32, 26, 26) + '"><img src="' + U + 'pp-people.webp" alt="" style="height:26px"></span>' + t('ph-mute', 324, 45, 13, 'Production manager');
     p += div('ph-btn ph-ap__go', 446, 140 - 112 + 2, 98, 30, 'Approve', 'left:auto;right:108px');
     var o = t('ph-ink', 18, 34, 20, 'Order Info');
     INFO.forEach(function (r, n) { var cy = 71 + n * 26.6; o += t('ph-ink2', 18, cy, 15, r[0]) + t('ph-mute', 95, cy, 15, r[1]) + t('ph-ink2', 290, cy, 15, r[2]) + t('ph-mute', 367, cy, 15, r[3]); });
-    p += card('ph-card--r12 ph-oi', 26, 90, 606, 179, o);
+    function rv(n) { return div('ph-okc ph-rv ph-rv--' + n, 562, 14, 24, 24, icIn('check', 15)); }   /* reviewed */
+    p += card('ph-card--r12 ph-oi', 26, 90, 606, 179, o + rv(1));
     var f = div('ph-file__bar', 10, 10, 9, 190) + img(U + 'pp-bulb.webp', 25, 9, 147, 183);
     [['File name', 'Brownie_Autumn_FINAL_2.pdf'], ['Print mode', '600dpi-6P-Bidi-&amp;=ips-INK100'], ['Substrate', 'Generic Self-Adhesive Vinyl']].forEach(function (r, n) {
       var cy = [29, 66, 102][n]; f += t('ph-ink2', 190, cy, 15, r[0]) + t('ph-mute', 287, cy, 15, r[1]);
     });
     f += t('ph-ink2', 190, 142, 15, 'Assigned People') + img(U + 'pp-people.webp', 327, 126, 61, 32);
     var cx = 190; [['Print', 47], ['Lamination', 85], ['Cutting', 64], ['Packaging', 81]].forEach(function (c) { f += pill('ph-pill--proc', cx, 175, c[1], 24, c[0]); cx += c[1] + 9; });
-    p += card('ph-card--r12', 26, 296, 606, 209, f);
+    p += card('ph-card--r12', 26, 296, 606, 209, f + rv(2));
     var r = t('ph-ink', 13, 23, 15, 'Related tasks') + t('ph-faint ph-rel__none', 13, 68, 14, 'Tasks appear here once the order is approved.') + '<div class="ph-a ph-rel" style="' + at(13, 46, 580, null) + '">';
     [['#39208-01', 'Print · Autumn banners'], ['#39208-02', 'Cut · Autumn banners']].forEach(function (k) {
       r += '<div class="ph-rel__row"><b></b><span class="ph-ink">' + k[0] + '</span><span class="ph-mute">' + k[1] + '</span></div>';
@@ -398,7 +406,7 @@ window.PHScreens = (function () {
     var s = t('ph-ink', 13, 24, 15, 'Assigned stations');
     s += div('ph-stn', 13, 48, 580, 47, div('ph-stn__im', 6, 6, 54, 34, img(U + 'pp-station.webp', 0, 0, 54, 34)) + t('ph-ink', 73, 23, 13, 'HP Latex 800W') + ic('warn', 557, 23, 22, 'ph-ic--warn'));
     s += div('ph-stn', 13, 107, 580, 47, div('ph-stn__im', 6, 6, 54, 34, img(U + 'pr-cutter.webp', 0, 0, 54, 34, '', 'object-fit:contain')) + t('ph-ink', 73, 23, 13, 'Latex 64 Plus'));
-    p += card('ph-card--r12', 26, 715, 606, 200, s);
+    p += card('ph-card--r12', 26, 715, 606, 200, s + rv(3));
     h += div('ph-panel', 932, 112, 668, 900, p);
     return h;
   }
