@@ -9,9 +9,9 @@
  *                     7 chat        The customer asks; the answer is somewhere else.
  *                     8 problem     Six tools, six names for the same job.
  *   The PUM           9 new         The old PrintOS turns into the new one; the tools go home; the order is built.
- *   The hub          10 accounts    The order settles into Accounts.
- *   (order #39208)   11 prepress    Approved, it splits into its print and its cut.
- *                    12 production  Planned automatically; the jobs in the way move.
+ *   The hub          10 accounts    Accepted and paid, as updates in the order; it adds its tasks.
+ *   (order #39208)   11 prepress    Reviewed and approved by the production manager, it splits into its print and its cut.
+ *                    12 production  Placed from the timeline once the jobs in the way move.
  *                    13 operations  The courier called from the same order.
  *                    14 shipping    Shipped; the customer's question answered.
  *   The end          15 overview    Every team meets on one page.
@@ -19,7 +19,8 @@
  * The intro is a desktop around the window (story-desktop.js): the old PrintOS, Print Beat, under the tools where
  * the rest of every order lived -- Mail, the quotes spreadsheet, Files, the planner, the press's and the customer's
  * notifications -- each with its own name for the job. At the PUM the page becomes the Production Hub
- * (story-scene.js) under them, each tool goes home into its team's place, and its name becomes a part of the order.
+ * (story-scene.js) under them -- Print Beat's own boxes reflow into its widgets -- and each tool's facts become a part
+ * of the order, or of a widget.
  * From there the order is the vehicle (story-vehicle.js), hopping from team to team while the work area slides; at
  * the end Shipping shrinks into its tile on the Overview, the page every team meets on, which stays up.
  * The narration is one floating card, a sentence a beat, in a corner of the window each beat picks.
@@ -48,9 +49,9 @@
     { id: 'chat', w: .6, label: 'Chat', corner: 'bl', tell: 'Meanwhile the customer asks where their banners are. The answer is in yet another tool.', hold: [.1, .9] },
     { id: 'problem', w: 1.1, label: 'The problem', corner: 'bl', tell: 'Six tools, six names for the same job. None of them has the whole story.', hold: [.1, .92] },
     { id: 'new', w: 3.6, label: 'The new PrintOS', corner: 'bl', tell: 'In the new PrintOS, one order carries its whole story, from first request to delivery.', hold: [.14, .99] },
-    { id: 'accounts', w: 1.5, label: 'Accounts', corner: 'bl', tell: 'Now the order is the platform: a client uploads the files, accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.06, .95] },
-    { id: 'prepress', w: 1.4, label: 'Pre-press', corner: 'bl', tell: 'Pre-press approves it for production, and the order splits into the print and the cut it needs.', hold: [.1, .9] },
-    { id: 'production', w: 1.7, label: 'Production', corner: 'bl', tell: 'Production gets the print and the cut planned automatically, and the jobs in their way move, each team told.', hold: [.1, .9] },
+    { id: 'accounts', w: 1.5, label: 'Accounts', corner: 'bl', tell: 'Now the order is the platform: a client accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.06, .95] },
+    { id: 'prepress', w: 1.4, label: 'Pre-press', corner: 'bl', tell: 'The production manager reviews it and approves it for production, and the order splits into the print and the cut it needs.', hold: [.1, .9] },
+    { id: 'production', w: 1.7, label: 'Production', corner: 'bl', tell: 'Production gets the print and the cut planned automatically, and the jobs in their way move.', hold: [.1, .9] },
     { id: 'operations', w: 1.0, label: 'Operations', corner: 'br', tell: 'Operations call the courier from the same order and mark their task done.', hold: [.1, .9] },
     { id: 'shipping', w: 1.2, label: 'Shipping', corner: 'bl', tell: 'When the courier picks it up, the client is told automatically, with a link to follow it.', hold: [.1, .9] },
     { id: 'overview', w: 1.8, label: 'Overview', corner: 'tl', tell: 'One page for every team: every order, from the first quote to the van at the door.', hold: [.1, .97] }
