@@ -92,6 +92,6 @@
 .st-chip--live span { color: var(--st-hp); }
 
 /* --- the portrait stage (phones, upright tablets; story.js geometry) ------- */
-/* the drawing is a square there, so the caption card, at its desktop size, would cover the drawing's lower part: it
-   floats in the same corner at 72% (Marta's pick, 7 Dec) */
-.st-stage--portrait .st-tb { transform: scale(.72); transform-origin: 100% 100%; }
+/* the drawing is a square there, so the caption card, at its desktop size, would cover it: it sits under the square on
+   the right instead, at 72%, out of the animation's way (Marta, 7 Dec; story.js places it, its rows open downwards) */
+.st-stage--portrait .st-tb { right: auto; bottom: auto; transform: scale(.72); transform-origin: 100% 0; }

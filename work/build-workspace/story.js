@@ -451,12 +451,20 @@
   var G = null, els = null, xf = null, af = null, mf = null, T = null;
 
   /* the layout's framings, and the print and phone's frame */
+  /* the caption card on a portrait stage: its tallest (three 42 px rows, story-core.css .st-tb__c), its scale there
+     (story.css), the gap above it */
+  var TB_H = 126, TB_K = .72, TB_GAP = 12;
   function geometry(g) {
-    if (g.portrait) {   /* a phone (or an upright tablet): the drawing in a square at the top, its zones around it, the told
-                           story in the band under it (as wide as the square, a reading width at most) */
-      var top = Math.round(Math.max(16, g.gut)), side = Math.min(g.W - 2 * g.gut, Math.round(g.svh * .6)), x0 = Math.round((g.W - side) / 2), gap = 20;
+    if (g.portrait) {   /* a phone (or an upright tablet): the drawing in a square at the top, its zones around it; under it,
+                           on the right, the caption card (out of the drawing's way, Marta 7 Dec), room kept for all its rows;
+                           then the told story in the band below (as wide as the square, a reading width at most, five lines
+                           at least -- on a short phone the square gives way) */
+      var top = Math.round(Math.max(16, g.gut)), gap = 20, tbh = Math.ceil(TB_H * TB_K);
+      var side = Math.min(g.W - 2 * g.gut, Math.round(g.svh * .6), g.svh - top - TB_GAP - tbh - gap - 8 - 120), x0 = Math.round((g.W - side) / 2);
       g.frame = [x0, top, side, side]; g.V = [x0 + g.M, top + g.M, side - 2 * g.M, side - 2 * g.M];
-      g.words = [x0, top + side + gap, Math.min(side, 560), g.svh - (top + side + gap) - 8];
+      g.tb = [x0 + side, top + side + TB_GAP];   /* the card's top right */
+      var wy = top + side + TB_GAP + tbh + gap;
+      g.words = [x0, wy, Math.min(side, 560), g.svh - wy - 8];
     }
     var Vw = g.V[2], Vh = g.V[3];
     var F = SC.framings(Vw, Vh);
@@ -557,7 +565,13 @@
       T = { title: q('[data-roll="title"]'), scale: q('[data-roll="scale"]'), rev: q('[data-roll="rev"]'),
             xk: q('[data-x="k"]'), xv: q('[data-roll="x"]'), barI: q('.st-bar i'), barB: q('.st-bar b') };
     },
-    layout: function (g, e) { G = g; els = e; frames(); },   /* the engine frames are rebuilt with the layout: their size is the layout's */
+    layout: function (g, e) {
+      G = g; els = e; frames();
+      if (g.tb) {   /* the portrait stage: the caption card leaves the drawing for its place under it */
+        if (e.tb.parentNode !== e.stage) e.stage.appendChild(e.tb);
+        e.tb.style.left = (g.tb[0] - e.tb.offsetWidth) + 'px'; e.tb.style.top = g.tb[1] + 'px';
+      }
+    },   /* the engine frames are rebuilt with the layout: their size is the layout's */
     seek: seek,
     destroy: function () { els = null; xf = af = mf = null; },
     phones: true,
