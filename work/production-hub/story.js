@@ -48,7 +48,7 @@
     { id: 'chat', w: .6, label: 'Chat', corner: 'bl', tell: 'Meanwhile the customer asks where their banners are. The answer is in yet another tool.', hold: [.1, .9] },
     { id: 'problem', w: 1.1, label: 'The problem', corner: 'bl', tell: 'Six tools, six names for the same job. None of them has the whole story.', hold: [.1, .92] },
     { id: 'new', w: 3.6, label: 'The new PrintOS', corner: 'bl', tell: 'In the new PrintOS, one order carries its whole story, from first request to delivery.', hold: [.14, .99] },
-    { id: 'accounts', w: 2.2, label: 'Accounts', corner: 'bl', tell: 'Now the order is the platform: a client uploads the files, accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.06, .95] },
+    { id: 'accounts', w: 1.5, label: 'Accounts', corner: 'bl', tell: 'Now the order is the platform: a client uploads the files, accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.06, .95] },
     { id: 'prepress', w: 1.1, label: 'Pre-press', corner: 'bl', tell: 'Pre-press approves it for production, and the order splits into the print and the cut it needs.', hold: [.1, .9] },
     { id: 'production', w: 1.4, label: 'Production', corner: 'bl', tell: 'Production gets the print and the cut planned automatically, and the jobs in their way move, each team told.', hold: [.1, .9] },
     { id: 'operations', w: 1.0, label: 'Operations', corner: 'br', tell: 'Operations call the courier from the same order and mark their task done.', hold: [.1, .9] },
@@ -184,26 +184,26 @@
     return { list: pieces, hide: hide };
   }
 
-  /* --- Accounts: the order adds what only it knows -- its dependencies: four tasks, each with its person, from the card
-     into My Tasks one after another; the card counts them (Task Done 0/1..0/4) and shows the people with the last ---- */
-  /* first the client acts, on her own side of the order: Laia's portal comes up on her iPhone (story-desktop.js), her
-     file uploads, she accepts the quote and pays -- and the card's Quote sent rolls to Accepted, Paid slides in, as it
-     happens; the phone goes. Then the order makes its tasks */
-  var ACC_SEL = .04, PHONE_IN = [.08, .2], UPLOAD = [.22, .3], ACCEPT = .32, PAY = .42, PHONE_OUT = [.5, .6], TAP_D = .035;
-  var TASK0 = .6, TASK_DT = .09, TASK_D = .09;
-  var TASKS = ['Approve for production', 'Print · Printer 2', 'Cut · Cutter 1', 'Notify courier'];
-  function taskAt(j) { return B('accounts', TASK0 + j * TASK_DT); }
+  /* --- Accounts: the order updates as it happens, then adds what only it knows -------------------------------------
+     The card is selected; the quote is accepted (Quote sent rolls to Accepted) and paid (Paid slides in) -- updates
+     in the order, the client's side of it off screen. Paid, its status rolls on to To approve. Then its dependencies,
+     each lifting off the part of the card it follows from, into My Tasks with its person: the approval off To approve
+     (the production manager's), the courier off the due date (operations'). The card counts them (Task Done 0/1, 0/2)
+     and shows the people with the last. The print and the cut are Pre-press's to make, the printer Production's */
+  var ACC_SEL = .04, ACCEPT = .12, PAY = .21, TOAPP = .3;
+  var TASK_T = [.36, .52], TASK_D = .1;
+  var TASKS = [['Approve for production', 'acc-toapp'], ['Notify courier', 'acc-due']];   /* each, and the part it lifts off */
+  function taskAt(j) { return B('accounts', TASK_T[j]); }
   function accountsVehicles(b) {
     var R = SC.cur(), list = [], hide = [];
-    if (!R || b < taskAt(0) || b >= taskAt(3) + TASK_D) return { list: list, hide: hide };
+    if (!R || b < taskAt(0) || b >= taskAt(1) + TASK_D) return { list: list, hide: hide };
     if (!R.docks) R.measure();
-    var k = KV, V0 = VV[0], V1 = VV[1], d = R.docks.acc[0];
-    TASKS.forEach(function (name, j) {
+    var k = KV, V0 = VV[0], V1 = VV[1];
+    TASKS.forEach(function (t, j) {
       var h = GLIDE(seg(b, taskAt(j), taskAt(j) + TASK_D));
       if (!(h > 0) || h >= 1) return;
-      var w = (24 + name.length * 6.9) * k, e = R.docks['o-tasks'][j];   /* the chip leaves from the card's foot, where its count will show */
-      list.push({ a: { key: 'task' + j, rect: [V0 + (d.x + 24) * k, V1 + (d.y + 150) * k, w, 26 * k], r: 11, scale: k,
-                       make: function () { var c = document.createElement('span'); c.className = 'd-tag__c ph-vtask'; c.textContent = name; return c; } },
+      var s = R.docks[t[1]][0], e = R.docks['o-tasks'][j];   /* a copy of the part lifts off it (the part stays) and becomes the task */
+      list.push({ a: { key: 'task' + j, rect: [V0 + s.x * k, V1 + s.y * k, s.w * k, s.h * k], r: 3 * k, scale: k, make: function () { return R.clone(t[1], 0); } },
                   b: { key: 'tk' + j, rect: [V0 + e.x * k, V1 + e.y * k, e.w * k, e.h * k], r: 0, scale: k, make: function () { return R.clone('o-tasks', j); } }, h: h, late: true });
       hide.push('o-tasks:' + j);
     });
@@ -292,11 +292,12 @@
     if (hub && b < B('new', LIT_REST)) c[0].push('is-bld');
     for (i = 0; i < NT; i++) if (CARD[i] != null && b >= pumAt(i) + TAG_D) c[0].push('is-b' + CARD[i]);
     for (i = 0; i < NT; i++) if (MAKES[i] && b >= pumAt(i)) c[0].push(MAKES[i]);
-    for (i = 0; i < 4; i++) { if (b >= taskAt(i)) c[0].push('is-t' + (i + 1)); if (b >= taskAt(i) + TASK_D) c[0].push('is-d' + (i + 1)); }
-    /* Accounts: the chat's question updates Laia's thread once it lands; the client accepts and pays in her portal */
+    for (i = 0; i < 2; i++) { if (b >= taskAt(i)) c[0].push('is-t' + (i + 1)); if (b >= taskAt(i) + TASK_D) c[0].push('is-d' + (i + 1)); }
+    /* Accounts: the chat's question updates Laia's thread once it lands; the order is accepted, paid, then To approve */
     if (b >= pumAt(5) + TAG_D) c[0].push('is-m2');
-    if (past(b, 'accounts', ACCEPT + .02)) c[0].push('is-accepted');
-    if (past(b, 'accounts', PAY + .02)) c[0].push('is-paid');
+    if (past(b, 'accounts', ACCEPT)) c[0].push('is-accepted');
+    if (past(b, 'accounts', PAY)) c[0].push('is-paid');
+    if (past(b, 'accounts', TOAPP)) c[0].push('is-toapp');
     /* Pre-press: Approve tapped; approved; it splits into its tasks (present from the hop's start, hidden until the vehicle lands) */
     if (during(b, 'prepress', .5, 'prepress', .56)) c[1].push('is-tap');
     if (past(b, 'prepress', .54)) c[1].push('is-approved');
@@ -329,10 +330,6 @@
     /* the transformation: Print Beat's bars and rail turn into the hub's (story-scene.js, mf), its page reflows into
        Accounts' (REFLOW); the messages icon lights as Mail's piece lands; Accounts' item lights as the reflow lands */
     var mf = b < B('new', 0) ? 0 : seg(b, B('new', SHELL[0]), B('new', SHELL[1])), msg = b >= pumAt(1) + TAG_D ? 1 : 0;
-    /* Laia's portal (Accounts) */
-    D.phone = { in: b < B('accounts', PHONE_OUT[0]) ? GLIDE(seg(b, B('accounts', PHONE_IN[0]), B('accounts', PHONE_IN[1]))) : 1 - GLIDE(seg(b, B('accounts', PHONE_OUT[0]), B('accounts', PHONE_OUT[1]))),
-                up: seg(b, B('accounts', UPLOAD[0]), B('accounts', UPLOAD[1])), acc: past(b, 'accounts', ACCEPT + .02), pay: past(b, 'accounts', PAY + .02),
-                tap: during(b, 'accounts', ACCEPT, 'accounts', ACCEPT + TAP_D) ? 'a' : during(b, 'accounts', PAY, 'accounts', PAY + TAP_D) ? 'p' : '' };
     /* the moves that are places, not states, follow the scroll (CSS custom properties per screen; story.css): Accounts'
        column, My Tasks, Queued and Messages making room; Production's replan; Operations' card to Completed; Shipping's
        tracking and its Picked up row; the Overview's Shipped making room */
@@ -340,7 +337,7 @@
     var V = [{}, {}, {}, {}, {}, {}];
     V[0]['--o'] = 1;
     V[0]['--wb'] = seg(b, B('new', .06), B('new', .23));   /* Accounts' page tone, from Print Beat's white */
-    V[0]['--sh'] = room(pumAt(2), .06) + [0, 1, 2, 3].reduce(function (a, j) { return a + room(taskAt(j), .05); }, 0);
+    V[0]['--sh'] = room(pumAt(2), .06) + [0, 1].reduce(function (a, j) { return a + room(taskAt(j), .05); }, 0);
     V[0]['--m'] = room(pumAt(1), .06);
     V[2]['--rpa'] = room(B('production', .16), .1); V[2]['--rpb'] = room(B('production', .175), .1);
     V[3]['--mv'] = room(B('operations', .78), .1);

@@ -236,6 +236,9 @@
 .is-accepted .ph-cl--brownie .ph-cl__st > :nth-child(2) { transform: none; }
 .ph-pill--paid { clip-path: inset(0 0 0 100% round 3px); transform: translateX(8px); transition: clip-path 420ms cubic-bezier(.2, 0, 0, 1), transform 420ms cubic-bezier(.2, 0, 0, 1); }
 .is-paid .ph-cl--brownie .ph-pill--paid { clip-path: inset(0 round 3px); transform: none; }
+/* paid, the order's next step: Accepted rolls to To approve, the status the approval task lifts off (story.js) */
+.ph-pill--toapp { background: #B3E0F3; }
+.is-toapp .ph-cl--brownie .ph-cl__st > :nth-child(2) { transform: translateY(-110%); } .is-toapp .ph-cl--brownie .ph-cl__st > :nth-child(3) { transform: none; }
 
 /* Pre-press: Approve tapped; Queued rolls to Approved; the order's tasks drop in */
 .ph-ap__go { transition: transform 140ms, background-color 140ms, opacity 200ms; }
@@ -561,42 +564,6 @@
 .d-pl__ours { display: none; } .is-planned .d-pl__ours { display: flex; box-shadow: 0 0 0 2px #3F6FCC; } .is-planned .d-pl__slot { visibility: hidden; }
 .d-win--sched { background: #ECECEF; }
 .d-win--sched .d-st3 { position: absolute; left: 0; right: 0; bottom: 0; }
-/* Laia's portal (story-desktop.js): her iPhone, iOS's own parts and face -- a large title, an inset grouped list, a
-   tinted and a filled button; the touch where she taps; Accepted and Paid roll in */
-.d-ph { position: absolute; left: 0; top: 0; transform-origin: 0 0; padding: 10px; border-radius: 52px; background: #1C1C1E;
-        box-shadow: 0 30px 70px -12px rgba(0, 0, 0, .4), 0 0 0 1.5px #3A3A3C inset; font: 400 15px/1.3 -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #000; letter-spacing: -.01em; }
-.d-ph * { box-sizing: border-box; margin: 0; }
-.d-ph__scr { position: relative; height: 100%; overflow: hidden; border-radius: 42px; background: #F2F2F7; padding: 0 16px; }
-.d-ph__sb { display: flex; justify-content: space-between; align-items: center; height: 46px; padding: 0 14px 0 22px; font-size: 15px; }
-.d-ph__sb b { font-weight: 600; } .d-ph__ic { display: flex; gap: 4px; align-items: flex-end; } .d-ph__ic i { width: 4px; border-radius: 1px; background: #000; }
-.d-ph__ic i:nth-child(1) { height: 5px; } .d-ph__ic i:nth-child(2) { height: 7px; } .d-ph__ic i:nth-child(3) { height: 9px; } .d-ph__ic i:nth-child(4) { width: 22px; height: 11px; margin-left: 4px; border-radius: 3px; }
-.d-ph__di { position: absolute; left: 50%; top: 11px; width: 92px; height: 26px; margin-left: -46px; border-radius: 13px; background: #000; }
-.d-ph__back { margin-top: 6px; color: #007AFF; font-size: 16px; }
-.d-ph__t { margin-top: 10px; font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: .01em; }
-.d-ph__s { margin-top: 2px; color: #8E8E93; font-size: 14px; }
-.d-ph__grp { margin-top: 18px; border-radius: 12px; background: #fff; }
-.d-ph__row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px; box-shadow: 0 .5px 0 #E5E5EA; }
-.d-ph__row:last-child { box-shadow: none; }
-.d-ph__fn { display: flex; flex-direction: column; flex: 1; min-width: 0; } .d-ph__fn b { overflow: hidden; font-weight: 500; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
-.d-ph__fn small { color: #8E8E93; font-size: 13px; }
-.d-ph__doc { flex: none; width: 22px; height: 28px; border-radius: 3px; background: #fff; box-shadow: inset 0 0 0 1px #C7C7CC, inset 0 -8px 0 #FF3B30; }
-.d-ph__bar { display: block; height: 4px; margin-top: 6px; border-radius: 2px; background: #E5E5EA; } .d-ph__bar > i { display: block; width: 0; height: 100%; border-radius: 2px; background: #007AFF; }
-.d-ph__file em { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #34C759; visibility: hidden; } .is-up .d-ph__file em { visibility: inherit; }
-.is-up .d-ph__bar { visibility: hidden; height: 0; margin: 0; }
-.d-ph__ck { display: block; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.d-ph__amt { font-weight: 600; font-size: 15px; }
-.d-ph__row--btn { justify-content: stretch; }
-.d-ph__btn { position: relative; display: flex; justify-content: center; align-items: center; flex: 1; height: 44px; overflow: hidden; border-radius: 22px; font-size: 16px; font-weight: 600; transition: background-color 200ms, color 200ms; }
-.d-ph__btn--t { background: rgba(0, 122, 255, .12); color: #007AFF; } .is-acc .d-ph__btn--t { background: rgba(52, 199, 89, .14); color: #248A3D; }
-.d-ph__pay { margin-top: 18px; display: flex; } .d-ph__btn--f { height: 50px; border-radius: 25px; background: #007AFF; color: #fff; } .is-pay .d-ph__btn--f { background: #34C759; }
-.d-ph__roll { display: inline-grid; overflow: hidden; } .d-ph__roll > * { grid-area: 1 / 1; display: flex; align-items: center; gap: 6px; transition: transform 380ms cubic-bezier(.65, 0, .35, 1); }
-.d-ph__roll > :nth-child(2) { transform: translateY(120%); } .d-ph__roll .d-ph__ck { width: 18px; height: 18px; stroke: currentColor; }
-.is-acc .d-ph__btn--t .d-ph__roll > :first-child, .is-pay .d-ph__btn--f .d-ph__roll > :first-child { transform: translateY(-120%); }
-.is-acc .d-ph__btn--t .d-ph__roll > :nth-child(2), .is-pay .d-ph__btn--f .d-ph__roll > :nth-child(2) { transform: none; }
-.d-ph__tap { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(0, 0, 0, .14); transform: scale(.4); opacity: 0; transition: transform 180ms, opacity 180ms; }
-.is-tapa .d-ph__btn--t .d-ph__tap, .is-tapp .d-ph__btn--f .d-ph__tap { transform: none; opacity: 1; }
-.d-ph__home { position: absolute; left: 50%; bottom: 8px; width: 120px; height: 5px; margin-left: -60px; border-radius: 3px; background: #000; }
-
 /* the notifications: macOS banners, no window */
 .d-toast { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; align-items: flex-start; gap: 11px; padding: 12px 14px 13px 12px; border-radius: 16px;
            background: rgba(246, 246, 248, .94); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
@@ -621,7 +588,7 @@
 .ph-tk--shop { transform: translateY(calc(var(--sh, 0) * 51px)); }
 .ph-tk--o0 { transform: translateY(calc((var(--sh, 1) - 1) * 51px)); }
 .ph-tk--o0, .ph-tk--task { visibility: hidden; }
-.is-t0 .ph-tk--o0, .is-t1 .ph-tk--o1, .is-t2 .ph-tk--o2, .is-t3 .ph-tk--o3, .is-t4 .ph-tk--o4 { visibility: inherit; }
+.is-t0 .ph-tk--o0, .is-t1 .ph-tk--o1, .is-t2 .ph-tk--o2 { visibility: inherit; }
 .ph-tk--o0, .ph-tk--task { background: #fff; }
 /* the order's one name, wherever it is */
 .ph-cl__id, .ph-tk__id { margin-left: 8px; color: var(--mute); font-weight: 400; } .ph-cl__id { font-size: 14px; } .ph-tk__id { font-size: 14px; }
@@ -630,19 +597,16 @@
 .ph-face { overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 2px #fff; } .ph-face img { display: block; max-width: none; }
 .ph-tk__n > :nth-child(3) { transform: translateY(110%); }
 .is-t0 .ph-tk__n > :first-child { transform: translateY(-110%); } .is-t0 .ph-tk__n > :nth-child(2) { transform: none; }
-.is-d4 .ph-tk__n > :nth-child(2) { transform: translateY(-110%); } .is-d4 .ph-tk__n > :nth-child(3) { transform: none; }
+.is-d2 .ph-tk__n > :nth-child(2) { transform: translateY(-110%); } .is-d2 .ph-tk__n > :nth-child(3) { transform: none; }
 .ph-cal19 { visibility: hidden; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px #FD7B38; } .is-c .ph-cal19 { visibility: inherit; }
 .ph-cal19 i { position: absolute; left: 13.5px; top: 30.5px; width: 5px; height: 5px; border-radius: 50%; background: #FD7B38; }
 .ph-msg__ini { display: grid; place-items: center; border-radius: 50%; background: #6B4330; color: #fff; font-size: 15px; font-weight: 500; }
 .ph-msg--laia { visibility: hidden; } .is-m .ph-msg--laia { visibility: inherit; }
 .ph-msg--below { transform: translateY(calc((var(--m, 1) - 1) * 56px)); }
 .is-m2 .ph-msg__pv > :first-child { transform: translateY(-110%); } .is-m2 .ph-msg__pv > :nth-child(2) { transform: none; }   /* the chat's question updates her thread */
-/* Brownie's card at Accounts: its tasks counted as each lands (0/1 .. 0/4), the people with the last */
-.ph-scr--accounts:not(.is-d1) .ph-cl--brownie .ph-cl__s6, .ph-scr--accounts:not(.is-d4) .ph-cl--brownie .ph-cl__s7 { visibility: hidden; }
-.ph-cl__of > :nth-child(3), .ph-cl__of > :nth-child(4) { transform: translateY(110%); }
+/* Brownie's card at Accounts: its tasks counted as each lands (0/1, 0/2), the people with the last */
+.ph-scr--accounts:not(.is-d1) .ph-cl--brownie .ph-cl__s6, .ph-scr--accounts:not(.is-d2) .ph-cl--brownie .ph-cl__s7 { visibility: hidden; }
 .is-d2 .ph-cl__of > :nth-child(1) { transform: translateY(-110%); } .is-d2 .ph-cl__of > :nth-child(2) { transform: none; }
-.is-d3 .ph-cl__of > :nth-child(2) { transform: translateY(-110%); } .is-d3 .ph-cl__of > :nth-child(3) { transform: none; }
-.is-d4 .ph-cl__of > :nth-child(3) { transform: translateY(-110%); } .is-d4 .ph-cl__of > :nth-child(4) { transform: none; }
 
 /* the order, built at the transformation (story.js): on Accounts' screen while it's built (is-bld), a part of Brownie's
    card shows only once its piece has landed (is-b0..is-b4); in a piece's copy (is-build), only that piece's part (b0..b7) */

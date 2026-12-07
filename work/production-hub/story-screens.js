@@ -158,7 +158,7 @@ window.PHScreens = (function () {
   /* Accounts: Overview -- the clients, my tasks, the month, printing, messages */
   var CLIENTS = [
     { cls: 'ph-cl--brownie', logo: null, name: 'Brownie', who: 'Laia Ferrer', st: ['ph-pill--quote', 'Quote sent'], pr: ['ph-pill--high', 'High'],
-      done: '0', of: '4', fill: 0, tags: ['Banner', 'Lamination'], vinyl: 1, av: 'pp-people', due: 'DUE DATE: 19 NOV' },
+      done: '0', of: '2', fill: 0, tags: ['Banner', 'Lamination'], vinyl: 1, av: 'pp-people', due: 'DUE DATE: 19 NOV' },
     { logo: 'ac-miro', name: 'Fundació Miró', who: 'Georgina Montmeló', st: ['ph-pill--on', 'Ongoing'], pr: ['ph-pill--high', 'High'],
       done: '25', of: '50', fill: 233, tags: ['Banner', 'Lamination'], av: 'ac-av1', due: 'DUE DATE: 20 JUNE' },
     { logo: 'ac-circuit', name: 'Circuit de Catalunya', who: 'Jordi Arràs', st: ['ph-pill--done', 'Done'], pr: ['ph-pill--med', 'Medium'],
@@ -171,12 +171,12 @@ window.PHScreens = (function () {
   var CL_SLOTS = [[25, 24, 196, 53], [328, 104, 72, 30], [25, 214, 172, 30], [25, 312, 152, 32], [205, 214, 55, 30], [95, 57, 82, 18], [24, 148, 440, 52], [25, 262, 61, 32]];
   function clientCard(c) {
     var h = '';
-    var of = c.vinyl ? '<span class="ph-roll ph-cl__of"><b>1</b><b>2</b><b>3</b><b>4</b></span>' : c.of;   /* Brownie's tasks, counted as the order makes them */
+    var of = c.vinyl ? '<span class="ph-roll ph-cl__of"><b>1</b><b>2</b></span>' : c.of;   /* Brownie's tasks, counted as the order makes them */
     h += c.logo ? img(U + c.logo + '.webp', 25, 24, 53, 53, 'ph-logo ph-cl__s0') : div('ph-logo ph-logo--b ph-cl__s0', 25, 24, 53, 53, 'B');
     h += t('ph-ink ph-m ph-cl__s0', 95, 41, 18, c.name + (c.vinyl ? '<span class="ph-cl__id">#39208</span>' : '')) + t('ph-mute ph-cl__s0', 95, 66, 14, c.who);
     h += div('ph-star ph-cl__s0', 377, 32, 36, 36, icIn('star', 21));
     h += ic('kebab', 444, 50, 22, 'ph-ic--mute2 ph-cl__s0');
-    h += '<div class="ph-a ph-roll ph-cl__st ph-cl__s0" style="' + at(24, 104, null, 30) + '"><span class="ph-pill ' + c.st[0] + '">' + c.st[1] + '</span><span class="ph-pill ph-pill--acc">Accepted</span></div>';
+    h += '<div class="ph-a ph-roll ph-cl__st ph-cl__s0" style="' + at(24, 104, null, 30) + '"><span class="ph-pill ' + c.st[0] + '">' + c.st[1] + '</span><span class="ph-pill ph-pill--acc">Accepted</span>' + (c.vinyl ? '<span class="ph-pill ph-pill--toapp">To approve</span>' : '') + '</div>';
     h += '<span class="ph-a ph-pill ph-pill--paid ph-cl__s1" style="' + at(null, 104, null, 30) + 'right:' + px(472 - 400) + '">' + icIn('check', 14) + 'Paid</span>';
     h += pill(c.pr[0] + ' ph-cl__s0', c.pr[1] === 'High' ? 410 : 389, 104, c.pr[1] === 'High' ? 55 : 76, 30, c.pr[1]);
     h += '<span class="ph-t ph-mute2 ph-cl__s6" style="' + at(24, 152, null, 20) + 'font-size:16px;line-height:20px">Task Done&nbsp;<b class="ph-colon">:</b>&nbsp;<span class="ph-black">' + c.done + '</span>/' + of + '</span>';
@@ -199,10 +199,11 @@ window.PHScreens = (function () {
     h += '<div class="ph-a ph-clw" style="' + at(80, 178, 492, 834) + '"><div class="ph-a ph-clients" style="' + at(8, 8, 472, null) + '">';
     CLIENTS.forEach(function (c, n) { h += '<div class="ph-card ph-cl ' + (c.cls || '') + '">' + clientCard(c) + '</div>'; });
     h += '</div></div>';
-    /* my tasks: the shop's rows; the order's -- the file checked (from Files, at the transformation) and its four
-       tasks with their people (from the order, at Accounts) -- arrive at the top and the rest move down */
+    /* my tasks: the shop's rows; the order's -- the file checked (from Files, at the transformation) and its two
+       tasks with their people (from the order, at Accounts: the approval, for the production manager; the courier, for
+       operations) -- arrive at the top and the rest move down */
     var m = '', TK = 51;
-    m += t('ph-black ph-m', 16, 38, 18, 'My Tasks') + '<span class="ph-a ph-roll ph-tk__n" style="' + at(97, 29, null, 19) + '"><span class="ph-faint">(05)</span><span class="ph-faint">(06)</span><span class="ph-faint">(10)</span></span>';
+    m += t('ph-black ph-m', 16, 38, 18, 'My Tasks') + '<span class="ph-a ph-roll ph-tk__n" style="' + at(97, 29, null, 19) + '"><span class="ph-faint">(05)</span><span class="ph-faint">(06)</span><span class="ph-faint">(08)</span></span>';
     m += ic('plus', 440, 38, 26, 'ph-ic--mute2');
     function row(cls, slot, inner) { return '<div class="ph-a ph-tk ' + cls + '" style="' + at(0, 61 + slot * TK, 472, TK) + '">' + inner + div('ph-hr', 0, TK - 1, 472, 1) + '</div>'; }
     TASKS.forEach(function (r, n) {
@@ -215,7 +216,7 @@ window.PHScreens = (function () {
     });
     function mine(title, extra, end) { return div('ph-logo ph-logo--b ph-tk__b', 16, 14, 22, 22, 'B') + t(extra || 'ph-ink', 52, 25, 18, title + '<span class="ph-tk__id">#39208</span>') + end; }
     m += row('ph-tk--o0', 0, mine('File checked', 'ph-struck', div('ph-okc', 428, 13, 24, 24, icIn('check', 15))));
-    [['Approve for production', 'pp-people', 0], ['Print · Printer 2', 'pp-people', 1], ['Cut · Cutter 1', 'op-av3', 0], ['Notify courier', 'op-av5', 0]].forEach(function (r, j) {
+    [['Approve for production', 'pp-people', 0], ['Notify courier', 'op-av5', 0]].forEach(function (r, j) {
       var face = '<span class="ph-a ph-face" style="' + at(388, 12, 26, 26) + '"><img src="' + U + r[1] + '.webp" alt="" style="height:26px;margin-left:' + (r[2] ? -26 : 0) + 'px"></span>';
       m += row('ph-tk--task ph-tk--o' + (j + 1), j, mine(r[0], '', face + ic('checkc', 440, 25, 26, 'ph-ic--ink')));
     });

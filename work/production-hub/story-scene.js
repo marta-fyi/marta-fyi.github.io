@@ -26,7 +26,7 @@ window.PHScene = (function () {
   /* every class a screen's state can carry (story.css) */
   var FLAGS = ['is-sel', 'is-sel2', 'is-selrow', 'is-replan', 'is-accepted', 'is-paid', 'is-tap', 'is-approved', 'is-split', 'is-lit', 'is-landed', 'is-ours', 'is-menu', 'is-tapnc',
                'is-moved', 'is-printed', 'is-shipped', 'is-shipped2', 'is-o', 'is-t0', 'is-t1', 'is-t2', 'is-t3', 'is-t4', 'is-d1', 'is-d2', 'is-d3', 'is-d4', 'is-c', 'is-m', 'is-m2',
-               'is-bld', 'is-b0', 'is-b2', 'is-b3', 'is-b4'];
+               'is-bld', 'is-b0', 'is-b2', 'is-b3', 'is-b4', 'is-toapp'];
 
   function el(cls) { var e = document.createElement('div'); e.className = cls; return e; }
   /* the order's place on each screen (its docks), for the vehicle (story-vehicle.js): [pane, selector, corner radius, dx] --
@@ -35,6 +35,8 @@ window.PHScene = (function () {
                 /* Accounts' widgets: where the pum's reflow carries Print Beat's boxes */
                 'w-views': [0, '.ph-viewsw', 4], 'w-cust': [0, '.ph-obtn', 6], 'w-tasks': [0, '.ph-acw--tasks', 6], 'w-cal': [0, '.ph-acw--cal', 6],
                 'w-print': [0, '.ph-acw--print', 6], 'w-msg': [0, '.ph-acw--msg', 6], 'cl-2': [0, '.ph-clients > .ph-cl:nth-child(2)', 6],
+                /* the parts of Brownie's card its tasks lift off, at Accounts */
+                'acc-toapp': [0, '.ph-cl--brownie .ph-pill--toapp', 3], 'acc-due': [0, '.ph-cl--brownie .ph-pill--due', 3],
                 'cal-19': [0, '.ph-cal19', 16], 'w-laia': [0, '.ph-msg--laia', 8], 'pp-info': [1, '.ph-oi', 12], 'pp-tasks': [1, '.ph-rel__row', 8], prod: [2, '.ph-job--ours', 6],
                 ops: [3, '.ph-bc--ours', 8], 'ops-done': [3, '.ph-bc--ours', 8, 372], ship: [4, '.ph-lr--ours', 8],
                 'ov-ship': [5, '.ph-ov__ship', 6], 'ov-row': [5, '.ph-ov__ours', 8], 'ov-order': [5, '.ph-ov__chip--ours', 6] };
