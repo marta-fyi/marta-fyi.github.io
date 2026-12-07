@@ -1,0 +1,309 @@
+# Marta Domingo: the text of marta.fyi
+
+> Every public page on https://marta.fyi, as Markdown, in the order the site links them, then the CV. Generated from the pages; they are the source. Index: https://marta.fyi/llms.txt
+
+---
+
+# Marta Domingo
+
+URL: https://marta.fyi/
+
+> Marta Domingo is a designer based in Barcelona. Design Manager for Core Experiences and AI Platform at Miro.
+
+Marta Domingo is a designer based in Barcelona. Currently leading the Core Experiences and AI Platform teams at Miro. Previously at HP, leading the Design Lab.
+
+Some of her recent work includes [miro.design](https://marta.fyi/work/miro-design/) at Miro, 2026; [HP Build Workspace](https://marta.fyi/work/build-workspace/) and [HP PrintOS Production Hub](https://marta.fyi/work/production-hub/) at HP, 2024. And [Chicho](https://marta.fyi/work/chicho/), a side project for small eaters and tired grown-ups.
+
+## Experience
+
+- Miro
+  - 2024 → Present · Design Manager, Core Experiences and AI Platform
+- HP
+  - 2023 → 2024 · Design Lab Lead
+  - 2021 → 2023 · Product Design Lead
+  - 2019 → 2021 · Senior Product Designer
+  - 2017 → 2019 · Product Designer
+
+## Lecturer at
+
+- 2023 → 2025 · ELISAVA, Master’s in Strategic Design and Innovation · Director
+- 2021 → 2025 · BAU, Master’s in Experience Design · Lecturer
+- 2020 · IED, Master’s in Interaction Design · Lecturer
+- 2016 → 2021 · ELISAVA, Undergraduate Degree in Design · Lecturer
+
+## Background
+
+- 2023 → Present · (MPhil) Contemporary Philosophy · UOC
+- 2020 → 2022 · (MBA) Business Administration · EAE
+- 2015 → 2016 · (MA) Advanced Studies in Art History · UB
+- 2011 → 2015 · Undergraduate Degree, Product Design · ELISAVA
+
+## Contact
+
+- Email: hello@marta.fyi
+- [LinkedIn](https://www.linkedin.com/in/marta-domingo/)
+- [CV (PDF)](https://marta.fyi/assets/marta-domingo-cv.pdf)
+
+---
+
+# miro.design
+
+URL: https://marta.fyi/work/miro-design/
+
+> miro.design — Design Manager · Miro · 2025–26. Case study by Marta Domingo.
+
+Just a year ago, prepping a simple workshop meant hours of busywork. Finding things, copying and pasting them from one place to another…
+
+Then agents arrived. You could find it all with one prompt, but you kept copying and pasting everywhere.
+
+Everyone has agents. Ten times the output, on ten times the places.
+
+## It was a mess. Now it’s a powerful mess.
+
+## Everything has changed. Except why we come together.
+
+## So we rebuilt Miro for the new world.
+
+Now Miro takes everything you bring to it into one shared space, with all your prompts, docs, data and agents.
+
+## And we did the same for our own design team.
+
+Now our designers work in one shared space too, with all our skills, principles, prototypes and agents.
+
+## miro.design
+
+Nobody designs alone anymore. Not even the agents.
+
+1. **Principles.** The taste only people have. Written down, so it’s in everything we make.
+2. **Skills.** The know-how no one of us has alone. Packaged, so all of us do.
+3. **Agents.** One builds, one checks, one feeds back. Shared across the team, so every run makes them sharper.
+4. **Context.** The designer, the builder and the check read the same rule. Fix it once and all three follow.
+5. **Memory.** What works becomes a skill. What slips becomes a rule.
+6. **Momentum.** Each project starts from the last one’s improvements. Quality compounds instead of resetting.
+
+- **Role:** Design Manager – Core Experiences and AI Platform
+- **Focus:** Design Platform
+- **Timeline:** 2026
+- **Team:** Design Team and Design System Team
+- **Status:** Live
+
+[View live](https://miro.com/)
+
+Shaping the product vision and changing how we work turned out to be the same job. We were asking customers to bring people and agents into one shared space, while our own designers still worked alone, each with their own files and their own agents.
+
+So my part moved from approving screens to shaping the system everyone works from. Two calls mattered most. The design system team builds one source for everything: principles, skills and agents live on the same platform, so designers and their agents read from the same place, not their own copies. Designers design in code with their agents, so what they make ships and what they learn goes back in.
+
+Today every designer starts by forking miro.design. Every project builds on top, so quality comes with the work instead of after it, and the team improves together.
+
+Agents build faster. People still decide :)
+
+---
+
+# HP Build Workspace
+
+URL: https://marta.fyi/work/build-workspace/
+
+> HP Build Workspace — Design Lab Lead · HP · 2024. Case study by Marta Domingo.
+
+1. Every building is drawn before it’s built, and the drawings keep changing until the end.
+2. On site, though, the work runs on paper, because crews trust the print in their hands more than any tablet.
+3. The trouble starts when the drawing changes and the print doesn’t: nothing on the paper says it’s out of date.
+4. One version behind, a wall goes up 600 mm from where it should be, and nobody notices until it’s built.
+5. So instead of replacing paper, we gave every print a QR code that leads to its latest version.
+6. When the office moves the wall on Monday morning, the change is saved with who made it and why, and shared with the site.
+7. An hour later, one scan of the old print shows it’s out of date and opens the new one.
+8. When the duct then clashes with the new wall, the crew pins a photo and a task right where it is, and pen notes on paper are scanned back onto the drawing.
+9. The fix comes back as the next version of the same drawing, and Friday’s report is written from it, not from memory.
+10. That wall sits on more than one sheet, so the ceiling plan, the floor above, two sections and the details update with it, then the rest, until every sheet on site is current.
+11. HP has printed and scanned for construction teams for more than 30 years. Now every print is a way back in the platform.
+
+- **Role:** Design Lab Lead
+- **Focus:** 0→1 product discovery
+- **Timeline:** 2024
+- **Team:** Design Lab team and HP Build Workspace team
+- **Status:** Live
+
+[View live](https://build.hp.com/landing)
+
+## About this project
+
+The project began in HP’s Design Lab as a search for new markets: where could HP’s expertise in printing, scanning and document management matter beyond print production? Construction stood out. Teams managed drawings, revisions and site communication across fragmented tools and paper.
+
+Site visits showed foremen working from printed sets they trusted more than any tablet. So instead of replacing paper, we made it a way in: every printed sheet carries a QR code that opens its latest version, with markups, photos and open tasks pinned in place. That kept HP’s printing at the centre of the product rather than at its edge.
+
+Pilots with general contractors ran on active job sites before launch, and their results convinced HP to fund it as a new business rather than an experiment.
+
+---
+
+# HP PrintOS Production Hub
+
+URL: https://marta.fyi/work/production-hub/
+
+> HP PrintOS Production Hub — Product Design Lead · HP · 2024. Case study by Marta Domingo.
+
+1. Every order in a print shop passes from team to team, from the first quote to the van at the door.
+   ![The old PrintOS in Safari: Print Beat showing one press, Printer 2, its loaded vinyl, the day's status and its ink levels, and nothing about orders.](https://marta.fyi/assets/story-ph/01-printos.webp)
+2. It starts with a payment. The only proof is an email.
+   ![Mail slides in over it, opened on Laia Ferrer's email: payment received for PO 4471-B.](https://marta.fyi/assets/story-ph/02-mail.webp)
+3. Then someone updates the quote by hand, in a spreadsheet.
+   ![A quotes spreadsheet: Brownie's quote Q-2041, its status typed by hand from Sent to Won.](https://marta.fyi/assets/story-ph/03-won.webp)
+4. Which file is the last one? The names don’t say, so people check dates.
+   ![The shared drive in Finder: six versions of Brownie's artwork, the newest, Brownie_Autumn_FINAL_2.pdf, found by date.](https://marta.fyi/assets/story-ph/04-files.webp)
+5. The job is planned in a separate planner, and its number is typed in again.
+   ![A separate production planner: job 8812 typed into a free slot on Printer 2.](https://marta.fyi/assets/story-ph/05-scheduler.webp)
+6. The press warns that ink is low, but it doesn’t know which job is running.
+   ![A notification from Printer 2: cyan ink low, job not available. Print Beat's bell counts it.](https://marta.fyi/assets/story-ph/06-ink.webp)
+7. Meanwhile the customer asks where their banners are. The answer is in yet another tool.
+   ![A chat notification from Laia Ferrer asking for the banners' tracking number, unanswered.](https://marta.fyi/assets/story-ph/07-chat.webp)
+8. Every tool has its own name for the same job. None of them has the whole story.
+   ![Every window pulled back to the edges, each tagged with its own name for the same job: Q-2041, Brownie_Autumn_FINAL_2.pdf, 8812, Job n/a, updates.](https://marta.fyi/assets/story-ph/08-the-problem.webp)
+9. In the new PrintOS, one order carries its whole story, from first request to delivery.
+   ![The new PrintOS's Accounts dashboard, built from those tools: Brownie's order #39208 with who it's for, its tags and due date, the file check in My Tasks, the 19th marked in the calendar and Laia's thread in Messages.](https://marta.fyi/assets/story-ph/09-the-new-printos.webp)
+10. Now the order is the platform: a client accepts the quote and pays, and accounts see the whole order as it happens.
+    ![Brownie's order card, updated as it happens: accepted, paid, then To approve, and its two tasks in My Tasks, the approval and the courier, each with its person.](https://marta.fyi/assets/story-ph/10-accounts.webp)
+11. The production manager reviews it and approves it for production, and the order splits into the print and the cut it needs.
+    ![Pre-press's approval request for #39208, reviewed by the production manager: the order info, the file and the stations each checked, approved, and its two tasks, the print and the cut.](https://marta.fyi/assets/story-ph/11-prepress.webp)
+12. Production gets the print and the cut planned automatically, and the jobs in their way move.
+    ![Production's calendar: the print and the cut planned on Printer 2 and Cutter 1 once the jobs in their way moved, and Printer 2 at 12% cyan, enough for #39208.](https://marta.fyi/assets/story-ph/12-production.webp)
+13. Operations call the courier from the same order and mark their task done.
+    ![Operations' board: the courier notified from #39208's card, which moves to Completed.](https://marta.fyi/assets/story-ph/13-operations.webp)
+14. When the courier picks it up, the client is told automatically, with a link to follow it.
+    ![Shipping's list with #39208 shipped, its tracking, and a notification sending Laia the tracking number.](https://marta.fyi/assets/story-ph/14-shipping.webp)
+15. One page for every team: every order, from the first quote to the van at the door.
+    ![The Overview: orders by stage with #39208 in Shipped, the files to approve, the stations now, today's pick-ups, and the week's insights with on time and orders shipped up.](https://marta.fyi/assets/story-ph/15-overview.webp)
+
+- **Role:** Product Design Lead
+- **Focus:** b2b Platform revamp
+- **Timeline:** 2024
+- **Team:** LF Solutions Design Team
+- **Status:** Live
+
+[View live](https://www.hp.com/us-en/printers/large-format/printos.html)
+
+## About this project
+
+HP PrintOS is the software large print companies use to run production. Over the years it grew into separate apps, each keeping its own copy of every order. One job had six names, and no one saw the whole story.
+
+I fixed the system first, then the screens. It starts with a single order shared by every app, from first quote to delivery, connected to the existing apps instead of replacing them. On top of it, we redesigned the interface so it is simpler and quicker to change. The result is Production Hub, a single workspace built from one set of components, where each team works on its part of the same order.
+
+The hardest part was getting each app team to give up the version of the order it owned. Instead of arguing, I put one real order side by side across all six apps. None of them was complete. The question changed from “should we share one order?” to “who moves first?”
+
+Today, more than 36,000 companies run their businesses on it. The platform teams now share the same building blocks, so they reuse 40% more existing pieces instead of rebuilding them, and changes go live 25% sooner.
+
+---
+
+# Chicho
+
+URL: https://marta.fyi/work/chicho/
+
+> Chicho, a meal planner for babies and toddlers. Designed and built by Marta Domingo.
+
+[Open Chicho](https://marta.fyi/chicho/?fresh)
+
+Every day at 6 p.m. I stared into the fridge like it owed me an answer. What do we eat today? With a baby in the mix, the question gets louder…
+
+So I built Chicho. It plans the week, introduces allergens one at a time, writes the shopping list, and lets you text tomorrow’s meals to whoever’s on toddler duty. bon appétit!
+
+---
+
+# Marta Domingo — CV
+
+URL: https://marta.fyi/assets/marta-domingo-cv.pdf
+
+hello@marta.fyi [LinkedIn](https://www.linkedin.com/in/marta-domingo/) [marta.fyi](https://marta.fyi/)
+
+I’m a designer with 10+ years of experience building products – shaping direction, working through interaction problems and staying close to the details.
+
+At Miro, I lead the Core Experiences and AI Platform teams. I’ve worked across AI, collaboration tools and design systems, from early concepts to established products at scale.
+
+## Experience
+
+### Miro
+
+#### Design Manager, Core Experiences and AI Platform
+
+2024 → Present
+
+4 teams · 6 direct reports
+
+- Lead the design of the AI onboarding experience that delivered a +2% increase in paid conversion and ARR.
+- Built and led a design-platform team supporting four product squads, giving clear ownership to Miro’s design language.
+- Made the case for a shared design-to-code workflow and aligned leadership around the investment, moving the work from a local initiative to an organizational priority.
+- Led a refresh of Miro’s design language, raising visual quality and making the product feel more distinctive and recognizably Miro.
+- Set up shared standards and practical frameworks that help teams make stronger decisions autonomously.
+
+### HP
+
+#### Design Lab Lead
+
+2023 → 2024
+
+1 team · 5 direct reports
+
+- Led HP’s early-stage innovation team, exploring new markets, emerging technologies and unmet customer needs.
+- Framed new product opportunities and used prototypes to test whether they were worth developing.
+- Focused on the riskiest assumptions first, giving teams stronger evidence for investment decisions.
+
+#### Product Design Lead
+
+2021 → 2023
+
+1 team · 2 direct reports
+
+- Led the move to a shared design-system platform, common interaction patterns and consistent product standards.
+- Increased component reuse by 40% and shortened update cycles by 25%.
+- Set standards for quality, consistency, usability and metrics for adoption across products.
+
+#### Senior Product Designer
+
+2019 → 2021
+
+Solo contributor
+
+- Led design for several initiatives, including the consolidation of 10+ applications used by 36k enterprises into a single platform.
+- Led design research to discover new customer needs, shape longer-term product direction and create an experimentation team culture.
+
+#### Product Designer
+
+2017 → 2019
+
+Solo contributor
+
+- Designed product experiences from early concepts and user flows through detailed interactions and delivery.
+- Built prototypes, tested ideas with customers and worked with Product and Engineering to refine solutions before development.
+
+## Background
+
+### (MPhil) Contemporary Philosophy
+
+UOC · 2023 → Present
+
+### (MBA) Business Administration
+
+EAE · 2020 → 2022
+
+### (MA) Advanced Studies in Art History
+
+UB · 2015 → 2016
+
+### Undergraduate Degree, Product Design
+
+ELISAVA · 2011 → 2015
+
+## Lecturer at
+
+### ELISAVA, Master’s in Strategic Design and Innovation
+
+Director · 2023 → 2025
+
+### BAU, Master’s in Experience Design
+
+Lecturer · 2021 → 2025
+
+### IED, Master’s in Interaction Design
+
+Lecturer · 2020
+
+### ELISAVA, Undergraduate Degree in Design
+
+Lecturer · 2016 → 2021

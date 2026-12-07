@@ -21,3 +21,8 @@ rm -rf "$DEST/assets"
 cp -R "$OUT/assets" "$DEST/assets"
 cp "$OUT/manifesto.js" "$OUT/manifesto.css" "$DEST/"
 sh "$SITE/tools/stamp-assets.sh" >/dev/null
+
+# The page's HTML is an empty #root until the build runs: write the story's
+# text into it for crawlers and no-JS readers, then refresh sitemap/llms/JSON-LD.
+node "$SITE/tools/prerender-miro-design.mjs"
+node "$SITE/tools/build-crawl.mjs"

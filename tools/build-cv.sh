@@ -24,3 +24,6 @@ curl -sf -o /dev/null "$URL" || { echo "Server not serving $URL" >&2; exit 1; }
   --print-to-pdf="$OUT" "$URL" 2>/dev/null
 
 echo "wrote $OUT"
+
+# llms-full.txt carries the CV's text and the sitemap its date.
+node tools/build-crawl.mjs

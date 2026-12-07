@@ -1,0 +1,43 @@
+# robots.txt for https://marta.fyi
+#
+# Everything public on this site may be crawled, indexed and read. Until
+# December 2026 there was no robots.txt at all, which crawlers read as
+# "everything allowed"; this file keeps that and says it explicitly.
+# /tools/ holds build sources (figure drafts, scripts), not pages.
+
+# Search and retrieval: search engines, AI search indexes, and assistants
+# fetching a page because someone asked them to.
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: DuckDuckBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Disallow: /tools/
+Allow: /
+
+# AI training: crawlers and tokens that collect pages to train models.
+# Allowed, as they always have been here. To opt out of training without
+# leaving AI search, change "Allow: /" to "Disallow: /" in this group
+# only; the search and retrieval group above is unaffected. (Disallow
+# comes first in each group so parsers that take the first match agree
+# with those that take the longest.)
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: meta-externalagent
+Disallow: /tools/
+Allow: /
+
+# Everyone else.
+User-agent: *
+Disallow: /tools/
+Allow: /
+
+Sitemap: https://marta.fyi/sitemap.xml

@@ -15,15 +15,101 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<!-- ld:start: tools/build-crawl.mjs writes this from the page -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CreativeWork",
+      "@id": "https://marta.fyi/work/miro-design/#work",
+      "name": "miro.design",
+      "url": "https://marta.fyi/work/miro-design/",
+      "mainEntityOfPage": "https://marta.fyi/work/miro-design/",
+      "description": "miro.design — Design Manager · Miro · 2025–26. Case study by Marta Domingo.",
+      "inLanguage": "en",
+      "author": {
+        "@id": "https://marta.fyi/#person"
+      },
+      "isPartOf": {
+        "@id": "https://marta.fyi/#website"
+      },
+      "image": "https://marta.fyi/assets/og-card.png",
+      "dateCreated": "2026"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://marta.fyi/#person",
+      "name": "Marta Domingo",
+      "url": "https://marta.fyi/"
+    }
+  ]
+}
+</script>
+<!-- ld:end -->
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <!-- The scroll story is its own build (tools/build-miro-design.sh): it brings
      its own fonts, styles, pager and footer, so none of the site's are here. -->
+<!-- #root holds the story's text for readers without JavaScript and for crawlers
+     (tools/prerender-miro-design.mjs); the build replaces it on load, and this
+     keeps it off screen, still readable, until then. -->
+<script>document.documentElement.classList.add('md-js');</script>
+<style>.md-js .md-prerender { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }</style>
 <link rel="stylesheet" href="/work/miro-design/manifesto.css?v=6fe587a6">
 <script src="/work/miro-design/manifesto.js?v=763ab58d" defer></script>
 </head>
 <body>
-  <div id="root"></div>
+  <div id="root"><!-- prerender:start: tools/prerender-miro-design.mjs writes this; React replaces it on load -->
+<main class="md-prerender">
+<h1>miro.design</h1>
+<p>Just a year ago, prepping a simple workshop meant hours of busywork. Finding things, copying and pasting them from one place to another…</p>
+<p>Then agents arrived. You could find it all with one prompt, but you kept copying and pasting everywhere.</p>
+<p>Everyone has agents. Ten times the output, on ten times the places.</p>
+<h2>It was a mess. Now it’s a powerful mess.</h2>
+<h2>Everything has changed. Except why we come together.</h2>
+<h2>So we rebuilt Miro for the new world.</h2>
+<p>Now Miro takes everything you bring to it into one shared space, with all your prompts, docs, data and agents.</p>
+<h2>And we did the same for our own design team.</h2>
+<p>Now our designers work in one shared space too, with all our skills, principles, prototypes and agents.</p>
+<h2>miro.design</h2>
+<p>Nobody designs alone anymore. Not even the agents.</p>
+<ol>
+<li><strong>Principles.</strong> The taste only people have. Written down, so it’s in everything we make.</li>
+<li><strong>Skills.</strong> The know-how no one of us has alone. Packaged, so all of us do.</li>
+<li><strong>Agents.</strong> One builds, one checks, one feeds back. Shared across the team, so every run makes them sharper.</li>
+<li><strong>Context.</strong> The designer, the builder and the check read the same rule. Fix it once and all three follow.</li>
+<li><strong>Memory.</strong> What works becomes a skill. What slips becomes a rule.</li>
+<li><strong>Momentum.</strong> Each project starts from the last one’s improvements. Quality compounds instead of resetting.</li>
+</ol>
+<dl>
+<dt>Role</dt>
+<dd>Design Manager – Core Experiences and AI Platform</dd>
+<dt>Focus</dt>
+<dd>Design Platform</dd>
+<dt>Timeline</dt>
+<dd>2026</dd>
+<dt>Team</dt>
+<dd>Design Team and Design System Team</dd>
+<dt>Status</dt>
+<dd>Live</dd>
+</dl>
+<p><a href="https://miro.com/">View live</a></p>
+<p>Shaping the product vision and changing how we work turned out to be the same job. We were asking customers to bring people and agents into one shared space, while our own designers still worked alone, each with their own files and their own agents.</p>
+<p>So my part moved from approving screens to shaping the system everyone works from. Two calls mattered most. The design system team builds one source for everything: principles, skills and agents live on the same platform, so designers and their agents read from the same place, not their own copies. Designers design in code with their agents, so what they make ships and what they learn goes back in.</p>
+<p>Today every designer starts by forking miro.design. Every project builds on top, so quality comes with the work instead of after it, and the team improves together.</p>
+<p>Agents build faster. People still decide :)</p>
+<nav>
+<p><a href="/work/chicho/">Previous Chicho</a></p>
+<p><a href="/work/build-workspace/">Next HP Build Workspace</a></p>
+</nav>
+<footer>
+<p>hello@marta.fyi</p>
+<p><a href="https://www.linkedin.com/in/marta-domingo/">LinkedIn</a></p>
+<p><a href="/assets/marta-domingo-cv.pdf">CV</a></p>
+</footer>
+</main>
+<!-- prerender:end --></div>
 </body>
 </html>

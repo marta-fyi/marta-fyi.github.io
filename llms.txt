@@ -1,0 +1,55 @@
+# Marta Domingo
+
+> Marta Domingo is a designer based in Barcelona. Design Manager for Core Experiences and AI Platform at Miro.
+
+Marta Domingo is a designer based in Barcelona. Currently leading the Core Experiences and AI Platform teams at Miro. Previously at HP, leading the Design Lab.
+
+From her CV: I’m a designer with 10+ years of experience building products – shaping direction, working through interaction problems and staying close to the details. At Miro, I lead the Core Experiences and AI Platform teams. I’ve worked across AI, collaboration tools and design systems, from early concepts to established products at scale.
+
+Current role: Design Manager, Core Experiences and AI Platform, Miro (2024 → Present).
+
+Areas of focus, as her case studies name them: Design Platform (miro.design); 0→1 product discovery (HP Build Workspace); b2b Platform revamp (HP PrintOS Production Hub).
+
+## Case studies
+
+- [miro.design](https://marta.fyi/work/miro-design/): Role: Design Manager – Core Experiences and AI Platform. Focus: Design Platform. Timeline: 2026. Shaping the product vision and changing how we work turned out to be the same job. We were asking customers to bring people and agents into one shared space, while our own designers still worked alone, each with their own files and their own agents.
+- [HP Build Workspace](https://marta.fyi/work/build-workspace/): Role: Design Lab Lead. Focus: 0→1 product discovery. Timeline: 2024. The project began in HP’s Design Lab as a search for new markets: where could HP’s expertise in printing, scanning and document management matter beyond print production? Construction stood out. Teams managed drawings, revisions and site communication across fragmented tools and paper.
+- [HP PrintOS Production Hub](https://marta.fyi/work/production-hub/): Role: Product Design Lead. Focus: b2b Platform revamp. Timeline: 2024. HP PrintOS is the software large print companies use to run production. Over the years it grew into separate apps, each keeping its own copy of every order. One job had six names, and no one saw the whole story.
+- [Chicho](https://marta.fyi/work/chicho/): Chicho, a meal planner for babies and toddlers. Designed and built by Marta Domingo.
+- [Open Chicho](https://marta.fyi/chicho/?fresh): linked from the Chicho case study.
+
+## Experience
+
+- Miro
+  - 2024 → Present · Design Manager, Core Experiences and AI Platform
+- HP
+  - 2023 → 2024 · Design Lab Lead
+  - 2021 → 2023 · Product Design Lead
+  - 2019 → 2021 · Senior Product Designer
+  - 2017 → 2019 · Product Designer
+
+## Lecturer at
+
+- 2023 → 2025 · ELISAVA, Master’s in Strategic Design and Innovation · Director
+- 2021 → 2025 · BAU, Master’s in Experience Design · Lecturer
+- 2020 · IED, Master’s in Interaction Design · Lecturer
+- 2016 → 2021 · ELISAVA, Undergraduate Degree in Design · Lecturer
+
+## Background
+
+- 2023 → Present · (MPhil) Contemporary Philosophy · UOC
+- 2020 → 2022 · (MBA) Business Administration · EAE
+- 2015 → 2016 · (MA) Advanced Studies in Art History · UB
+- 2011 → 2015 · Undergraduate Degree, Product Design · ELISAVA
+
+## About and contact
+
+- [Marta Domingo](https://marta.fyi/): the homepage, with Experience, Lecturer at, Background.
+- [LinkedIn](https://www.linkedin.com/in/marta-domingo/)
+- [CV (PDF)](https://marta.fyi/assets/marta-domingo-cv.pdf)
+- Email: hello@marta.fyi
+
+## Optional
+
+- [Full text of every page](https://marta.fyi/llms-full.txt): the pages above and the CV, as Markdown.
+- [Sitemap](https://marta.fyi/sitemap.xml)
