@@ -152,8 +152,8 @@ Error generating stack: `+n.message+`
 .se-pager .next { margin-left: auto; text-align: right; }
 .se-pager a { text-decoration: none; }
 .se-pager a:hover .title { text-decoration: underline; }
-.se-pager span { display: block; color: var(--ink-45); margin-bottom: 0.25rem; }
-.se-pager .title { color: var(--ink-45); margin-bottom: 0; }
+.se-pager span { display: block; color: var(--ink); margin-bottom: 0.25rem; }   /* link text: full ink, not the pale grey (as style.css .pager) */
+.se-pager .title { margin-bottom: 0; }
 .se-footer { margin-top: clamp(3rem, 8vh, 5rem); display: flex; align-items: center; gap: 2.5rem; padding: 0 var(--gutter) 8vh; font-size: 0.8125rem; }
 .se-footer a, .se-footer .copy { text-decoration: none; }
 .se-footer a:hover, .se-footer a:focus-visible, .se-footer .copy:hover, .se-footer .copy:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
