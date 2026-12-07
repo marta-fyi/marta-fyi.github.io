@@ -369,11 +369,11 @@
 
   /* --- the portrait stage (phones, upright tablets): the same desktop, seen through a camera -------------------------
      The world is laid out as on a 1440 x 900 desktop -- the size its windows are designed at -- on one layer (.ph-cam), and
-     a camera frames part of it in the screen above the card: close where the sentence points at a detail, the whole
-     desktop where the change is the whole page, and travelling with a piece that leaves the frame (the screens slide
-     under both). It always moves, never cuts. The tools' names for the job are drawn larger (TG), as a map's labels are,
+     a camera frames part of it in the screen above the card, at one zoom (SHOTS, below), the whole desktop where the
+     change is the whole page, travelling with the order between screens (the screens slide under both). It always
+     moves, never cuts. The tools' names for the job are drawn larger (TG), as a map's labels are,
      so they read in the wide frame; the pum's pieces start from them at that size */
-  var VW = 1440, VH = 900, TG_P = 2.6, KMAX = 1, PAD = 12;
+  var VW = 1440, VH = 900, TG_P = 2.6, KW = .5, PAD = 12;
   var PORT = false, CAM = null, TG = 1, FA = null, CAMK = '', BOXES = null;
   function U(a, c) { var x = Math.min(a[0], c[0]), y = Math.min(a[1], c[1]); return [x, y, Math.max(a[0] + a[2], c[0] + c[2]) - x, Math.max(a[1] + a[3], c[1] + c[3]) - y]; }
   function grow(r, dx, dy) { return [r[0] - dx, r[1] - (dy == null ? dx : dy), r[2] + 2 * dx, r[3] + 2 * (dy == null ? dx : dy)]; }
@@ -404,48 +404,37 @@
     X['sched-slot'] = U(DESK.rest(3, '.d-pl__row > span:first-child, .d-pl__slot'), DESK.rest(3, '.d-pl__hd > span:nth-child(-n+3)'));   /* the presses, the free slot, its days */
     X.ink = DESK.toastRect(0); X.chat = DESK.toastRect(1); X.sent = DESK.toastRect(2);
     if (X.ship) X['ship-l'] = [X.ship[0], X.ship[1], 440, X.ship[3]];
+    if (X['o-tasks']) X['tasks-l'] = [X['o-tasks'][0], X['o-tasks'][1], 220, X['o-tasks'][3]];   /* where My Tasks' two tasks land: their names */
     return (BOXES = X);
   }
-  /* the camera's moves: [when it starts, how long, what it frames (boxes joined by +)]; it holds between them */
+  /* the camera (Marta, 7 Dec: closer framings that zoomed and moved every beat were "too much, dizzy"): one zoom for the
+     whole story (KW), wide enough that most beats fit in one still frame; one framing a beat, reached a little before its
+     sentence arrives (the narrator's trigger, story-core.js); the hops followed at that zoom. The only zoom is out for the
+     problem and the pum (every tool's name, Print Beat reflowing) and back in once the order is built.
+     SHOTS: [when the move starts, how long, what it frames (boxes joined by +), fit: the box whole, never closer than KW] */
+  function said(id) { var k = BI[id]; return k ? (k - 1 + BEATS[k - 1].hold[1] + k + BEATS[k].hold[0]) / 2 - .06 : 0; }
+  var MV = .16;
   var SHOTS = [
-    [0, 0, 'win'],
-    /* Mail comes in, then in on its list as it scrolls to the payment, and over to the message as it opens */
-    [B('mail', .26), .12, 'mail-list'], [B('mail', .6), .12, 'mail-msg'],
-    /* the spreadsheet: Brownie's status cell, and the bar where Won is typed */
-    [B('won', .14), .2, 'sheet-g8'],
-    /* Files, its versions; the planner, the free slot where the number is typed again */
-    [B('files', .08), .22, 'files-rows'], [B('sched', .08), .22, 'sched-slot'],
-    /* the press's banner, then the customer's */
-    [B('ink', .04), .18, 'ink'], [B('chat', .04), .2, 'chat'],
-    /* the problem: the whole desktop, each tool at its edge with its own name for the job; the pum stays wide, and once
-       the order is built, the camera goes in on it */
-    [B('problem', .03), .25, 'all'], [B('new', .9), .09, 'acc'],
-    /* Accounts: each task followed from the part it lifts off into My Tasks, back to the card between them */
-    [taskAt(0), TASK_D, 'w-tasks'], [taskAt(0) + TASK_D + .01, .05, 'acc'], [taskAt(1), TASK_D, 'w-tasks'], [taskAt(1) + TASK_D + .04, .1, 'acc'],
-    /* Pre-press: with the order to its approval, the checks and the two tasks it splits into */
-    [B('prepress', .12), .3, 'pp-info+pp-rv+pp-tasks'],
-    /* Production: with the print and the cut to their stations, the jobs in the way, the slots */
-    [B('production', .12), .3, 'prod-wait+prod'],
-    /* Operations: the board card; with it to Completed */
-    [B('operations', .12), .3, 'ops'], [B('operations', .78), .1, 'ops-done'],
-    /* Shipping: the order's row; the answer going out */
-    [B('shipping', .12), .3, 'ship-l'], [B('shipping', .6), .14, 'sent'],
-    /* the Overview: with Shipping into its tile, the order up to Shipped, the insights; then the whole page, held */
-    [B('overview', .08), .34, 'ov-ship'], [B('overview', .52), .2, 'ov-ship+ov-order'], [B('overview', .76), .08, 'ov-kpi'], [B('overview', .87), .1, 'win']
+    [0, 0, 'mail-msg'],   /* Print Beat where Mail will open: Mail comes into the frame */
+    [said('won'), MV, 'sheet-g8'], [said('files'), MV, 'files-rows'], [said('sched'), MV, 'sched-slot'],
+    [said('ink'), MV, 'ink'], [said('chat'), MV, 'chat'],
+    [B('problem', .03), .25, 'all', 1], [B('new', .9), .09, 'acc+tasks-l'],   /* Accounts: the card and where its tasks land, one frame */
+    [B('prepress', .12), .3, 'pp-info+pp-rv+pp-tasks'], [B('production', .12), .3, 'prod-wait+prod'],
+    [B('operations', .12), .3, 'ops+ops-done'], [B('shipping', .12), .3, 'ship-l'], [B('shipping', .6), .14, 'sent'],
+    [B('overview', .08), .34, 'ov-ship'], [B('overview', .52), .2, 'ov-ship+ov-order'], [B('overview', .76), .1, 'ov-kpi', 1]
   ];
-  /* a box, centred in the screen above the card -- but the view stops at the window's edges (unless the box itself reaches
-     past them, as the banners do), so a frame near the page's bottom doesn't show the desk under the window */
-  function frameOf(r) {
-    var k = Math.min((FA[2] - 2 * PAD) / r[2], (FA[3] - 2 * PAD) / r[3], KMAX), C = U(WIN, r);
+  function frameOf(r, fit) {
+    var k = Math.min((FA[2] - 2 * PAD) / r[2], (FA[3] - 2 * PAD) / r[3]), C = U(WIN, r);
+    k = fit ? Math.min(k, KW) : KW;
     function keep(c, a, len, v) { return v >= len ? a + len / 2 : Math.min(a + len - v / 2, Math.max(a + v / 2, c)); }
     return { cx: keep(r[0] + r[2] / 2, C[0], C[2], FA[2] / k), cy: keep(r[1] + r[3] / 2, C[1], C[3], FA[3] / k), k: k };
   }
-  function shot(name) { var X = BOXES; return frameOf(name.split('+').map(function (n) { return X[n]; }).filter(Boolean).reduce(U)); }
+  function shot(m) { var X = BOXES; return frameOf(m[2].split('+').map(function (n) { return X[n]; }).filter(Boolean).reduce(U), !!m[3]); }
   function camAt(b) {
-    var f = shot(SHOTS[0][2]);
-    for (var i = 1; i < SHOTS.length; i++) {
-      var m = SHOTS[i]; if (b < m[0]) break;
-      f = CORE.between(f, shot(m[2]), GLIDE(seg(b, m[0], m[0] + m[1])));
+    var L = SHOTS, f = shot(L[0]);
+    for (var i = 1; i < L.length; i++) {
+      var m = L[i]; if (b < m[0]) break;
+      f = CORE.between(f, shot(m), GLIDE(seg(b, m[0], m[0] + m[1])));
     }
     return f;
   }
