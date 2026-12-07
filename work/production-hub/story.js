@@ -338,7 +338,8 @@
     /* Shipping: where the customer's question sat unanswered, the answer goes out */
     D.toast.push({ in: b < B('overview', 0) ? slide(b, 'shipping', .62, .8) : 1 - slide(b, 'overview', .0, .1), out: 0 });
     DESK_ST = D;
-    CHROME = { addr: 'printos.com', load: introT != null && introT !== Infinity ? seg(introT, 80, 560) : 1, idle: D.key >= 0 };
+    /* the address: PrintOS, then the Production Hub, loading as the transformation begins */
+    CHROME = { addr: hub ? 'productionhub.hp.com' : 'printos.com', load: hub && b < B('new', SHELL[1]) ? seg(b, B('new', 0), B('new', SHELL[1])) : introT != null && introT !== Infinity ? seg(introT, 80, 560) : 1, idle: D.key >= 0 };
     /* the transformation: Print Beat's bars and rail turn into the hub's (story-scene.js, mf), its page reflows into
        Accounts' (REFLOW); the messages icon lights as Mail's piece lands; Accounts' item lights as the reflow lands */
     var mf = b < B('new', 0) ? 0 : seg(b, B('new', SHELL[0]), B('new', SHELL[1])), msg = b >= pumAt(5) + TAG_D ? 1 : 0;

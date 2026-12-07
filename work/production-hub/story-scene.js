@@ -66,10 +66,10 @@ window.PHScene = (function () {
     this.topw = this.shell.querySelector('.ph-topw'); this.railw = this.shell.querySelector('.ph-railw'); this.msgw = this.shell.querySelector('.ph-msgw');
     /* the pum: the shell's copy of Print Beat's bars and rail, and the hub's own pieces that come in as it goes */
     var sh = this.shell, all = function (q) { return Array.prototype.slice.call(sh.querySelectorAll(q)); };
-    this.pb = { w: sh.querySelector('.ph-pbw'), l: all('.ph-pbw .pb-lft'), r: all('.ph-pbw .pb-rgt'), keep: all('.ph-pbw .pb-help, .ph-pbw .pb-me'),
+    this.pb = { w: sh.querySelector('.ph-pbw'), l: all('.ph-pbw .pb-lft'), r: all('.ph-pbw .pb-rgt'), keep: all('.ph-pbw .pb-me'), brand: sh.querySelector('.ph-brand'), helpw: sh.querySelector('.ph-helpw'),
                 sub: sh.querySelector('.ph-pbw .pb-sub'), rail: sh.querySelector('.ph-pbw .pb-rail'),
                 bar: sh.querySelector('.ph-bar'), menu: sh.querySelector('.ph-menu'), srch: sh.querySelector('.ph-srchw'),
-                help: sh.querySelector('.ph-helpi'), av: sh.querySelector('.ph-topav') };
+                av: sh.querySelector('.ph-topav') };
     this.bell = this.shell.querySelector('.ph-ri__n');
     this.clock = clockOf(this.panes[2]);
     /* the board card that moves to Completed: its height, for the gap it leaves and the one it opens */
@@ -159,19 +159,20 @@ window.PHScene = (function () {
       var tx = function (e, dx) { e.style.transform = m && dx ? 'translate3d(' + dx.toFixed(1) + 'px,0,0)' : ''; };
       P.w.style.display = m ? 'block' : 'none';
       P.l.forEach(function (e) { tx(e, -300 * go); }); P.r.forEach(function (e) { tx(e, 440 * go); });
-      P.keep.forEach(function (e) { e.style.visibility = m ? 'hidden' : ''; });   /* the hub's help and avatar stand in for them */
+      P.keep.forEach(function (e) { e.style.visibility = m ? 'hidden' : ''; });   /* the hub's avatar stands in for it */
       var bt = seg(f, .2, .65), g = Math.round(235 + 20 * bt);
       P.sub.style.background = m ? 'rgb(' + g + ',' + g + ',' + g + ')' : ''; P.sub.style.borderBottomColor = m ? 'rgba(222,222,222,' + (1 - bt).toFixed(3) + ')' : '';
       P.bar.style.opacity = m ? seg(f, .5, .9).toFixed(3) : '';
-      tx(P.rail, -64 * go); tx(R.railw, -74 * (1 - come)); tx(P.menu, -110 * (1 - come)); tx(R.msgw, 260 * (1 - come));
-      /* travellers, from Print Beat's place and size to the hub's: the mark (14, 8, 34 px to 83, 35, 40), help (1343, 14,
-         24 to 1468, 43, 26), the avatar (1555, 9, 35 to 1520, 38, 36) */
+      tx(P.rail, -64 * go); tx(R.railw, -74 * (1 - come)); tx(P.menu, -110 * (1 - come)); tx(R.msgw, 260 * (1 - come)); tx(P.helpw, 200 * (1 - come));
+      /* travellers, from Print Beat's place and size to the hub's: the mark (14, 8, 34 px to 79, 39, 32), the shop's
+         badge (1555, 9, 35 to 1520, 38, 36) */
       var trv = function (e, x0, y0, s0, x1, y1, s1) {
         e.style.transform = m ? 'translate3d(' + ((x0 - x1) * (1 - tv)).toFixed(2) + 'px,' + ((y0 - y1) * (1 - tv)).toFixed(2) + 'px,0) scale(' + ((s0 + (s1 - s0) * tv) / s1).toFixed(4) + ')' : '';
       };
-      trv(R.hp, 14, 8, 34, 83, 35, 40); trv(P.help, 1343, 14, 24, 1468, 43, 26); trv(P.av, 1555, 9, 35, 1520, 38, 36);
+      trv(R.hp, 14, 8, 34, 79, 39, 32); trv(P.av, 1555, 9, 35, 1520, 38, 36);
       var L0 = 470 + 331 * (1 - op), R0 = 468 + 331 * (1 - op);   /* the clock to the arrow, 470..1132, from its middle */
       P.srch.style.clipPath = m ? 'inset(0 ' + R0.toFixed(1) + 'px 0 ' + L0.toFixed(1) + 'px)' : '';
+      P.brand.style.clipPath = m ? 'inset(-4px ' + (100 * (1 - op)).toFixed(2) + '% -4px 0)' : '';   /* the name opens from beside the mark, once it's there */
     }
     show(R, 'pbhp', R.pbhp, !hub);   /* the old mark hands over to the hub's, which starts where it was */
     var lit = st.lit || [1, 1, 1, 1, 1, 1];
@@ -203,7 +204,7 @@ window.PHScene = (function () {
       e.classList.toggle('is-on', r.on === n); e.classList.toggle('is-press', r.press === n); e.classList.toggle('is-told', told.indexOf(n) >= 0);
     });
     var bell = r.bell ? String(r.bell) : '';
-    if (bell !== R.last.bell) { R.last.bell = bell; if (bell) R.bell.textContent = bell; R.bell.classList.toggle('is-on', !!bell); }
+    if (bell !== R.last.bell) { R.last.bell = bell; R.bell.classList.toggle('is-on', !!bell); }   /* a dot, no count */
     /* Production's clock */
     var c = R.clock, now = st.now == null ? S.NOW : st.now;
     if (now !== c.now) {

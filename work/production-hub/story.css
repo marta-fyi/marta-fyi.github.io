@@ -20,8 +20,8 @@
 /* Accounts' page tone: from Print Beat's white as the pum's reflow turns its page into the hub's (story.js --wb) */
 .ph-pane.ph-scr--accounts { background: rgb(calc(255 - 5 * var(--wb, 1)), calc(255 - 5 * var(--wb, 1)), calc(255 - 5 * var(--wb, 1))); }
 /* the bell's count, the product's own dark badge */
-.ph-ri__n { position: absolute; right: 2px; top: 3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #333; box-shadow: 0 0 0 1.5px #fff;
-            color: #fff; font-size: 10px; font-weight: 500; line-height: 18px; text-align: center; transform: scale(0); transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
+.ph-ri__n { position: absolute; right: 8px; top: 8px; width: 9px; height: 9px; border-radius: 50%; background: #FF3B30; box-shadow: 0 0 0 1.5px #fff;
+            transform: scale(0); transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }   /* a dot, no count (iOS red) */
 .ph-ri__n.is-on { transform: none; }
 
 /* === the screens (story-screens.js) ========================================
@@ -54,7 +54,9 @@
 .ph-hp { fill: #393939; }
 .ph-search { display: flex; align-items: center; padding-left: 12px; border: 1.5px solid #E6F1F7; border-radius: 8px; background: #fff; font-size: 16px; color: var(--ink2); white-space: nowrap; }
 .ph-search em { font-style: normal; color: var(--link); }
-.ph-badge { display: grid; place-items: center; border-radius: 50%; background: #333; border: 1.5px solid #fff; color: #fff; font-size: 10px; line-height: 1; }
+.ph-badge { border-radius: 50%; background: #FF3B30; box-shadow: 0 0 0 1.5px #fff; }   /* new: iOS's red dot, no count */
+.ph-sf { display: block; fill: currentColor; }   /* SF Symbols */
+.ph-brand { letter-spacing: -.005em; }
 .ph-av { border-radius: 50%; }
 .ph-rail { background: #fff; border-right: 1px solid #EAEAEA; }
 .ph-new { display: grid; place-items: center; border-radius: 5px; background: var(--teal); }
@@ -550,9 +552,9 @@
 .ph-pbw { display: none; }
 .ph-ri.is-off .ph-ic { color: #C9CDD3; }
 .ph-ri .ph-ic { transition: color 240ms; }
-.ph-msgw.is-off .ph-ic { color: #C9CDD3; } .ph-msgw.is-off .ph-badge { transform: scale(0); }
+.ph-msgw.is-off .ph-ic, .ph-msgw.is-off .ph-sf { color: #C9CDD3; } .ph-msgw.is-off .ph-badge { transform: scale(0); }
 .ph-msgw .ph-badge { transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
-.ph-topw .ph-hp, .ph-topw .ph-helpi, .ph-topw .ph-topav { transform-origin: 0 0; }   /* the HP mark, help and the avatar travel from Print Beat's places */
+.ph-topw .ph-hp, .ph-topw .ph-topav { transform-origin: 0 0; }   /* the HP mark and the shop's badge travel from Print Beat's places */
 .d-tag__c { display: block; padding: 3px 10px; white-space: nowrap; font: 600 12px/1.3 -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #1D1D1F; letter-spacing: 0; }
 
 /* the intro's motion states (story-desktop.js): Mail's list scrolls to the payment, which opens; Files' selection hops;

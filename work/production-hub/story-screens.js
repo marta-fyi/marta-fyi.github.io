@@ -126,17 +126,29 @@ window.PHScreens = (function () {
     if (right) h += right;
     return h;
   }
+  /* the top bar's glyphs: SF Symbols themselves (bubble.left.and.bubble.right, questionmark.circle, clock,
+     line.3.horizontal), outlines from SF Pro Text Regular, each [width, height, path] in font units */
+  var SFG = {
+    chat: [2872, 2288, 'M1504 1923H1828L2162 2209C2223 2261 2256 2288 2304 2288C2373 2288 2412 2239 2412 2163V1923H2433C2721 1923 2872 1768 2872 1485V944C2872 660 2721 505 2433 505H2204V458C2204 165 2044 0 1746 0H458C160 0 0 165 0 458V1225C0 1518 160 1682 458 1682H506V1943C506 2020 545 2069 615 2069C664 2069 698 2043 759 1990L1099 1688C1158 1841 1295 1923 1504 1923ZM656 1597C656 1542 635 1521 581 1521H458C256 1521 161 1419 161 1224V459C161 264 256 161 458 161H1746C1947 161 2043 264 2043 459V505H1504C1216 505 1065 660 1065 944V1485C1065 1498 1066 1511 1066 1523C1030 1526 1006 1538 976 1569L656 1886ZM1507 1762C1311 1762 1227 1670 1227 1483V946C1227 759 1311 666 1507 666H2431C2626 666 2711 759 2711 946V1482C2711 1670 2626 1762 2431 1762H2339C2296 1762 2262 1788 2262 1844V2106L1924 1804C1891 1773 1863 1762 1822 1762Z'],
+    help: [2040, 2040, 'M1020 2040C1583 2040 2040 1583 2040 1020C2040 457 1583 0 1020 0C457 0 0 457 0 1020C0 1583 457 2040 1020 2040ZM1020 1870C550 1870 170 1490 170 1020C170 550 550 170 1020 170C1490 170 1870 550 1870 1020C1870 1490 1490 1870 1020 1870ZM999 1227C1049 1227 1080 1195 1080 1156V1144C1080 1088 1112 1052 1182 1006C1279 942 1348 884 1348 764C1348 598 1200 508 1030 508C858 508 745 590 718 682C713 698 710 714 710 731C710 776 745 800 778 800C812 800 834 784 852 760L870 736C905 678 957 644 1024 644C1115 644 1174 696 1174 772C1174 840 1132 873 1045 934C973 984 919 1037 919 1135V1148C919 1200 948 1227 999 1227ZM997 1525C1055 1525 1105 1479 1105 1421C1105 1363 1056 1317 997 1317C938 1317 889 1364 889 1421C889 1478 939 1525 997 1525Z'],
+    clock: [2040, 2040, 'M1020 2040C1583 2040 2040 1583 2040 1020C2040 457 1583 0 1020 0C457 0 0 457 0 1020C0 1583 457 2040 1020 2040ZM1020 1870C550 1870 170 1490 170 1020C170 550 550 170 1020 170C1490 170 1870 550 1870 1020C1870 1490 1490 1870 1020 1870ZM497 1128H1019C1058 1128 1089 1098 1089 1058V384C1089 345 1058 315 1019 315C980 315 950 345 950 384V989H497C457 989 427 1019 427 1058C427 1098 457 1128 497 1128Z'],
+    menu: [2023, 1024, 'M75 151H1947C1989 151 2023 118 2023 76C2023 34 1989 0 1947 0H75C33 0 0 34 0 76C0 118 33 151 75 151ZM75 587H1947C1989 587 2023 554 2023 512C2023 469 1989 435 1947 435H75C33 435 0 469 0 512C0 554 33 587 75 587ZM75 1024H1947C1989 1024 2023 990 2023 947C2023 905 1989 872 1947 872H75C33 872 0 905 0 947C0 990 33 1024 75 1024Z']
+  };
+  function sfSvg(name, hpx, cls, pos) {
+    var g = SFG[name], w = g[0] / g[1] * hpx;
+    return '<svg class="ph-sf ' + (pos ? 'ph-a ' : '') + (cls || '') + '" viewBox="0 0 ' + g[0] + ' ' + g[1] + '" style="' + (pos ? at(pos[0] - w / 2, pos[1] - hpx / 2, w, hpx) : 'width:' + w.toFixed(2) + 'px;height:' + hpx + 'px') + '" aria-hidden="true"><path d="' + g[2] + '"/></svg>';
+  }
   function chrome() {
     var h = '<div class="ph-a ph-topw" style="' + at(0, 0, 1600, 102) + '">';
     /* top bar */
     h += div('ph-bar', 0, 0, 1600, 101);
-    h += div('ph-menu', 21, 37, 36, 36, icIn('menu', 22));
-    h += '<svg class="ph-a ph-hp" viewBox="0 0 100 100" style="' + at(83, 35, 40, 40) + '" aria-hidden="true"><g transform="matrix(1.25,0,0,-1.25,-67.822513,702.43127)"><g transform="matrix(1.5180439,0,0,1.5180439,-28.149474,-249.71011)"><g transform="translate(106.93201,508.32201)"><path d="m 0,0 c 0,14.524 -11.773,26.297 -26.297,26.297 -0.396,0 -0.79,-0.01 -1.182,-0.028 l -5.379,-14.784 4.685,0 c 2.787,0 4.289,-2.146 3.335,-4.767 l -6.635,-18.234 -5.571,10e-4 7.12,19.544 -4.189,0 -7.12,-19.544 -5.573,0 8.372,23 10e-4,0 5.036,13.841 C -44.471,22.228 -52.594,12.063 -52.594,0 c 0,-12.421 8.613,-22.83 20.192,-25.583 l 4.88,13.411 0.004,0 8.609,23.657 10.261,0 c 2.79,0 4.291,-2.146 3.337,-4.767 l -5.83,-16.015 c -0.444,-1.22 -1.869,-2.218 -3.167,-2.218 l -7.396,0 -5.374,-14.77 c 0.259,-0.007 0.52,-0.012 0.781,-0.012 C -11.773,-26.297 0,-14.523 0,0"/></g><g transform="translate(96.546997,516.36501)"><path d="m 0,0 -4.187,0 -5.864,-16.089 4.187,0 L 0,0"/></g></g></g></svg>';
-    h += '<div class="ph-a ph-srchw" style="' + at(0, 0, 1600, 101) + '">' + ic('clock', 483, 56, 26, 'ph-ic--ink2');
-    h += div('ph-search', 515, 36, 615, 39, '<span>How we can help you?&nbsp; Do you need info about <em>customers?</em></span>');
-    h += ic('up', 1110, 55, 24, 'ph-ic--mute') + '</div>';
-    h += '<div class="ph-a ph-msgw" style="' + at(0, 0, 1600, 101) + '">' + ic('chat', 1429, 56, 28, 'ph-ic--ink2') + div('ph-badge', 1430, 38, 18, 18, '12') + '</div>';
-    h += ic('help', 1481, 56, 26, 'ph-ic--ink2 ph-helpi');
+    h += div('ph-menu', 21, 37, 36, 36, sfSvg('menu', 10, 'ph-ic--ink'));
+    h += '<svg class="ph-a ph-hp" viewBox="0 0 100 100" style="' + at(79, 39, 32, 32) + '" aria-hidden="true"><g transform="matrix(1.25,0,0,-1.25,-67.822513,702.43127)"><g transform="matrix(1.5180439,0,0,1.5180439,-28.149474,-249.71011)"><g transform="translate(106.93201,508.32201)"><path d="m 0,0 c 0,14.524 -11.773,26.297 -26.297,26.297 -0.396,0 -0.79,-0.01 -1.182,-0.028 l -5.379,-14.784 4.685,0 c 2.787,0 4.289,-2.146 3.335,-4.767 l -6.635,-18.234 -5.571,10e-4 7.12,19.544 -4.189,0 -7.12,-19.544 -5.573,0 8.372,23 10e-4,0 5.036,13.841 C -44.471,22.228 -52.594,12.063 -52.594,0 c 0,-12.421 8.613,-22.83 20.192,-25.583 l 4.88,13.411 0.004,0 8.609,23.657 10.261,0 c 2.79,0 4.291,-2.146 3.337,-4.767 l -5.83,-16.015 c -0.444,-1.22 -1.869,-2.218 -3.167,-2.218 l -7.396,0 -5.374,-14.77 c 0.259,-0.007 0.52,-0.012 0.781,-0.012 C -11.773,-26.297 0,-14.523 0,0"/></g><g transform="translate(96.546997,516.36501)"><path d="m 0,0 -4.187,0 -5.864,-16.089 4.187,0 L 0,0"/></g></g></g></svg>';
+    h += t('ph-ink ph-m ph-brand', 121, 55.5, 17, 'HP Production Hub');
+    h += '<div class="ph-a ph-srchw" style="' + at(0, 0, 1600, 101) + '">' + sfSvg('clock', 21, 'ph-ic--ink2', [483, 56]);
+    h += div('ph-search', 515, 36, 615, 39, '<span>Hey there, Phil</span>') + '</div>';
+    h += '<div class="ph-a ph-msgw" style="' + at(0, 0, 1600, 101) + '">' + sfSvg('chat', 21, 'ph-ic--ink2', [1429, 56]) + div('ph-badge', 1439, 41, 9, 9, '') + '</div>';   /* new: a dot, no count */
+    h += '<div class="ph-a ph-helpw" style="' + at(0, 0, 1600, 101) + '">' + sfSvg('help', 22, 'ph-ic--ink2', [1481, 56]) + '</div>';
     h += div('ph-co ph-topav', 1520, 38, 36, 36, 'SC') + '</div>';   /* the shop, the same badge as in Print Beat */
     /* rail */
     h += '<div class="ph-a ph-railw" style="' + at(0, 0, 72, 1012) + '">' + div('ph-rail', 0, 102, 71, 910);
@@ -712,13 +724,13 @@ window.PHScreens = (function () {
     return s;
   }
   /* Print Beat's bars and rail. The hub's shell carries a copy of them (without the HP mark, the shell's own travels) and
-     the pum turns that copy into the hub's: what only the old bar has slides out sideways (pb-lft, pb-rgt), help and
-     the avatar travel to their new places, the rail slides out as the hub's slides in (story-scene.js) */
+     the pum turns that copy into the hub's: its items slide out sideways (pb-lft, pb-rgt) as the hub's come in, the
+     avatar travels to its new place, the rail slides out as the hub's slides in (story-scene.js) */
   function oldBars(mark) {
     /* the top bar: PrintOS, the light/dark toggle, the store, notifications, help, who's signed in */
     var h = '<div class="ph-a pb-top" style="' + at(0, 0, 1600, 51) + '">' + t('pb-brand pb-lft', 62, 26, 17, 'PrintOS');
     h += div('pb-tog pb-rgt', 1170, 15, 44, 22, pbIn('moon', 14, 'pb-tog__m') + '<i></i>');
-    h += pbIc('store', 1254, 26, 24, 'pb-ic pb-rgt') + ic('bell', 1304, 26, 24, 'pb-ic pb-rgt') + div('pb-bellb pb-rgt', 1309, 8, 17, 17, '1') + ic('help', 1355, 26, 24, 'pb-ic pb-help');
+    h += pbIc('store', 1254, 26, 24, 'pb-ic pb-rgt') + ic('bell', 1304, 26, 24, 'pb-ic pb-rgt') + div('pb-bellb pb-rgt', 1309, 8, 17, 17, '1') + ic('help', 1355, 26, 24, 'pb-ic pb-rgt');
     h += tr('pb-ink pb-rgt', 1542, 19, 15, 'Sant Cugat Print') + tr('pb-ink pb-rgt', 1542, 37, 11.5, 'Large Format');
     h += div('ph-co pb-me', 1555, 9, 35, 35, 'SC') + '</div>' + (mark ? HPW : '');   /* the shop, a badge in its colour (the same in the new PrintOS) */
     /* the app's bar, the rail */
