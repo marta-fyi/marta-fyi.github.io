@@ -315,6 +315,10 @@
 .ph-ov__chip--below { transform: translateY(calc((var(--s2, 1) - 1) * 38px)); }   /* with the scroll (story.js --s2) */
 .is-shipped2 .ph-ov__n.ph-roll > :first-child { transform: translateY(-110%); } .is-shipped2 .ph-ov__n.ph-roll > :nth-child(2) { transform: none; }
 .is-sel .ph-ov__chip--ours { box-shadow: 0 0 0 var(--ring) var(--blue); }
+/* ...and once it's landed, the insights it moves roll up: on time, then orders shipped and its change */
+.ph-ov__k > b { font-weight: inherit; }
+.is-kpi1 .ph-ov__k1 > :first-child, .is-kpi2 .ph-ov__k2 > :first-child { transform: translateY(-110%); }
+.is-kpi1 .ph-ov__k1 > :nth-child(2), .is-kpi2 .ph-ov__k2 > :nth-child(2) { transform: none; }
 
 /* === the window: a simplified macOS Safari, light (story-browser.js) ===
    Its own face is the system's, as Safari's chrome is. */

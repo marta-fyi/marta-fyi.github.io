@@ -577,13 +577,15 @@ window.PHScreens = (function () {
            '<b>' + r[2] + '</b><span>' + r[1] + '</span><em class="' + (r[4] ? 'is-ok' : '') + '">' + (r[4] ? icIn('check', 13) : '') + r[3] + '</em></div>';
     });
     h += card('ph-ov__ship', 1084, 418, 472, 281, s);
-    /* insights: the week */
+    /* insights: the week -- once #39208 is shipped, what one order moves rolls up: on time (14 of 15 shipped on time, now
+       15 of 16) and orders shipped (15, now 16; 14 last week); the week's capacity and ink don't move */
     var k = '';
-    [['On time', 'this week', '96%', ''], ['Capacity booked', 'this week', '75%', ''], ['Jobs printed', 'this week', '42', '+12%'], ['Ink per m²', 'vs last week', '−8%', '']].forEach(function (r, n) {
+    function up(a, b, n) { return b ? '<span class="ph-roll ph-ov__k ph-ov__k' + n + '"><b>' + a + '</b><b>' + b + '</b></span>' : a; }
+    [['On time', 'this week', '93%', '', '94%'], ['Capacity booked', 'this week', '75%', ''], ['Orders shipped', 'this week', '15', '+7%', '16', '+14%'], ['Ink per m²', 'vs last week', '−8%', '']].forEach(function (r, n) {
       var x = 24 + n * 367;
       if (n) k += div('ph-ov__vr', x - 18, 18, 1, 60);
-      k += t('ph-mute', x, 28, 14, r[0] + ' · ' + r[1]) + t('ph-black ph-ov__kpi', x, 62, 30, r[2]);
-      if (r[3]) k += '<span class="ph-a ph-pill ph-ov__up" style="' + at(x + 52, 50, null, 24) + '">' + icIn('arrowup', 12) + r[3] + '</span>';
+      k += t('ph-mute', x, 28, 14, r[0] + ' · ' + r[1]) + t('ph-black ph-ov__kpi', x, 62, 30, up(r[2], r[4], n ? 2 : 1));   /* on time first, then orders shipped */
+      if (r[3]) k += '<span class="ph-a ph-pill ph-ov__up" style="' + at(x + 52, 50, null, 24) + '">' + icIn('arrowup', 12) + up(r[3], r[5], 2) + '</span>';
     });
     h += card('', 88, 717, 1468, 96, k);
     return h;

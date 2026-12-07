@@ -26,7 +26,7 @@ window.PHScene = (function () {
   /* every class a screen's state can carry (story.css) */
   var FLAGS = ['is-sel', 'is-sel2', 'is-selrow', 'is-replan', 'is-accepted', 'is-paid', 'is-tap', 'is-approved', 'is-split', 'is-lit', 'is-landed', 'is-ours', 'is-menu', 'is-tapnc',
                'is-moved', 'is-printed', 'is-shipped', 'is-shipped2', 'is-o', 'is-t0', 'is-t1', 'is-t2', 'is-t3', 'is-t4', 'is-d1', 'is-d2', 'is-d3', 'is-d4', 'is-c', 'is-m', 'is-m2',
-               'is-bld', 'is-b0', 'is-b2', 'is-b3', 'is-b4', 'is-toapp', 'is-rv1', 'is-rv2', 'is-rv3', 'is-wait', 'is-placed', 'is-selw', 'is-p2', 'is-sp', 'is-sc'];
+               'is-bld', 'is-b0', 'is-b2', 'is-b3', 'is-b4', 'is-toapp', 'is-rv1', 'is-rv2', 'is-rv3', 'is-wait', 'is-placed', 'is-selw', 'is-p2', 'is-sp', 'is-sc', 'is-kpi1', 'is-kpi2'];
 
   function el(cls) { var e = document.createElement('div'); e.className = cls; return e; }
   /* the order's place on each screen (its docks), for the vehicle (story-vehicle.js): [pane, selector, corner radius, dx] --

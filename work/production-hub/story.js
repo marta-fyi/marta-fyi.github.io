@@ -331,6 +331,8 @@
     if (past(b, 'shipping', .56)) c[4].push('is-shipped');
     /* the end, the Overview: Shipped makes room for the order from its hop's start (hidden until it lands) */
     if (past(b, 'overview', .54)) c[5].push('is-shipped2');
+    if (past(b, 'overview', .8)) c[5].push('is-kpi1');   /* landed: the insights it moves roll up, one after the other */
+    if (past(b, 'overview', .85)) c[5].push('is-kpi2');
     var told = [];
     var pa = paneAt(b);
     /* the window: idle while another window is in front; in Mission Control it joins the grid; the hub loads in it */
