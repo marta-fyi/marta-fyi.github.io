@@ -452,6 +452,12 @@
 
   /* the layout's framings, and the print and phone's frame */
   function geometry(g) {
+    if (g.portrait) {   /* a phone (or an upright tablet): the drawing in a square at the top, its zones around it, the told
+                           story in the band under it (as wide as the square, a reading width at most) */
+      var top = Math.round(Math.max(16, g.gut)), side = Math.min(g.W - 2 * g.gut, Math.round(g.svh * .6)), x0 = Math.round((g.W - side) / 2), gap = 20;
+      g.frame = [x0, top, side, side]; g.V = [x0 + g.M, top + g.M, side - 2 * g.M, side - 2 * g.M];
+      g.words = [x0, top + side + gap, Math.min(side, 560), g.svh - (top + side + gap) - 8];
+    }
     var Vw = g.V[2], Vh = g.V[3];
     var F = SC.framings(Vw, Vh);
     F.field = { cx: SC.SET.w / 2, cy: SC.SET.h / 2, k: SC.kAt(FIELD_R) };
@@ -554,6 +560,7 @@
     layout: function (g, e) { G = g; els = e; frames(); },   /* the engine frames are rebuilt with the layout: their size is the layout's */
     seek: seek,
     destroy: function () { els = null; xf = af = mf = null; },
+    phones: true,
     marks: 'zones'
   });
 })();

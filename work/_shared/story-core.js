@@ -25,6 +25,7 @@
  *     cardBox?(G) -> [x, y, w, h]                     the box whose corners it sits in, by default the stage;
  *     cardInset?(G) -> px                             how far in from them, by default 24)
  *   phones?: true                                    phones and upright tablets play the story too, on a portrait stage
+ *                                                    (geometry may then set G.words, the column's own box, for narrator 'column')
  *   })
  *
  * Modes: the story (desktop), or the plain read (reduced motion, ?stage=plain,
@@ -275,7 +276,7 @@ window.StoryCore = (function () {
        column slides up only as far as the latest beat's last line needs to clear the floor */
     function scroll() {
       if (CARD) { cardPlace(); return; }
-      var c = Math.max(cur, 0), H = G.frame[3];
+      var c = Math.max(cur, 0), H = G.words ? G.words[3] : G.frame[3];
       var y = Math.min(START * H, FLOOR * H - BOT[c]);
       els.col.style.transform = 'translate3d(0,' + Math.round(y) + 'px,0)';
     }
@@ -354,7 +355,7 @@ window.StoryCore = (function () {
       /* words: the window is the frame's height; the whole reply is laid out from
          the start (its words there but unseen), so every paragraph's place is
          known before it's said and nothing reflows as it arrives */
-      place(els.words, [G.wx, G.frame[1], G.wordsW, G.frame[3]]);
+      place(els.words, G.words || [G.wx, G.frame[1], G.wordsW, G.frame[3]]);   /* (a story may give the column its own box: G.words) */
       var top = els.col.getBoundingClientRect().top;
       BOT = els.slots.map(function (s) { var r = s.getClientRects(); return r[r.length - 1].bottom - top; });
       }
