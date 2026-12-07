@@ -151,6 +151,8 @@ html.st-plain-on .st-close { padding-top: 4vh; }
 .st-more:has(> .st-about[open]) > .st-about__body { display: block; }
 @supports not selector(:has(*)) { .st-about__body { display: block; } }
 .st-close .body h2:first-child { margin-top: 0; }
+/* one column below 900px, as the site's prose (style.css) and miro.design's ending: Read more's text opens full width */
+@media (max-width: 900px) { .st-more { max-width: none; } }
 
 /* --- the narrator as one floating card (narrator: 'card') ----------------- */
 /* a sentence at a time: the beat being said in the card, a small label over
