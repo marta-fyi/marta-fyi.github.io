@@ -329,16 +329,15 @@
 .b-lights { position: absolute; left: 14px; top: 20px; display: flex; gap: 8px; }
 .b-lights i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .18); }
 .b-lights i:nth-child(1) { background: #FF5F57; } .b-lights i:nth-child(2) { background: #FEBC2E; } .b-lights i:nth-child(3) { background: #28C840; }
-.b-g { width: 20px; height: 20px; fill: none; stroke: #6F6F73; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.b-g .b-thin { stroke-width: 1.2; }
-.b-g.is-off { stroke: #C3C3C7; }
-.b-left { position: absolute; left: 92px; top: 16px; display: flex; gap: 14px; }
-.b-left .b-g:first-child { margin-right: 12px; }
-.b-right { position: absolute; right: 16px; top: 16px; display: flex; gap: 20px; }
+.b-g { display: block; flex: none; fill: #6E6E73; }   /* SF Symbols, Safari's toolbar grey */
+.b-g.is-off { fill: #C3C3C7; }
+.b-left { position: absolute; left: 92px; top: 17px; display: flex; align-items: center; gap: 16px; }
+.b-left .b-g:first-child { margin-right: 10px; }
+.b-right { position: absolute; right: 16px; top: 17px; display: flex; align-items: center; gap: 22px; }
 .b-addr { position: absolute; left: 50%; top: 11px; width: min(42%, 560px); height: 30px; transform: translateX(-50%); overflow: hidden;
           border-radius: 8px; background: rgba(0, 0, 0, .055); display: flex; align-items: center; justify-content: center; }
 .b-url { font-size: 13px; color: #1D1D1F; white-space: nowrap; }
-.b-reload { position: absolute; right: 8px; top: 7px; width: 16px; height: 16px; }
+.b-reload { position: absolute; right: 9px; top: 8px; }
 .b-load { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #0A84FF; transform-origin: 0 50%; transform: scaleX(0); opacity: 0; }
 .b-win { transform-origin: 0 0; }
 .b-win.is-idle .b-lights i { background: #DCDCDE; }
@@ -494,7 +493,8 @@
 .pb-bellb { display: grid; place-items: center; border-radius: 50%; background: #E2231A; box-shadow: 0 0 0 2px #FDFDFD; color: #fff; font-size: 10px; font-weight: 600;
             transform: scale(0); transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
 .pb-low .pb-bellb { transform: none; }
-.pb-me { display: grid; place-items: center; border-radius: 50%; background: #D9E0E4; color: #000; font-size: 14px; }
+/* the shop's badge: its initials on its colour, in Print Beat and in the hub */
+.ph-co { display: grid; place-items: center; border-radius: 50%; background: #0F766E; color: #fff; font-size: 13px; font-weight: 600; letter-spacing: .02em; }
 .pb-sub { background: #EBEBEB; border-bottom: 1px solid #DEDEDE; }
 .pb-rail { background: #F8F8F8; box-shadow: 1px 0 0 #E7E7E7, 6px 0 22px -6px rgba(0, 0, 0, .12); }
 .pb-rail__on { background: #DFF1F8; }
@@ -537,8 +537,6 @@
 .pb-thumb { display: grid; place-items: center; background: #EFEFEF; }
 .pb-thumb i { width: 34px; height: 34px; border: 1.5px dashed #9AA6B2; border-radius: 50%; box-shadow: inset 0 0 0 9px #fff, inset 0 0 0 11px #4A90C8; }
 .pb-thumb--roll i { width: 40px; height: 22px; border: 1.5px solid #7D8A96; border-radius: 11px; box-shadow: inset 0 0 0 5px #D8DEE4; }
-.pb-rate { display: flex; align-items: center; gap: 12px; padding-left: 26px; border-radius: 4px 4px 0 0; background: #D23301; color: #fff; font-size: 17px; }
-.pb-rate .ph-ic { color: #fff; } .pb-rate .ph-ic .f { fill: #fff; } .pb-rate .ph-ic .w { stroke: #D23301; stroke-width: 1.8; }
 
 /* === the order as the vehicle (story-vehicle.js): morphing cards on the stage, between the order's forms === */
 .ph-veh { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; }
@@ -627,4 +625,5 @@
 .is-build:not(.b6) .ph-cl__s6, .is-build:not(.b7) .ph-cl__s7 { visibility: hidden; }
 .is-build.b4 .ph-cl__s4 { visibility: visible; }   /* Vinyl sits in what's printed's row: the press's piece shows it alone */
 
-.d-toast__ic--sent { background: linear-gradient(#19A7E0, #0086C3); } .d-toast__ic--sent .d-g { stroke: #fff; stroke-width: 2; }
+/* HP Production Hub's icon: the HP mark, black on a white tile */
+.d-toast__ic--hp { background: #fff; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .18); } .d-hp { display: block; width: 24px; height: 24px; fill: #1D1D1F; }

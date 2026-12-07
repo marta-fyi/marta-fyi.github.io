@@ -94,9 +94,9 @@ window.PHScene = (function () {
     });
     R.panes.forEach(function (p) { p.className = p.getAttribute('data-c'); });
     R.on = {};   /* the panes' classes were reset: set them again on the next draw */
-    /* Print Beat's boxes, for the pum's reflow: its page (the printer's row is a region of it), its five cards, Rate */
+    /* Print Beat's boxes, for the pum's reflow: its page (the printer's row is a region of it), its five cards */
     var O = R.old, box = function (e) { var o = offsetIn(e, O); return { el: e, x: o[0], y: o[1], w: e.offsetWidth, h: e.offsetHeight }; };
-    D.old = { body: box(O.querySelector('.pb-body')), cards: Array.prototype.map.call(O.querySelectorAll('.pb-card'), box), rate: box(O.querySelector('.pb-rate')) };
+    D.old = { body: box(O.querySelector('.pb-body')), cards: Array.prototype.map.call(O.querySelectorAll('.pb-card'), box) };
     R.docks = D;
     return D;
   };

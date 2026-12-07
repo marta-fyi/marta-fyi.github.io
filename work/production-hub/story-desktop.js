@@ -40,7 +40,10 @@ window.PHDesktop = (function () {
     doc: '<path d="M6.4 3h7.4l4 4v14H6.4z"/><path d="M13.8 3v4h4"/>',
     img: '<rect x="3.6" y="5" width="16.8" height="14" rx="1.6"/><circle cx="9" cy="10" r="1.6"/><path d="M4.4 17.4l5-4.6 3.6 3 3-2.4 4.4 3.8"/>'
   };
-  function g(name, cls) { return '<svg class="d-g ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + G[name] + '</svg>'; }
+  function g(name, cls) {
+    if (name === 'hp') return window.StoryCore.HP_MARK.replace('class="st-hp"', 'class="d-hp"').replace('role="img" aria-label="HP"', 'aria-hidden="true"');   /* the app's icon: the HP mark */
+    return '<svg class="d-g ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + G[name] + '</svg>';
+  }
   function lights() { return '<span class="d-lights"><i></i><i></i><i></i></span>'; }
   function title(t) { return '<div class="d-title">' + lights() + '<b>' + t + '</b></div>'; }
   function face(src) { return '<span class="d-face"><img src="' + U + src + '.webp" alt=""></span>'; }
@@ -63,7 +66,7 @@ window.PHDesktop = (function () {
                ['Q-2046', 'Condis', 'Stickers', '1000', '0,42', '420,00', '', '', 'LF']];
   var QCOLS = [26, 64, 104, 112, 34, 50, 56, 64, 42, 32];   /* the row numbers, then A..I */
   function sheet() {
-    var h = title('Quotes_MASTER_2023 (2).xls');
+    var h = title('Quotes_MASTER_2024 (2).xls');
     h += '<div class="d-sh__tb"><span class="d-sel3">Arial ▾</span><span class="d-sel3">10 ▾</span><span class="d-btn3"><b>B</b></span><span class="d-btn3"><i>I</i></span>' +
          '<span class="d-btn3"><u>U</u></span><span class="d-btn3">€</span><span class="d-btn3">%</span><span class="d-btn3">Σ</span><span class="d-btn3">Sort A–Z</span></div>';
     h += '<div class="d-sh__fx"><span class="d-sh__ref">A1</span><i>fx</i><span class="d-sh__val">Quote #</span></div>';
@@ -81,7 +84,7 @@ window.PHDesktop = (function () {
     g += '<tr><td>15</td>' + QCOLS.slice(1).map(function () { return '<td></td>'; }).join('') + '</tr>';
     g += '<tr class="d-sh__tot"><td>16</td><td>TOTAL WON</td><td></td><td class="d-mute">=SUMIF(G2:G14;"WON";F2:F14)</td><td></td><td></td><td class="d-r">1.866,00</td><td></td><td></td><td></td></tr></table>';
     h += '<div class="d-sh__g">' + g + '</div>';
-    h += '<div class="d-sh__tabs"><span class="is-on">Quotes 2023</span><span>Quotes 2022 (old)</span><span>Prices</span><span>Rep codes</span><span>Sheet3</span></div>';
+    h += '<div class="d-sh__tabs"><span class="is-on">Quotes 2024</span><span>Old quotes</span><span>Prices</span><span>Rep codes</span><span>Sheet3</span></div>';
     h += '<div class="d-st3"><span>Ready</span><span>Last saved by JM, 13/11 17:20</span></div>';
     return h;
   }
@@ -90,7 +93,7 @@ window.PHDesktop = (function () {
   var MAILS = [['Fundació Miró', '07:20', 'Re: Banner sizes', 'The three sizes are confirmed, please go ahead with…'],
                ['Correos', '07:02', 'Pick-up confirmed', 'Your pick-up is booked for Thursday between 17:00…'],
                ['Condis', '06:41', 'Re: Stickers proof', 'The colours look great, but could the logo be a…'],
-               ['Bezoya', '06:25', 'Invoice 2023-118', 'Please find attached the invoice for the rollups…'],
+               ['Bezoya', '06:25', 'Invoice 2024-118', 'Please find attached the invoice for the rollups…'],
                ['Pans & Co.', '06:08', 'Artwork for box sleeves', 'Here is the artwork for the two hundred sleeves…'],
                ['Banc Sabadell', '05:50', 'Posters A1, delivery', 'Could the posters arrive before Friday? We…'],
                ['Laia Ferrer', 'Yesterday', 'Payment received, PO 4471-B', 'Hi! We’ve just paid PO 4471-B for the autumn banners…', 'ours'],
@@ -110,12 +113,12 @@ window.PHDesktop = (function () {
   }
 
   /* --- Files: the shared drive, its versions -------------------------------- */
-  var FILES = [['folder', '_old', '12/10/2023 09:14', '--', ''], ['folder', 'proofs', '13/11/2023 17:40', '--', ''],
-               ['pdf', 'Brownie_Autumn_v1.pdf', '06/11/2023 11:02', '12,5 MB', 'not checked'], ['pdf', 'Brownie_Autumn_v2.pdf', '08/11/2023 16:25', '12,5 MB', 'not checked'],
-               ['pdf', 'Brownie_Autumn_v3.pdf', '13/11/2023 10:48', '14,9 MB', 'checked - LF'], ['pdf', 'Brownie_Autumn_v3 copy.pdf', '13/11/2023 10:51', '14,9 MB', '?'],
-               ['pdf', 'Brownie_Autumn_FINAL.pdf', '13/11/2023 13:07', '15,2 MB', 'RGB!! fix colours', 'red'], ['pdf', 'Brownie_Autumn_FINAL_2.pdf', '13/11/2023 18:31', '15,2 MB', 'checked - JM'],
-               ['doc', 'logo_brownie_OLD.ai', '14/02/2022 12:00', '3,3 MB', ''], ['img', 'proof_signed_scan.jpg', '14/11/2023 08:55', '1,6 MB', ''],
-               ['doc', 'READ ME FIRST.txt', '13/11/2023 10:50', '1 KB', '']];
+  var FILES = [['folder', '_old', '12/10/2024 09:14', '--', ''], ['folder', 'proofs', '13/11/2024 17:40', '--', ''],
+               ['pdf', 'Brownie_Autumn_v1.pdf', '06/11/2024 11:02', '12,5 MB', 'not checked'], ['pdf', 'Brownie_Autumn_v2.pdf', '08/11/2024 16:25', '12,5 MB', 'not checked'],
+               ['pdf', 'Brownie_Autumn_v3.pdf', '13/11/2024 10:48', '14,9 MB', 'checked - LF'], ['pdf', 'Brownie_Autumn_v3 copy.pdf', '13/11/2024 10:51', '14,9 MB', '?'],
+               ['pdf', 'Brownie_Autumn_FINAL.pdf', '13/11/2024 13:07', '15,2 MB', 'RGB!! fix colours', 'red'], ['pdf', 'Brownie_Autumn_FINAL_2.pdf', '13/11/2024 18:31', '15,2 MB', 'checked - JM'],
+               ['doc', 'logo_brownie_OLD.ai', '14/02/2024 12:00', '3,3 MB', ''], ['img', 'proof_signed_scan.jpg', '14/11/2024 08:55', '1,6 MB', ''],
+               ['doc', 'READ ME FIRST.txt', '13/11/2024 10:50', '1 KB', '']];
   function files() {
     var h = '<div class="d-fd"><div class="d-fd__side">' + lights() +
       '<p class="d-fd__h">Favourites</p>' + ['Recents', 'Desktop', 'Documents', 'Downloads'].map(function (x) { return '<p class="d-fd__it">' + x + '</p>'; }).join('') +
@@ -126,7 +129,7 @@ window.PHDesktop = (function () {
       var ic = f[0] === 'folder' ? g('folder', 'd-g--fold') : f[0] === 'pdf' ? '<i class="d-fl__pdf"></i>' : g(f[0] === 'img' ? 'img' : 'doc', 'd-g--doc');
       return '<p class="d-fl__r"><span>' + ic + esc(f[1]) + '</span><span>' + f[2] + '</span><span>' + f[3] + '</span>' +
         '<span' + (f[5] === 'red' ? ' class="d-red"' : '') + '>' + f[4] + '</span></p>';
-    }).join('') + '</div><p class="d-fd__path">PRINT-SRV01 ▸ jobs ▸ 2023 ▸ BROWNIE <span>11 items, 1 selected</span></p></div></div>';
+    }).join('') + '</div><p class="d-fd__path">PRINT-SRV01 ▸ jobs ▸ 2024 ▸ BROWNIE <span>11 items, 1 selected</span></p></div></div>';
     return h;
   }
   var FILE_HOPS = [2, 3, 4, 5, 6, 7];   /* the selection's hops through the versions; it settles on the newest (FINAL_2) */
@@ -139,9 +142,9 @@ window.PHDesktop = (function () {
   var SLOT = [1, 2, 4];   /* Printer 2, Tue AM to Wed AM: the free slot the job is typed into */
   function planner() {
     var h = title('Production Planner v2.3 — plan_week46.mdb');
-    h += '<div class="d-pl__bar"><span class="d-btn3">&lt;&lt; Prev</span><b>Week 46 (13/11 – 17/11)</b><span class="d-btn3">Next &gt;&gt;</span>' +
+    h += '<div class="d-pl__bar"><span class="d-btn3">&lt;&lt; Prev</span><b>Week 46 (11/11 – 15/11)</b><span class="d-btn3">Next &gt;&gt;</span>' +
          '<span class="d-btn3">Refresh</span><span class="d-btn3">Print plan</span><span class="d-btn3">Lock plan</span><span class="d-pl__sp"></span>Press: <span class="d-sel3">(all) ▾</span></div>';
-    h += '<div class="d-pl__g"><div class="d-pl__hd"><span>Press</span>' + ['Mon 13/11', 'Tue 14/11', 'Wed 15/11', 'Thu 16/11', 'Fri 17/11'].map(function (d) { return '<span><b>' + d + '</b><small>AM</small><small>PM</small></span>'; }).join('') + '</div>';
+    h += '<div class="d-pl__g"><div class="d-pl__hd"><span>Press</span>' + ['Mon 11/11', 'Tue 12/11', 'Wed 13/11', 'Thu 14/11', 'Fri 15/11'].map(function (d) { return '<span><b>' + d + '</b><small>AM</small><small>PM</small></span>'; }).join('') + '</div>';
     [['Printer 1', 'Latex 800W'], ['Printer 2', 'Latex 800W'], ['Printer 3', 'Latex 800W'], ['Cutter 1', 'finishing']].forEach(function (p, r) {
       h += '<div class="d-pl__row"><span><b>' + p[0] + '</b><small>' + p[1] + '</small></span><span class="d-pl__lane">' + PLAN.filter(function (b) { return b[0] === r; }).map(function (b) {
         return '<i class="d-pl__b d-pl__b--' + b[4] + (b[5] ? ' is-dash' : '') + '" style="left:' + (b[1] * 10) + '%;width:' + ((b[2] - b[1]) * 10) + '%">' + esc(b[3]) + '</i>';
@@ -165,7 +168,7 @@ window.PHDesktop = (function () {
   var WINS = [['sheet', sheet, 600, 478, 'l', .04, .2, .6], ['mail', mail, 720, 440, 'l', .03, .12], ['files', files, 760, 420, 'r', .97, .14], ['sched', planner, 880, 370, 'b', .3, .97]];
   var TOASTS = [['ink', 380, 84], ['chat', 380, 96], ['sent', 380, 96]];   /* the press, the customer's question, and (at Shipping) the answer going out */
   /* each tool's own name for the job: the spreadsheet, Mail, Files, the scheduler, the press, the chat */
-  var TAGS = ['Q-2041', 'PO 4471-B', 'Brownie_Autumn_FINAL_2.pdf', '8812', 'Job n/a', 'our banners'];
+  var TAGS = ['Q-2041', 'PO 4471-B', 'Brownie_Autumn_FINAL_2.pdf', '8812', 'Job n/a', 'updates'];
   var PEEK = 150;   /* px of a window still in view once it has pulled back to its edge */
 
   function create(host) {
@@ -184,7 +187,7 @@ window.PHDesktop = (function () {
       e.style.width = t[1] + 'px';
       e.innerHTML = n === 0 ? toast('ink', 'printer', 'Printer 2 · HP Latex 800W', '', 'Ink low: Cyan cartridge (12%). Job: n/a')
                   : n === 1 ? toast('chat', 'bubble', 'Chat', 'Laia Ferrer (Brownie)', 'Any news on our banners? Could you send the tracking number?')
-                  : toast('sent', 'sent', 'PrintOS', 'Sent to Laia Ferrer (Brownie)', 'Your banners are on their way. SEUR 0912 8873 4410');
+                  : toast('hp', 'hp', 'HP Production Hub', 'Sent to Laia Ferrer (Brownie)', 'Your banners are on their way. SEUR 0912 8873 4410');
       root.appendChild(e);
       return e;
     });

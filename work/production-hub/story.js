@@ -125,8 +125,8 @@
   var SHELL = [.02, .14], MO_D = .11, LAND = .25;
   /* Print Beat's boxes and the widgets they become: [from, to (a dock on Accounts), when it starts, (a region of the page:
      its rect)]. The printer's row splits into the views and Customize, Status Distribution into My Tasks and the month;
-     Inks becomes the next client, Printheads Printing, Other supplies Messages; Rate leaves under the rail */
-  var REFLOW = [['head', 'w-views', .06, [88, 116, 612, 98]], ['card0', 'acc', .06], ['card2', 'cl-2', .06], ['rate', null, .06],
+     Inks becomes the next client, Printheads Printing, Other supplies Messages */
+  var REFLOW = [['head', 'w-views', .06, [88, 116, 612, 98]], ['card0', 'acc', .06], ['card2', 'cl-2', .06],
                 ['card1L', 'w-tasks', .09], ['card3', 'w-print', .09],
                 ['card1R', 'w-cal', .12], ['card4', 'w-msg', .12], ['headR', 'w-cust', .12, [1356, 116, 226, 98]]];
   var NT = 6, STEP0 = .30, STEP_DT = .10, WIN_D = .08, TAG_D = .10, LIT_REST = STEP0 + 5 * STEP_DT + TAG_D + .02;   /* one tool at a time */
@@ -146,20 +146,16 @@
       if (h >= 1) return;
       var A, mk;
       if (r[3]) { A = r[3]; mk = function () { return R.cloneOld(O.body, A[0], A[1], 215); }; }
-      else if (r[0] === 'rate') { var e = O.rate; A = [e.x, e.y, e.w, e.h]; mk = function () { return R.cloneOld(e, e.x, e.y); }; }
       else {
         var c = O.cards[+r[0].charAt(4)], hw = Math.round(c.w / 2), dx = r[0] === 'card1R' ? hw : 0;
         A = [c.x + dx, c.y, r[0].length > 5 ? (dx ? c.w - hw : hw) : c.w, c.h];
         mk = function () { return R.cloneOld(c, c.x + dx, c.y); };
       }
-      var z;
-      if (r[1]) {
-        var d = R.docks[r[1]][0];
-        z = { key: 'n' + r[0], rect: [d.x, d.y, d.w, d.h], r: d.r, scale: 1, make: r[1] === 'acc' ? function () { return cardOf(R, []); } : function () { return R.clone(r[1], 0); } };
-        hide.push(r[1]);
-      } else z = { key: 'n' + r[0], rect: [-A[2] - 24, A[1], A[2], A[3]], r: 4, scale: 1, make: function () { return document.createElement('i'); } };   /* Rate, out under the rail */
+      var d = R.docks[r[1]][0];
+      var z = { key: 'n' + r[0], rect: [d.x, d.y, d.w, d.h], r: d.r, scale: 1, make: r[1] === 'acc' ? function () { return cardOf(R, []); } : function () { return R.clone(r[1], 0); } };
+      hide.push(r[1]);
       list.push({ a: { key: 'o' + r[0], rect: A, r: 0, scale: 1, make: mk }, b: z, h: h, plain: true, sh: /^card/.test(r[0]),
-                  bg: r[0] === 'headR' || r[0] === 'rate' ? '' : null, fade: r[1] ? [.25, .55, .4, .75] : [2, 3, 2, 3] });
+                  bg: r[0] === 'headR' ? '' : null, fade: [.25, .55, .4, .75] });
     });
     return { list: list, hide: hide };
   }
