@@ -125,14 +125,17 @@ html.st-on .st-plain img { display: none; }   /* never fetched by the story */
 .st-plain__list p { max-width: 34rem; margin: 0; font-size: 1rem; line-height: 1.5; font-weight: 400; text-wrap: pretty; }   /* the story's sentences, as the closing text */
 
 /* --- the closing text ---------------------------------------------------- */
-/* above the run, which it overlaps by the coda's travel: the run's box would take its clicks */
+/* above the run, which it overlaps by the coda's travel: the run's box would take its clicks -- and so would it the pager's
+   and the footer's when the closing section is short (Read more closed), so they sit above it too */
 .st-close { position: relative; z-index: 1; padding-top: 12vh; }
+main.st ~ .pager, main.st ~ footer { position: relative; z-index: 1; }
 html.st-plain-on .st-close { padding-top: 4vh; }
 .st-close .body { margin-top: 0; }
-/* Read more and View live: two options in a row, set and behaving as the
-   footer's items (a word, then its glyph; the rule only on approach), the
-   word as clickable as the glyph. Read more opens About this project below
-   them (a summary-only <details>; :has shows the body), its plus turning to a close */
+/* The details (Role, Focus, Timeline, Team, Status) always in view, then Read
+   more and View live: two options in a row, set and behaving as the footer's
+   items (a word, then its glyph; the rule only on approach), the word as
+   clickable as the glyph. Read more opens About this project below them (a
+   summary-only <details>; :has shows the body), its plus turning to a close */
 .st-more { display: flex; flex-wrap: wrap; align-items: center; column-gap: 2.5rem; max-width: var(--col); font-size: .8125rem; }
 .st-about > summary { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; list-style: none; }
 .st-about > summary::-webkit-details-marker { display: none; }
