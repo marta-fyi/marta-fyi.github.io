@@ -102,9 +102,9 @@
     var chat = { in: slide(b, 'chat', .1, .28), out: 0 };
     /* the problem: every window pulls back to its edge; each tool's own name for the job, one after another */
     var pull = slide(b, 'problem', .05, .3);
-    if (pull > 0) { mail.in = pull; mail.peek = 1; sheet.peek = pull; files.peek = pull; sched.peek = pull; key = -1; }   /* Mail, gone since the quotes came in, comes back to its edge */
+    if (pull > 0) { sheet.peek = pull; files.peek = pull; sched.peek = pull; key = -1; }   /* (Mail, gone since the quotes came in, stays gone) */
     var tags = [];
-    for (n = 0; n < 6; n++) tags[n] = past(b, 'problem', .32 + n * .06) && b < pumAt(n) ? 1 : 0;
+    for (n = 0; n < 6; n++) tags[n] = ORD[n] >= 0 && past(b, 'problem', .32 + ORD[n] * .06) && b < pumAt(n) ? 1 : 0;   /* in their turns' order; Mail has none */
     /* the transformation: each docks into its team's place in the hub */
     /* the transformation: each tool, emptied of its facts, leaves past its edge */
     var dock = [0, 1, 2, 3, 4, 5].map(function (t) { return b < B('new', 0) ? 0 : GLIDE(seg(b, pumAt(t) + .03, pumAt(t) + .03 + WIN_D)); });   /* .03 after its facts leave */
@@ -117,9 +117,9 @@
      shop's other work in them; Loaded substrates becomes Brownie's card, empty. Accounts' rail item lights as it lands.
      B, the tools give up their facts, one at a time, in the intro's order: each tag flies into its part of the order
      (story-screens.js CL_SLOTS: the order, its one name and who it's for; what's printed; the due date; its substrate)
-     or its widget, and where it holds both, splits in flight -- Mail's email starts Laia's thread in Messages, the
-     spreadsheet names the order, Files' check also goes to My Tasks, the planner's date also to the month, the press
-     gives its substrate, the chat's question updates Laia's thread. Then the emptied tool leaves past its edge. C, the
+     or its widget, and where it holds both, splits in flight -- the spreadsheet names the order, Files' check also goes
+     to My Tasks, the planner's date also to the month, the press gives its substrate, the chat's question starts Laia's
+     thread in Messages. Then the emptied tool leaves past its edge. C, the
      order rests in its slot, its quote sent and not yet paid; at Accounts (below) it's accepted and paid, and it adds
      its tasks. (The printer is Production's to choose, from its timeline) */
   var SHELL = [.02, .14], MO_D = .11, LAND = .25;
@@ -129,13 +129,15 @@
   var REFLOW = [['head', 'w-views', .06, [88, 116, 612, 98]], ['card0', 'acc', .06], ['card2', 'cl-2', .06],
                 ['card1L', 'w-tasks', .09], ['card3', 'w-print', .09],
                 ['card1R', 'w-cal', .12], ['card4', 'w-msg', .12], ['headR', 'w-cust', .12, [1356, 116, 226, 98]]];
-  var NT = 6, STEP0 = .30, STEP_DT = .10, WIN_D = .08, TAG_D = .10, LIT_REST = STEP0 + 5 * STEP_DT + TAG_D + .02;   /* one tool at a time */
-  var ORD = [1, 0, 2, 3, 4, 5];   /* each tool's turn (tools by story-desktop.js TAGS: the spreadsheet, Mail, ...): Mail first */
+  var NT = 6, STEP0 = .30, STEP_DT = .125, WIN_D = .08, TAG_D = .10, LIT_REST = STEP0 + 4 * STEP_DT + TAG_D + .02;   /* one tool at a time */
+  /* each tool's turn (tools by story-desktop.js TAGS: the spreadsheet, Mail, Files, the planner, the press, the chat): Mail,
+     gone since the quotes came in, has none -- the spreadsheet first, the chat last */
+  var ORD = [0, -1, 1, 2, 3, 4];
   var CARD = [0, null, 2, 3, 4, null];   /* the order's part each tool fills (the payment is made at Accounts) */
-  var SPLIT = [null, 'w-laia', 'o-checked', 'cal-19', null, 'w-laia'];   /* where each tool's widget piece goes */
-  var MAKES = [null, 'is-m', 'is-t0', 'is-c', null, null];   /* first arrivals make room there (and stay hidden until they land);
-                                                                 the chat lands on Laia's thread, which Mail started, and updates it */
-  function pumAt(t) { return B('new', STEP0 + ORD[t] * STEP_DT); }   /* when tool t gives up its facts (and starts to leave) */
+  var SPLIT = [null, null, 'o-checked', 'cal-19', null, 'w-laia'];   /* where each tool's widget piece goes */
+  var MAKES = [null, null, 'is-t0', 'is-c', null, 'is-m'];   /* they make room there (and stay hidden until they land): the
+                                                                 file checked in My Tasks, the 19th, the chat's Laia's thread */
+  function pumAt(t) { return ORD[t] < 0 ? B('new', 99) : B('new', STEP0 + ORD[t] * STEP_DT); }   /* when tool t gives up its facts (and starts to leave) */
   function reflowAt(b) {
     var R = SC.cur(), list = [], hide = [];
     if (!R || b < B('new', 0) || b >= B('new', LAND)) return { list: list, hide: hide };
@@ -297,7 +299,6 @@
     for (i = 0; i < NT; i++) if (MAKES[i] && b >= pumAt(i)) c[0].push(MAKES[i]);
     for (i = 0; i < 2; i++) { if (b >= taskAt(i)) c[0].push('is-t' + (i + 1)); if (b >= taskAt(i) + TASK_D) c[0].push('is-d' + (i + 1)); }
     /* Accounts: the chat's question updates Laia's thread once it lands; the order is accepted, paid, then To approve */
-    if (b >= pumAt(5) + TAG_D) c[0].push('is-m2');
     if (past(b, 'accounts', ACCEPT)) c[0].push('is-accepted');
     if (past(b, 'accounts', PAY)) c[0].push('is-paid');
     if (past(b, 'accounts', TOAPP)) c[0].push('is-toapp');
@@ -340,7 +341,7 @@
     CHROME = { addr: 'printos.com', load: introT != null && introT !== Infinity ? seg(introT, 80, 560) : 1, idle: D.key >= 0 };
     /* the transformation: Print Beat's bars and rail turn into the hub's (story-scene.js, mf), its page reflows into
        Accounts' (REFLOW); the messages icon lights as Mail's piece lands; Accounts' item lights as the reflow lands */
-    var mf = b < B('new', 0) ? 0 : seg(b, B('new', SHELL[0]), B('new', SHELL[1])), msg = b >= pumAt(1) + TAG_D ? 1 : 0;
+    var mf = b < B('new', 0) ? 0 : seg(b, B('new', SHELL[0]), B('new', SHELL[1])), msg = b >= pumAt(5) + TAG_D ? 1 : 0;
     /* the moves that are places, not states, follow the scroll (CSS custom properties per screen; story.css): Accounts'
        column, My Tasks, Queued and Messages making room; Production's replan; Operations' card to Completed; Shipping's
        tracking and its Picked up row; the Overview's Shipped making room */
@@ -349,7 +350,7 @@
     V[0]['--o'] = 1;
     V[0]['--wb'] = seg(b, B('new', .06), B('new', .23));   /* Accounts' page tone, from Print Beat's white */
     V[0]['--sh'] = room(pumAt(2), .06) + [0, 1].reduce(function (a, j) { return a + room(taskAt(j), .05); }, 0);
-    V[0]['--m'] = room(pumAt(1), .06);
+    V[0]['--m'] = room(pumAt(5), .06);
     MOVE_AT.forEach(function (t, n) { V[2]['--m' + (n + 1)] = room(B('production', t), MOVE_D); });
     V[3]['--mv'] = room(B('operations', .78), .1);
     V[4]['--tk'] = .5 * room(B('production', .95), .03) + .5 * room(B('shipping', .56), .08);

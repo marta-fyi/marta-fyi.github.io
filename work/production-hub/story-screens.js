@@ -151,6 +151,23 @@ window.PHScreens = (function () {
   function outlineBtn(x, w, label) { return div('ph-obtn', x, 125, w, 40, label); }
 
   /* --- shared pieces ----------------------------------------------------- */
+  /* people, as badges only: their initials on their colour, the same person the same everywhere -- the production
+     manager (NR) approves, AL runs operations; each station has its own people (TC and KO Printer 2, MB and HW Cutter 1,
+     COLCREW); the rest are the shop's clients and teams */
+  /* iOS's system colours, as iOS tints them: the colour at 22% on white, its letters in the colour's increased-contrast
+     variant [colour, letters] */
+  var IOS = { red: ['#FF3B30', '#D70015'], orange: ['#FF9500', '#C93400'], green: ['#34C759', '#248A3D'], mint: ['#00C7BE', '#0C817B'],
+              teal: ['#30B0C7', '#008299'], cyan: ['#32ADE6', '#0071A4'], blue: ['#007AFF', '#0040DD'], indigo: ['#5856D6', '#3634A3'],
+              purple: ['#AF52DE', '#8944AB'], pink: ['#FF2D55', '#D30F45'], brown: ['#A2845E', '#7F6545'], gray: ['#8E8E93', '#6C6C70'] };
+  function tint(c) { var n = parseInt(c.slice(1), 16), m = function (v) { return Math.round(255 - (255 - v) * .22); }; return 'rgb(' + m(n >> 16) + ',' + m(n >> 8 & 255) + ',' + m(n & 255) + ')'; }
+  var PPL = { NR: 'indigo', TC: 'pink', AL: 'orange', JG: 'green', HW: 'teal', JB: 'orange', AM: 'red', GM: 'blue', PS: 'mint', RV: 'purple',
+              EC: 'cyan', JA: 'indigo', MB: 'purple', SF: 'green', LT: 'blue', KO: 'red', DV: 'gray' };   /* no two alike in one row */
+  function crew(list, x, y, s, cls, more) {   /* overlapping badges (x null: in the flow) */
+    var o = s < 24 ? -1 : Math.round(s * .12), h = list.map(function (ini, n) {   /* overlapped only past their letters; small ones side by side */
+      return '<span class="ph-pp" style="width:' + s + 'px;height:' + s + 'px;font-size:' + Math.round(s * .4) + 'px;background:' + tint(IOS[PPL[ini]][0]) + ';color:' + IOS[PPL[ini]][1] + (n ? ';margin-left:' + (-o) + 'px' : '') + '">' + ini + '</span>';
+    }).join('') + (more ? '<span class="ph-pp ph-pp--more" style="width:' + s + 'px;height:' + s + 'px;font-size:' + Math.round(s * .34) + 'px;margin-left:' + (-o) + 'px">' + more + '</span>' : '');
+    return '<span class="' + (x == null ? '' : 'ph-a ') + 'ph-crew ' + (cls || '') + '"' + (x == null ? '' : ' style="' + at(x, y, null, s) + '"') + '>' + h + '</span>';
+  }
   function pill(cls, x, y, w, h, label) { return div('ph-pill ' + cls, x, y, w, h, label); }
   function card(cls, x, y, w, h, inner) { return div('ph-card ' + (cls || ''), x, y, w, h, inner); }
 
@@ -158,11 +175,11 @@ window.PHScreens = (function () {
   /* Accounts: Overview -- the clients, my tasks, the month, printing, messages */
   var CLIENTS = [
     { cls: 'ph-cl--brownie', logo: null, name: 'Brownie', who: 'Laia Ferrer', st: ['ph-pill--quote', 'Quote sent'], pr: ['ph-pill--high', 'High'],
-      done: '0', of: '2', fill: 0, tags: ['Banner', 'Lamination'], vinyl: 1, av: 'pp-people', due: 'DUE DATE: 19 NOV' },
+      done: '0', of: '2', fill: 0, tags: ['Banner', 'Lamination'], vinyl: 1, av: [['NR', 'AL'], 32], due: 'DUE DATE: 19 NOV' },
     { logo: 'ac-miro', name: 'Fundació Miró', who: 'Georgina Montmeló', st: ['ph-pill--on', 'Ongoing'], pr: ['ph-pill--high', 'High'],
-      done: '25', of: '50', fill: 233, tags: ['Banner', 'Lamination'], av: 'ac-av1', due: 'DUE DATE: 20 JUNE' },
+      done: '25', of: '50', fill: 233, tags: ['Banner', 'Lamination'], av: [['GM', 'PS', 'RV', 'EC'], 36, '+5'], due: 'DUE DATE: 20 JUNE' },
     { logo: 'ac-circuit', name: 'Circuit de Catalunya', who: 'Jordi Arràs', st: ['ph-pill--done', 'Done'], pr: ['ph-pill--med', 'Medium'],
-      done: '20', of: '30', fill: 300, tags: ['Printing', 'Packaging'], av: 'ac-av2', due: 'DUE DATE: 15 JULY' }
+      done: '20', of: '30', fill: 300, tags: ['Printing', 'Packaging'], av: [['JA', 'MB', 'SF', 'LT'], 36, '+3'], due: 'DUE DATE: 15 JULY' }
   ];
   /* a client's card. Brownie's parts carry where each came from (ph-cl__s0..s7), so the order can be built piece by
      piece (story.js): at the transformation, from the tools -- s0 the order and who it's for (the spreadsheet), s2
@@ -183,7 +200,7 @@ window.PHScreens = (function () {
     h += div('ph-prog ph-cl__s6', 24, 190, 440, 7, '<i style="width:' + px(c.fill) + '"></i>');
     h += '<div class="ph-a ph-row ph-cl__s2" style="' + at(25, 214, null, 30) + '">' + c.tags.map(function (g) { return '<span class="ph-pill ph-pill--tag">' + g + '</span>'; }).join('') +
          (c.vinyl ? '<span class="ph-pill ph-pill--tag ph-cl__s4">Vinyl</span>' : '') + '</div>';
-    h += c.av === 'pp-people' ? img(U + 'pp-people.webp', 25, 262, 61, 32, 'ph-cl__s7') : img(U + c.av + '.webp', 25, 262, 147, 36, 'ph-cl__s7');
+    h += crew(c.av[0], 25, 262, c.av[1], 'ph-cl__s7', c.av[2]);
     h += '<div class="ph-a ph-row ph-cl__s3" style="' + at(25, 312, null, 32) + '"><span class="ph-pill ph-pill--due">' + c.due + '</span></div>';
     return h;
   }
@@ -191,8 +208,8 @@ window.PHScreens = (function () {
   var TASKS = [['01', 'Poster Paradise Press - Bezoya', ''], ['02', 'Decal Dynasty Graphics', 'cs'], ['03', 'CardCraft Creations', 's'],
                ['04', 'Magnet Magic Imaging - Circuit Catalunya', 'done'], ['05', 'Bookworm Bindery - Bezoya', 'done'], ['06', 'Packaging Prestige Pans &amp; Co.', '']];
   var QUEUED = [['Banc Sabadell Posters', '13m 0s'], ['Bezoya Banners', '32m 0s'], ['Condis Banners', '18m 0s'], ['Pans &amp; Co Stickers', '16m 0s']];
-  var MSGS = [['ac-m1', 'Josep Gutierres - Condis', 'Hi Angelina! How are you?'], ['ac-m2', 'Herman Weiss', 'Do you need that design?'],
-              ['ac-m3', 'Jerome Bell', 'What is the price of hourly...'], ['ac-m4', 'Arlene McCoy', 'Awesome!!']];
+  var MSGS = [['JG', 'Josep Gutierres - Condis', 'Hi Angelina! How are you?'], ['HW', 'Herman Weiss', 'Do you need that design?'],
+              ['JB', 'Jerome Bell', 'What is the price of hourly...'], ['AM', 'Arlene McCoy', 'Awesome!!']];
   function accounts() {
     var h = shell('overview', outlineBtn(1366, 190, 'Customize dashboard'));
     /* the clients' column: Brownie's card waits above the first (story: it arrives) */
@@ -216,8 +233,8 @@ window.PHScreens = (function () {
     });
     function mine(title, extra, end) { return div('ph-logo ph-logo--b ph-tk__b', 16, 14, 22, 22, 'B') + t(extra || 'ph-ink', 52, 25, 18, title + '<span class="ph-tk__id">#39208</span>') + end; }
     m += row('ph-tk--o0', 0, mine('File checked', 'ph-struck', div('ph-okc', 428, 13, 24, 24, icIn('check', 15))));
-    [['Approve for production', 'pp-people', 0], ['Notify courier', 'op-av5', 0]].forEach(function (r, j) {
-      var face = '<span class="ph-a ph-face" style="' + at(388, 12, 26, 26) + '"><img src="' + U + r[1] + '.webp" alt="" style="height:26px;margin-left:' + (r[2] ? -26 : 0) + 'px"></span>';
+    [['Approve for production', 'NR'], ['Notify courier', 'AL']].forEach(function (r, j) {
+      var face = crew([r[1]], 388, 12, 26);
       m += row('ph-tk--task ph-tk--o' + (j + 1), j, mine(r[0], '', face + ic('checkc', 440, 25, 26, 'ph-ic--ink')));
     });
     h += card('ph-acw ph-acw--tasks', 586, 186, 472, 381, m);
@@ -253,10 +270,10 @@ window.PHScreens = (function () {
     var g = t('ph-black', 24, 43, 18, 'Message');
     g += '<div class="ph-a ph-msg ph-msg--laia" style="' + at(12, 66, 448, 54) + '"><span class="ph-a ph-msg__ini" style="' + at(12, 5, 44, 44) + '">LF</span>' +
          t('ph-black ph-m', 76, 20, 16, 'Laia Ferrer - Brownie') +
-         t('ph-mute2', 76, 40, 12, '<span class="ph-roll ph-msg__pv"><span>PO 4471-B for the autumn banners</span><span>Any news on our banners? Could you send the…</span></span>') + '</div>';   /* her thread: Mail starts it, the chat's question updates it (is-m2) */
+         t('ph-mute2', 76, 40, 12, '<span class="ph-msg__pv">Any news on our banners? Could you send the…</span>') + '</div>';   /* her thread: the chat's question starts it (is-m) */
     MSGS.forEach(function (s, n) {
       var cy = 148 + n * 56;
-      g += '<div class="ph-a ph-msg ph-msg--below" style="' + at(0, 0, 472, 347) + '">' + img(U + s[0] + '.webp', 24, cy - 22, 44, 44) + t('ph-black ph-m', 88, cy - 7, 16, s[1]) + t('ph-mute2', 88, cy + 13, 12, s[2]) + '</div>';
+      g += '<div class="ph-a ph-msg ph-msg--below" style="' + at(0, 0, 472, 347) + '">' + crew([s[0]], 24, cy - 22, 44) + t('ph-black ph-m', 88, cy - 7, 16, s[1]) + t('ph-mute2', 88, cy + 13, 12, s[2]) + '</div>';
     });
     h += card('ph-acw ph-acw--msg', 1084, 566, 472, 347, g);
     return h;
@@ -296,7 +313,13 @@ window.PHScreens = (function () {
   var RIP = [['Casa_Racan', '#83920', 'pr-j1'], ['MecanoTwins', '#12819', 'pr-r0'], ['Elephantman sticked', '#90990', 'pr-r1'], ['MicMoussAy_2', '#98192', 'pr-r2'],
              ['SheetFaolch_Pr', '#28374', 'pr-r3'], ['CacktusKlan', '#98274', 'pr-r4'], ['TheFifthOfTheVulture', '#98331', 'pr-r5'], ['MiroBeatMondrian', '#98410', 'pr-r6'],
              ['FindingTremo', '#87281', 'pr-r7'], ['RickyMorti_3.9', '#33450', 'pr-r8'], ['MoriartyWins', '#77892', 'pr-r9'], ['SherlochkHoles', '#74821', 'pr-r10'], ['SheFunk', '#83733', 'pr-r11']];
-  function job(j) {
+  /* each station's people: a job has one or two of them, in turn down its column */
+  var COLCREW = { p1: [['DV'], ['DV', 'JG'], ['JG'], ['DV']], p1h: [['JG']], p2: [['TC', 'KO'], ['TC'], ['KO'], ['TC']],
+                  p3: [['SF'], ['SF', 'LT'], ['LT'], ['SF']], c1: [['MB'], ['HW'], ['MB', 'HW'], ['MB']] };
+  var JCREW = (function () {   /* a job the planner moves to another printer has that printer's people (MecanoTwins, Printer 3's) */
+    var k = {}; return JOBS.map(function (j) { var col = j[7] && j[7][0] ? 'p3' : j[0], c = COLCREW[col], n = k[col] || 0; k[col] = n + 1; return c[n % c.length]; });
+  })();
+  function job(j, i) {
     var c = COL[j[0] === 'p1h' ? 'p1' : j[0]], x = c[0], w = c[1] - c[0], y = j[1], hgt = j[2] - j[1], lay = j[6] || '', L = j[5];
     if (lay.indexOf('half') >= 0) w = 138;
     if (j[0] === 'p1h') { x = 607; w = 139; }
@@ -315,7 +338,7 @@ window.PHScreens = (function () {
       var tight = L[2] === 'Mogato';   /* a name over two lines sits tighter (the cutter's card) */
       h += t('ph-mute', tx0, tight ? 15 : 17, 14, L[0]) + t('ph-black', tx0, tight ? 34 : 37, 14, L[1]) + (L[2] ? t(tight ? 'ph-black' : 'ph-mute', tx0, tight ? 52 : 57, 14, L[2]) : '');
     }
-    if (hgt > 60 && lay.indexOf('half') < 0) h += img(U + 'pr-av.webp', tx0 - 2, Math.min(hgt - 26, lay.indexOf('narrow') >= 0 ? 74 : lay.indexOf('right') >= 0 && lay.indexOf('two') < 0 ? 52 : 125), 41, 18);
+    if (hgt > 60 && lay.indexOf('half') < 0) h += crew(JCREW[i], tx0 - 2, Math.min(hgt - 26, lay.indexOf('narrow') >= 0 ? 74 : lay.indexOf('right') >= 0 && lay.indexOf('two') < 0 ? 52 : 125), 18);
     return div(cls, x, y, w, hgt, h, (mv ? '--mx:' + mv[0] + 'px;--my:' + mv[1] + 'px;--mp:var(--m' + mv[2] + ', 0);' : '') + '" data-end="' + end.toFixed(3));
   }
   function ourJob(o) {
@@ -323,7 +346,7 @@ window.PHScreens = (function () {
     h += '<b></b>' + img(U + 'order-art.webp', 8, 0, 55, Math.min(hgt, 100), 'ph-job__art');   /* Brownie's artwork */
     h += t('ph-mute', 71, 17, 14, '#39208') + t('ph-black', 71, 37, 14, 'Autumn banners');
     h += o[3] === 'print' ? t('ph-mute', 71, 57, 14, 'Generic_Vinyl_400x300') : '';
-    h += img(U + 'pp-people.webp', 69, hgt - 26, 34, 18);
+    h += crew(o[3] === 'print' ? ['TC'] : ['MB'], 69, hgt - 26, 18);   /* the station's own: TC prints it, MB cuts it */
     h += '<i class="ph-job__ok">' + icIn('check', 14) + '</i>';
     return '<div class="ph-a ph-slot ph-slot--' + o[3] + '" style="' + at(x, y, w, hgt) + '"></div>' + div('ph-job ph-job--ours ph-job--' + o[3], x, y, w, hgt, h, '" data-end="' + o[2]);
   }
@@ -348,7 +371,7 @@ window.PHScreens = (function () {
       var y = 304 + n * 52.7;
       h += div('ph-rip', 168, y, 284, 46, '<b></b>' + img(U + r[2] + '.webp', 6, 3, 42, 40) + t('ph-black', 55, 14, 13, r[0]) + t('ph-light', 55, 33, 13, r[1]));
     });
-    JOBS.forEach(function (j) { h += job(j); });
+    JOBS.forEach(function (j, i) { h += job(j, i); });
     OURS.forEach(function (o) { h += ourJob(o); });
     /* the stations, sticky over the queue */
     h += div('ph-grp ph-grp--rip', 162, 194, 293, 124, t('ph-black', 9, 17, 13, 'RIP'));
@@ -384,7 +407,7 @@ window.PHScreens = (function () {
     var p = '';
     p += t('ph-ink ph-m', 26, 45, 26, 'Approval request');
     p += '<div class="ph-a ph-roll ph-ap__st" style="' + at(null, 33, null, 25) + 'right:28px"><span class="ph-pill ph-pill--q">To approve</span><span class="ph-pill ph-pill--ok">Approved</span></div>';
-    p += '<span class="ph-a ph-face" style="' + at(290, 32, 26, 26) + '"><img src="' + U + 'pp-people.webp" alt="" style="height:26px"></span>' + t('ph-mute', 324, 45, 13, 'Production manager');
+    p += crew(['NR'], 290, 32, 26) + t('ph-mute', 324, 45, 13, 'Production manager');
     p += div('ph-btn ph-ap__go', 446, 140 - 112 + 2, 98, 30, 'Approve', 'left:auto;right:108px');
     var o = t('ph-ink', 18, 34, 20, 'Order Info');
     INFO.forEach(function (r, n) { var cy = 71 + n * 26.6; o += t('ph-ink2', 18, cy, 15, r[0]) + t('ph-mute', 95, cy, 15, r[1]) + t('ph-ink2', 290, cy, 15, r[2]) + t('ph-mute', 367, cy, 15, r[3]); });
@@ -394,7 +417,7 @@ window.PHScreens = (function () {
     [['File name', 'Brownie_Autumn_FINAL_2.pdf'], ['Print mode', '600dpi-6P-Bidi-&amp;=ips-INK100'], ['Substrate', 'Generic Self-Adhesive Vinyl']].forEach(function (r, n) {
       var cy = [29, 66, 102][n]; f += t('ph-ink2', 190, cy, 15, r[0]) + t('ph-mute', 287, cy, 15, r[1]);
     });
-    f += t('ph-ink2', 190, 142, 15, 'Assigned People') + img(U + 'pp-people.webp', 327, 126, 61, 32);
+    f += t('ph-ink2', 190, 142, 15, 'Assigned People') + crew(['TC', 'MB'], 327, 126, 32);   /* who prints it and who cuts it */
     var cx = 190; [['Print', 47], ['Lamination', 85], ['Cutting', 64], ['Packaging', 81]].forEach(function (c) { f += pill('ph-pill--proc', cx, 175, c[1], 24, c[0]); cx += c[1] + 9; });
     p += card('ph-card--r12', 26, 296, 606, 209, f + rv(2));
     var r = t('ph-ink', 13, 23, 15, 'Related tasks') + t('ph-faint ph-rel__none', 13, 68, 14, 'Tasks appear here once the order is approved.') + '<div class="ph-a ph-rel" style="' + at(13, 46, 580, null) + '">';
@@ -432,6 +455,9 @@ window.PHScreens = (function () {
       { title: 'Canvas Carnival Prints', tags: ['UI Design', 'Mobile App', '+Medium'], date: 'September 25, 2024', who: 'Pans &amp; Co.', prog: 30, av: ['op-av8', 73, 26], clip: 1 },
       { title: 'Poster Revival Press', tags: ['UI Design', 'Mobile App', '+Medium'], date: 'September 25, 2024', who: 'Correos', prog: 30, av: ['op-av9', 73, 26], clip: 2 }]]
   ];
+  var BCREW = { 'pp-people': ['NR', 'AL'], 'op-av0': ['GM', 'PS'], 'op-av1': ['JA', 'MB'], 'op-av2': ['HW', 'JB', 'AM'], 'op-av3': ['SF', 'LT', 'KO'],
+                'op-av4': ['PS', 'RV', 'EC'], 'op-av5': ['AL', 'DV', 'TC', 'JG'], 'op-av6': ['MB', 'SF', 'HW', 'KO'], 'op-av7': ['EC', 'JA', 'DV', 'LT'],
+                'op-av8': ['RV', 'GM', 'JB', 'AM'], 'op-av9': ['JG', 'KO', 'PS', 'TC'] };   /* each board card's people, by its old avatar row */
   function boardCard(c) {
     var h = '<div class="ph-bc ' + (c.cls || '') + '">';
     h += '<div class="ph-bc__h"><span class="ph-bc__t">' + c.title + '</span>' + icIn('dots', 22, 'ph-ic--ink2 ph-bc__k') + '</div>';
@@ -443,7 +469,7 @@ window.PHScreens = (function () {
     if (c.date) h += '<div class="ph-bc__m">' + icIn('calsm', 17, 'ph-ic--ink2') + c.date + '</div>';
     h += '<div class="ph-bc__m">' + icIn('peoplesm', 17, 'ph-ic--ink2') + c.who + '</div>';
     if (c.prog != null) h += '<div class="ph-bc__p"><span class="ph-prog"><i style="width:' + c.prog + '%"></i></span><span>' + c.prog + '%</span></div>';
-    h += '<div class="ph-bc__f"><img class="ph-im" src="' + U + c.av[0] + '.webp" alt="" style="width:' + px(c.av[1]) + ';height:' + px(c.av[2]) + '"><span>' + icIn('clip', 17, 'ph-ic--mute') + c.clip + '</span></div>';
+    h += '<div class="ph-bc__f">' + crew(BCREW[c.av[0]], null, null, c.av[2]) + '<span>' + icIn('clip', 17, 'ph-ic--mute') + c.clip + '</span></div>';
     return h + '</div>';
   }
   var ACTIONS = [['assign', 'Assign', 'Add or remove assignees'], ['remind', 'Reminder notification', 'Add when to receive a notification before a reminder is due'],

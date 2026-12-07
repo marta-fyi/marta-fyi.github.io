@@ -494,7 +494,7 @@
             transform: scale(0); transition: transform 300ms cubic-bezier(.34, 1.45, .64, 1); }
 .pb-low .pb-bellb { transform: none; }
 /* the shop's badge: its initials on its colour, in Print Beat and in the hub */
-.ph-co { display: grid; place-items: center; border-radius: 50%; background: #0F766E; color: #fff; font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+.ph-co { display: grid; place-items: center; border-radius: 50%; background: #D1EEF3; color: #008299; font-size: 13px; font-weight: 600; letter-spacing: .02em; }   /* iOS teal, tinted */
 .pb-sub { background: #EBEBEB; border-bottom: 1px solid #DEDEDE; }
 .pb-rail { background: #F8F8F8; box-shadow: 1px 0 0 #E7E7E7, 6px 0 22px -6px rgba(0, 0, 0, .12); }
 .pb-rail__on { background: #DFF1F8; }
@@ -602,16 +602,18 @@
 .ph-cl__id, .ph-tk__id { margin-left: 8px; color: var(--mute); font-weight: 400; } .ph-cl__id { font-size: 14px; } .ph-tk__id { font-size: 14px; }
 .ph-st__ink { display: flex; align-items: center; gap: 4px; color: #A35F00; }
 .ph-tk__b { display: grid; place-items: center; border-radius: 4px; font-size: 12px; }
-.ph-face { overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 2px #fff; } .ph-face img { display: block; max-width: none; }
+/* people: badges only, initials on a colour (story-screens.js crew) */
+.ph-crew { display: flex; align-items: center; }
+.ph-pp { display: grid; place-items: center; flex: none; border-radius: 50%; box-shadow: 0 0 0 2px #fff; font-weight: 600; letter-spacing: .01em; line-height: 1; }
+.ph-pp--more { background: #fff; color: var(--mute); font-weight: 500; box-shadow: 0 0 0 1px #E4E4E4; }
 .ph-tk__n > :nth-child(3) { transform: translateY(110%); }
 .is-t0 .ph-tk__n > :first-child { transform: translateY(-110%); } .is-t0 .ph-tk__n > :nth-child(2) { transform: none; }
 .is-d2 .ph-tk__n > :nth-child(2) { transform: translateY(-110%); } .is-d2 .ph-tk__n > :nth-child(3) { transform: none; }
 .ph-cal19 { visibility: hidden; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px #FD7B38; } .is-c .ph-cal19 { visibility: inherit; }
 .ph-cal19 i { position: absolute; left: 13.5px; top: 30.5px; width: 5px; height: 5px; border-radius: 50%; background: #FD7B38; }
-.ph-msg__ini { display: grid; place-items: center; border-radius: 50%; background: #6B4330; color: #fff; font-size: 15px; font-weight: 500; }
+.ph-msg__ini { display: grid; place-items: center; border-radius: 50%; background: #EBE4DC; color: #7F6545; font-size: 15px; font-weight: 600; }   /* Laia: iOS brown, tinted */
 .ph-msg--laia { visibility: hidden; } .is-m .ph-msg--laia { visibility: inherit; }
 .ph-msg--below { transform: translateY(calc((var(--m, 1) - 1) * 56px)); }
-.is-m2 .ph-msg__pv > :first-child { transform: translateY(-110%); } .is-m2 .ph-msg__pv > :nth-child(2) { transform: none; }   /* the chat's question updates her thread */
 /* Brownie's card at Accounts: its tasks counted as each lands (0/1, 0/2), the people with the last */
 .ph-scr--accounts:not(.is-d1) .ph-cl--brownie .ph-cl__s6, .ph-scr--accounts:not(.is-d2) .ph-cl--brownie .ph-cl__s7 { visibility: hidden; }
 .is-d2 .ph-cl__of > :nth-child(1) { transform: translateY(-110%); } .is-d2 .ph-cl__of > :nth-child(2) { transform: none; }
