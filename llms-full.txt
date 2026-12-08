@@ -123,7 +123,7 @@ URL: https://marta.fyi/work/build-workspace/
 - **Team:** Design Lab team and HP Build Workspace team
 - **Status:** Live
 
-[View live](https://build.hp.com/landing)
+[View live](https://www.hp.com/us-en/printers/large-format/build-workspace.html)
 
 ## About this project
 
