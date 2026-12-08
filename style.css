@@ -56,6 +56,10 @@ body > section {
 /* The HP work starts its own line only once the Miro sentence fits on one:
    627px of Archivo in a column 45% of the window. Narrower, the break would
    leave a ragged short line, so the text runs on. */
+/* Two paragraphs on the first screen (who she is, then her work), one empty
+   line between them. */
+.lede + .lede { margin-top: 1.35em; }
+
 .lede br.wide { display: none; }
 
 @media (min-width: 1400px) {
