@@ -122,12 +122,12 @@ html.st-on .home.st-home-on { opacity: 1; transform: none; filter: none; pointer
 /* --- the plain read ------------------------------------------------------ */
 html.st-on .st-plain { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 html.st-on .st-plain img { display: none; }   /* never fetched by the story */
-.st-plain { max-width: 1280px; margin-inline: auto; padding: 18vh var(--gutter) 0; }
+.st-plain { padding: 18vh var(--gutter) 0; }   /* the homepage's width; its measure (--col) comes from style.css */
 .st-plain h1 { margin: 0 0 3.5rem; font-size: 1.5rem; font-weight: 200; letter-spacing: -0.015em; }
 .st-plain__list { margin: 0; padding: 0; list-style: none; }
 .st-plain__list li { margin: 0 0 3.5rem; }
 .st-plain__list img { display: block; width: min(640px, 100%); height: auto; margin: 0 0 1.25rem; border-radius: 4px; background: #E2E4EB; }
-.st-plain__list p { max-width: 34rem; margin: 0; font-size: 1rem; line-height: 1.5; font-weight: 200; text-wrap: pretty; }   /* the story's sentences, as the closing text */
+.st-plain__list p { max-width: var(--col); margin: 0; font-size: 1rem; line-height: 1.5; font-weight: 200; text-wrap: pretty; }   /* the story's sentences, as the closing text */
 
 /* --- the closing text ---------------------------------------------------- */
 /* above the run, which it overlaps by the coda's travel: the run's box would take its clicks -- and so would it the pager's
@@ -154,7 +154,7 @@ html.st-plain-on .st-close { padding-top: 4vh; }
 @supports not selector(:has(*)) { .st-about__body { display: block; } }
 .st-close .body h2:first-child { margin-top: 0; }
 /* one column below 900px, as the site's prose (style.css) and miro.design's ending: Read more's text opens full width */
-@media (max-width: 900px) { .st-more { max-width: none; } }
+@media (max-width: 900px) { .st-more, .st-plain__list p { max-width: none; } }
 
 /* --- the narrator as one floating card (narrator: 'card') ----------------- */
 /* a sentence at a time: the beat being said in the card, a small label over

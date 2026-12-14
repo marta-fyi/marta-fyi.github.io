@@ -2,13 +2,14 @@
   /* The look (14 Dec 2026): Archivo ExtraLight (200) for every word of the
      site, on #F6F6F6; text #4D4D4D, the quieter text (dates, labels, captions)
      #6F6F6F -- #4D4D4D at 80%, 4.6:1 on the background -- and links in #256A92,
-     never underlined. The footer is a white band. --site-link, not --link:
-     .ph-scr has its own. */
+     never underlined. --site-link, not --link: .ph-scr has its own. --hair:
+     the light rules (the roles' line, the pager's boxes). */
   --bg: #F6F6F6;
   --ink: #4D4D4D;
   --ink-60: #6F6F6F;
   --ink-45: #6F6F6F;
   --site-link: #256A92;
+  --hair: rgba(77, 77, 77, 0.2);
   --face: 'Archivo', system-ui, -apple-system, sans-serif;
   --gutter: 5vw;
 }
@@ -257,20 +258,18 @@ body:has(> .front) {
 /* Only a run of two or more roles needs the line. */
 .roles:has(li + li) {
   padding-left: 0.875rem;
-  border-left: 1px solid rgba(77, 77, 77, 0.2);
+  border-left: 1px solid var(--hair);
 }
 
 /* Footer --------------------------------------------------------------- */
 
-/* A white band the width of the window, under the grey page. */
 footer {
   margin-top: clamp(6rem, 18vh, 12rem);
   display: flex;
   align-items: center;
   gap: 2.5rem;
-  padding: 2.5rem var(--gutter);
+  padding: 0 var(--gutter) 8vh;
   font-size: 0.8125rem;
-  background: #fff;
 }
 
 /* Reset the button back to text so it reads like the site's links. */
@@ -315,15 +314,16 @@ footer {
 
 /* Case study ------------------------------------------------------------ */
 
-/* Prose needs a measure: 50% of a wide viewport runs ~95 characters. */
-.study {
+/* Case studies keep the homepage's width (the window less its gutters) and
+   set their text in one of its three columns, so every page shares the same
+   left edge and the same measure. */
+.study,
+.st-plain {
   --col-gap: 4rem;
-  /* Exactly one of the two equal columns, so prose and pair text share both
-     edges without repeating a number. */
-  --col: calc((100% - var(--col-gap)) / 2);
+  --col: calc((100% - 2 * var(--col-gap)) / 3);
+}
 
-  max-width: 1280px;
-  margin-inline: auto;
+.study {
   padding: 18vh var(--gutter) 0;
 }
 
@@ -490,25 +490,53 @@ footer {
 
 /* Pager ----------------------------------------------------------------- */
 
+/* Previous and Next: a section of its own before the footer, the width of the
+   window, two light boxes between hairlines, each with its arrow in a square
+   (after teenage engineering's search bar). Next stays on the right even when
+   there is no Previous. */
 .pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 10vh;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  font-size: 0.875rem;
+}
+
+.pager a {
   display: flex;
-  gap: 2.5rem;
-  padding: 10vh var(--gutter) 0;
-  font-size: 0.8125rem;
+  min-height: 3.5rem;
+  transition: background-color 0.2s ease;
 }
 
-/* Keeps Next on the right even when there is no Previous. */
+.pager a:hover,
+.pager a:focus-visible { background: rgba(77, 77, 77, 0.04); }
+
 .pager .next {
-  margin-left: auto;
-  text-align: right;
+  grid-column: 2;
+  border-left: 1px solid var(--hair);
 }
 
-
-.pager span {
-  display: block;
-  color: var(--site-link);   /* link text: all of it blue, not a pale grey label */
-  margin-bottom: 0.25rem;
+.pager__t {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 1.25rem;
 }
+
+.pager .next .pager__t { justify-content: flex-end; text-align: right; }
+
+.pager__arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+}
+
+.pager .prev .pager__arrow { border-right: 1px solid var(--hair); }
+.pager .next .pager__arrow { border-left: 1px solid var(--hair); }
+
+.pager .glyph { width: 1rem; height: 1rem; stroke-width: 1.2; opacity: 1; }
 
 /* The pager already separates content from the footer, so the footer's own
    large margin would double up here. */
@@ -523,6 +551,7 @@ footer {
 
 @media (max-width: 1000px) {
   .groups { grid-template-columns: repeat(2, 1fr); gap: 3rem; }
+  .study, .st-plain { --col: calc((100% - var(--col-gap)) / 2); }
   .front { padding-top: calc(6vh + 6.5rem); }   /* Work would sit under the mascot */
 }
 

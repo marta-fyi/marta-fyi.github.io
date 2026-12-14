@@ -58,8 +58,8 @@
   var plain = /[?&]stage=plain/.test(location.search) || !window.CanvasRenderingContext2D ||
     m('(prefers-reduced-motion: reduce)').matches;
   d.classList.add(plain ? 'st-plain-on' : 'st-on'); })();</script>
-<link rel="stylesheet" href="/style.css?v=c9861e57">
-<link rel="stylesheet" href="/work/_shared/story-core.css?v=4699bbcb">
+<link rel="stylesheet" href="/style.css?v=71a1178b">
+<link rel="stylesheet" href="/work/_shared/story-core.css?v=c87023de">
 <link rel="stylesheet" href="/work/production-hub/story.css?v=f25b6af8">
 <script src="/work/production-hub/story-screens.js?v=4dfa30f3" defer></script>
 <script src="/work/production-hub/story-browser.js?v=157b03aa" defer></script>
@@ -139,9 +139,9 @@
     </div>
   </main>
 
-  <nav class="pager">
-    <a class="prev" href="/work/build-workspace/"><span>Previous</span><span class="title">HP Build Workspace</span></a>
-    <a class="next" href="/work/chicho/"><span>Next</span><span class="title">Chicho</span></a>
+  <nav class="pager" aria-label="More work">
+    <a class="prev" href="/work/build-workspace/"><span class="pager__arrow"><svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.5 8h-9M7 4.5 3.5 8 7 11.5"/></svg></span><span class="pager__t"><span class="sr-only">Previous: </span>HP Build Workspace</span></a>
+    <a class="next" href="/work/chicho/"><span class="pager__t"><span class="sr-only">Next: </span>Chicho</span><span class="pager__arrow"><svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M9 4.5l3.5 3.5L9 11.5"/></svg></span></a>
   </nav>
 
   <footer>
