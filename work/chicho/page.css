@@ -5,7 +5,7 @@
  * by page.js to fit the column and the window. Everything is scoped under
  * .chf so none of it reaches the site's style.css. The layout around it is
  * promo.css's .pmr: stacked, then a sticky right column from 1080px. There
- * page.js pins the phone level with the title instead of promo.css's -100vh
+ * page.js pins the phone to the page's first line instead of promo.css's -100vh
  * pull, which needs a page as long as the HP ones; centred in the column, it
  * stays clear of the corner mascot.
  *
@@ -64,7 +64,7 @@
 @media (max-width: 1079px) { .chf-end { padding-bottom: 3rem; } }
 
 /* Wide: one screen, nothing to scroll (Marta, 14 Dec 2026). The homepage's three columns: the words in the first, the
-   phone centred in the second (the page's middle), level with the title. One space, three times: above the title, under
+   phone centred in the second (the page's middle) from the first line, the title and the words at its foot (page.js). One space, three times: above the title, under
    the phone, under Previous and Next; under the footer, --foot, as every page; page.js gives the phone the height that's left. The mascot
    stands above the footer's words but doesn't add to its height, as on the homepage. */
 @media (min-width: 1080px) {
