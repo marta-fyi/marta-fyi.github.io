@@ -133,7 +133,7 @@ html.st-on .st-plain img { display: none; }   /* never fetched by the story */
 /* --- the closing text ---------------------------------------------------- */
 /* above the run, which it overlaps by the coda's travel: the run's box would take its clicks -- and so would it the pager's
    and the footer's when the closing section is short (Read more closed), so they sit above it too */
-.st-close { position: relative; z-index: 1; padding-top: 12vh; }
+.st-close { position: relative; z-index: 1; padding-top: 1.5rem; }   /* close under the story's last line (Marta, 14 Dec: much less blank space) */
 main.st ~ .pager, main.st ~ footer { position: relative; z-index: 1; }
 html.st-plain-on .st-close { padding-top: 4vh; }
 .st-close .body { margin-top: 0; }

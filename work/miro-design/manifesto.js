@@ -173,6 +173,8 @@ Error generating stack: `+n.message+`
 .dr * { box-sizing: border-box; }
 /* the fade is .dr's own background; SiteEnd's solid grey would cut it off */
 .dr .site-end { background: transparent; }
+/* the details follow the story closely, as on the other case studies (Marta, 14 Dec: much less blank space) */
+.dr .se-study { padding-top: 0; }
 
 .dr-body { flex-basis: 100%; display: none; margin-top: 2.5rem; font-size: 0.875rem; line-height: 1.45; }   /* the homepage's text size */
 /* Read more and View live under the details, as on the other case studies (story-core.css .st-more): two options in a row,

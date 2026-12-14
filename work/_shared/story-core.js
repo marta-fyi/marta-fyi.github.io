@@ -141,6 +141,7 @@ window.StoryCore = (function () {
     var CARD_MOVE = 640;           /* ...and when the card changes corner (its move is 600 ms, story-core.css) */
     var PACE = 30;                 /* ms a word, give or take a fifth */
     var START = COL_START, FLOOR = COL_FLOOR;  /* of the window: where the story starts; how low its newest line may reach */
+    var CLOSE_GAP = 32;            /* px from the story's last line to the closing text's top (its own 1.5rem padding follows) */
     var SAY = [];                  /* per beat, ms from its first word to its last word in */
     function rng(seed) {           /* seeded, so every load (and screenshot) speaks with the same rhythm */
       return function () {
@@ -349,7 +350,7 @@ window.StoryCore = (function () {
       var st = els.stage;
       st.style.height = px(G.SH);
       runEl.style.height = px(W_ALL * SCREENS_PER_BEAT * G.SH);
-      close.style.marginTop = px(-CODA_TRAVEL * G.SH);
+      close.style.marginTop = px(-CODA_TRAVEL * G.SH);   /* (column mode moves it up further, below, once the words are measured) */
       place(els.frame, G.frame);
       place(els.v, G.V);
       if (cfg.marks === 'print') printMarks(); else if (cfg.marks === 'none') els.zones.innerHTML = ''; else zones();
@@ -364,6 +365,13 @@ window.StoryCore = (function () {
       place(els.words, G.words || [G.wx, G.frame[1], G.wordsW, G.frame[3]]);   /* (a story may give the column its own box: G.words) */
       var top = els.col.getBoundingClientRect().top;
       BOT = els.slots.map(function (s) { var r = s.getClientRects(); return r[r.length - 1].bottom - top; });
+      /* the closing text starts just under the told story's last line, not under the frame: the empty part of the
+         stage below that line is taken back (Marta, 14 Dec: "too much blank space"), so its details land CLOSE_GAP
+         below the words at any screen height. It comes up from below as the stage reaches page speed, so it never
+         passes them */
+      var Hw = G.words ? G.words[3] : G.frame[3], last = BOT[NB - 1];
+      var lastY = (G.words ? G.words[1] : G.frame[1]) + Math.min(START * Hw, FLOOR * Hw - last) + last;
+      close.style.marginTop = px(-CODA_TRAVEL * G.SH - Math.max(0, G.SH - lastY - CLOSE_GAP));
       }
       els.words.classList.add('is-still'); soon();   /* a resize: the column lands where it now belongs; words keep arriving */
       scroll();
