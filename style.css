@@ -1,14 +1,14 @@
 :root {
   /* The look (14 Dec 2026): Archivo ExtraLight (200) for every word of the
      site, on #F6F6F6; text #4D4D4D, the quieter text (dates, labels, captions)
-     #6F6F6F -- #4D4D4D at 80%, 4.6:1 on the background -- and links in #256A92,
+     #6F6F6F -- #4D4D4D at 80%, 4.6:1 on the background -- and links in #E56030,
      never underlined. --site-link, not --link: .ph-scr has its own. --hair:
      the light rule (the roles' line). */
   --bg: #F6F6F6;
   --ink: #4D4D4D;
   --ink-60: #6F6F6F;
   --ink-45: #6F6F6F;
-  --site-link: #256A92;
+  --site-link: #E56030;
   --hair: rgba(77, 77, 77, 0.2);
   --face: 'Archivo', system-ui, -apple-system, sans-serif;
   --gutter: 5vw;
@@ -323,7 +323,7 @@ footer {
   width: 0.9em;
   height: 0.9em;
   fill: none;
-  stroke: currentColor;
+  stroke: var(--ink);   /* the text's grey, not the link's colour (Marta, 14 Dec 2026) */
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
