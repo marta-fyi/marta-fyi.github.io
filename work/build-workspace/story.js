@@ -266,8 +266,10 @@
 
   /* --- the act's cards (frames 6, 8, 9): history, share, photo, task, the
      printed markup, note 1, v.017, the report -------------------------------- */
-  /* One frame over the whole sheet view, its design px = V's width / 600;
-     positions come from the world through the act's still camera. */
+  /* One frame over the whole sheet view, its design px = V's width / 600 up to
+     DU_MAX CSS px: a larger view shows more drawing around the cards, not
+     larger cards (Marta, 14 Dec); positions come from the world through the
+     act's still camera. */
   var AG = null;                                     /* set per layout */
   function chip17() {
     return '<div class="bw-glass bw-cmpc" data-a="c17" style="' + E.at(AG.c17[0], AG.c17[1]) + '">' +
@@ -299,7 +301,7 @@
      target with no y (a wall, which runs the height of the view) is met
      level with the card: one straight line, the dot on the wall */
   function leaders(names) {
-    return '<svg class="sa-leads" viewBox="0 0 600 ' + AG.H.toFixed(1) + '" style="width:' + E.U(600) + ';height:' + E.U(AG.H) + '" aria-hidden="true">' +
+    return '<svg class="sa-leads" viewBox="0 0 ' + AG.W.toFixed(1) + ' ' + AG.H.toFixed(1) + '" style="width:' + E.U(AG.W) + ';height:' + E.U(AG.H) + '" aria-hidden="true">' +
       names.map(function (n) { return '<path data-a="L' + n + '" pathLength="1" d="M0 0"/><circle data-a="D' + n + '" r="2.4" cx="0" cy="0"/>'; }).join('') + '</svg>';
   }
   function leaderFor(q, rect, tr) {
@@ -332,6 +334,11 @@
       var T = [];
       function tr(n, keys) { var el = q(n); if (el) T.push(new E.Track(el, keys)); }
       var M = cardMotion(q, rect, tr), leader = leaderFor(q, rect, tr), OUT = 5.05;
+      /* a short view: the history and the share rise together so the share ends above the caption (in the frame's
+         corner on desktop, under it on a phone) */
+      var foot = AG.H - (G.portrait ? 16 : (12 + TB_H + 16) / AG.du);
+      var top = Math.max(16, Math.min(AG.hist[1], foot - rect(q('shr')).h - 12 - rect(q('hist')).h));
+      if (top !== AG.hist[1]) { AG.hist[1] = top; q('hist').style.top = E.U(top); }
       /* the wall has moved (the canvas); now it's saved: the history opens
          on v.015, and v.016 slides in on top of it */
       M.origin(q('hist'), [AG.hist[0], AG.hist[1] + 24]);
@@ -355,7 +362,7 @@
       tr('shrB1', [[0, { o: 0, y: 12 }], [4.55, { o: 0, y: 12 }], [4.8, { o: 1, y: 0 }, TRAVEL]]);
       /* a copy of the sheet leaves for site, out past the drawing's edge */
       tr('shrThumb', [[0, { o: 0, x: bc[0] - 20, y: bc[1] - 14, s: .8 }], [4.6, { o: 0, s: .8 }], [4.66, { o: 1 }, LIN], [4.75, { s: 1 }, ENTER],
-                      [5.25, { x: 600 + 60, y: bc[1] - 60 }, EXIT]]);
+                      [5.25, { x: AG.W + 60, y: bc[1] - 60 }, EXIT]]);
       return { tracks: T, switches: [0] };
     }
   };
@@ -474,25 +481,27 @@
     var xs = Math.min(Vw, Vh) * .94, xu = xs / 600, xl = (Vw - xs) / 2, xt = (Vh - xs) / 2;
     g.F = F; g.xf = { u: xu, l: xl, t: xt };
   }
-  /* the act's card layout, design px of a 600-wide frame over V */
+  /* the act's card layout, in design px over V: 600 across, or more where V is wider than 600 x DU_MAX; the cards keep the
+     widths they have in a 600 frame */
+  var DU_MAX = 1;
   function actGeo() {
-    var Vw = G.V[2], Vh = G.V[3], du = Vw / 600, H = Vh / du;
+    var Vw = G.V[2], Vh = G.V[3], du = Math.min(Vw / 600, DU_MAX), W = Vw / du, H = Vh / du;
     function toD(F, px, py) { var w = SC.onOurs(px, py); return [((w[0] - F.cx) * F.k + Vw / 2) / du, ((w[1] - F.cy) * F.k + Vh / 2) / du]; }
     var x = toD(G.F.close, PR.CROSS[0], PR.CROSS[1]);            /* where the moved wall crosses the duct, at 1:50 */
     var wm = toD(G.F.wall, SC.WALL.x1, 640);                      /* the moved wall, at 1:10 */
     var riser = toD(G.F.close, 1075, 805);                        /* v.017's duct, rising east of the wall */
     var gridC = toD(G.F.close, SC.WALL.x0, 780);                  /* grid C's bubble, west of the pin (11 CSS px round) */
-    var col = Math.max(190, Math.min(250, x[0] - 96)), right = Math.min(600 - 214, x[0] + 30), hx = Math.max(wm[0] + 92, 348);
+    var col = Math.max(190, Math.min(250, x[0] - 96)), right = Math.min(W - 214, x[0] + 30), hx = Math.max(wm[0] + 92, 348);
     return {
-      du: du, H: H, x: x, wm: wm, riser: riser, m: false,
+      du: du, W: W, H: H, x: x, wm: wm, riser: riser, m: false,
       /* frame 6, at 1:10: to the right of the moved wall and its cloud */
-      hist: [hx, 150, 600 - hx - 16], share: { left: hx, top: 318 },
+      hist: [hx, 150, Math.min(W - hx - 16, 236)], share: { left: hx, top: 318 },
       /* frames 8 and 9, at 1:50: the cards in the empty room west of the wall, the print and the report east of it */
       bub: [28, Math.max(24, x[1] - 262), col], task: [28, x[1] + 46, col + 14],
       /* 9: the note beside the pin (its top set in P_ACT), clear of grid C's bubble; v.017's key under it */
       notes: [28, 28, Math.min(col + 20, gridC[0] - 11 / du - 12 - 28)], c17: [28, 120],
-      paper: [right + 8, 30, 600 - right - 26, 372],
-      rep: [right + 10, Math.max(16, Math.min(28, x[1] - 44 - 300)), 600 - right - 26]   /* above the pin at every size */
+      paper: [right + 8, 30, Math.min(W - right - 26, 200), 372],
+      rep: [right + 10, Math.max(16, Math.min(28, x[1] - 44 - 300)), Math.min(W - right - 26, 200)]   /* above the pin at every size */
     };
   }
 
@@ -507,9 +516,9 @@
     printArt(); if (document.fonts) document.fonts.ready.then(printArt);
     AG = actGeo();
     [els.af, els.mf].forEach(function (h) { h.innerHTML = ''; place(h, [0, 0, G.V[2], G.V[3]]); h.style.setProperty('--ah', AG.H.toFixed(2)); });
-    mf = E.create(P_MON, false);
+    mf = E.create(P_MON, false); mf.el.style.setProperty('--u', AG.du + 'px');   /* (not the frame's width / 600: capped) */
     els.mf.appendChild(mf.el); mf.init();
-    af = E.create(P_ACT, false);
+    af = E.create(P_ACT, false); af.el.style.setProperty('--u', AG.du + 'px');
     els.af.appendChild(af.el); af.init();
     els.ovs.forEach(function (e) { if (e.classList.contains('pm--bw')) e.style.setProperty('--u', AG.du + 'px'); });
   }
