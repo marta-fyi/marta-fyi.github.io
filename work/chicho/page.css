@@ -62,3 +62,17 @@
 
 /* stacked, the phone follows the copy: the room the details block gives on the HP pages */
 @media (max-width: 1079px) { .chf-end { padding-bottom: 3rem; } }
+
+/* Wide: one screen, nothing to scroll (Marta, 14 Dec 2026). The homepage's three columns: the words in the first, the
+   phone centred in the second (the page's middle), level with the title. One space, four times: above the title, under
+   the phone, under Previous and Next, under the footer; page.js gives the phone the height that's left. The mascot
+   stands above the footer's words but doesn't add to its height, as on the homepage. */
+@media (min-width: 1080px) {
+  body:has(.chf) { --s: clamp(2.5rem, 6vh, 4.5rem); display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+  body:has(.chf) .study { flex: 1 0 auto; padding-top: var(--s); }
+  body:has(.chf) .pmr { grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: stretch; }
+  body:has(.chf) .chf { grid-column: 2; width: auto; }
+  body:has(.chf) .pager { padding-top: var(--s); }
+  body:has(.chf) .pager + footer { margin-top: var(--s); padding-bottom: var(--s); }
+  body:has(.chf) footer .home { margin-top: -50px; }
+}

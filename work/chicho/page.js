@@ -65,8 +65,14 @@
     tick();
   }
 
+  // what sits under the phone when wide: Previous and Next and the footer, with their spaces (page.css)
+  function below() {
+    var pg = document.querySelector('.pager'), ft = document.querySelector('footer');
+    return (pg ? pg.offsetHeight : 0) + (ft ? parseFloat(getComputedStyle(ft).marginTop) + ft.offsetHeight : 0);
+  }
+
   // the whole phone, scaled to its column and the window's height (never above PHONE_MAX, never above its real size);
-  // wide, it starts level with the title and pins there, so it must fit below that line
+  // wide, it starts level with the title and takes the height down to Previous and Next: the page is one screen
   function fit() {
     var room = innerHeight - ROOM_Y, top = 0;
     host.style.marginTop = ''; host.style.top = '';
@@ -76,7 +82,7 @@
       top = Math.max(24, title);
       host.style.marginTop = title - (host.getBoundingClientRect().top + scrollY) + 'px';
       host.style.top = top + 'px';
-      room = innerHeight - top - 32;
+      room = Math.max(420, innerHeight - top - below());   /* (a very short window scrolls rather than shrink it further) */
     }
     var k = Math.min(PHONE_MAX / PHONE_H, room / PHONE_H, host.clientWidth / PHONE_W);
     phone.style.transform = 'scale(' + k + ')';
@@ -102,6 +108,7 @@
     host = document.querySelector('.chf'); if (!host) return;
     update();
     addEventListener('resize', update);
+    if (document.fonts) document.fonts.ready.then(update);   /* the words' heights settle with the face */
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
