@@ -137,8 +137,7 @@ a {
 
 /* One screen, nothing to scroll on a laptop: About and Work on top, then
    Experience, Lecturer at and Background in three columns, all at the same
-   small, quiet size; the white footer band at the bottom. The block sits
-   centred in the height between the mascot and the footer. The class names
+   small, quiet size; the footer at the bottom. The class names
    (.group, .lede, .run, .org, .dates) are what tools/build-crawl.mjs reads. */
 body:has(> .front) {
   display: flex;
@@ -157,6 +156,26 @@ body:has(> .front) {
 }
 
 .front + footer { margin-top: 0; }
+
+/* One space, four times (Marta, 14 Dec 2026): above About and Work, between
+   them and the vita, between the vita and the footer, and under the footer,
+   all equal at any height and never under --beat. .front takes three of the
+   four shares (its padding, its gap, spread evenly) and the spacer after the
+   footer the fourth. The mascot stands above the footer's words but doesn't
+   count: a negative top margin keeps the footer as tall as its words (it
+   still sits on their baseline). */
+@media (min-width: 701px) {
+  body:has(> .front) { --beat: 2.5rem; }
+  body:has(> .front)::after { content: ''; flex: 1 1 var(--beat); }
+  .front {
+    flex: 3 1 auto;
+    justify-content: space-evenly;
+    gap: var(--beat);
+    padding: var(--beat) var(--gutter);
+  }
+  .front + footer { padding-bottom: 0; }
+  .front + footer .home { margin-top: -50px; }
+}
 
 /* Columns stretch to the tallest, then each list spreads its rows so all
    three bottom out at the same line. About and Work sit on the same grid. */
