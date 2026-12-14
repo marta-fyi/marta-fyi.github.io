@@ -4,8 +4,8 @@
  *
  * The stage is a sheet with a two-line border (a drawing's zones, or a
  * print's crop marks and colour bar), the world inside it, and a floating
- * caption card. The words sit beside it in the site's face (Inter Light),
- * one weight, no uppercase, no bold; the stage keeps Archivo.
+ * caption card. The words sit beside it in Archivo ExtraLight (200), one
+ * weight, no uppercase, no bold; the stage keeps its own weights.
  */
 
 .st {
@@ -22,11 +22,11 @@
 html.st-plain-on .st-run { display: none; }
 .st-run { position: relative; overflow-anchor: none; }
 /* the stage draws products (HP's screens, the drawing, the cards) in the faces they were drawn in: Archivo here,
-   whatever the site's own face is; the narrator (below) opts back in to the site's words */
+   whatever the site's own face is; the narrator (below) takes the site's face and inks */
 .st-stage { position: sticky; top: 0; height: 100vh; min-height: 640px; overflow: hidden; color: var(--st-ink); background: var(--bg);
             font-family: 'Archivo', system-ui, -apple-system, sans-serif; font-weight: 400; }
 /* the site's words: the narrator (column or card), the plain read and the closing text, in the site's face and inks */
-.st-words, .st-plain, .st-close { --st-ink: var(--ink); --st-grey: var(--ink-60); font-family: var(--face); font-weight: 300; }
+.st-words, .st-plain, .st-close { --st-ink: var(--ink); --st-grey: var(--ink-60); font-family: var(--face); font-weight: 200; }
 
 /* the sheet's border: an outer trim line and the inner border, zone
    references between them, as on a drawing; straight, and light */
@@ -93,12 +93,12 @@ html.st-plain-on .st-run { display: none; }
                   mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); }
 .st-col { position: absolute; left: 0; right: 0; top: 0; font-size: 1rem; line-height: 1.5;
           transition: transform 360ms cubic-bezier(.2, 0, 0, 1); }
-.st-kick { margin: 0 0 18px; font-size: 15px; font-weight: 300; color: var(--st-ink); letter-spacing: -.005em; }
+.st-kick { margin: 0 0 18px; font-size: 15px; font-weight: 200; color: var(--st-ink); letter-spacing: -.005em; }
 /* the product's name: HP's mark, in ink, then the name (the kick, and the plain read's h1) */
 .st-kick .st-w { display: inline-flex; align-items: center; gap: .32em; }
 .st-name { display: flex; align-items: center; gap: .32em; }
 .st-hp { flex: none; width: 1.15em; height: 1.15em; }
-.st-p { margin: 0; font-weight: 300; color: var(--st-ink); text-wrap: pretty; }
+.st-p { margin: 0; font-weight: 200; color: var(--st-ink); text-wrap: pretty; }
 .st-p + .st-p { margin-top: 1rem; }
 .st-beat { transition: color 360ms cubic-bezier(.2, 0, 0, 1); }
 .st-beat.is-past { color: var(--st-grey); }
@@ -123,11 +123,11 @@ html.st-on .home.st-home-on { opacity: 1; transform: none; filter: none; pointer
 html.st-on .st-plain { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 html.st-on .st-plain img { display: none; }   /* never fetched by the story */
 .st-plain { max-width: 1280px; margin-inline: auto; padding: 18vh var(--gutter) 0; }
-.st-plain h1 { margin: 0 0 3.5rem; font-size: 1.5rem; font-weight: 300; letter-spacing: -0.015em; }
+.st-plain h1 { margin: 0 0 3.5rem; font-size: 1.5rem; font-weight: 200; letter-spacing: -0.015em; }
 .st-plain__list { margin: 0; padding: 0; list-style: none; }
 .st-plain__list li { margin: 0 0 3.5rem; }
 .st-plain__list img { display: block; width: min(640px, 100%); height: auto; margin: 0 0 1.25rem; border-radius: 4px; background: #E2E4EB; }
-.st-plain__list p { max-width: 34rem; margin: 0; font-size: 1rem; line-height: 1.5; font-weight: 300; text-wrap: pretty; }   /* the story's sentences, as the closing text */
+.st-plain__list p { max-width: 34rem; margin: 0; font-size: 1rem; line-height: 1.5; font-weight: 200; text-wrap: pretty; }   /* the story's sentences, as the closing text */
 
 /* --- the closing text ---------------------------------------------------- */
 /* above the run, which it overlaps by the coda's travel: the run's box would take its clicks -- and so would it the pager's
@@ -168,10 +168,10 @@ html.st-plain-on .st-close { padding-top: 4vh; }
   transition: opacity 260ms cubic-bezier(.2, 0, 0, 1), transform 360ms cubic-bezier(.2, 0, 0, 1); }
 .st-words--card .st-beat.is-on { opacity: 1; transform: none; }
 .st-words--card .st-beat.is-past { opacity: 0; transform: translateY(-14px); }
-.st-lab { margin: 0 0 6px; font-size: 13px; line-height: 18px; font-weight: 300; color: var(--st-grey); }
+.st-lab { margin: 0 0 6px; font-size: 13px; line-height: 18px; font-weight: 200; color: var(--st-grey); }
 .st-lab .st-w { display: inline-flex; align-items: center; gap: .32em; }
 .st-lab .st-hp { width: 1.15em; height: 1.15em; color: var(--st-ink); }
-.st-say { margin: 0; font-weight: 300; color: var(--st-ink); text-wrap: pretty; }
+.st-say { margin: 0; font-weight: 200; color: var(--st-ink); text-wrap: pretty; }
 .st-words--card.is-snap, .st-words--card.is-still { transition: none; }
 
 /* --- the portrait stage (a story with phones: true; story-core.js) ---------- */
