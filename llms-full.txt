@@ -223,9 +223,9 @@ URL: https://marta.fyi/work/chicho/
 
 [Open Chicho](https://marta.fyi/chicho/?fresh)
 
-Every day at 6 p.m. I stared into the fridge like it owed me an answer. What do we eat today? With a baby in the mix, the question gets louder…
+Every day at 6 p.m. I stared into the fridge and I don’t know what to do. So I built Chicho.
 
-So I built Chicho. It plans the week, introduces allergens one at a time, writes the shopping list, and lets you text tomorrow’s meals to whoever’s on toddler duty. bon appétit!
+It plans the week, introduces allergens one at a time, writes the shopping list, and lets you text tomorrow’s meals to whoever’s on toddler duty… bon appétit!
 
 ---
 
