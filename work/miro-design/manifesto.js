@@ -137,7 +137,7 @@ Error generating stack: `+n.message+`
 @media (prefers-reduced-motion: reduce) { .se-home { transform: none; filter: none; transition: opacity 300ms ease; } }
 `,Wxe=`
 @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@200&display=swap');
-.site-end { --ink: #4D4D4D; --ink-60: #6F6F6F; --ink-45: #6F6F6F; --site-link: #256A92; --hair: rgba(77, 77, 77, 0.2); --gutter: 5vw;   /* as style.css */
+.site-end { --ink: #4D4D4D; --ink-60: #6F6F6F; --ink-45: #6F6F6F; --site-link: #256A92; --gutter: 5vw;   /* as style.css */
   position: relative; background: ${Fi}; color: var(--ink); font-family: 'Archivo', system-ui, -apple-system, sans-serif; font-weight: 200; -webkit-font-smoothing: antialiased; }
 .site-end * { box-sizing: border-box; }
 .site-end a { color: var(--site-link); text-decoration: none; }   /* links blue, never underlined */
@@ -148,18 +148,11 @@ Error generating stack: `+n.message+`
 .se-details { display: grid; grid-template-columns: 7rem 1fr; gap: 0.5rem 1.5rem; margin: 0; font-size: 0.8125rem; max-width: calc((100% - 8rem) / 3); }   /* one homepage column */
 .se-details dt { color: var(--ink-45); }
 .se-details dd { margin: 0; }
-/* Previous and Next: a section of its own, the width of the window, two light boxes between hairlines,
-   each arrow in a square (as style.css .pager) */
-.se-pager { display: grid; grid-template-columns: 1fr 1fr; margin-top: 10vh; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); font-size: 0.875rem; }
-.se-pager a { display: flex; min-height: 3.5rem; transition: background-color 0.2s ease; }
-.se-pager a:hover, .se-pager a:focus-visible { background: rgba(77, 77, 77, 0.04); }
-.se-pager .next { grid-column: 2; border-left: 1px solid var(--hair); }
-.se-pager__t { flex: 1; display: flex; align-items: center; padding: 0 1.25rem; }
-.se-pager .next .se-pager__t { justify-content: flex-end; text-align: right; }
-.se-pager__arrow { flex: none; display: grid; place-items: center; width: 3.5rem; }
-.se-pager .prev .se-pager__arrow { border-right: 1px solid var(--hair); }
-.se-pager .next .se-pager__arrow { border-left: 1px solid var(--hair); }
-.site-end .se-pager .glyph { width: 1rem; height: 1rem; stroke-width: 1.2; opacity: 1; }   /* beats .site-end .glyph below */
+/* Previous and Next: a row of its own, only the names and their arrows (as style.css .pager) */
+.se-pager { display: flex; gap: 2.5rem; padding: 10vh var(--gutter) 0; font-size: 0.875rem; }
+.se-pager a { display: inline-flex; align-items: center; gap: 0.4rem; }   /* a word and its glyph, as the footer's items */
+.se-pager .next { margin-left: auto; text-align: right; }
+.site-end .se-pager .glyph { transform: translateY(0.13em); }   /* centred on the lowercase letters (as style.css .pager) */
 .se-footer { margin-top: clamp(3rem, 8vh, 5rem); display: flex; align-items: center; gap: 2.5rem; padding: 0 var(--gutter) 8vh; font-size: 0.8125rem; }
 .site-end .copy { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: var(--site-link); cursor: pointer; }
 .site-end .cv, .site-end .out { display: inline-flex; align-items: center; gap: 0.4rem; }

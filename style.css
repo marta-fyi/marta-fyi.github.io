@@ -3,7 +3,7 @@
      site, on #F6F6F6; text #4D4D4D, the quieter text (dates, labels, captions)
      #6F6F6F -- #4D4D4D at 80%, 4.6:1 on the background -- and links in #256A92,
      never underlined. --site-link, not --link: .ph-scr has its own. --hair:
-     the light rules (the roles' line, the pager's boxes). */
+     the light rule (the roles' line). */
   --bg: #F6F6F6;
   --ink: #4D4D4D;
   --ink-60: #6F6F6F;
@@ -490,53 +490,27 @@ footer {
 
 /* Pager ----------------------------------------------------------------- */
 
-/* Previous and Next: a section of its own before the footer, the width of the
-   window, two light boxes between hairlines, each with its arrow in a square
-   (after teenage engineering's search bar). Next stays on the right even when
-   there is no Previous. */
+/* Previous and Next: a row of its own before the footer, only the names and
+   their arrows, at the page's edges. Next stays on the right even when there
+   is no Previous. */
 .pager {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin-top: 10vh;
-  border-top: 1px solid var(--hair);
-  border-bottom: 1px solid var(--hair);
+  display: flex;
+  gap: 2.5rem;
+  padding: 10vh var(--gutter) 0;
   font-size: 0.875rem;
 }
 
+/* a word and its glyph, as the footer's items */
 .pager a {
-  display: flex;
-  min-height: 3.5rem;
-  transition: background-color 0.2s ease;
-}
-
-.pager a:hover,
-.pager a:focus-visible { background: rgba(77, 77, 77, 0.04); }
-
-.pager .next {
-  grid-column: 2;
-  border-left: 1px solid var(--hair);
-}
-
-.pager__t {
-  flex: 1;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  padding: 0 1.25rem;
+  gap: 0.4rem;
 }
 
-.pager .next .pager__t { justify-content: flex-end; text-align: right; }
+.pager .next { margin-left: auto; text-align: right; }
 
-.pager__arrow {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 3.5rem;
-}
-
-.pager .prev .pager__arrow { border-right: 1px solid var(--hair); }
-.pager .next .pager__arrow { border-left: 1px solid var(--hair); }
-
-.pager .glyph { width: 1rem; height: 1rem; stroke-width: 1.2; opacity: 1; }
+/* centred on the lowercase letters, not the line box (measured: 0.13em high) */
+.pager .glyph { transform: translateY(0.13em); }
 
 /* The pager already separates content from the footer, so the footer's own
    large margin would double up here. */
