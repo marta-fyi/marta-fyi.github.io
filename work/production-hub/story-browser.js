@@ -7,7 +7,7 @@
  * It never moves; only the page in it does. Its traffic lights are grey while
  * another window is in front (idle).
  *
- * PHBrowser.create(host) -> { el, layout(W, H) -> { win, content }, set(c) }
+ * PHBrowser.create(host) -> { el, layout(W, H, rect?) -> { win, content }, set(c) }   (rect: the window's own place, on desktop)
  *   c: { addr, load 0..1, idle }
  */
 window.PHBrowser = (function () {
@@ -45,9 +45,9 @@ window.PHBrowser = (function () {
     var url = el.querySelector('.b-url'), load = el.querySelector('.b-load');
     var last = {}, R = { win: null, content: null };
 
-    function layout(W, H) {
+    function layout(W, H, rect) {
       var mx = Math.round(Math.max(24, W * .03)), my = Math.round(Math.max(20, H * .03));
-      var win = [mx, my, W - 2 * mx, H - 2 * my];
+      var win = rect ? rect.slice() : [mx, my, W - 2 * mx, H - 2 * my];
       el.style.left = win[0] + 'px'; el.style.top = win[1] + 'px'; el.style.width = win[2] + 'px'; el.style.height = win[3] + 'px';
       R.win = win; R.content = [win[0], win[1] + TB, win[2], win[3] - TB];
       last = {};

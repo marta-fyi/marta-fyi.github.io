@@ -11,7 +11,10 @@
  * own name for the job. Mac windows and banners, the legacy in their content;
  * no product's names or marks.
  *
- * PHDesktop.create(host) -> { layout(W, H, win, quotesTag), set(st), tagRect(n), tagNode(n) }
+ * PHDesktop.create(host) -> { layout(W, H, win, page?), set(st), tagRect(n), tagNode(n) }
+ * page (desktop, where the page itself is the desktop): { col: [x, y, w, h] }, the free part of the story's column under
+ * its first paragraph -- the spreadsheet and Mail come in from the page's left edge and rest there, cascaded, and pull
+ * back to that edge; the planner rests in the free band under the window. Without it (phones), as designed at 1440.
  * At the transformation (story.js) each tool gives up its facts -- its tag
  * leaves, splitting where it feeds a widget as well as the order -- and then
  * leaves itself, past its edge (the banners slide out right).
@@ -200,7 +203,7 @@ window.PHDesktop = (function () {
     var L = null, last = {};
 
     /* each window's three places: beyond its edge, at rest, pulled back so it only peeks in; the toasts' corners */
-    function layout(W, H, win) {
+    function layout(W, H, win, page) {
       var s = win[2] / BASE;
       L = { s: s, W: W, H: H, win: [], toast: [] };
       WINS.forEach(function (w, n) {
@@ -208,7 +211,14 @@ window.PHDesktop = (function () {
         var rx = e === 'r' ? win[0] + w[5] * win[2] - ww : win[0] + w[5] * win[2], ry = e === 'b' ? win[1] + w[6] * win[3] - hh : win[1] + w[6] * win[3];
         var off = e === 'l' ? [-ww - 40, ry] : e === 'r' ? [W + 40, ry] : [rx, H + 40];
         var py = w[7] != null ? win[1] + w[7] * win[3] : ry;
-        var peek = e === 'l' ? [win[0] + PEEK - ww, py] : e === 'r' ? [win[0] + win[2] - PEEK, py] : [win[0] + win[2] * .38, H - PEEK * .8];   /* the scheduler peeks clear of both corners' cards (and its tag of the narration's) */
+        var peek = e === 'l' ? [win[0] + PEEK - ww, py] : e === 'r' ? [win[0] + win[2] - PEEK, py] : [win[0] + win[2] * .38, H - PEEK * .8];
+        if (page && e === 'l') {   /* the page's own desktop: under the story's words, the spreadsheet first, Mail cascaded over it */
+          var c = page.col, room = Math.max(0, c[3] - hh), y = c[1] + (n === SH ? 0 : Math.min(room, Math.max(0, c[3] - hh) * .85));
+          rx = c[0] + (n === SH ? 0 : 36 * s); ry = y;
+          off = [-ww - 40, ry]; peek = [PEEK - ww, ry];
+        } else if (page && e === 'b' && H - (win[1] + win[3]) >= hh + 48 * s) {   /* under the window, if the band holds it */
+          ry = win[1] + win[3] + 24 * s;
+        }   /* the scheduler peeks clear of both corners' cards (and its tag of the narration's) */
         L.win.push({ w: ww, h: hh, off: off, rest: [rx, ry], peek: peek });
       });
       TOASTS.forEach(function (t, n) {

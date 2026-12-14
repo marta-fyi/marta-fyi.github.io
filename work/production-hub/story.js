@@ -23,9 +23,12 @@
  * of the order, or of a widget.
  * From there the order is the vehicle (story-vehicle.js), hopping from team to team while the work area slides; at
  * the end Shipping shrinks into its tile on the Overview, the page every team meets on, which stays up.
- * The narration is told beside the desktop, as Build Workspace's: the homepage's first column, the whole desktop in the
- * other two, scaled to fit and otherwise exactly as designed (Marta, 14 Dec: "exactly the same, but instead of chips,
- * the narration happens outside"). On phones it is one floating card, a sentence a beat, under the camera.
+ * The narration is told beside the desktop, as Build Workspace's, in the homepage's first column (Marta, 14 Dec: "exactly
+ * the same, but instead of chips, the narration happens outside"); and the page itself is the desktop ("a living page",
+ * not a window set into the right): the Safari window in the other two columns, the tools coming in from the page's
+ * edges and resting in its free space -- the spreadsheet and Mail under the story's first paragraph, the planner under
+ * the window, the banners in the page's corners -- all at the window's scale. On phones the narration is one floating
+ * card, a sentence a beat, under the camera.
  *
  * The narration tells what the product lets each team do; never what its designer did (that's in Read more), and
  * no numbers. The engine is work/_shared/story-core.js.
@@ -377,7 +380,8 @@
      moves, never cuts. The tools' names for the job are drawn larger (TG), as a map's labels are,
      so they read in the wide frame; the pum's pieces start from them at that size */
   var VW = 1440, VH = 900, TG_P = 2.6, KW = .5, PAD = 12;
-  var PORT = false, CAM = null, VIEW = null, FD = null, TG = 1, FA = null, CAMK = '', BOXES = null;
+  var PORT = false, CAM = null, FD = null, KP = 1, COL = null, TG = 1, FA = null, CAMK = '', BOXES = null;
+  var WIN_W = 1354, WIN_H = 846;   /* the Safari window at a 1440 x 900 stage: the size everything is designed around */
   function U(a, c) { var x = Math.min(a[0], c[0]), y = Math.min(a[1], c[1]); return [x, y, Math.max(a[0] + a[2], c[0] + c[2]) - x, Math.max(a[1] + a[3], c[1] + c[3]) - y]; }
   function grow(r, dx, dy) { return [r[0] - dx, r[1] - (dy == null ? dx : dy), r[2] + 2 * dx, r[3] + 2 * (dy == null ? dx : dy)]; }
   function offsetIn(e, root) { var x = 0, y = 0; while (e && e !== root) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; }
@@ -447,12 +451,23 @@
     var tr = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + f.k.toFixed(4) + ')';
     if (tr !== CAMK) { CAMK = tr; CAM.style.transform = tr; }
   }
-  /* desktop: the whole 1440 x 900 desktop scaled into the right two columns, centred; nothing moves per beat */
-  function deskFit() {
-    if (!VIEW || !CAM || !FD) return;
-    var k = Math.min(FD[2] / VW, FD[3] / VH), tx = (FD[2] - VW * k) / 2, ty = (FD[3] - VH * k) / 2;
-    CORE.place(VIEW, FD);
-    CAM.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + k.toFixed(4) + ')';
+  /* desktop: the page is the desktop. Under the story's first paragraph and the new PrintOS's first sentence (beats 1-9:
+     the tools are out until the PUM sends them home, and that sentence arrives while they leave) the column is free:
+     measured from the words as laid out (all of them are, unseen, from the start), 2rem below beat 9's last line to the
+     frame's foot, in design units. The desktop is laid out again with it, its tags measured unscaled, then
+     the layer takes the page's size and the window's scale */
+  function pageFit(G, e) {
+    if (!CAM || !FD || !e.slots || !e.slots[8]) return;
+    var rs = e.slots[8].getClientRects(), b9 = rs.length ? rs[rs.length - 1].bottom - e.col.getBoundingClientRect().top : 0;
+    var Hw = G.words[3], off = Math.min(CORE.COL_START * Hw, CORE.COL_FLOOR * Hw - b9);   /* where the column sits while beat 9 is said */
+    var y = G.words[1] + off + b9 + 32, foot = FD[1] + FD[3];
+    COL = [G.wx / KP, y / KP, G.wordsW / KP, Math.max(0, foot - y) / KP];
+    var W = G.W / KP, H = G.SH / KP;
+    CAM.style.transform = ''; CAM.style.width = W.toFixed(1) + 'px'; CAM.style.height = H.toFixed(1) + 'px';
+    DESK.layout(W, H, WIN, { col: COL });
+    TAGR = []; for (var n = 0; n < NT; n++) TAGR.push(DESK.tagRect(n));
+    CAM.style.transform = 'scale(' + KP.toFixed(4) + ')';
+    if (DESK_ST) DESK.set(DESK_ST);
   }
   /* the screen above the card: the card's inset and its tallest sentence below, a gap between */
   function camLayout(G, e) {
@@ -467,16 +482,21 @@
   function geometry(g) {
     if (!BRW) return;
     PORT = !!g.portrait;
-    /* desktop: the words take the homepage's first column (the core's g.wx, g.wordsW), the desktop the other two (the
-       core's frame, FD) -- laid out at 1440 x 900, as on a phone, and scaled to fit there (deskFit) */
-    if (!PORT) { FD = g.frame.slice(); g.words = [g.wx, FD[1], g.wordsW, FD[3]]; }
-    var W = VW, H = VH;   /* the desktop the windows are designed at: the camera (phones) or the fit (desktop) looks at it */
+    /* desktop: the words take the homepage's first column (the core's g.wx, g.wordsW); the window the other two (the
+       core's frame, FD), its width theirs, centred in the page's height (Marta, 14 Dec); the whole page is the desktop, in
+       design units at the window's scale (KP), so every tool keeps its size beside the window. A phone: 1440 x 900, under
+       the camera */
+    var W = VW, H = VH, wr = null;
+    if (!PORT) {
+      FD = g.frame.slice(); g.words = [g.wx, FD[1], g.wordsW, FD[3]];
+      KP = FD[2] / WIN_W; W = g.W / KP; H = g.SH / KP; wr = [FD[0] / KP, (H - WIN_H) / 2, WIN_W, WIN_H];
+    }
     if (CAM) { CAM.style.transform = ''; CAMK = ''; }   /* (the tags are measured on screen: unscaled) */
-    var r = BRW.layout(W, H);
+    var r = BRW.layout(W, H, wr);
     g.frame = r.win.slice(); g.V = r.content.slice();   /* the page: the window under its toolbar */
     g.F = { k: g.V[2] / SC.SCR.w };
     WIN = r.win.slice(); VV = g.V.slice(); KV = g.F.k;
-    DESK.layout(W, H, WIN);
+    DESK.layout(W, H, WIN, PORT ? null : COL && { col: COL });
     TAGR = []; for (var n = 0; n < NT; n++) TAGR.push(DESK.tagRect(n));   /* where the order's pieces start from */
   }
   CORE.run({
@@ -487,17 +507,16 @@
     camAt: function (b, F) { return { cx: 0, cy: 0, k: F.k }; },
     stateAt: stateAt,
     build: function (e) {
-      /* the camera's layer: the window, the desktop and the vehicles. On a phone it sits in the stage under the card; on
-         desktop in a view of its own, in the right two columns, beside the told story */
+      /* the scene's layer: the window, the desktop and the vehicles, under the words (the card on a phone, the told story
+         on desktop, which no tool may cover); on a phone the camera moves it, on desktop it is the page at the window's scale */
       CAM = document.createElement('div'); CAM.className = 'ph-cam';
-      if (e.portrait) { e.stage.insertBefore(CAM, e.words); TG = TG_P; }
-      else { VIEW = document.createElement('div'); VIEW.className = 'ph-view'; VIEW.appendChild(CAM); e.stage.insertBefore(VIEW, e.words); }
+      e.stage.insertBefore(CAM, e.words); if (e.portrait) TG = TG_P;
       [e.frame, e.zones, e.v].forEach(function (x) { CAM.appendChild(x); });
       var host = CAM;
       BRW = BR.create(host); DESK = DK.create(host); VHC = window.PHVehicle.create(host);
       if (CAM) DESK.el.style.setProperty('--tg', String(TG));
     },
-    layout: function (G, e) { if (PORT) camLayout(G, e); else deskFit(); },
+    layout: function (G, e) { if (PORT) camLayout(G, e); else pageFit(G, e); },
     seek: function (b) {
       if (BRW && CHROME) BRW.set(CHROME); if (DESK && DESK_ST) DESK.set(DESK_ST);
       var R = SC.cur(); if (R && CLS) R.classes(CLS);   /* (seek runs before draw: the vehicles copy this frame's states) */
@@ -506,7 +525,7 @@
       if (PORT) camSet(b);
       return null;
     },
-    destroy: function () { BRW = null; DESK = null; VHC = null; CAM = null; VIEW = null; FD = null; TG = 1; FA = null; BOXES = null; },
+    destroy: function () { BRW = null; DESK = null; VHC = null; CAM = null; FD = null; COL = null; TG = 1; FA = null; BOXES = null; },
     narrator: function (s) { return s.portrait ? 'card' : 'column'; }, card: function () { return 'bl'; }, cardBox: function (G) { return [0, 0, G.W, G.svh]; },
     cardInset: function (G) { return G.portrait ? 12 : 24; },
     phones: true,
