@@ -4,8 +4,8 @@
  * an iPhone 16 Pro's 402x874 viewport (?app&inframe gives it that phone's
  * safe areas), with the status bar and home indicator drawn over it in the
  * app's theme. The whole phone scales to the column's width and the window's
- * height, never above PHONE_MAX tall. In the wide layout it starts level with
- * the title and pins there (promo.css's -100vh pull needs a long page). Unlike frame.js it never focuses the app, so the page
+ * height, never above PHONE_MAX tall. In the wide layout it starts at the
+ * page's first line, and the title and the words sit at its foot (promo.css's -100vh pull needs a long page). Unlike frame.js it never focuses the app, so the page
  * doesn't jump, and the iframe loads lazily (at once in the wide layout).
  *
  * Nothing a visitor does here is kept: the frame loads Chicho with ?fresh,
@@ -73,20 +73,30 @@
 
   // the whole phone, scaled to its column and the window's height (never above PHONE_MAX, never above its real size);
   // wide, it starts level with the title and takes the height down to Previous and Next: the page is one screen
+  // the foot of the story's last line (its line box, so the page stays exactly one screen), in page px
+  function wordsFoot() {
+    var ps = document.querySelectorAll('.pmr__lead > p');
+    return ps[ps.length - 1].getBoundingClientRect().bottom + scrollY;
+  }
+
   function fit() {
-    var room = innerHeight - ROOM_Y, top = 0;
-    host.style.marginTop = ''; host.style.top = '';
+    var room = innerHeight - ROOM_Y, top = 0, h1 = document.querySelector('.study h1');
+    host.style.marginTop = ''; host.style.top = ''; h1.style.marginTop = '';
     if (WIDE.matches) {
       host.style.marginTop = '0px'; host.style.top = 'auto';   // measured where it would sit, without the pull or the pin
-      var title = document.querySelector('.study h1').getBoundingClientRect().top + scrollY;
-      top = Math.max(24, title);
-      host.style.marginTop = title - (host.getBoundingClientRect().top + scrollY) + 'px';
-      host.style.top = top + 'px';
+      top = Math.max(24, h1.getBoundingClientRect().top + scrollY);   // the page's first line: the phone's top
       room = Math.max(420, innerHeight - top - below());   /* (a very short window scrolls rather than shrink it further) */
     }
     var k = Math.min(PHONE_MAX / PHONE_H, room / PHONE_H, host.clientWidth / PHONE_W);
     phone.style.transform = 'scale(' + k + ')';
     box.style.width = PHONE_W * k + 'px'; box.style.height = PHONE_H * k + 'px';
+    if (WIDE.matches) {
+      /* the title and the words sit at the phone's foot (Marta, 14 Dec 2026): they come down until the story's last line
+         ends level with the phone's bottom; the phone keeps the page's first line */
+      h1.style.marginTop = Math.max(0, top + PHONE_H * k - wordsFoot()) + 'px';
+      host.style.marginTop = top - (host.getBoundingClientRect().top + scrollY) + 'px';
+      host.style.top = top + 'px';
+    }
   }
 
   // the status bar's clock: the hour and minutes, as the phone shows them (no AM/PM)
