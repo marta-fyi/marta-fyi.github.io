@@ -7,7 +7,7 @@
 <title>Marta Domingo — CV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@200&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@200;300;500&display=swap" rel="stylesheet">
 <style>
   /* Source for assets/marta-domingo-cv.pdf -- regenerate with tools/build-cv.sh.
      Two columns because one A4 page cannot hold this much at a readable size in
@@ -20,9 +20,10 @@
   }
 
   :root {
-    --bg: #F6F6F6;   /* the site's background, text and link colours (style.css) */
-    --ink: #4D4D4D;
-    --grey: #6F6F6F;
+    --bg: #F6F6F6;   /* the site's background and link colour (style.css); the text darker than the site's for print
+                        readability -- ink 12.6:1, grey 6.1:1 on the background */
+    --ink: #2B2B2B;
+    --grey: #5E5E5E;
     --link: #256A92;
     --side: 46mm;   /* the sidebar column */
     --gap: 16mm;
@@ -35,7 +36,7 @@
 
   body {
     font-family: 'Archivo', system-ui, -apple-system, sans-serif;
-    font-weight: 200;
+    font-weight: 300;   /* one step up from the site's 200: it holds up at 8pt on paper */
     font-size: 8pt;
     line-height: 1.4;
     color: var(--ink);
@@ -43,14 +44,14 @@
   }
 
   main { max-width: 182mm; margin: 0 auto; padding: 14mm; isolation: isolate; }   /* the mark's z-index stays above the page background */
-  @media print { main { max-width: none; margin: 0; padding: 11mm 13mm; } }
+  @media print { main { max-width: none; margin: 0; padding: 10mm 13mm; } }
 
   /* Header ---------------------------------------------------------------- */
 
   /* The mark used to sit here and, being taller than the name and contact
      line, it set the white band beneath the header. With the mark moved to the
      page corner that band has to be stated, or it collapses to the margin. */
-  header { margin-bottom: 7mm; }
+  header { margin-bottom: 5mm; }
 
   h1 {
     margin: 0;
@@ -87,17 +88,16 @@
     opacity: 0.55;
   }
 
-  /* The mark sits in the open corner beside the name and bio, over the
-     sidebar, a few degrees off square -- on the site it turns as you scroll. */
+  /* The mark: small, in the header's top-right corner, a few degrees off
+     square -- on the site it turns as you scroll. */
   header { position: relative; }
   .mark {
     position: absolute;
-    top: 0;
-    right: 5mm;
-    z-index: -1;   /* behind the text; its fill is the page grey, so text crossing it stays clean */
+    top: -1mm;
+    right: 0;
     transform: rotate(-8deg);
-    width: 56mm;
-    height: 56mm;
+    width: 12mm;
+    height: 12mm;
     object-fit: contain;
   }
 
@@ -107,7 +107,7 @@
 
   .profile {
     max-width: calc(100% - var(--side) - var(--gap));
-    margin: 0 0 7mm;
+    margin: 0 0 5mm;
     text-align: justify;
     line-height: 1.5;
     text-wrap: pretty;
@@ -126,15 +126,16 @@
   section:last-child { margin-bottom: 0; }
 
   /* Measured, not derived: drops "Lecturer at" so its baseline sits on the HP
-     heading's across the gutter. Re-measure if Experience above HP changes. */
-  .teaching { margin-top: 16mm; }
+     heading's across the gutter. Re-measure if Experience above HP changes
+     (last: 14 Dec 2026, the new Miro bullets). */
+  .teaching { margin-top: 27.5mm; }
 
   h2 {
     margin: 0 0 2.5mm;
     padding-bottom: 1.2mm;
     border-bottom: 1px solid var(--rule);
     font-size: inherit;
-    font-weight: 200;
+    font-weight: 300;
     color: var(--grey);
   }
 
@@ -145,7 +146,7 @@
   .rec h3 {
     margin: 0;
     font-size: inherit;
-    font-weight: 200;
+    font-weight: 300;
     line-height: 1.3;
   }
 
@@ -162,7 +163,7 @@
   /* Experience: one heading per company, its roles nested beneath on a
      thin line, newest first, so promotions read as one ladder. Dates ride
      on the title lines to free up the measure. */
-  .org { margin-bottom: 6mm; }
+  .org { margin-bottom: 4.5mm; }
   .org:last-child { margin-bottom: 0; }
 
   .org-head,
@@ -177,20 +178,24 @@
   .org-head h3 {
     margin: 0;
     font-size: 9pt;
-    font-weight: 200;
+    font-weight: 300;
   }
 
   .roles { margin: 2.5mm 0 0; }
 
   /* Each role has its own stretch of line; the gap between them marks the step. */
-  .role { margin-bottom: 4.5mm; padding-left: 4mm; border-left: 1px solid var(--rule); break-inside: avoid; }
+  .role { margin-bottom: 3.5mm; padding-left: 4mm; border-left: 1px solid var(--rule); break-inside: avoid; }
   .role:last-child { margin-bottom: 0; }
 
+  /* Job titles: the one weight step in the CV, a subtle emphasis */
   .role-head h4 {
     margin: 0;
     font-size: inherit;
-    font-weight: 200;
+    font-weight: 500;
   }
+
+  /* Key numbers in the achievements, the same subtle step */
+  .duties strong { font-weight: 500; }
 
   .role-head .dates {
     flex: none;
@@ -233,7 +238,7 @@
 <main>
 
   <header>
-      <img class="mark" src="/assets/mark-square-rule.png" alt="">
+      <img class="mark" src="/assets/spinner.png" alt="">
       <h1>Marta Domingo</h1>
       <p class="contact">
         <button type="button" class="copy" data-clip="hello@marta.fyi">hello@marta.fyi<svg class="glyph copy-glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5A1.5 1.5 0 0 0 9 2H4a1.5 1.5 0 0 0-1.5 1.5v5A1.5 1.5 0 0 0 4 10"/></svg><svg class="glyph done-glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6 11.5 13 4.5"/></svg></button>
@@ -243,8 +248,8 @@
   </header>
 
   <div class="profile">
-    <p>I&rsquo;m a designer with 10+ years of experience building products &ndash; shaping direction, working through interaction problems and staying close to the details.</p>
-    <p>At Miro, I lead the Core Experiences and AI Platform teams. I&rsquo;ve worked across AI, collaboration tools and design systems, from early concepts to established products at scale.</p>
+    <p>10+ years of experience building software products &mdash; identifying new opportunities, shaping product direction and solving complex interaction problems.</p>
+    <p>I&rsquo;ve built and led teams across AI, collaboration tools and enterprise platforms, from exploring new markets and defining product visions to evolving established products at scale.</p>
   </div>
 
   <div class="cols">
@@ -264,11 +269,12 @@
             </div>
             <p class="scope">4 teams &middot; 6 direct reports</p>
             <ul class="duties">
-              <li>Lead the design of the AI onboarding experience that delivered a +2% increase in paid conversion and ARR.</li>
-              <li>Built and led a design-platform team supporting four product squads, giving clear ownership to Miro&rsquo;s design language.</li>
-              <li>Made the case for a shared design-to-code workflow and aligned leadership around the investment, moving the work from a local initiative to an organizational priority.</li>
-              <li>Led a refresh of Miro&rsquo;s design language, raising visual quality and making the product feel more distinctive and recognizably Miro.</li>
-              <li>Set up shared standards and practical frameworks that help teams make stronger decisions autonomously.</li>
+              <li>Lead design across Core Experiences and AI Platform, contributing to product direction and defining interaction patterns for human&ndash;AI collaboration.</li>
+              <li>Led the design of the AI onboarding experience that delivered a <strong>2% increase</strong> in paid conversion and ARR.</li>
+              <li>Built and led a design-platform team, establishing shared infrastructure for designers and AI agents.</li>
+              <li>Translated Miro&rsquo;s AI strategy into a design operating model based on shared components, skills, agents and code-based workflows.</li>
+              <li>Secured leadership alignment and investment in shared design-to-code infrastructure.</li>
+              <li>Led a refresh of Miro&rsquo;s design language, raising visual quality and strengthening product differentiation.</li>
             </ul>
           </div>
           </div>
@@ -285,9 +291,10 @@
             </div>
             <p class="scope">1 team &middot; 5 direct reports</p>
             <ul class="duties">
-              <li>Led HP&rsquo;s early-stage innovation team, exploring new markets, emerging technologies and unmet customer needs.</li>
-              <li>Framed new product opportunities and used prototypes to test whether they were worth developing.</li>
-              <li>Focused on the riskiest assumptions first, giving teams stronger evidence for investment decisions.</li>
+              <li>Led HP&rsquo;s early-stage innovation team, owning its roadmap across emerging technologies, new markets and product opportunities.</li>
+              <li>Partnered with business analysts to define strategic exploration priorities and a shared innovation framework.</li>
+              <li>Co-originated HP Build Workspace, a new product expanding HP&rsquo;s capabilities into the construction software market.</li>
+              <li>Validated new product opportunities through research, prototyping and real-world pilots, providing evidence for investment decisions.</li>
             </ul>
           </div>
           <div class="role">
@@ -297,9 +304,8 @@
             </div>
             <p class="scope">1 team &middot; 2 direct reports</p>
             <ul class="duties">
-              <li>Led the move to a shared design-system platform, common interaction patterns and consistent product standards.</li>
-              <li>Increased component reuse by 40% and shortened update cycles by 25%.</li>
-              <li>Set standards for quality, consistency, usability and metrics for adoption across products.</li>
+              <li>Led the evolution of HP PrintOS towards a unified product experience, shared design infrastructure and common interaction patterns.</li>
+              <li>Increased component reuse by <strong>40%</strong> and shortened update cycles by <strong>25%</strong>.</li>
             </ul>
           </div>
           <div class="role">
@@ -309,8 +315,10 @@
             </div>
             <p class="scope">Solo contributor</p>
             <ul class="duties">
-              <li>Led design for several initiatives, including the consolidation of 10+ applications used by 36k enterprises into a single platform.</li>
-              <li>Led design research to discover new customer needs, shape longer-term product direction and create an experimentation team culture.</li>
+              <li>Designed the vision for consolidating <strong>10+ applications</strong> into a unified production platform serving <strong>36,000+ enterprises</strong>.</li>
+              <li>Defined a shared order model connecting existing applications across the production lifecycle.</li>
+              <li>Secured senior leadership alignment and guided implementation to maintain consistency with the platform vision.</li>
+              <li>Led discovery research to identify customer needs and shape longer-term product direction.</li>
             </ul>
           </div>
           <div class="role">
@@ -320,8 +328,24 @@
             </div>
             <p class="scope">Solo contributor</p>
             <ul class="duties">
-              <li>Designed product experiences from early concepts and user flows through detailed interactions and delivery.</li>
-              <li>Built prototypes, tested ideas with customers and worked with Product and Engineering to refine solutions before development.</li>
+              <li>Designed and validated software products from early discovery and concept development through detailed interaction design and delivery.</li>
+            </ul>
+          </div>
+          </div>
+        </div>
+        <div class="org">
+          <div class="org-head">
+            <h3>ELISAVA</h3>
+          </div>
+          <div class="roles">
+          <div class="role">
+            <div class="role-head">
+              <h4>Programme Director &mdash; Master&rsquo;s in Strategic Design and Innovation</h4>
+              <p class="dates">2023 &rarr; 2025</p>
+            </div>
+            <ul class="duties">
+              <li>Created and directed a new master&rsquo;s programme, defining its strategic direction, curriculum, learning outcomes and teaching team.</li>
+              <li>Secured institutional approval and enrolled <strong>over 100 students</strong> within the first two years.</li>
             </ul>
           </div>
           </div>
@@ -345,17 +369,13 @@
           <p>UB &middot; <span class="dates">2015 &rarr; 2016</span></p>
         </div>
         <div class="rec">
-          <h3>Undergraduate Degree, Product Design</h3>
+          <h3>Degree in Product Design</h3>
           <p>ELISAVA &middot; <span class="dates">2011 &rarr; 2015</span></p>
         </div>
       </section>
 
       <section class="teaching">
         <h2>Lecturer at</h2>
-        <div class="rec">
-          <h3>ELISAVA, Master&rsquo;s in Strategic Design and Innovation</h3>
-          <p>Director &middot; <span class="dates">2023 &rarr; 2025</span></p>
-        </div>
         <div class="rec">
           <h3>BAU, Master&rsquo;s in Experience Design</h3>
           <p>Lecturer &middot; <span class="dates">2021 &rarr; 2025</span></p>

@@ -223,9 +223,9 @@ URL: https://marta.fyi/assets/marta-domingo-cv.pdf
 
 hello@marta.fyi [LinkedIn](https://www.linkedin.com/in/marta-domingo/) [marta.fyi](https://marta.fyi/)
 
-I’m a designer with 10+ years of experience building products – shaping direction, working through interaction problems and staying close to the details.
+10+ years of experience building software products — identifying new opportunities, shaping product direction and solving complex interaction problems.
 
-At Miro, I lead the Core Experiences and AI Platform teams. I’ve worked across AI, collaboration tools and design systems, from early concepts to established products at scale.
+I’ve built and led teams across AI, collaboration tools and enterprise platforms, from exploring new markets and defining product visions to evolving established products at scale.
 
 ## Experience
 
@@ -237,11 +237,12 @@ At Miro, I lead the Core Experiences and AI Platform teams. I’ve worked across
 
 4 teams · 6 direct reports
 
-- Lead the design of the AI onboarding experience that delivered a +2% increase in paid conversion and ARR.
-- Built and led a design-platform team supporting four product squads, giving clear ownership to Miro’s design language.
-- Made the case for a shared design-to-code workflow and aligned leadership around the investment, moving the work from a local initiative to an organizational priority.
-- Led a refresh of Miro’s design language, raising visual quality and making the product feel more distinctive and recognizably Miro.
-- Set up shared standards and practical frameworks that help teams make stronger decisions autonomously.
+- Lead design across Core Experiences and AI Platform, contributing to product direction and defining interaction patterns for human–AI collaboration.
+- Led the design of the AI onboarding experience that delivered a **2% increase** in paid conversion and ARR.
+- Built and led a design-platform team, establishing shared infrastructure for designers and AI agents.
+- Translated Miro’s AI strategy into a design operating model based on shared components, skills, agents and code-based workflows.
+- Secured leadership alignment and investment in shared design-to-code infrastructure.
+- Led a refresh of Miro’s design language, raising visual quality and strengthening product differentiation.
 
 ### HP
 
@@ -251,9 +252,10 @@ At Miro, I lead the Core Experiences and AI Platform teams. I’ve worked across
 
 1 team · 5 direct reports
 
-- Led HP’s early-stage innovation team, exploring new markets, emerging technologies and unmet customer needs.
-- Framed new product opportunities and used prototypes to test whether they were worth developing.
-- Focused on the riskiest assumptions first, giving teams stronger evidence for investment decisions.
+- Led HP’s early-stage innovation team, owning its roadmap across emerging technologies, new markets and product opportunities.
+- Partnered with business analysts to define strategic exploration priorities and a shared innovation framework.
+- Co-originated HP Build Workspace, a new product expanding HP’s capabilities into the construction software market.
+- Validated new product opportunities through research, prototyping and real-world pilots, providing evidence for investment decisions.
 
 #### Product Design Lead
 
@@ -261,9 +263,8 @@ At Miro, I lead the Core Experiences and AI Platform teams. I’ve worked across
 
 1 team · 2 direct reports
 
-- Led the move to a shared design-system platform, common interaction patterns and consistent product standards.
-- Increased component reuse by 40% and shortened update cycles by 25%.
-- Set standards for quality, consistency, usability and metrics for adoption across products.
+- Led the evolution of HP PrintOS towards a unified product experience, shared design infrastructure and common interaction patterns.
+- Increased component reuse by **40%** and shortened update cycles by **25%**.
 
 #### Senior Product Designer
 
@@ -271,8 +272,10 @@ At Miro, I lead the Core Experiences and AI Platform teams. I’ve worked across
 
 Solo contributor
 
-- Led design for several initiatives, including the consolidation of 10+ applications used by 36k enterprises into a single platform.
-- Led design research to discover new customer needs, shape longer-term product direction and create an experimentation team culture.
+- Designed the vision for consolidating **10+ applications** into a unified production platform serving **36,000+ enterprises**.
+- Defined a shared order model connecting existing applications across the production lifecycle.
+- Secured senior leadership alignment and guided implementation to maintain consistency with the platform vision.
+- Led discovery research to identify customer needs and shape longer-term product direction.
 
 #### Product Designer
 
@@ -280,8 +283,16 @@ Solo contributor
 
 Solo contributor
 
-- Designed product experiences from early concepts and user flows through detailed interactions and delivery.
-- Built prototypes, tested ideas with customers and worked with Product and Engineering to refine solutions before development.
+- Designed and validated software products from early discovery and concept development through detailed interaction design and delivery.
+
+### ELISAVA
+
+#### Programme Director — Master’s in Strategic Design and Innovation
+
+2023 → 2025
+
+- Created and directed a new master’s programme, defining its strategic direction, curriculum, learning outcomes and teaching team.
+- Secured institutional approval and enrolled **over 100 students** within the first two years.
 
 ## Background
 
@@ -297,15 +308,11 @@ EAE · 2020 → 2022
 
 UB · 2015 → 2016
 
-### Undergraduate Degree, Product Design
+### Degree in Product Design
 
 ELISAVA · 2011 → 2015
 
 ## Lecturer at
-
-### ELISAVA, Master’s in Strategic Design and Innovation
-
-Director · 2023 → 2025
 
 ### BAU, Master’s in Experience Design
 
