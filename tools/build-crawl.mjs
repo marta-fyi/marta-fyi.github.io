@@ -274,8 +274,8 @@ function homeFacts(home) {
   const links = findAll(footer, (k) => k.tag === "a" && k.attrs.href)
     .map((a) => ({ label: textOf(a), href: new URL(a.attrs.href, ORIGIN + "/").href, type: a.attrs.type || "" }));
   const name = textOf(find(home.body, byTag("h1")));
-  // where she is: the about text if it says, else the page's own description ("…based in Barcelona.")
-  const place = /based in ([A-Z][\p{L} ]*?)[.,]/u.exec([...ledes, home.description || ""].join(" "))?.[1];
+  // where she is: the about text if it says, else the summary ("…based in Barcelona.")
+  const place = /based in ([A-Z][\p{L} ]*?)[.,]/u.exec([...ledes, home.description || HOME_SUMMARY].join(" "))?.[1];
   return { name, ledes, groups, current, email, links, place };
 }
 
@@ -296,6 +296,10 @@ function studyFacts(page) {
   }
   return { main, details, about };
 }
+
+/* The homepage's one-line summary, for llms.txt and its JSON-LD. The pages carry no description of their own any more
+   (Marta, 14 Dec 2026: link previews show only the title and the mascot), so the summary lives here. */
+const HOME_SUMMARY = "Marta Domingo is a designer based in Barcelona. Design Manager for Core Experiences and AI Platform at Miro.";
 
 const ld = (graph) => JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 2).replace(/<\//g, "<\\/");
 
@@ -319,7 +323,7 @@ function homeLd(home, h, studies) {
   return ld([
     { "@type": "WebSite", "@id": `${ORIGIN}/#website`, url: `${ORIGIN}/`, name: h.name, inLanguage: "en", publisher: { "@id": `${ORIGIN}/#person` } },
     {
-      "@type": "ProfilePage", "@id": `${ORIGIN}/#profile`, url: `${ORIGIN}/`, name: h.name, description: home.description,
+      "@type": "ProfilePage", "@id": `${ORIGIN}/#profile`, url: `${ORIGIN}/`, name: h.name, description: home.description || HOME_SUMMARY,
       inLanguage: "en", isPartOf: { "@id": `${ORIGIN}/#website` }, mainEntity: { "@id": `${ORIGIN}/#person` },
       hasPart: studies.map((s) => ({ "@id": `${ORIGIN}${s.path}#work` })),
     },
@@ -330,7 +334,7 @@ function homeLd(home, h, studies) {
 function studyLd(s, h) {
   const work = {
     "@type": "CreativeWork", "@id": `${ORIGIN}${s.path}#work`, name: s.name, url: ORIGIN + s.path,
-    mainEntityOfPage: ORIGIN + s.path, description: s.description, inLanguage: "en",
+    mainEntityOfPage: ORIGIN + s.path, description: s.description || undefined, inLanguage: "en",
     author: { "@id": `${ORIGIN}/#person` }, isPartOf: { "@id": `${ORIGIN}/#website` },
   };
   if (s.image) work.image = s.image;
@@ -395,13 +399,13 @@ function build() {
   const link = (label, href) => `[${mdEscape(label)}](${href})`;
   const llms = [
     `# ${h.name}`, "",
-    `> ${home.description}`, "",
+    `> ${home.description || HOME_SUMMARY}`, "",
     h.ledes[0], "",
     ...(cvFacts.length ? [`From her CV: ${cvFacts.join(" ")}`, ""] : []),
     `Current role: ${h.current.title}, ${h.current.org} (${h.current.dates}).`, "",
     ...(focus.length ? [`Areas of focus, as her case studies name them: ${focus.join("; ")}.`, ""] : []),
     "## Case studies", "",
-    ...studies.map((s) => `- ${link(s.name, ORIGIN + s.path)}: ${summary(s)}`),
+    ...studies.map((s) => `- ${link(s.name, ORIGIN + s.path)}${summary(s) ? ": " + summary(s) : ""}`),
     ...[...elsewhere.entries()].map(([href, e]) => `- ${link(e.label, href)}: linked from the ${studies.find((s) => s.path === e.from)?.name || e.from} case study.`),
     "",
     ...h.groups.flatMap((g) => [`## ${g.heading}`, "", g.markdown, ""]),

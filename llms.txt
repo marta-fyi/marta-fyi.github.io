@@ -15,7 +15,7 @@ Areas of focus, as her case studies name them: Design Platform (miro.design); 0�
 - [miro.design](https://marta.fyi/work/miro-design/): Role: Design Manager – Core Experiences and AI Platform. Focus: Design Platform. Timeline: 2026. Shaping the product vision and changing how we work turned out to be the same job. We were asking customers to bring people and agents into one shared space, while our own designers still worked alone, each with their own files and their own agents.
 - [HP Build Workspace](https://marta.fyi/work/build-workspace/): Role: Design Lab Lead. Focus: 0→1 product discovery. Timeline: 2024. The project began in HP’s Design Lab as a search for new markets: where could HP’s expertise in printing, scanning and document management matter beyond print production? Construction stood out. Teams managed drawings, revisions and site communication across fragmented tools and paper.
 - [HP PrintOS Production Hub](https://marta.fyi/work/production-hub/): Role: Product Design Lead. Focus: b2b Platform revamp. Timeline: 2024. HP PrintOS is the software large print companies use to run production. Over the years it grew into separate apps, each keeping its own copy of every order. One job had six names, and no one saw the whole story.
-- [Chicho](https://marta.fyi/work/chicho/): Chicho, a meal planner for babies and toddlers. Designed and built by Marta Domingo.
+- [Chicho](https://marta.fyi/work/chicho/)
 - [Open Chicho](https://marta.fyi/chicho/?fresh): linked from the Chicho case study.
 
 ## Marta Domingo

@@ -8,8 +8,6 @@
 
 URL: https://marta.fyi/
 
-> Marta Domingo is a designer based in Barcelona. Design Manager for Core Experiences and AI Platform at Miro.
-
 ## Marta Domingo
 
 10+ years building software products — shaping product direction, solving complex interaction problems and staying close to the details.
@@ -62,8 +60,6 @@ Some of my recent work includes:
 
 URL: https://marta.fyi/work/miro-design/
 
-> miro.design — Design Manager · Miro · 2025–26. Case study by Marta Domingo.
-
 Just a year ago, prepping a simple workshop meant hours of busywork. Finding things, copying and pasting them from one place to another…
 
 Then agents arrived. You could find it all with one prompt, but you kept copying and pasting everywhere.
@@ -115,8 +111,6 @@ Agents build faster. People still decide :)
 
 URL: https://marta.fyi/work/build-workspace/
 
-> HP Build Workspace — Design Lab Lead · HP · 2024. Case study by Marta Domingo.
-
 1. Every building is drawn before it’s built, and the drawings keep changing until the end.
    ![A city map at 1:10 000: every construction site a yellow dot, ours, Site T1, marked with a red map pin.](https://marta.fyi/assets/story-bw/01-every-site.webp)
 2. On site, though, the work runs on paper, because crews trust the print in their hands more than any tablet.
@@ -161,8 +155,6 @@ Pilots with general contractors ran on active job sites before launch, and their
 # HP PrintOS Production Hub
 
 URL: https://marta.fyi/work/production-hub/
-
-> HP PrintOS Production Hub — Product Design Lead · HP · 2024. Case study by Marta Domingo.
 
 1. Every order in a print shop passes from team to team, from the first quote to the van at the door.
    ![The old PrintOS in Safari: Print Beat showing one press, Printer 2, its loaded vinyl, the day's status and its ink levels, and nothing about orders.](https://marta.fyi/assets/story-ph/01-printos.webp)
@@ -218,8 +210,6 @@ Today, more than 36,000 companies run their businesses on it. The platform teams
 # Chicho
 
 URL: https://marta.fyi/work/chicho/
-
-> Chicho, a meal planner for babies and toddlers. Designed and built by Marta Domingo.
 
 [Open Chicho](https://marta.fyi/chicho/?fresh)
 
