@@ -274,7 +274,8 @@ function homeFacts(home) {
   const links = findAll(footer, (k) => k.tag === "a" && k.attrs.href)
     .map((a) => ({ label: textOf(a), href: new URL(a.attrs.href, ORIGIN + "/").href, type: a.attrs.type || "" }));
   const name = textOf(find(home.body, byTag("h1")));
-  const place = /based in ([A-Z][\p{L} ]*?)[.,]/u.exec(ledes[0] || "")?.[1];
+  // where she is: the about text if it says, else the page's own description ("…based in Barcelona.")
+  const place = /based in ([A-Z][\p{L} ]*?)[.,]/u.exec([...ledes, home.description || ""].join(" "))?.[1];
   return { name, ledes, groups, current, email, links, place };
 }
 
@@ -359,7 +360,8 @@ function build() {
   const { pages, docs, elsewhere, names } = crawl();
   const [home, ...rest] = pages;
   const h = homeFacts(home);
-  const studies = rest.map((p) => ({ ...p, name: names.get(p.path) || p.title.split(" — ")[0], facts: studyFacts(p) }));
+  // a case study's name is its own title's ("HP PrintOS Production Hub — Marta Domingo"); the homepage's link text can be shorter
+  const studies = rest.map((p) => ({ ...p, name: p.title.split(" — ")[0] || names.get(p.path), facts: studyFacts(p) }));
   const cvDoc = docs.get(CV.path);
   if (!cvDoc) throw new Error(`the CV (${CV.path}) isn't linked from any page`);
   const cvPage = { ...load(CV.source), path: CV.path };

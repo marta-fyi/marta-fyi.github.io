@@ -2,7 +2,7 @@
 
 > Marta Domingo is a designer based in Barcelona. Design Manager for Core Experiences and AI Platform at Miro.
 
-Marta Domingo is a designer based in Barcelona. Currently leading the Core Experiences and AI Platform teams at Miro. Previously at HP, leading the Design Lab.
+10+ years building software products — shaping product direction, solving complex interaction problems and staying close to the details.
 
 From her CV: I’m a designer with 10+ years of experience building products – shaping direction, working through interaction problems and staying close to the details. At Miro, I lead the Core Experiences and AI Platform teams. I’ve worked across AI, collaboration tools and design systems, from early concepts to established products at scale.
 
@@ -17,6 +17,16 @@ Areas of focus, as her case studies name them: Design Platform (miro.design); 0�
 - [HP PrintOS Production Hub](https://marta.fyi/work/production-hub/): Role: Product Design Lead. Focus: b2b Platform revamp. Timeline: 2024. HP PrintOS is the software large print companies use to run production. Over the years it grew into separate apps, each keeping its own copy of every order. One job had six names, and no one saw the whole story.
 - [Chicho](https://marta.fyi/work/chicho/): Chicho, a meal planner for babies and toddlers. Designed and built by Marta Domingo.
 - [Open Chicho](https://marta.fyi/chicho/?fresh): linked from the Chicho case study.
+
+## About
+
+10+ years building software products — shaping product direction, solving complex interaction problems and staying close to the details.
+
+I’ve built and led teams across AI, collaboration tools and enterprise platforms, from exploring new markets and developing early concepts to evolving established products at scale.
+
+## Work
+
+Some of my recent work includes [miro.design](https://marta.fyi/work/miro-design/) at Miro, 2026; [HP Build Workspace](https://marta.fyi/work/build-workspace/) and [HP PrintOS Production Hub](https://marta.fyi/work/production-hub/) at HP, 2024. And [Chicho](https://marta.fyi/work/chicho/), a side project for small eaters and tired grown-ups.
 
 ## Experience
 
@@ -44,7 +54,7 @@ Areas of focus, as her case studies name them: Design Platform (miro.design); 0�
 
 ## About and contact
 
-- [Marta Domingo](https://marta.fyi/): the homepage, with Experience, Lecturer at, Background.
+- [Marta Domingo](https://marta.fyi/): the homepage, with About, Work, Experience, Lecturer at, Background.
 - [LinkedIn](https://www.linkedin.com/in/marta-domingo/)
 - [CV (PDF)](https://marta.fyi/assets/marta-domingo-cv.pdf)
 - Email: hello@marta.fyi

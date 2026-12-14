@@ -28,6 +28,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* a page of one screen (the 404) */
 section {
   min-height: 100vh;
   min-height: 100svh;
@@ -36,43 +37,9 @@ section {
   padding: 6vh var(--gutter);
 }
 
-/* Homepage moves a section at a time: a small scroll glides to the next one
-   and rests it centred. Scoped by :has() because case studies share this
-   sheet and have no top-level section -- their long prose scrolls freely.
-   stop: always keeps a hard flick from skipping a section. */
-html:has(body > section) {
-  scroll-snap-type: y mandatory;
-}
-
-body > section {
-  scroll-snap-align: center;
-  scroll-snap-stop: always;
-}
-
 .col {
   width: 50%;
 }
-
-.lede {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.35;
-  text-wrap: pretty;
-}
-
-/* The HP work starts its own line only once the Miro sentence fits on one:
-   627px of Archivo in a column 45% of the window. Narrower, the break would
-   leave a ragged short line, so the text runs on. */
-/* Two paragraphs on the first screen (who she is, then her work), one empty
-   line between them. */
-.lede + .lede { margin-top: 1.35em; }
-
-.lede br.wide { display: none; }
-
-@media (min-width: 1400px) {
-  .lede br.wide { display: inline; }
-}
-
 
 /* Links are blue and never underlined, at rest or on hover. */
 a {
@@ -171,26 +138,35 @@ a {
   border: 0;
 }
 
-/* Vita ------------------------------------------------------------------ */
+/* Homepage -------------------------------------------------------------- */
 
-.vita {
-  /* Size to content: the space above the footer stops being leftover slack. */
-  min-height: 0;
-  align-items: flex-start;
-  /* Snaps by its top, not its centre. On desktop that point lies past the
-     bottom of the page, so it merges with the footer's stop into one last
-     view of vita and footer -- centring left a 65px nudge between the two.
-     On a phone, where the vita is taller than the screen, it is where reading
-     starts, and the browser scrolls freely through it. */
-  scroll-snap-align: start;
+/* One screen, nothing to scroll on a laptop: About and Work on top, then
+   Experience, Lecturer at and Background in three columns, all at the same
+   small, quiet size; the white footer band at the bottom. The block sits
+   centred in the height between the mascot and the footer. The class names
+   (.group, .lede, .run, .org, .dates) are what tools/build-crawl.mjs reads. */
+body:has(> .front) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
 }
 
-.vita .col {
-  width: 100%;
+.front {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(2.5rem, 7vh, 4.5rem);
+  /* About and Work start level with the mascot: the top row's third column,
+     under it, is empty (narrower layouts clear it, below) */
+  padding: 6vh var(--gutter);
 }
+
+.front + footer { margin-top: 0; }
 
 /* Columns stretch to the tallest, then each list spreads its rows so all
-   three bottom out at the same line. */
+   three bottom out at the same line. About and Work sit on the same grid. */
 .groups {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -204,17 +180,27 @@ a {
 }
 
 .group h2 {
-  margin: 0 0 1.75rem;
+  margin: 0 0 1.25rem;
   font-size: 0.8125rem;
   font-weight: 200;
 }
+
+/* the prose in a group (About, Work); not the dates and names inside the lists */
+.front .group > p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.front .group > p + p { margin-top: 0.9em; }
 
 .entries {
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.875rem;
+  gap: 1.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -251,7 +237,7 @@ a {
 }
 
 .org {
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.6rem;
   font-size: 0.8125rem;
   font-weight: 200;
   color: var(--ink-60);
@@ -262,7 +248,7 @@ a {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.25rem;
+  gap: 0.9rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -285,11 +271,6 @@ footer {
   padding: 2.5rem var(--gutter);
   font-size: 0.8125rem;
   background: #fff;
-}
-
-/* The last snap stop is the page bottom, not the vita's centre. */
-body > footer {
-  scroll-snap-align: end;
 }
 
 /* Reset the button back to text so it reads like the site's links. */
@@ -401,7 +382,7 @@ body > footer {
 
 /* Case study body elements ---------------------------------------------- */
 
-/* Role / Focus / Timeline / Team / Status. Label column echoes the vita. */
+/* Role / Focus / Timeline / Team / Status. Label column echoes the homepage's dates. */
 .details {
   display: grid;
   grid-template-columns: 7rem 1fr;
@@ -541,7 +522,8 @@ body > footer {
 }
 
 @media (max-width: 1000px) {
-  .groups { grid-template-columns: repeat(2, 1fr); gap: 3.5rem; }
+  .groups { grid-template-columns: repeat(2, 1fr); gap: 3rem; }
+  .front { padding-top: calc(6vh + 6.5rem); }   /* Work would sit under the mascot */
 }
 
 @media (max-width: 900px) {
@@ -564,7 +546,10 @@ body > footer {
 
 @media (max-width: 700px) {
   .col { width: 100%; }
+  /* a phone: one column that scrolls, starting under the mascot */
+  .front { justify-content: flex-start; padding-top: calc(6vh + 84px + 1.5rem); padding-bottom: 4.5rem; }
   .groups { grid-template-columns: 1fr; gap: 3rem; align-items: start; }
+  .run:has(.roles li + li) { flex: 0; }
   .study { padding-top: 22vh; }
   .home {
     top: calc(6vh - 8px);
@@ -572,14 +557,14 @@ body > footer {
     width: 84px;
     height: 84px;
   }
-  .run:has(.roles li + li) { flex: 0; }
 }
 
 @media print {
   .home { display: none; }
   body { background: #fff; color: #000; }
   section { min-height: 0; display: block; padding: 0 0 1.5rem; }
-  .col, .vita .col { width: 100%; }
+  .col { width: 100%; }
+  .front { padding: 0; }
   .groups { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
   .entries { justify-content: flex-start; }
   .run:has(.roles li + li) { flex: 0; }
