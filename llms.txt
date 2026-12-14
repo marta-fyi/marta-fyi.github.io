@@ -18,7 +18,7 @@ Areas of focus, as her case studies name them: Design Platform (miro.design); 0â
 - [Chicho](https://marta.fyi/work/chicho/): Chicho, a meal planner for babies and toddlers. Designed and built by Marta Domingo.
 - [Open Chicho](https://marta.fyi/chicho/?fresh): linked from the Chicho case study.
 
-## About
+## Marta Domingo
 
 10+ years building software products â€” shaping product direction, solving complex interaction problems and staying close to the details.
 
@@ -59,7 +59,7 @@ Some of my recent work includes:
 
 ## About and contact
 
-- [Marta Domingo](https://marta.fyi/): the homepage, with About, Work, Experience, Lecturer at, Background.
+- [Marta Domingo](https://marta.fyi/): the homepage, with Marta Domingo, Work, Experience, Lecturer at, Background.
 - [LinkedIn](https://www.linkedin.com/in/marta-domingo/)
 - [CV (PDF)](https://marta.fyi/assets/marta-domingo-cv.pdf)
 - Email: hello@marta.fyi
