@@ -497,7 +497,7 @@ footer {
   display: flex;
   gap: 2.5rem;
   padding: 10vh var(--gutter) 0;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;   /* as Read more / View live and the footer */
 }
 
 /* a word and its glyph, as the footer's items */

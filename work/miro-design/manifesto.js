@@ -149,7 +149,7 @@ Error generating stack: `+n.message+`
 .se-details dt { color: var(--ink-45); }
 .se-details dd { margin: 0; }
 /* Previous and Next: a row of its own, only the names and their arrows (as style.css .pager) */
-.se-pager { display: flex; gap: 2.5rem; padding: 10vh var(--gutter) 0; font-size: 0.875rem; }
+.se-pager { display: flex; gap: 2.5rem; padding: 10vh var(--gutter) 0; font-size: 0.8125rem; }
 .se-pager a { display: inline-flex; align-items: center; gap: 0.4rem; }   /* a word and its glyph, as the footer's items */
 .se-pager .next { margin-left: auto; text-align: right; }
 .site-end .se-pager .glyph { transform: translateY(0.13em); }   /* centred on the lowercase letters (as style.css .pager) */
