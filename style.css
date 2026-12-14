@@ -12,6 +12,9 @@
   --hair: rgba(77, 77, 77, 0.2);
   --face: 'Archivo', system-ui, -apple-system, sans-serif;
   --gutter: 5vw;
+  /* the space under every page's footer (701px up): the mascot ends in the same place on every page, so going home
+     from a case study leaves it where it was (Marta, 14 Dec 2026) */
+  --foot: 10vh;
 }
 
 * { box-sizing: border-box; }
@@ -157,23 +160,19 @@ body:has(> .front) {
 
 .front + footer { margin-top: 0; }
 
-/* One space, four times (Marta, 14 Dec 2026): above About and Work, between
-   them and the vita, between the vita and the footer, and under the footer,
-   all equal at any height and never under --beat. .front takes three of the
-   four shares (its padding, its gap, spread evenly) and the spacer after the
-   footer the fourth. The mascot stands above the footer's words but doesn't
-   count: a negative top margin keeps the footer as tall as its words (it
-   still sits on their baseline). */
+/* One space, three times (Marta, 14 Dec 2026): above About and Work, between
+   them and the vita, between the vita and the footer, equal at any height and
+   never under --beat; under the footer, --foot, as on every page (10vh: at her
+   1431 x 884 view the four come out equal). The mascot stands above the
+   footer's words but doesn't count: a negative top margin keeps the footer as
+   tall as its words (it still sits on their baseline). */
 @media (min-width: 701px) {
   body:has(> .front) { --beat: 2.5rem; }
-  body:has(> .front)::after { content: ''; flex: 1 1 var(--beat); }
   .front {
-    flex: 3 1 auto;
     justify-content: space-evenly;
     gap: var(--beat);
     padding: var(--beat) var(--gutter);
   }
-  .front + footer { padding-bottom: 0; }
   .front + footer .home { margin-top: -50px; }
 }
 
@@ -534,6 +533,8 @@ footer {
 
 /* centred on the lowercase letters, not the line box (measured: 0.13em high) */
 .pager .glyph { transform: translateY(0.13em); }
+
+@media (min-width: 701px) { footer { padding-bottom: var(--foot); } }   /* (phones keep 8vh) */
 
 /* The pager already separates content from the footer, so the footer's own
    large margin would double up here. */

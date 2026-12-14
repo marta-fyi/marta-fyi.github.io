@@ -144,12 +144,12 @@ Error generating stack: `+n.message+`
 .se-pager a { display: inline-flex; align-items: center; gap: 0.4rem; }   /* a word and its glyph, as the footer's items */
 .se-pager .next { margin-left: auto; text-align: right; }
 .site-end .se-pager .glyph { transform: translateY(0.13em); }   /* centred on the lowercase letters (as style.css .pager) */
-.se-footer { margin-top: clamp(3rem, 8vh, 5rem); display: flex; align-items: baseline; gap: 2.5rem; padding: 0 var(--gutter) 8vh; font-size: 0.8125rem; }
+.se-footer { margin-top: clamp(3rem, 8vh, 5rem); display: flex; align-items: baseline; gap: 2.5rem; padding: 0 var(--gutter) 10vh; font-size: 0.8125rem; }   /* 10vh under it, as style.css --foot */
 /* the mascot, the footer's last item, still (as style.css .home): its feet on the text's baseline, its edge on the gutter */
 .se-home { display: block; flex: none; position: relative; top: 4.75px; width: 50px; height: 50px; margin: 0 -5.75px 0 auto; }
 .se-home img { display: block; width: 100%; height: 100%; }
 .se-home:focus-visible { outline: 2px solid #E56030; outline-offset: 3px; border-radius: 50%; }
-@media (max-width: 700px) { .se-footer { gap: 1.5rem; } .se-home { top: 4.2px; width: 44px; height: 44px; margin-right: -5px; } }
+@media (max-width: 700px) { .se-footer { gap: 1.5rem; padding-bottom: 8vh; } .se-home { top: 4.2px; width: 44px; height: 44px; margin-right: -5px; } }
 .site-end .copy { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: var(--site-link); cursor: pointer; }
 .site-end .cv, .site-end .out { display: inline-flex; align-items: center; gap: 0.4rem; }
 .site-end .glyph { width: 0.9em; height: 0.9em; fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; }

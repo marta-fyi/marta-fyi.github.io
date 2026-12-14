@@ -271,7 +271,7 @@ window.StoryCore = (function () {
     }
 
     function destroy() {
-      runEl.innerHTML = ''; runEl.style.height = ''; close.style.marginTop = ''; built = false; els = null; R = null;
+      runEl.innerHTML = ''; runEl.style.height = ''; close.style.marginTop = ''; close.style.marginBottom = ''; built = false; els = null; R = null;
       if (cfg.destroy) cfg.destroy();
       cur = -1; said = []; drawn = false;
     }
@@ -372,6 +372,11 @@ window.StoryCore = (function () {
       var Hw = G.words ? G.words[3] : G.frame[3], last = BOT[NB - 1];
       var lastY = (G.words ? G.words[1] : G.frame[1]) + Math.min(START * Hw, FLOOR * Hw - last) + last;
       close.style.marginTop = px(-CODA_TRAVEL * G.SH - Math.max(0, G.SH - lastY - CLOSE_GAP));
+      /* and the page ends with its footer: where the run reaches past it (a tall window), Previous and Next and the footer
+         come down to the run's end, so the mascot sits in the same place as on every page (Marta, 14 Dec) */
+      close.style.marginBottom = '';
+      var foot = document.querySelector('body > footer');
+      if (foot) { var over = runEl.getBoundingClientRect().bottom - foot.getBoundingClientRect().bottom; if (over > 0.5) close.style.marginBottom = px(over); }
       }
       els.words.classList.add('is-still'); soon();   /* a resize: the column lands where it now belongs; words keep arriving */
       scroll();
