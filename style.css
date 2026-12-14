@@ -52,18 +52,20 @@ a {
 /* The mascot is always a link: back to top on the homepage, home elsewhere.
    The 88px box is the hit area, so the transparent parts of the drawing are
    clickable too. */
+/* The mascot (14 Dec 2026): the footer's last item, like the others, pushed to
+   its right end; it doesn't float. The drawing is inscribed in a canvas 1.23x
+   its size so its one spin (the homepage, on a click) stays inside the box; in
+   the 50px box its feet are 4.75px above the box's foot (9.5%) and its right
+   edge 5.75px in (11.5%), so the box drops that much (its feet on the text's
+   baseline) and reaches that far past the gutter (its edge on it). */
 .home {
-  position: fixed;
-  /* The drawing is inscribed in its canvas so rotating it cannot push the ink
-     outside this box -- that overflow was what made the mascot look like it
-     drifted. The canvas is 1.23x the drawing, so the box is 10px larger a side
-     than the 88px drawing; top/right pull back by the same 10px to leave the
-     drawing itself sitting on the 6vh / gutter line. */
-  top: calc(6vh - 10px);
-  right: calc(var(--gutter) - 10px);
-  width: 108px;
-  height: 108px;
-  z-index: 10;
+  display: block;
+  flex: none;
+  position: relative;
+  top: 4.75px;
+  width: 50px;
+  height: 50px;
+  margin: 0 -5.75px 0 auto;
   cursor: pointer;
 }
 
@@ -73,20 +75,12 @@ a {
   height: 100%;
 }
 
-/* Hands the rotation over to the unwind animation on the way home. */
-.spinner.unwinding { animation: none; }
+/* No motion of its own: on the homepage a click turns it once, a full spin
+   (script.js). */
+.spinner.is-spinning { animation: spin-once 0.9s cubic-bezier(0.45, 0, 0.2, 1); }
 
-@keyframes spin {
-  to { transform: rotate(720deg); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .spinner {
-      animation: spin linear both;
-      animation-timeline: scroll(root block);
-    }
-  }
+@keyframes spin-once {
+  to { transform: rotate(360deg); }
 }
 
 /* Homepage nudge: the CV's down arrow, a little bigger, blinking on the
@@ -159,8 +153,6 @@ body:has(> .front) {
   flex-direction: column;
   justify-content: center;
   gap: clamp(2.5rem, 7vh, 4.5rem);
-  /* About and Work start level with the mascot: the top row's third column,
-     under it, is empty (narrower layouts clear it, below) */
   padding: 6vh var(--gutter);
 }
 
@@ -278,7 +270,7 @@ body:has(> .front) {
 footer {
   margin-top: clamp(6rem, 18vh, 12rem);
   display: flex;
-  align-items: center;
+  align-items: baseline;   /* the items and the mascot's feet on one line */
   gap: 2.5rem;
   padding: 0 var(--gutter) 8vh;
   font-size: 0.8125rem;
@@ -538,7 +530,6 @@ footer {
 @media (max-width: 1000px) {
   .groups { grid-template-columns: repeat(2, 1fr); gap: 3rem; }
   .study, .st-plain { --col: calc((100% - var(--col-gap)) / 2); }
-  .front { padding-top: calc(6vh + 6.5rem); }   /* Work would sit under the mascot */
 }
 
 @media (max-width: 900px) {
@@ -561,17 +552,15 @@ footer {
 
 @media (max-width: 700px) {
   .col { width: 100%; }
-  /* a phone: one column that scrolls, starting under the mascot */
-  .front { justify-content: flex-start; padding-top: calc(6vh + 84px + 1.5rem); padding-bottom: 4.5rem; }
+  /* a phone: one column that scrolls */
+  .front { justify-content: flex-start; padding-bottom: 4.5rem; }
   .groups { grid-template-columns: 1fr; gap: 3rem; align-items: start; }
   .run:has(.roles li + li) { flex: 0; }
   .study { padding-top: 22vh; }
-  .home {
-    top: calc(6vh - 8px);
-    right: calc(var(--gutter) - 8px);
-    width: 84px;
-    height: 84px;
-  }
+  /* a phone: the footer's items closer, the mascot a little smaller (its feet
+     4.2px up in the 44px box, its edge 5px in) */
+  footer { gap: 1.5rem; }
+  .home { top: 4.2px; width: 44px; height: 44px; margin-right: -5px; }
 }
 
 @media print {

@@ -91,7 +91,7 @@ window.StoryCore = (function () {
 
   function run(cfg) {
     var root = document.documentElement;
-    var runEl = document.querySelector('.st-run'), close = document.querySelector('.st-close'), home = document.querySelector('.home');
+    var runEl = document.querySelector('.st-run'), close = document.querySelector('.st-close');
     if (!runEl) return;
     var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     var Q = new URLSearchParams(location.search);
@@ -505,10 +505,6 @@ window.StoryCore = (function () {
       if (m.addEventListener) m.addEventListener('change', onResize);
     });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (built) { layout(); frame(); } });
-    /* the mascot steps aside while the story is pinned, and comes back with the closing text */
-    if (home && window.IntersectionObserver) {
-      new IntersectionObserver(function (es) { home.classList.toggle('st-home-on', es[0].isIntersecting); }).observe(close);
-    }
     if (built) frame();
 
     /* dev only: drive the story from the console or Playwright */

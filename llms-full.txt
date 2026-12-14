@@ -54,6 +54,7 @@ Some of my recent work includes:
 - Email: hello@marta.fyi
 - [LinkedIn](https://www.linkedin.com/in/marta-domingo/)
 - [CV (PDF)](https://marta.fyi/assets/marta-domingo-cv.pdf)
+- [](https://marta.fyi/#top)
 
 ---
 
@@ -117,16 +118,27 @@ URL: https://marta.fyi/work/build-workspace/
 > HP Build Workspace — Design Lab Lead · HP · 2024. Case study by Marta Domingo.
 
 1. Every building is drawn before it’s built, and the drawings keep changing until the end.
+   ![A city map at 1:10 000: every construction site a yellow dot, ours, Site T1, marked with a red map pin.](https://marta.fyi/assets/story-bw/01-every-site.webp)
 2. On site, though, the work runs on paper, because crews trust the print in their hands more than any tablet.
+   ![Site T1 at 1:2 000: its set of drawings, sheet by sheet.](https://marta.fyi/assets/story-bw/02-one-site.webp)
 3. The trouble starts when the drawing changes and the print doesn’t: nothing on the paper says it’s out of date.
+   ![Sheet C3.1 split down the middle: the printed version 015 on one side, the latest version 016 on the other, with a warning mark.](https://marta.fyi/assets/story-bw/03-one-sheet.webp)
 4. One version behind, a wall goes up 600 mm from where it should be, and nobody notices until it’s built.
+   ![The west wall at 1:10, a construction detail with its 600 mm dimension.](https://marta.fyi/assets/story-bw/04-detail.webp)
 5. So instead of replacing paper, we gave every print a QR code that leads to its latest version.
+   ![The printed sheet laid over the drawing, a QR code in its corner.](https://marta.fyi/assets/story-bw/05-paper-stays.webp)
 6. When the office moves the wall on Monday morning, the change is saved with who made it and why, and shared with the site.
+   ![The wall moved 600 mm: version 016 saved with who changed it and why, and shared with John Williams on site.](https://marta.fyi/assets/story-bw/06-on-record.webp)
 7. An hour later, one scan of the old print shows it’s out of date and opens the new one.
+   ![The old print, scanned, turns into the live drawing: now on version 016, the west wall moved 600 mm.](https://marta.fyi/assets/story-bw/07-print-knows.webp)
 8. When the duct then clashes with the new wall, the crew pins a photo and a task right where it is, and pen notes on paper are scanned back onto the drawing.
+   ![At 1:50, a photo of the duct clashing with the new wall pinned where it is, with a task for Elena Marsh to check the duct clearance.](https://marta.fyi/assets/story-bw/08-pinned.webp)
 9. The fix comes back as the next version of the same drawing, and Friday’s report is written from it, not from memory.
+   ![Version 017 reroutes the duct and note 1 closes; Friday’s weekly report is scheduled for the level’s contractors.](https://marta.fyi/assets/story-bw/09-the-fix.webp)
 10. That wall sits on more than one sheet, so the ceiling plan, the floor above, two sections and the details update with it, then the rest, until every sheet on site is current.
+    ![Back at the site: every sheet the wall touches updated, the whole set current.](https://marta.fyi/assets/story-bw/10-site-current.webp)
 11. HP has printed and scanned for construction teams for more than 30 years. Now every print is a way back in the platform.
+    ![The city map again: every site live, each marked with a green check.](https://marta.fyi/assets/story-bw/11-every-site-live.webp)
 
 - **Role:** Design Lab Lead
 - **Focus:** 0→1 product discovery

@@ -115,13 +115,10 @@ html.st-plain-on .st-run { display: none; }
 .is-now .st-w,
 .st-words.is-snap .st-w, .st-words.is-snap .st-col, .st-words.is-snap .st-beat, .st-words.is-still .st-col { transition: none; }
 
-/* the home mascot steps aside while the story is pinned (as on miro.design) */
-html.st-on .home { opacity: 0; transform: scale(.18) rotate(-150deg); filter: blur(6px); pointer-events: none;
-                   transition: transform 900ms cubic-bezier(.22, 1.28, .36, 1), opacity 380ms ease, filter 650ms ease; }
-html.st-on .home.st-home-on { opacity: 1; transform: none; filter: none; pointer-events: auto; }
 
 /* --- the plain read ------------------------------------------------------ */
-html.st-on .st-plain { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+html.st-on .st-plain { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;   /* (no padding: its 18vh would hang past the footer) */
+                          clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 html.st-on .st-plain img { display: none; }   /* never fetched by the story */
 .st-plain { padding: 18vh var(--gutter) 0; }   /* the homepage's width; its measure (--col) comes from style.css */
 .st-plain h1 { margin: 0 0 3.5rem; font-size: 1.5rem; font-weight: 200; letter-spacing: -0.015em; }
