@@ -205,8 +205,9 @@ window.StoryCore = (function () {
 
     function geometry() {
       var W = document.documentElement.clientWidth, H = Math.max(640, window.innerHeight);
-      /* the words share their left edge with the text (.study: 1280 wide, centred) */
-      var gut = Math.round(W * .05), wx = Math.round(Math.max(0, (W - 1280) / 2) + gut), wordsW = Math.round(Math.min(W * .34, 500)), M = 18;
+      /* the words take the homepage's first column, as every text on the site does (style.css .study: the window less
+         its gutters, three columns 4rem apart); the world takes the other two */
+      var gut = Math.round(W * .05), wx = gut, wordsW = Math.round((W - 2 * gut - 2 * 64) / 3), M = 18;
       var fx = wx + wordsW + 64, fy = Math.round(Math.max(24, H * .05)), fw = W - fx - gut, fh = H - 2 * fy;
       var V = [fx + M, fy + M, fw - 2 * M, fh - 2 * M];
       var g = { W: W, SH: H, gut: gut, wx: wx, wordsW: wordsW, M: M, frame: [fx, fy, fw, fh], V: V };

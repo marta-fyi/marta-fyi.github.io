@@ -196,6 +196,16 @@ body:has(> .front) {
 
 .front .group > p + p { margin-top: 0.9em; }
 
+/* Work's list: the bullets on the text's edge, the items indented after them, as teenage engineering's lists */
+.work {
+  margin: 0.45em 0 0;
+  padding-left: 1.15em;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.work li + li { margin-top: 0.3em; }
+
 .entries {
   flex: 1;
   display: flex;
@@ -360,8 +370,8 @@ footer {
      overlap the pager. */
   display: flow-root;
   margin-top: 3.5rem;
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: 0.875rem;   /* the homepage's text size, everywhere (Read more, Chicho's words) */
+  line-height: 1.45;
 }
 
 .study .body h2 {
@@ -374,7 +384,7 @@ footer {
 
 /* prose only: a promo (.pm) sets its own text, and text-wrap would undo its nowrap */
 .study .body p:not(.pm *) {
-  margin: 0 0 1rem;
+  margin: 0 0 0.9em;   /* as the homepage's paragraphs */
   text-wrap: pretty;
 }
 
@@ -402,7 +412,7 @@ footer {
 /* The lead sentence of a section, a step above body copy but not a heading. */
 .study .body .statement {
   margin: 0 0 1rem;
-  font-size: 1rem;
+  font-size: inherit;
   font-weight: 200;
   text-wrap: pretty;
 }

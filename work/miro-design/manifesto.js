@@ -174,7 +174,7 @@ Error generating stack: `+n.message+`
 /* the fade is .dr's own background; SiteEnd's solid grey would cut it off */
 .dr .site-end { background: transparent; }
 
-.dr-body { flex-basis: 100%; display: none; margin-top: 2.5rem; font-size: 1rem; line-height: 1.5; }
+.dr-body { flex-basis: 100%; display: none; margin-top: 2.5rem; font-size: 0.875rem; line-height: 1.45; }   /* the homepage's text size */
 /* Read more and View live under the details, as on the other case studies (story-core.css .st-more): two options in a row,
    set and behaving as the footer's items; Read more opens the text below them (a summary-only <details>; :has shows it),
    its plus turning to a close */
@@ -190,7 +190,7 @@ Error generating stack: `+n.message+`
 @supports not selector(:has(*)) { .dr-body { display: block; } }
 .dr-body h2 { margin: 2.5rem 0 0.75rem; font-size: 0.8125rem; font-weight: 200; }
 .dr-body h2:first-child { margin-top: 0; }
-.dr-body p { margin: 0 0 1rem; text-wrap: pretty; }
+.dr-body p { margin: 0 0 0.9em; text-wrap: pretty; }
 .dr-body .dr-statement { margin: 2.5rem 0 0; font-weight: 200; }
 @media (max-width: 1000px) { .dr-more { max-width: calc((100% - 4rem) / 2); } }
 @media (max-width: 900px) { .dr-more { max-width: none; } }

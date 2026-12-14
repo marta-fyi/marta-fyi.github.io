@@ -149,7 +149,7 @@ html.st-plain-on .st-close { padding-top: 4vh; }
 @media (prefers-reduced-motion: reduce) { .st-about .plus-glyph { transition: none; } }
 .study .body .st-more > p.live { margin: 0; font-size: inherit; }   /* beats .study .live and .study .body p:not(.pm *) */
 .st-more .live a { display: inline-flex; align-items: center; gap: .4rem; }
-.st-about__body { flex-basis: 100%; display: none; margin-top: 2.5rem; font-size: 1rem; }
+.st-about__body { flex-basis: 100%; display: none; margin-top: 2.5rem; font-size: .875rem; line-height: 1.45; }   /* the homepage's text size */
 .st-more:has(> .st-about[open]) > .st-about__body { display: block; }
 @supports not selector(:has(*)) { .st-about__body { display: block; } }
 .st-close .body h2:first-child { margin-top: 0; }
