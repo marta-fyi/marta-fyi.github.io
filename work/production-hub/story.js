@@ -23,7 +23,9 @@
  * of the order, or of a widget.
  * From there the order is the vehicle (story-vehicle.js), hopping from team to team while the work area slides; at
  * the end Shipping shrinks into its tile on the Overview, the page every team meets on, which stays up.
- * The narration is one floating card, a sentence a beat, in a corner of the window each beat picks.
+ * The narration is told beside the desktop, as Build Workspace's: the homepage's first column, the whole desktop in the
+ * other two, scaled to fit and otherwise exactly as designed (Marta, 14 Dec: "exactly the same, but instead of chips,
+ * the narration happens outside"). On phones it is one floating card, a sentence a beat, under the camera.
  *
  * The narration tells what the product lets each team do; never what its designer did (that's in Read more), and
  * no numbers. The engine is work/_shared/story-core.js.
@@ -35,26 +37,27 @@
   if (!document.querySelector('.st-run') || !SC || !CORE || !BR || !S || !DK || !window.PHVehicle) return;
 
   /* --- beats ------------------------------------------------------------ */
-  /* tell: the beat's sentence, said as the scroll reaches it; label: the small
-     line over it; corner: where the card sits in the window (bl, br, tl, tr).
+  /* tell: the beat's sentence, said as the scroll reaches it; act: its paragraph in the told story on desktop (the old
+     PrintOS, the new one and the order's journey, the Overview); label: the small line over it in the phone's card;
+     corner: where the card sat on desktop before the narration moved beside the desktop (bl, br, tl, tr).
      hold: where in its beat the page rests. index.html's plain read captions
      its stills with the same sentences. */
   var BEATS = [
-    { id: 'quotes', w: .9, kick: CORE.HP_MARK + 'PrintOS Production Hub', corner: 'br', tell: 'Every order in a print shop passes from team to team, from the first quote to the van at the door.', hold: [0, .6] },
-    { id: 'mail', w: .9, label: 'Mail', corner: 'br', tell: 'It starts with a payment. The only proof is an email.', hold: [.1, .9] },
-    { id: 'won', w: .8, label: 'Quotes', corner: 'bl', tell: 'Then someone updates the quote by hand, in a spreadsheet.', hold: [.1, .9] },
-    { id: 'files', w: .9, label: 'Files', corner: 'bl', tell: 'Which file is the last one? The names don’t say, so people check dates.', hold: [.1, .9] },
-    { id: 'sched', w: .8, label: 'Planner', corner: 'bl', tell: 'The job is planned in a separate planner, and its number is typed in again.', hold: [.1, .9] },
-    { id: 'ink', w: .6, label: 'Press', corner: 'bl', tell: 'The press warns that ink is low, but it doesn’t know which job is running.', hold: [.1, .9] },
-    { id: 'chat', w: .6, label: 'Chat', corner: 'bl', tell: 'Meanwhile the customer asks where their banners are. The answer is in yet another tool.', hold: [.1, .9] },
-    { id: 'problem', w: 1.1, label: 'The problem', corner: 'bl', tell: 'Every tool has its own name for the same job. None of them has the whole story.', hold: [.1, .92] },
-    { id: 'new', w: 3.6, label: 'The new PrintOS', corner: 'bl', tell: 'In the new PrintOS, one order carries its whole story, from first request to delivery.', hold: [.14, .99] },
-    { id: 'accounts', w: 1.5, label: 'Accounts', corner: 'bl', tell: 'Now the order is the platform: a client accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.06, .95] },
-    { id: 'prepress', w: 1.4, label: 'Pre-press', corner: 'bl', tell: 'The production manager reviews it and approves it for production, and the order splits into the print and the cut it needs.', hold: [.1, .9] },
-    { id: 'production', w: 1.7, label: 'Production', corner: 'bl', tell: 'Production gets the print and the cut planned automatically, and the jobs in their way move.', hold: [.1, .9] },
-    { id: 'operations', w: 1.0, label: 'Operations', corner: 'br', tell: 'Operations call the courier from the same order and mark their task done.', hold: [.1, .9] },
-    { id: 'shipping', w: 1.2, label: 'Shipping', corner: 'bl', tell: 'When the courier picks it up, the client is told automatically, with a link to follow it.', hold: [.1, .9] },
-    { id: 'overview', w: 1.8, label: 'Overview', corner: 'tl', tell: 'One page for every team: every order, from the first quote to the van at the door.', hold: [.1, .97] }
+    { id: 'quotes', act: 0, w: .9, kick: CORE.HP_MARK + 'PrintOS Production Hub', corner: 'br', tell: 'Every order in a print shop passes from team to team, from the first quote to the van at the door.', hold: [0, .6] },
+    { id: 'mail', act: 0, w: .9, label: 'Mail', corner: 'br', tell: 'It starts with a payment. The only proof is an email.', hold: [.1, .9] },
+    { id: 'won', act: 0, w: .8, label: 'Quotes', corner: 'bl', tell: 'Then someone updates the quote by hand, in a spreadsheet.', hold: [.1, .9] },
+    { id: 'files', act: 0, w: .9, label: 'Files', corner: 'bl', tell: 'Which file is the last one? The names don’t say, so people check dates.', hold: [.1, .9] },
+    { id: 'sched', act: 0, w: .8, label: 'Planner', corner: 'bl', tell: 'The job is planned in a separate planner, and its number is typed in again.', hold: [.1, .9] },
+    { id: 'ink', act: 0, w: .6, label: 'Press', corner: 'bl', tell: 'The press warns that ink is low, but it doesn’t know which job is running.', hold: [.1, .9] },
+    { id: 'chat', act: 0, w: .6, label: 'Chat', corner: 'bl', tell: 'Meanwhile the customer asks where their banners are. The answer is in yet another tool.', hold: [.1, .9] },
+    { id: 'problem', act: 0, w: 1.1, label: 'The problem', corner: 'bl', tell: 'Every tool has its own name for the same job. None of them has the whole story.', hold: [.1, .92] },
+    { id: 'new', act: 1, w: 3.6, label: 'The new PrintOS', corner: 'bl', tell: 'In the new PrintOS, one order carries its whole story, from first request to delivery.', hold: [.14, .99] },
+    { id: 'accounts', act: 1, w: 1.5, label: 'Accounts', corner: 'bl', tell: 'Now the order is the platform: a client accepts the quote and pays, and accounts see the whole order as it happens.', hold: [.06, .95] },
+    { id: 'prepress', act: 1, w: 1.4, label: 'Pre-press', corner: 'bl', tell: 'The production manager reviews it and approves it for production, and the order splits into the print and the cut it needs.', hold: [.1, .9] },
+    { id: 'production', act: 1, w: 1.7, label: 'Production', corner: 'bl', tell: 'Production gets the print and the cut planned automatically, and the jobs in their way move.', hold: [.1, .9] },
+    { id: 'operations', act: 1, w: 1.0, label: 'Operations', corner: 'br', tell: 'Operations call the courier from the same order and mark their task done.', hold: [.1, .9] },
+    { id: 'shipping', act: 1, w: 1.2, label: 'Shipping', corner: 'bl', tell: 'When the courier picks it up, the client is told automatically, with a link to follow it.', hold: [.1, .9] },
+    { id: 'overview', act: 2, w: 1.8, label: 'Overview', corner: 'tl', tell: 'One page for every team: every order, from the first quote to the van at the door.', hold: [.1, .97] }
   ];
   var BI = {}; BEATS.forEach(function (bt, i) { BI[bt.id] = i; });
 
@@ -374,7 +377,7 @@
      moves, never cuts. The tools' names for the job are drawn larger (TG), as a map's labels are,
      so they read in the wide frame; the pum's pieces start from them at that size */
   var VW = 1440, VH = 900, TG_P = 2.6, KW = .5, PAD = 12;
-  var PORT = false, CAM = null, TG = 1, FA = null, CAMK = '', BOXES = null;
+  var PORT = false, CAM = null, VIEW = null, FD = null, TG = 1, FA = null, CAMK = '', BOXES = null;
   function U(a, c) { var x = Math.min(a[0], c[0]), y = Math.min(a[1], c[1]); return [x, y, Math.max(a[0] + a[2], c[0] + c[2]) - x, Math.max(a[1] + a[3], c[1] + c[3]) - y]; }
   function grow(r, dx, dy) { return [r[0] - dx, r[1] - (dy == null ? dx : dy), r[2] + 2 * dx, r[3] + 2 * (dy == null ? dx : dy)]; }
   function offsetIn(e, root) { var x = 0, y = 0; while (e && e !== root) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; }
@@ -444,6 +447,13 @@
     var tr = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + f.k.toFixed(4) + ')';
     if (tr !== CAMK) { CAMK = tr; CAM.style.transform = tr; }
   }
+  /* desktop: the whole 1440 x 900 desktop scaled into the right two columns, centred; nothing moves per beat */
+  function deskFit() {
+    if (!VIEW || !CAM || !FD) return;
+    var k = Math.min(FD[2] / VW, FD[3] / VH), tx = (FD[2] - VW * k) / 2, ty = (FD[3] - VH * k) / 2;
+    CORE.place(VIEW, FD);
+    CAM.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + k.toFixed(4) + ')';
+  }
   /* the screen above the card: the card's inset and its tallest sentence below, a gap between */
   function camLayout(G, e) {
     var cs = getComputedStyle(e.words), pads = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
@@ -457,7 +467,10 @@
   function geometry(g) {
     if (!BRW) return;
     PORT = !!g.portrait;
-    var W = PORT ? VW : g.W, H = PORT ? VH : g.SH;   /* a portrait stage: the desktop the camera looks at */
+    /* desktop: the words take the homepage's first column (the core's g.wx, g.wordsW), the desktop the other two (the
+       core's frame, FD) -- laid out at 1440 x 900, as on a phone, and scaled to fit there (deskFit) */
+    if (!PORT) { FD = g.frame.slice(); g.words = [g.wx, FD[1], g.wordsW, FD[3]]; }
+    var W = VW, H = VH;   /* the desktop the windows are designed at: the camera (phones) or the fit (desktop) looks at it */
     if (CAM) { CAM.style.transform = ''; CAMK = ''; }   /* (the tags are measured on screen: unscaled) */
     var r = BRW.layout(W, H);
     g.frame = r.win.slice(); g.V = r.content.slice();   /* the page: the window under its toolbar */
@@ -474,26 +487,27 @@
     camAt: function (b, F) { return { cx: 0, cy: 0, k: F.k }; },
     stateAt: stateAt,
     build: function (e) {
-      var host = e.stage;
-      if (e.portrait) {   /* the camera's layer: the window, the desktop and the vehicles; the card stays above it */
-        CAM = document.createElement('div'); CAM.className = 'ph-cam';
-        e.stage.insertBefore(CAM, e.words); [e.frame, e.zones, e.v].forEach(function (x) { CAM.appendChild(x); });
-        host = CAM; TG = TG_P;
-      }
+      /* the camera's layer: the window, the desktop and the vehicles. On a phone it sits in the stage under the card; on
+         desktop in a view of its own, in the right two columns, beside the told story */
+      CAM = document.createElement('div'); CAM.className = 'ph-cam';
+      if (e.portrait) { e.stage.insertBefore(CAM, e.words); TG = TG_P; }
+      else { VIEW = document.createElement('div'); VIEW.className = 'ph-view'; VIEW.appendChild(CAM); e.stage.insertBefore(VIEW, e.words); }
+      [e.frame, e.zones, e.v].forEach(function (x) { CAM.appendChild(x); });
+      var host = CAM;
       BRW = BR.create(host); DESK = DK.create(host); VHC = window.PHVehicle.create(host);
       if (CAM) DESK.el.style.setProperty('--tg', String(TG));
     },
-    layout: function (G, e) { if (CAM) camLayout(G, e); },
+    layout: function (G, e) { if (PORT) camLayout(G, e); else deskFit(); },
     seek: function (b) {
       if (BRW && CHROME) BRW.set(CHROME); if (DESK && DESK_ST) DESK.set(DESK_ST);
       var R = SC.cur(); if (R && CLS) R.classes(CLS);   /* (seek runs before draw: the vehicles copy this frame's states) */
       if (VHC && VEH) VHC.set(VEH.list);
       if (R && MO) R.mo.set(MO.list);
-      if (CAM) camSet(b);
+      if (PORT) camSet(b);
       return null;
     },
-    destroy: function () { BRW = null; DESK = null; VHC = null; CAM = null; TG = 1; FA = null; BOXES = null; },
-    narrator: 'card', card: function (k) { return PORT ? 'bl' : BEATS[k].corner; }, cardBox: function (G) { return PORT ? [0, 0, G.W, G.svh] : G.V; },
+    destroy: function () { BRW = null; DESK = null; VHC = null; CAM = null; VIEW = null; FD = null; TG = 1; FA = null; BOXES = null; },
+    narrator: function (s) { return s.portrait ? 'card' : 'column'; }, card: function () { return 'bl'; }, cardBox: function (G) { return [0, 0, G.W, G.svh]; },
     cardInset: function (G) { return G.portrait ? 12 : 24; },
     phones: true,
     marks: 'none'

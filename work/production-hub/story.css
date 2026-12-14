@@ -636,5 +636,7 @@
    The desktop at the size its windows are designed at, on one layer the camera moves (its transform); the tools' names
    for the job drawn larger, as a map's labels are, so they read when the camera shows the whole desktop. */
 .ph-cam { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
+/* desktop: the view in the right two columns, beside the told story; the whole desktop scaled into it (story.js deskFit) */
+.ph-view { position: absolute; overflow: hidden; }
 .ph-cam .d-tag { transform: translate(0, -50%) scale(var(--tg, 1)); transform-origin: 0 50%; }
 .ph-cam .d-tag--r { transform: translate(-100%, -50%) scale(var(--tg, 1)); transform-origin: 100% 50%; }

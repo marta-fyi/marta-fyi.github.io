@@ -21,6 +21,7 @@
  *     build(els), layout(G, els), seek(b) -> clocks, destroy(),
  *     marks: 'zones' | 'print' | 'none',             the stage's border: a drawing sheet's zones, a print's marks, or none (full bleed)
  *     narrator: 'column' | 'card', card(k)           the words beside the world, or in one floating card, a sentence at a time
+ *       (or fn({ portrait }) -> one of them)         (chosen for the stage's shape: a column on desktop, a card on phones)
  *                                                    (card(k): its corner for beat k, 'bl' 'br' 'tl' 'tr';
  *     cardBox?(G) -> [x, y, w, h]                     the box whose corners it sits in, by default the stage;
  *     cardInset?(G) -> px                             how far in from them, by default 24)
@@ -91,7 +92,7 @@ window.StoryCore = (function () {
     if (!runEl) return;
     var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     var Q = new URLSearchParams(location.search);
-    var world = cfg.world, overlays = cfg.overlays || [], CARD = cfg.narrator === 'card';
+    var world = cfg.world, overlays = cfg.overlays || [], CARD = false;   /* the card or the column: set at each build, for the stage's shape */
 
     /* --- beats ------------------------------------------------------------ */
     var BEATS = cfg.beats;
@@ -236,6 +237,7 @@ window.StoryCore = (function () {
     }
 
     function build() {
+      CARD = (typeof cfg.narrator === 'function' ? cfg.narrator({ portrait: PORT }) : cfg.narrator) === 'card';
       runEl.innerHTML =
         '<div class="st-stage' + (cfg.marks === 'print' ? ' st-stage--print' : cfg.marks === 'none' ? ' st-stage--bare' : '') + '">' +
           '<div class="st-frame"></div><div class="st-zones"></div>' +
