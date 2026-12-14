@@ -223,6 +223,11 @@ window.PHDesktop = (function () {
       });
       TOASTS.forEach(function (t, n) {
         var ww = t[1] * s, hh = t[2] * s, x = W - 16 - ww, y = n ? H - 16 - hh : 16;
+        if (page) {   /* the page's desktop: by the window's right edge, the press and the answer just above it, the chat just
+                         under it (Marta, 14 Dec); where the band is too thin, the page's edge as before */
+          x = win[0] + win[2] - ww;
+          y = n === 1 ? Math.min(H - 16 - hh, win[1] + win[3] + 24 * s) : Math.max(16, win[1] - 24 * s - hh);
+        }
         L.toast.push({ w: ww, h: hh, rest: [x, y], above: [x, -hh - 20], right: [W + 20, y] });
       });
       /* the tags, where each tool is at the problem: on the peeks' visible part (the spreadsheet's under Mail's), beside the toasts */
