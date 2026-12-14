@@ -1,6 +1,6 @@
 #!/bin/sh
 # Stamp our own CSS/JS links with a hash of each file's content:
-#   /work/production-hub/page.js  ->  /work/production-hub/page.js?v=1a2b3c4d
+#   /work/build-workspace/page.js  ->  /work/build-workspace/page.js?v=1a2b3c4d
 # GitHub Pages lets browsers cache files for 10 minutes, and an unchanged URL
 # keeps serving the old file until then. A changed file gets a new URL, so a
 # push shows up at once; an unchanged one keeps its stamp and stays cached.
