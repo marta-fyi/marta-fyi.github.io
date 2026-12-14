@@ -29,8 +29,9 @@ I’ve built and led teams across AI, collaboration tools and enterprise platfor
 Some of my recent work includes:
 
 - [miro.design](https://marta.fyi/work/miro-design/) at Miro, 2026;
-- [HP Build Workspace](https://marta.fyi/work/build-workspace/) and [HP PrintOS Production Hub](https://marta.fyi/work/production-hub/) at HP, 2024.
-- And [Chicho](https://marta.fyi/work/chicho/), a side project for small eaters and tired grown-ups.
+- [HP Build Workspace](https://marta.fyi/work/build-workspace/) at HP Lab, 2024.
+- [HP PrintOS Production Hub](https://marta.fyi/work/production-hub/) at HP Large Format, 2024.
+- [Chicho](https://marta.fyi/work/chicho/), a side project for small eaters and tired grown-ups.
 
 ## Experience
 

@@ -204,7 +204,9 @@ body:has(> .front) {
   line-height: 1.45;
 }
 
+.work li { text-wrap: pretty; }   /* no word left alone on a last line */
 .work li + li { margin-top: 0.3em; }
+.nowrap { white-space: nowrap; }   /* a hyphenated word kept whole ("grown-ups") */
 
 .entries {
   flex: 1;
