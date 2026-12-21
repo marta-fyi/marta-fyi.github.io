@@ -196,6 +196,15 @@ body:has(> .front) {
   font-weight: 200;
 }
 
+/* The name with its one glyph link (Apple Music), set like the footer's links: the glyph after the words, centred on the line */
+.group h2.named {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.music { display: inline-flex; }
+
 /* the prose in a group (About, Work); not the dates and names inside the lists */
 .front .group > p {
   margin: 0;
