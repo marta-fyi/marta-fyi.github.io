@@ -6,7 +6,7 @@
 
 From her CV: 10+ years of experience building software products — identifying new opportunities, shaping product direction and solving complex interaction problems. I’ve built and led teams across AI, collaboration tools and enterprise platforms, from exploring new markets and defining product visions to evolving established products at scale.
 
-Current role: Design Manager, Core Experiences and AI Platform, Miro (2024 → Present).
+Current role: Design Manager, Core Experiences and AI Platform, Miro (2025 → Present).
 
 Areas of focus, as her case studies name them: Design Platform (miro.design); 0→1 product discovery (HP Build Workspace); b2b Platform revamp (HP PrintOS Production Hub).
 
@@ -36,7 +36,7 @@ Some of my recent work includes:
 ## Experience
 
 - [Miro](https://miro.com/)
-  - 2024 → Present · Design Manager, Core Experiences and AI Platform
+  - 2025 → Present · Design Manager, Core Experiences and AI Platform
 - [HP](https://www.hp.com/)
   - 2023 → 2024 · Design Lab Lead
   - 2021 → 2023 · Product Design Lead
