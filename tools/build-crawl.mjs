@@ -355,8 +355,8 @@ function withLd(page, json) {
 
 function pageMarkdown(page, name) {
   const out = blocks(page.facts?.main || page.body, ORIGIN + page.path);
-  // the page's h1 is already the section's title (cv.html's "Marta Domingo" sits inside "Marta Domingo \u2014 CV")
-  if (/^# /.test(out[0] || "") && name.includes(out[0].slice(2))) out.shift();
+  // the page's h1 is already the section's title (cv.html's "Marta Domingo" sits inside "marta domingo \u2014 CV", case aside)
+  if (/^# /.test(out[0] || "") && name.toLowerCase().includes(out[0].slice(2).toLowerCase())) out.shift();
   return out;
 }
 
